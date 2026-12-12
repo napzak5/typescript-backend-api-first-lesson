@@ -274,7 +274,7 @@ const REQUIREMENTS = "https://github.com/napzak5/typescript-backend-api-first-le
   - 値のないプロパティは null です。空文字や既定値には置き換えません。
   - `createdAt` は作成した日時、`updatedAt` は最後に書き込んだ日時です。作成の直後は、2 つは同じ値です。
   - 作成の応答の `Location` ヘッダーは、`links.self` と同じ URL です。
-  - `links` と `Location` の URL は、リクエストのパスから作ります。パスに大文字で書いた ID は、URL に大文字のまま残ることがあります（`/salons/{salonId}/services` の `salonId` など）。大文字でも小文字でも、同じものを指します。
+  - `links` と `Location` の URL は、リクエストのパスから作ります。リクエストのパスから取った部分は、書いたとおりの綴りです（`/salons/{salonId}/services` の `salonId` を大文字で書けば、大文字のままです）。サーバーが足す ID は、小文字です。大文字でも小文字でも、同じものを指します。
   - どのレスポンスにも `X-Request-Id` ヘッダーがあります。値は、リクエストの `X-Request-Id`（英数字と `_`、`.`、`:`、`-` の 128 文字まで）か、なければ新しい UUID です。本文の `correlationId` も同じ値です。
   - 読み取りは、進行中の書き込みを待ちません。読み始めたときに確定している値を返します。
   

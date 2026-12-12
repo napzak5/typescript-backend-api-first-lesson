@@ -29,7 +29,7 @@ export interface ModelsPaymentMethodResponse {
      */
   processorName: string | null;
   /**
-     * サロンが決済代行会社に払う決済手数料率(%)。記録するだけの値で、支払いの金額には使わない。記録していない場合はnull(0 は、手数料がないことを表す)
+     * サロンが決済代行会社に払う決済手数料率(%)。記録するだけの値で、支払いの金額には使わない(支払いのリクエストにも決済取引にも、手数料の項目はない)。記録していない場合はnull(0 は、手数料がないことを表す)
      * @nullable
      */
   fee: number | null;
@@ -43,9 +43,9 @@ export interface ModelsPaymentMethodResponse {
      * @nullable
      */
   maximumAmount: number | null;
-  /** オンラインの決済で受け付けるか。画面が選択肢を絞るための設定で、支払いの記録は確かめない */
+  /** オンラインの決済で受け付けるか。画面が選択肢を絞るための設定で、支払いの記録は確かめない(支払いのリクエストにも決済取引にも、どこで受け取ったかの項目はない) */
   isOnlineEnabled: boolean;
-  /** 店頭の会計で受け付けるか。画面が選択肢を絞るための設定で、支払いの記録は確かめない */
+  /** 店頭の会計で受け付けるか。画面が選択肢を絞るための設定で、支払いの記録は確かめない(支払いのリクエストにも決済取引にも、どこで受け取ったかの項目はない) */
   isOfflineEnabled: boolean;
   /** 表示順序。ほかの支払い方法と同じ値のこともある */
   sortOrder: number;

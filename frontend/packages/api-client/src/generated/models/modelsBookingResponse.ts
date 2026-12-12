@@ -16,7 +16,7 @@ import type { ModelsStaffId } from './modelsStaffId';
 export interface ModelsBookingResponse {
   /** 予約を一意に識別するID */
   id: ModelsBookingId;
-  /** 予約番号。システムが BK-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての予約の間で一意。連番ではなく、番号から予約の件数や前後は分からない */
+  /** 予約番号。電話や店頭で予約を言い表す番号。システムが BK-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての予約の間で一意。連番は、プラットフォーム全体の予約の件数を番号を見た人に伝えるので、番号は乱数で決め、番号から予約の件数や前後も、ほかの予約の番号も分からない。すでにある番号と重なったときは、別の番号で作り直し、3回続けて重なった場合だけ500を返す */
   bookingNumber: string;
   /** 予約が紐づくサロンのID */
   salonId: ModelsSalonId;
@@ -38,7 +38,7 @@ export interface ModelsBookingResponse {
   subtotal: number;
   /** 割引額の合計。施術明細の割引額(discountAmount)の合計 */
   discountAmount: number;
-  /** 料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、1円未満を切り捨てる。税込価格のサービスの消費税は料金に含まれており、ここには入らない。税率は、算出した時点のサロンの税率で、施術明細を追加・削除すると、その時点の税率で算出し直す */
+  /** 料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、1円未満を切り捨てる。端数の処理は予約ごとに1回で、明細ごとに丸めて合計しない(適格請求書の消費税額の端数処理の単位、一の適格請求書につき税率の異なるごとに1回(消費税法基本通達 1-8-15)に合わせる。サロンの税率は1つ)。税込価格のサービスの消費税は料金に含まれており、ここには入らない。税率は、算出した時点のサロンの税率で、施術明細を追加・削除すると、その時点の税率で算出し直す */
   taxAmount: number;
   /** 請求金額 (subtotal − discountAmount + taxAmount) */
   totalAmount: number;

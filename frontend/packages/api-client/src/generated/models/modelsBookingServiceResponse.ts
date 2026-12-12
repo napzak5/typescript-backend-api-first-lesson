@@ -31,7 +31,7 @@ export interface ModelsBookingServiceResponse {
   discountAmount: number;
   /** 割引適用後の施術料金 (price − discountAmount) */
   finalPrice: number;
-  /** 施術料金が消費税を含むかどうか。明細を入れた時点のサービスの設定。false の明細の finalPrice には、予約の taxAmount の消費税が加わる */
+  /** 施術料金が消費税を含むかどうか。明細を入れた時点のサービスの設定。予約の消費税は明細の追加・削除のたびに算出し直すので、明細が写しを持ち、あとでサービスの設定が変わっても、残る明細の消費税は変わらない。false の明細の finalPrice には、予約の taxAmount の消費税が加わる */
   taxIncluded: boolean;
   /** 施術が完了したかどうか。予約の完了(complete)が、すべての明細を完了にする */
   isCompleted: boolean;

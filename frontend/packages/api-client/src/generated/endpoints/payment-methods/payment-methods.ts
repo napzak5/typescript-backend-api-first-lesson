@@ -605,7 +605,7 @@ export const getPaymentMethodCrudUpdateUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * 支払い方法を更新します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も、決済取引が指している支払い方法も更新できます。区分(method)は変更できません。決済取引は支払い方法を指して記録するので、区分を変えると、すでに受け取った支払いの区分も変わってしまうためです。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます)。値が変わらない更新でも、updatedAt は更新した時刻になります。
+ * 支払い方法を更新します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も、決済取引が指している支払い方法も更新できます。区分(method)は変更できません。決済取引は支払い方法を指して記録するので、区分を変えると、すでに受け取った支払いの区分も変わってしまうためです。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます。片方を null にすれば、もう片方はどの値でもかまいません)。値が変わらない更新でも、updatedAt は更新した時刻になります。
  * @summary Update payment method
  */
 export const paymentMethodCrudUpdate = async (salonId: ModelsSalonId,
@@ -660,7 +660,7 @@ const {mutation: mutationOptions} = options ?
     export type PaymentMethodCrudUpdateMutationVariables = {salonId: ModelsSalonId;id: ModelsPaymentMethodId;data: ModelsPaymentMethodUpdateRequest}
 
     /**
- * 支払い方法を更新します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も、決済取引が指している支払い方法も更新できます。区分(method)は変更できません。決済取引は支払い方法を指して記録するので、区分を変えると、すでに受け取った支払いの区分も変わってしまうためです。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます)。値が変わらない更新でも、updatedAt は更新した時刻になります。
+ * 支払い方法を更新します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も、決済取引が指している支払い方法も更新できます。区分(method)は変更できません。決済取引は支払い方法を指して記録するので、区分を変えると、すでに受け取った支払いの区分も変わってしまうためです。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます。片方を null にすれば、もう片方はどの値でもかまいません)。値が変わらない更新でも、updatedAt は更新した時刻になります。
  * @summary Update payment method
  */
 export const usePaymentMethodCrudUpdate = <TError = ModelsProblemDetails,

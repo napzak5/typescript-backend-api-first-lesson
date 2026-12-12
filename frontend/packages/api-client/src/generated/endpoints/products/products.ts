@@ -615,7 +615,7 @@ export const getProductCrudUpdateUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * 商品を更新します。実行できるのは、商品の登録と同じ利用者です。取り扱いをやめた商品も、在庫のある商品も更新できます。更新後の在庫数の3つの値が順に並んでいない場合は400を返します(一部だけを指定した場合は、ほかの値の現在の値と比べます)。productCode が、サロンの削除されていないほかの商品と重複する場合は409を返します。値が変わらない更新でも、updatedAt は更新した時刻になります。
+ * 商品を更新します。実行できるのは、商品の登録と同じ利用者です。取り扱いをやめた商品も、在庫のある商品も更新できます。更新後の在庫数の3つの値が順に並んでいない場合は400を返します(一部だけを指定した場合は、ほかの値の現在の値と比べます)。保存されている発注点や最大在庫数を上回る最低在庫数にするときは、同じリクエストで、その値も書き換えるか null にします。productCode が、サロンの削除されていないほかの商品と重複する場合は409を返します。値が変わらない更新でも、updatedAt は更新した時刻になります。
  * @summary Update product
  */
 export const productCrudUpdate = async (salonId: ModelsSalonId,
@@ -670,7 +670,7 @@ const {mutation: mutationOptions} = options ?
     export type ProductCrudUpdateMutationVariables = {salonId: ModelsSalonId;id: ModelsProductId;data: ModelsProductUpdateRequest}
 
     /**
- * 商品を更新します。実行できるのは、商品の登録と同じ利用者です。取り扱いをやめた商品も、在庫のある商品も更新できます。更新後の在庫数の3つの値が順に並んでいない場合は400を返します(一部だけを指定した場合は、ほかの値の現在の値と比べます)。productCode が、サロンの削除されていないほかの商品と重複する場合は409を返します。値が変わらない更新でも、updatedAt は更新した時刻になります。
+ * 商品を更新します。実行できるのは、商品の登録と同じ利用者です。取り扱いをやめた商品も、在庫のある商品も更新できます。更新後の在庫数の3つの値が順に並んでいない場合は400を返します(一部だけを指定した場合は、ほかの値の現在の値と比べます)。保存されている発注点や最大在庫数を上回る最低在庫数にするときは、同じリクエストで、その値も書き換えるか null にします。productCode が、サロンの削除されていないほかの商品と重複する場合は409を返します。値が変わらない更新でも、updatedAt は更新した時刻になります。
  * @summary Update product
  */
 export const useProductCrudUpdate = <TError = ModelsProblemDetails,

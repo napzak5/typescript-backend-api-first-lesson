@@ -107,7 +107,7 @@ export const getSalesReportCrudGetUrl = (params: SalesReportCrudGetParams,) => {
 }
 
 /**
- * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。支払いが済んでいない売上も数え、返金は返金した決済取引の売上の売上日の側で数えます。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
+ * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。売上は売った記録なので、支払いが済んでいない売上も数えます。返金は、返金した日ではなく、返金した決済取引の売上の売上日の側で数えます(11月の売上を12月に返金すると、11月のレポートの返金に入ります)。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
  * @summary Get a sales report
  */
 export const salesReportCrudGet = async (params: SalesReportCrudGetParams, options?: RequestInit): Promise<salesReportCrudGetResponse> => {
@@ -155,7 +155,7 @@ export type SalesReportCrudGetQueryError = ModelsProblemDetails
 
 
 /**
- * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。支払いが済んでいない売上も数え、返金は返金した決済取引の売上の売上日の側で数えます。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
+ * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。売上は売った記録なので、支払いが済んでいない売上も数えます。返金は、返金した日ではなく、返金した決済取引の売上の売上日の側で数えます(11月の売上を12月に返金すると、11月のレポートの返金に入ります)。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
  * @summary Get a sales report
  */
 export function useSalesReportCrudGet<TData = Awaited<ReturnType<typeof salesReportCrudGet>>, TError = ModelsProblemDetails>(
@@ -169,7 +169,7 @@ export function useSalesReportCrudGet<TData = Awaited<ReturnType<typeof salesRep
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。支払いが済んでいない売上も数え、返金は返金した決済取引の売上の売上日の側で数えます。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
+ * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。売上は売った記録なので、支払いが済んでいない売上も数えます。返金は、返金した日ではなく、返金した決済取引の売上の売上日の側で数えます(11月の売上を12月に返金すると、11月のレポートの返金に入ります)。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
  * @summary Get a sales report
  */
 export function useSalesReportCrudGet<TData = Awaited<ReturnType<typeof salesReportCrudGet>>, TError = ModelsProblemDetails>(
@@ -183,7 +183,7 @@ export function useSalesReportCrudGet<TData = Awaited<ReturnType<typeof salesRep
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。支払いが済んでいない売上も数え、返金は返金した決済取引の売上の売上日の側で数えます。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
+ * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。売上は売った記録なので、支払いが済んでいない売上も数えます。返金は、返金した日ではなく、返金した決済取引の売上の売上日の側で数えます(11月の売上を12月に返金すると、11月のレポートの返金に入ります)。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
  * @summary Get a sales report
  */
 export function useSalesReportCrudGet<TData = Awaited<ReturnType<typeof salesReportCrudGet>>, TError = ModelsProblemDetails>(
@@ -191,7 +191,7 @@ export function useSalesReportCrudGet<TData = Awaited<ReturnType<typeof salesRep
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。支払いが済んでいない売上も数え、返金は返金した決済取引の売上の売上日の側で数えます。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
+ * サロンの、取り消していない売上のうち、売上日が期間内のものを集計します。売上は売った記録なので、支払いが済んでいない売上も数えます。返金は、返金した日ではなく、返金した決済取引の売上の売上日の側で数えます(11月の売上を12月に返金すると、11月のレポートの返金に入ります)。売上のない期間は、すべての値が0で、内訳の配列が空のレポートを返します。管理者と、salonId のサロンのオーナー・マネージャーが実行できます(スタッフと顧客は403)。endDate が startDate より前の場合と、期間が366日を超える場合は400を返します。
  * @summary Get a sales report
  */
 export function useSalesReportCrudGet<TData = Awaited<ReturnType<typeof salesReportCrudGet>>, TError = ModelsProblemDetails>(

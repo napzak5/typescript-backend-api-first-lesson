@@ -11,6 +11,6 @@ import type { ModelsShareLinkResponse } from './modelsShareLinkResponse';
 export interface ModelsShareLinkCreateResponse {
   /** 発行した共有リンク */
   shareLink: ModelsShareLinkResponse;
-  /** 共有リンクのトークン。サーバーが作る256ビットの乱数で、43文字。閲覧者は、これ(と、あればパスワード)でファイルを開く。なくした場合は、共有リンクを失効して発行し直す */
+  /** 共有リンクのトークン。サーバーが作る、推測できない256ビットの乱数で、43文字。URLで渡すトークンとして、暗号論的に安全な乱数で作り、期限を持たせ、安全な方法で保存する(OWASP Forgot Password Cheat Sheet)。閲覧者は、これ(と、あればパスワード)でファイルを開く。なくした場合は、共有リンクを失効して発行し直す */
   token: string;
 }
