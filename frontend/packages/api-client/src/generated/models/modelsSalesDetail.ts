@@ -31,7 +31,7 @@ export interface ModelsSalesDetail {
      */
   quantity: number;
   /**
-     * 単価。taxAmount を加える前の金額。税込みの単価で記録する場合は、taxAmount を0にする(単価に含まれる消費税額は、売上に残らない)
+     * 単価。taxAmount を加える前の金額。税込みの単価で記録する場合は、taxAmount を0にする(合計金額の式は1つなので、税込みの単価に消費税額を足すと、消費税が二重になる。単価に含まれる消費税額は、売上に残らない)
      * @minimum 0
      */
   unitPrice: number;

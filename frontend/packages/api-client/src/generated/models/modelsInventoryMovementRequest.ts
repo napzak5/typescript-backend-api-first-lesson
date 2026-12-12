@@ -31,7 +31,7 @@ export interface ModelsInventoryMovementRequest {
      */
   unitCost: number | null;
   /**
-     * 関連する記録の種別 (例: purchase_order、treatment_record)。referenceId と両方を指定するか、両方を null にする。サーバーは指した記録があるかを確かめない
+     * 関連する記録の種別 (例: purchase_order、treatment_record)。referenceId と両方を指定するか、両方を null にする。関連する記録はサロンが書く値で、サーバーは指した記録があるかを確かめない
      * @maxLength 50
      * @nullable
      */
@@ -42,7 +42,7 @@ export interface ModelsInventoryMovementRequest {
      */
   referenceId: string | null;
   /**
-     * 操作理由。adjustment と disposal では必須(null は400)。ほかの区分で未設定の場合はnull
+     * 操作理由。adjustment と disposal では必須(null は400)。どちらも、物が動いたのを見ずに在庫数を変えるか、在庫を帳簿から外すので、次に数える人が理由を知る必要がある。ほかの区分で未設定の場合はnull
      * @nullable
      */
   reason: string | null;

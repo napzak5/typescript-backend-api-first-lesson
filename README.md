@@ -215,7 +215,7 @@ them at start-up and exits with the list of what is missing or malformed.
 | `CORS_CREDENTIALS`, `CORS_MAX_AGE` | Whether credentials are allowed; preflight cache time in seconds |
 | `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX_REQUESTS` | Requests allowed per client address in each window (counted per server instance) |
 | `SMTP_HOST`, `SMTP_PORT` | Host and port of the SMTP server that carries the mails |
-| `SMTP_TLS` | How the SMTP connection is encrypted: `implicit` (TLS from the start, port 465), `starttls` (upgraded with STARTTLS, port 587) or `none` (plain text, for a local mail catcher) |
+| `SMTP_TLS` | How the SMTP connection is encrypted: `implicit` (TLS from the start, port 465), `starttls` (upgraded with STARTTLS, port 587; no mail is sent to a server that does not offer it) or `none` (plain text, for a local mail catcher) |
 | `SMTP_USER`, `SMTP_PASSWORD` | Credentials for the SMTP server; the server always signs in |
 | `MAIL_FROM` | Sender of every mail: an address, or `Name <address>` |
 | `PUBLIC_APP_URL` | Origin of the web application that the links in mails point at |

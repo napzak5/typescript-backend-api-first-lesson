@@ -418,7 +418,7 @@ export const getPurchaseOrderCrudListReorderSuggestionsUrl = (params: PurchaseOr
 }
 
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。何も記録しないので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
  * @summary List reorder suggestions
  */
 export const purchaseOrderCrudListReorderSuggestions = async (params: PurchaseOrderCrudListReorderSuggestionsParams, options?: RequestInit): Promise<purchaseOrderCrudListReorderSuggestionsResponse> => {
@@ -466,7 +466,7 @@ export type PurchaseOrderCrudListReorderSuggestionsQueryError = ModelsProblemDet
 
 
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。何も記録しないので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
  * @summary List reorder suggestions
  */
 export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<ReturnType<typeof purchaseOrderCrudListReorderSuggestions>>, TError = ModelsProblemDetails>(
@@ -480,7 +480,7 @@ export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<Retur
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。何も記録しないので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
  * @summary List reorder suggestions
  */
 export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<ReturnType<typeof purchaseOrderCrudListReorderSuggestions>>, TError = ModelsProblemDetails>(
@@ -494,7 +494,7 @@ export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<Retur
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。何も記録しないので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
  * @summary List reorder suggestions
  */
 export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<ReturnType<typeof purchaseOrderCrudListReorderSuggestions>>, TError = ModelsProblemDetails>(
@@ -502,7 +502,7 @@ export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<Retur
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。何も記録しないので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
  * @summary List reorder suggestions
  */
 export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<ReturnType<typeof purchaseOrderCrudListReorderSuggestions>>, TError = ModelsProblemDetails>(
@@ -1006,7 +1006,7 @@ export const getPurchaseOrderCrudCancelUrl = (id: ModelsOrderId,) => {
 }
 
 /**
- * 発注を取り消し、ステータスを cancelled にします。取り消した日時を cancelledAt に、本文の理由を cancellationReason に記録します。納品されるまでの発注は、仕入先が出荷したあと(shipped)でも取り消せます。実行できるのは、発注の承認と同じ利用者です。発注が delivered か cancelled の場合は409を返します。
+ * 発注を取り消し、ステータスを cancelled にします。取り消した日時を cancelledAt に、本文の理由を cancellationReason に記録します。納品されるまでの発注は、仕入先が出荷したあと(shipped)でも取り消せます。仕入先との話し合いで、返送することがあるからです。実行できるのは、発注の承認と同じ利用者です。発注が delivered か cancelled の場合は409を返します。
  * @summary Cancel a purchase order
  */
 export const purchaseOrderCrudCancel = async (id: ModelsOrderId,
@@ -1060,7 +1060,7 @@ const {mutation: mutationOptions} = options ?
     export type PurchaseOrderCrudCancelMutationVariables = {id: ModelsOrderId;data: ModelsPurchaseOrderCancelRequest}
 
     /**
- * 発注を取り消し、ステータスを cancelled にします。取り消した日時を cancelledAt に、本文の理由を cancellationReason に記録します。納品されるまでの発注は、仕入先が出荷したあと(shipped)でも取り消せます。実行できるのは、発注の承認と同じ利用者です。発注が delivered か cancelled の場合は409を返します。
+ * 発注を取り消し、ステータスを cancelled にします。取り消した日時を cancelledAt に、本文の理由を cancellationReason に記録します。納品されるまでの発注は、仕入先が出荷したあと(shipped)でも取り消せます。仕入先との話し合いで、返送することがあるからです。実行できるのは、発注の承認と同じ利用者です。発注が delivered か cancelled の場合は409を返します。
  * @summary Cancel a purchase order
  */
 export const usePurchaseOrderCrudCancel = <TError = ModelsProblemDetails,
@@ -1141,7 +1141,7 @@ export const getPurchaseOrderCrudReceiveUrl = (id: ModelsOrderId,) => {
 }
 
 /**
- * 仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。本文の明細ごとに、在庫の行の currentStock と availableStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。
+ * 仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。出荷を記録していない ordered の発注も入荷できます。approved までの発注は、まだ仕入先に頼んでいないので、入荷できません。本文の明細ごとに、在庫の行の currentStock と availableStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。届かなかった明細も、そのあとに届くことはないものとして、発注を閉じます。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。
  * @summary Receive a purchase order
  */
 export const purchaseOrderCrudReceive = async (id: ModelsOrderId,
@@ -1195,7 +1195,7 @@ const {mutation: mutationOptions} = options ?
     export type PurchaseOrderCrudReceiveMutationVariables = {id: ModelsOrderId;data: ModelsPurchaseOrderReceiveRequest}
 
     /**
- * 仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。本文の明細ごとに、在庫の行の currentStock と availableStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。
+ * 仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。出荷を記録していない ordered の発注も入荷できます。approved までの発注は、まだ仕入先に頼んでいないので、入荷できません。本文の明細ごとに、在庫の行の currentStock と availableStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。届かなかった明細も、そのあとに届くことはないものとして、発注を閉じます。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。
  * @summary Receive a purchase order
  */
 export const usePurchaseOrderCrudReceive = <TError = ModelsProblemDetails,

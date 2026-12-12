@@ -18,7 +18,7 @@ export interface ModelsPaymentResponse {
   saleId: ModelsSaleId;
   /** 使用した支払い方法の ID */
   paymentMethodId: ModelsPaymentMethodId;
-  /** 取引番号。システムが PT-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての決済取引の間で一意 */
+  /** 取引番号。システムが PT-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての決済取引の間で一意。連番ではなく、番号は乱数で決めるので、番号から決済取引の件数や、記録した順は分からない。すでにある番号と重なったときは、別の番号で記録し直し、3回続けて重なった場合だけ500を返す */
   transactionNumber: string;
   /** 支払金額。売上に充てた金額で、お釣りは含まない */
   amount: number;

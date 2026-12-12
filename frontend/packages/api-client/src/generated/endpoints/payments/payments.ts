@@ -112,7 +112,7 @@ export const getPaymentCrudRefundUrl = (id: ModelsPaymentId,) => {
 }
 
 /**
- * 決済取引を返金します。決済代行会社とは接続していないので、お金を返したあとに呼び出します。決済取引は、売上の支払いの記録で作ったもので、その ID は売上の payments にあります。お金を返す操作なので、売上の取り消しと同じく、実行できるのは admin と、決済取引の売上のサロンの owner / manager です(staff と顧客には403を返します)。返金できるのは status が completed の決済取引だけで、それ以外(返金済みを含む)は409を返します。1つの決済取引に対する返金は1回だけで、一部を返金した決済取引の残りは返金できません。取り消した売上の決済取引も、使うのをやめた支払い方法で受け取った決済取引も返金できます。refundAmount が amount を超える場合は400を返します。返金後の決済取引の status は全額返金なら refunded、部分返金なら partial_refund になり、amount と processedAt は変わりません。売上の paymentStatus は、受け取った全額を返金していれば refunded に、そうでなければ partial_refund になります。決済取引を1件取得するオペレーションはないため、links.sale が、その売上を指します。
+ * 決済取引を返金します。決済代行会社とは接続していないので、お金を返したあとに呼び出します。決済取引は、売上の支払いの記録で作ったもので、その ID は売上の payments にあります。お金を返す操作なので、売上の取り消しと同じく、実行できるのは admin と、決済取引の売上のサロンの owner / manager です(staff と顧客には403を返します)。返金できるのは status が completed の決済取引だけで、それ以外(返金済みを含む)は409を返します。1つの決済取引に対する返金は1回だけで、一部を返金した決済取引の残りは返金できません。取り消した売上の決済取引も、使うのをやめた支払い方法で受け取った決済取引も返金できます(お金を返す操作は、断りません。取り消しは、返金していない支払いがある売上を断るので、API で記録した売上では、取り消した売上の決済取引が completed であることは起きません)。refundAmount が amount を超える場合は400を返します。返金後の決済取引の status は全額返金なら refunded、部分返金なら partial_refund になり、amount と processedAt は変わりません。売上の paymentStatus は、受け取った全額を返金していれば refunded に、そうでなければ partial_refund になります。決済取引を1件取得するオペレーションはないため、links.sale が、その売上を指します。
  * @summary Refund a payment
  */
 export const paymentCrudRefund = async (id: ModelsPaymentId,
@@ -166,7 +166,7 @@ const {mutation: mutationOptions} = options ?
     export type PaymentCrudRefundMutationVariables = {id: ModelsPaymentId;data: ModelsPaymentRefundRequest}
 
     /**
- * 決済取引を返金します。決済代行会社とは接続していないので、お金を返したあとに呼び出します。決済取引は、売上の支払いの記録で作ったもので、その ID は売上の payments にあります。お金を返す操作なので、売上の取り消しと同じく、実行できるのは admin と、決済取引の売上のサロンの owner / manager です(staff と顧客には403を返します)。返金できるのは status が completed の決済取引だけで、それ以外(返金済みを含む)は409を返します。1つの決済取引に対する返金は1回だけで、一部を返金した決済取引の残りは返金できません。取り消した売上の決済取引も、使うのをやめた支払い方法で受け取った決済取引も返金できます。refundAmount が amount を超える場合は400を返します。返金後の決済取引の status は全額返金なら refunded、部分返金なら partial_refund になり、amount と processedAt は変わりません。売上の paymentStatus は、受け取った全額を返金していれば refunded に、そうでなければ partial_refund になります。決済取引を1件取得するオペレーションはないため、links.sale が、その売上を指します。
+ * 決済取引を返金します。決済代行会社とは接続していないので、お金を返したあとに呼び出します。決済取引は、売上の支払いの記録で作ったもので、その ID は売上の payments にあります。お金を返す操作なので、売上の取り消しと同じく、実行できるのは admin と、決済取引の売上のサロンの owner / manager です(staff と顧客には403を返します)。返金できるのは status が completed の決済取引だけで、それ以外(返金済みを含む)は409を返します。1つの決済取引に対する返金は1回だけで、一部を返金した決済取引の残りは返金できません。取り消した売上の決済取引も、使うのをやめた支払い方法で受け取った決済取引も返金できます(お金を返す操作は、断りません。取り消しは、返金していない支払いがある売上を断るので、API で記録した売上では、取り消した売上の決済取引が completed であることは起きません)。refundAmount が amount を超える場合は400を返します。返金後の決済取引の status は全額返金なら refunded、部分返金なら partial_refund になり、amount と processedAt は変わりません。売上の paymentStatus は、受け取った全額を返金していれば refunded に、そうでなければ partial_refund になります。決済取引を1件取得するオペレーションはないため、links.sale が、その売上を指します。
  * @summary Refund a payment
  */
 export const usePaymentCrudRefund = <TError = ModelsProblemDetails,

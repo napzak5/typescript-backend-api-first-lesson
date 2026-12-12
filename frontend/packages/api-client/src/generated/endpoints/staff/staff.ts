@@ -151,7 +151,7 @@ export const getStaffCrudListUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。スタッフ本人も、自分のスタッフ情報を台帳からは読めません。
+ * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。
  * @summary List staff members
  */
 export const staffCrudList = async (salonId: ModelsSalonId,
@@ -202,7 +202,7 @@ export type StaffCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。スタッフ本人も、自分のスタッフ情報を台帳からは読めません。
+ * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。
  * @summary List staff members
  */
 export function useStaffCrudList<TData = Awaited<ReturnType<typeof staffCrudList>>, TError = ModelsProblemDetails>(
@@ -217,7 +217,7 @@ export function useStaffCrudList<TData = Awaited<ReturnType<typeof staffCrudList
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。スタッフ本人も、自分のスタッフ情報を台帳からは読めません。
+ * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。
  * @summary List staff members
  */
 export function useStaffCrudList<TData = Awaited<ReturnType<typeof staffCrudList>>, TError = ModelsProblemDetails>(
@@ -232,7 +232,7 @@ export function useStaffCrudList<TData = Awaited<ReturnType<typeof staffCrudList
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。スタッフ本人も、自分のスタッフ情報を台帳からは読めません。
+ * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。
  * @summary List staff members
  */
 export function useStaffCrudList<TData = Awaited<ReturnType<typeof staffCrudList>>, TError = ModelsProblemDetails>(
@@ -241,7 +241,7 @@ export function useStaffCrudList<TData = Awaited<ReturnType<typeof staffCrudList
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。スタッフ本人も、自分のスタッフ情報を台帳からは読めません。
+ * サロンのスタッフを一覧取得します。登録日時(createdAt)の古い順(同時刻はIDの昇順)に並び、新しいスタッフは末尾に加わります。無効なスタッフ(isActive が false)も含みます。cursor が削除したスタッフを指すときは、その位置から続けます。台帳は、雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、実行できるのは、管理者と、そのサロンの owner だけです(manager と staff、顧客のアカウントは403)。
  * @summary List staff members
  */
 export function useStaffCrudList<TData = Awaited<ReturnType<typeof staffCrudList>>, TError = ModelsProblemDetails>(
@@ -1487,7 +1487,7 @@ export const getStaffInvitationsCreateUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * スタッフを招待し、台帳のメールアドレスに、1回だけ使えるリンクのメールを送ります。受け取った本人が、パスワードを設定してアカウントを作るか(acceptStaffInvitation)、すでに持っているスタッフのアカウントでログインして参加すると(joinStaffInvitation)、招待のロールのアカウントがスタッフに紐づきます。すでに招待がある場合は、新しい招待で置き換えます(それまでのトークンは使えなくなります)。招待の有効期間は7日です。応答は、宛先のメールアドレスにアカウントがあるかどうかで変わりません。招待できる人が、任意のメールアドレスにアカウントがあるかを調べられないようにするためです。実行できるのは、招待の取得と同じ利用者です。owner のロールを与えられるのは管理者だけで、サロンの owner が指定すると403を返します。スタッフがすでにログインアカウントに紐づいている場合、スタッフが無効(isActive が false)の場合、スタッフが持っている招待のメールから60秒たっていない場合は409を返します(この順に確かめます)。60秒たっていない場合、前の招待はそのまま残ります。有効期限を過ぎた招待は、60秒を待たずに置き換えられます。links は、招待の取得と同じです。
+ * スタッフを招待し、台帳のメールアドレスに、1回だけ使えるリンクのメールを送ります。受け取った本人が、パスワードを設定してアカウントを作るか(acceptStaffInvitation)、すでに持っているスタッフのアカウントでログインして参加すると(joinStaffInvitation)、招待のロールのアカウントがスタッフに紐づきます。すでに招待がある場合は、新しい招待で置き換えます(それまでのトークンは使えなくなります)。招待の有効期間は7日です。スタッフが私用のメールを読むのは、休みの日だけのこともあるからです。トークンでできるのは、宛先のアカウントを1つ作ることと、宛先のアカウントにログインしている人がそのアカウントを紐づけることだけで、招待した人は、いつでも取り消せます。応答は、宛先のメールアドレスにアカウントがあるかどうかで変わりません。招待できる人が、台帳に任意のメールアドレスでスタッフを登録して招待し、そのメールアドレスにアカウントがあるかを調べられないようにするためです。アカウントがあることは、トークンを持つ人、つまりそのメールボックスを読める人にだけ、verifyStaffInvitation と acceptStaffInvitation の応答で伝えます。実行できるのは、招待の取得と同じ利用者です。owner のロールを与えられるのは管理者だけで、サロンの owner が指定すると403を返します。スタッフがすでにログインアカウントに紐づいている場合、スタッフが無効(isActive が false)の場合、スタッフが持っている招待のメールから60秒たっていない場合は409を返します(この順に確かめます)。60秒たっていない場合、前の招待はそのまま残ります。60秒の間隔は、二重の送信と、招待し直しの繰り返しを止めるためのものです。有効期限を過ぎた招待は、60秒を待たずに置き換えられます。links は、招待の取得と同じです。
  * @summary Invite a staff member
  */
 export const staffInvitationsCreate = async (salonId: ModelsSalonId,
@@ -1542,7 +1542,7 @@ const {mutation: mutationOptions} = options ?
     export type StaffInvitationsCreateMutationVariables = {salonId: ModelsSalonId;id: ModelsStaffId;data: ModelsStaffInvitationCreateRequest}
 
     /**
- * スタッフを招待し、台帳のメールアドレスに、1回だけ使えるリンクのメールを送ります。受け取った本人が、パスワードを設定してアカウントを作るか(acceptStaffInvitation)、すでに持っているスタッフのアカウントでログインして参加すると(joinStaffInvitation)、招待のロールのアカウントがスタッフに紐づきます。すでに招待がある場合は、新しい招待で置き換えます(それまでのトークンは使えなくなります)。招待の有効期間は7日です。応答は、宛先のメールアドレスにアカウントがあるかどうかで変わりません。招待できる人が、任意のメールアドレスにアカウントがあるかを調べられないようにするためです。実行できるのは、招待の取得と同じ利用者です。owner のロールを与えられるのは管理者だけで、サロンの owner が指定すると403を返します。スタッフがすでにログインアカウントに紐づいている場合、スタッフが無効(isActive が false)の場合、スタッフが持っている招待のメールから60秒たっていない場合は409を返します(この順に確かめます)。60秒たっていない場合、前の招待はそのまま残ります。有効期限を過ぎた招待は、60秒を待たずに置き換えられます。links は、招待の取得と同じです。
+ * スタッフを招待し、台帳のメールアドレスに、1回だけ使えるリンクのメールを送ります。受け取った本人が、パスワードを設定してアカウントを作るか(acceptStaffInvitation)、すでに持っているスタッフのアカウントでログインして参加すると(joinStaffInvitation)、招待のロールのアカウントがスタッフに紐づきます。すでに招待がある場合は、新しい招待で置き換えます(それまでのトークンは使えなくなります)。招待の有効期間は7日です。スタッフが私用のメールを読むのは、休みの日だけのこともあるからです。トークンでできるのは、宛先のアカウントを1つ作ることと、宛先のアカウントにログインしている人がそのアカウントを紐づけることだけで、招待した人は、いつでも取り消せます。応答は、宛先のメールアドレスにアカウントがあるかどうかで変わりません。招待できる人が、台帳に任意のメールアドレスでスタッフを登録して招待し、そのメールアドレスにアカウントがあるかを調べられないようにするためです。アカウントがあることは、トークンを持つ人、つまりそのメールボックスを読める人にだけ、verifyStaffInvitation と acceptStaffInvitation の応答で伝えます。実行できるのは、招待の取得と同じ利用者です。owner のロールを与えられるのは管理者だけで、サロンの owner が指定すると403を返します。スタッフがすでにログインアカウントに紐づいている場合、スタッフが無効(isActive が false)の場合、スタッフが持っている招待のメールから60秒たっていない場合は409を返します(この順に確かめます)。60秒たっていない場合、前の招待はそのまま残ります。60秒の間隔は、二重の送信と、招待し直しの繰り返しを止めるためのものです。有効期限を過ぎた招待は、60秒を待たずに置き換えられます。links は、招待の取得と同じです。
  * @summary Invite a staff member
  */
 export const useStaffInvitationsCreate = <TError = ModelsProblemDetails,
@@ -1920,7 +1920,7 @@ export const getStaffSchedulesUpdateUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * スタッフの勤務スケジュール全体を、指定した行の一覧で置き換えます。ほかの更新と違い、指定しなかった行は残りません。空の配列を指定すると、スケジュールは空になります。一覧で読んだ data は、そのまま本文にできます。同じ曜日の毎週の行、同じ日付の単日の行は、それぞれ1つまでです。1つでも規則に合わない行があれば、何も変更せずに400を返します。レスポンスは、保存後の行を一覧と同じ順で返します(リクエストに書いた順ではありません)。復帰の前にシフトを組めるように、無効なスタッフ(isActive が false)のスケジュールも置き換えられます。シフトを組むのは店長の仕事なので、実行できるのは、管理者と、そのサロンの owner・manager です。staff は、自分のスケジュールも置き換えられません(403)。
+ * スタッフの勤務スケジュール全体を、指定した行の一覧で置き換えます。行はIDを持たず、行を区別するのは曜日と日付だけなので、ほかの更新と違い、指定しなかった行は残りません(メソッドが PATCH ではなく PUT なのは、このためです)。空の配列を指定すると、スケジュールは空になります。過去の日付の行も、指定しなければ消えます。サーバーが、古い行を消すことはありません。一覧で読んだ data は、そのまま本文にできます。同じ曜日の毎週の行、同じ日付の単日の行は、それぞれ1つまでです。1つでも規則に合わない行があれば、何も変更せずに400を返します。レスポンスは、保存後の行を一覧と同じ順で返します(リクエストに書いた順ではありません)。復帰の前にシフトを組めるように、無効なスタッフ(isActive が false)のスケジュールも置き換えられます。シフトを組むのは店長の仕事なので、実行できるのは、管理者と、そのサロンの owner・manager です。staff は、自分のスケジュールも置き換えられません(403)。
  * @summary Replace the schedules of a staff member
  */
 export const staffSchedulesUpdate = async (salonId: ModelsSalonId,
@@ -1975,7 +1975,7 @@ const {mutation: mutationOptions} = options ?
     export type StaffSchedulesUpdateMutationVariables = {salonId: ModelsSalonId;id: ModelsStaffId;data: ModelsStaffScheduleUpdateRequest}
 
     /**
- * スタッフの勤務スケジュール全体を、指定した行の一覧で置き換えます。ほかの更新と違い、指定しなかった行は残りません。空の配列を指定すると、スケジュールは空になります。一覧で読んだ data は、そのまま本文にできます。同じ曜日の毎週の行、同じ日付の単日の行は、それぞれ1つまでです。1つでも規則に合わない行があれば、何も変更せずに400を返します。レスポンスは、保存後の行を一覧と同じ順で返します(リクエストに書いた順ではありません)。復帰の前にシフトを組めるように、無効なスタッフ(isActive が false)のスケジュールも置き換えられます。シフトを組むのは店長の仕事なので、実行できるのは、管理者と、そのサロンの owner・manager です。staff は、自分のスケジュールも置き換えられません(403)。
+ * スタッフの勤務スケジュール全体を、指定した行の一覧で置き換えます。行はIDを持たず、行を区別するのは曜日と日付だけなので、ほかの更新と違い、指定しなかった行は残りません(メソッドが PATCH ではなく PUT なのは、このためです)。空の配列を指定すると、スケジュールは空になります。過去の日付の行も、指定しなければ消えます。サーバーが、古い行を消すことはありません。一覧で読んだ data は、そのまま本文にできます。同じ曜日の毎週の行、同じ日付の単日の行は、それぞれ1つまでです。1つでも規則に合わない行があれば、何も変更せずに400を返します。レスポンスは、保存後の行を一覧と同じ順で返します(リクエストに書いた順ではありません)。復帰の前にシフトを組めるように、無効なスタッフ(isActive が false)のスケジュールも置き換えられます。シフトを組むのは店長の仕事なので、実行できるのは、管理者と、そのサロンの owner・manager です。staff は、自分のスケジュールも置き換えられません(403)。
  * @summary Replace the schedules of a staff member
  */
 export const useStaffSchedulesUpdate = <TError = ModelsProblemDetails,
@@ -2352,7 +2352,7 @@ export const getStaffOwnProfileUpdateUrl = () => {
 }
 
 /**
- * ログインしているスタッフが、顧客に見せる自分のプロフィールを更新します。書き換えられるのは、自己紹介、写真、得意分野、資格、経験年数です。顧客に見せる名前、技術レベル、役職、予約を受け付けるかどうかは、サロンがスタッフ台帳で決めます(このリクエストに指定すると400を返します)。変更は、サロンの承認を待たずに、顧客に見せるプロフィールと台帳に出ます(台帳の updatedAt も進みます)。サロンは、台帳で同じ項目を書き直せます。実行できるのは、自分のプロフィールの取得と同じ利用者です。owner も、このオペレーションで更新できるのは自分のプロフィールだけです。認証のあとでスタッフが在籍しなくなった、または削除された場合は404を返します。links は、自分のプロフィールの取得と同じです。
+ * ログインしているスタッフが、顧客に見せる自分のプロフィールを更新します。書き換えられるのは、自己紹介、写真、得意分野、資格、経験年数です。顧客に見せる名前、技術レベル、役職、予約を受け付けるかどうかは、サロンがスタッフ台帳で決めます(このリクエストに指定すると400を返します)。顧客に見せる名前は、本名を見せるかどうかをサロンが決めているので、本人は直せません。技術レベルと役職はサロンが与えるもので、予約を受け付けるかどうかは、予約の受け方の設定です。owner が自分の顧客に見せる名前を変えるのも、スタッフ台帳です。変更は、サロンの承認を待たずに、顧客に見せるプロフィールと台帳に出ます(台帳の updatedAt も進みます)。サロンは、台帳で同じ項目を書き直せます。実行できるのは、自分のプロフィールの取得と同じ利用者です。owner も、このオペレーションで更新できるのは自分のプロフィールだけです。認証のあとでスタッフが在籍しなくなった、または削除された場合は404を返します。links は、自分のプロフィールの取得と同じです。
  * @summary Update the signed-in staff member's profile
  */
 export const staffOwnProfileUpdate = async (modelsStaffProfileUpdateRequest: ModelsStaffProfileUpdateRequest, options?: RequestInit): Promise<staffOwnProfileUpdateResponse> => {
@@ -2405,7 +2405,7 @@ const {mutation: mutationOptions} = options ?
     export type StaffOwnProfileUpdateMutationVariables = {data: ModelsStaffProfileUpdateRequest}
 
     /**
- * ログインしているスタッフが、顧客に見せる自分のプロフィールを更新します。書き換えられるのは、自己紹介、写真、得意分野、資格、経験年数です。顧客に見せる名前、技術レベル、役職、予約を受け付けるかどうかは、サロンがスタッフ台帳で決めます(このリクエストに指定すると400を返します)。変更は、サロンの承認を待たずに、顧客に見せるプロフィールと台帳に出ます(台帳の updatedAt も進みます)。サロンは、台帳で同じ項目を書き直せます。実行できるのは、自分のプロフィールの取得と同じ利用者です。owner も、このオペレーションで更新できるのは自分のプロフィールだけです。認証のあとでスタッフが在籍しなくなった、または削除された場合は404を返します。links は、自分のプロフィールの取得と同じです。
+ * ログインしているスタッフが、顧客に見せる自分のプロフィールを更新します。書き換えられるのは、自己紹介、写真、得意分野、資格、経験年数です。顧客に見せる名前、技術レベル、役職、予約を受け付けるかどうかは、サロンがスタッフ台帳で決めます(このリクエストに指定すると400を返します)。顧客に見せる名前は、本名を見せるかどうかをサロンが決めているので、本人は直せません。技術レベルと役職はサロンが与えるもので、予約を受け付けるかどうかは、予約の受け方の設定です。owner が自分の顧客に見せる名前を変えるのも、スタッフ台帳です。変更は、サロンの承認を待たずに、顧客に見せるプロフィールと台帳に出ます(台帳の updatedAt も進みます)。サロンは、台帳で同じ項目を書き直せます。実行できるのは、自分のプロフィールの取得と同じ利用者です。owner も、このオペレーションで更新できるのは自分のプロフィールだけです。認証のあとでスタッフが在籍しなくなった、または削除された場合は404を返します。links は、自分のプロフィールの取得と同じです。
  * @summary Update the signed-in staff member's profile
  */
 export const useStaffOwnProfileUpdate = <TError = ModelsProblemDetails,

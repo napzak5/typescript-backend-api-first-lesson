@@ -883,7 +883,7 @@ export const getInventoryCrudPerformStockCountUrl = () => {
 }
 
 /**
- * 棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値に、availableStock を数えた値から reservedStock を引いた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻です。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を、数えた値が reservedStock を下回る在庫がある場合は409を返して、どの在庫も更新しません。409の detail は、items の順で最初の、その在庫を示します。
+ * 棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値に、availableStock を数えた値から reservedStock を引いた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻で、履歴(listMovements)では、同じ棚卸の調整が同じ時刻に並びます。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を、数えた値が reservedStock を下回る在庫がある場合は409を返して、どの在庫も更新しません。409の detail は、items の順で最初の、その在庫を示します。
  * @summary Perform a stock count
  */
 export const inventoryCrudPerformStockCount = async (modelsInventoryStockCountRequest: ModelsInventoryStockCountRequest, options?: RequestInit): Promise<inventoryCrudPerformStockCountResponse> => {
@@ -936,7 +936,7 @@ const {mutation: mutationOptions} = options ?
     export type InventoryCrudPerformStockCountMutationVariables = {data: ModelsInventoryStockCountRequest}
 
     /**
- * 棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値に、availableStock を数えた値から reservedStock を引いた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻です。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を、数えた値が reservedStock を下回る在庫がある場合は409を返して、どの在庫も更新しません。409の detail は、items の順で最初の、その在庫を示します。
+ * 棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値に、availableStock を数えた値から reservedStock を引いた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻で、履歴(listMovements)では、同じ棚卸の調整が同じ時刻に並びます。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を、数えた値が reservedStock を下回る在庫がある場合は409を返して、どの在庫も更新しません。409の detail は、items の順で最初の、その在庫を示します。
  * @summary Perform a stock count
  */
 export const useInventoryCrudPerformStockCount = <TError = ModelsProblemDetails,
@@ -1004,7 +1004,7 @@ export const getInventoryCrudGetValueReportUrl = (params: InventoryCrudGetValueR
 }
 
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary Get the inventory value report
  */
 export const inventoryCrudGetValueReport = async (params: InventoryCrudGetValueReportParams, options?: RequestInit): Promise<inventoryCrudGetValueReportResponse> => {
@@ -1052,7 +1052,7 @@ export type InventoryCrudGetValueReportQueryError = ModelsProblemDetails
 
 
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary Get the inventory value report
  */
 export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof inventoryCrudGetValueReport>>, TError = ModelsProblemDetails>(
@@ -1066,7 +1066,7 @@ export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary Get the inventory value report
  */
 export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof inventoryCrudGetValueReport>>, TError = ModelsProblemDetails>(
@@ -1080,7 +1080,7 @@ export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary Get the inventory value report
  */
 export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof inventoryCrudGetValueReport>>, TError = ModelsProblemDetails>(
@@ -1088,7 +1088,7 @@ export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary Get the inventory value report
  */
 export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof inventoryCrudGetValueReport>>, TError = ModelsProblemDetails>(
@@ -1333,7 +1333,7 @@ export const getInventoryCrudUpdateUrl = (id: ModelsInventoryId,) => {
 }
 
 /**
- * 在庫のロット番号、使用期限、保管場所、棚番号、備考を更新します。在庫数、サロン、商品は変更できません。サロンの中で保管場所を変える場合は、在庫移動ではなく、この更新を使います。値が変わらない更新でも、updatedAt は更新した時刻になります。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。lotNumberを指定した場合に、商品のロット管理(requiresLotTracking)と合わないときは400を、同じサロン・商品のほかの在庫と重複するときは409を返します。lotNumberを指定しない更新は、ロット番号を確かめません。
+ * 在庫のロット番号、使用期限、保管場所、棚番号、備考を更新します。在庫数、サロン、商品は変更できません。サロンの中で保管場所を変える場合は、在庫移動ではなく、この更新を使います。1つの商品の1つのロットは、サロンの中で1件の在庫だからです。値が変わらない更新でも、updatedAt は更新した時刻になります。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。lotNumberを指定した場合に、商品のロット管理(requiresLotTracking)と合わないときは400を、同じサロン・商品のほかの在庫と重複するときは409を返します。lotNumberを指定しない更新は、ロット番号を確かめません。
  * @summary Update an inventory record
  */
 export const inventoryCrudUpdate = async (id: ModelsInventoryId,
@@ -1387,7 +1387,7 @@ const {mutation: mutationOptions} = options ?
     export type InventoryCrudUpdateMutationVariables = {id: ModelsInventoryId;data: ModelsInventoryUpdateRequest}
 
     /**
- * 在庫のロット番号、使用期限、保管場所、棚番号、備考を更新します。在庫数、サロン、商品は変更できません。サロンの中で保管場所を変える場合は、在庫移動ではなく、この更新を使います。値が変わらない更新でも、updatedAt は更新した時刻になります。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。lotNumberを指定した場合に、商品のロット管理(requiresLotTracking)と合わないときは400を、同じサロン・商品のほかの在庫と重複するときは409を返します。lotNumberを指定しない更新は、ロット番号を確かめません。
+ * 在庫のロット番号、使用期限、保管場所、棚番号、備考を更新します。在庫数、サロン、商品は変更できません。サロンの中で保管場所を変える場合は、在庫移動ではなく、この更新を使います。1つの商品の1つのロットは、サロンの中で1件の在庫だからです。値が変わらない更新でも、updatedAt は更新した時刻になります。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。lotNumberを指定した場合に、商品のロット管理(requiresLotTracking)と合わないときは400を、同じサロン・商品のほかの在庫と重複するときは409を返します。lotNumberを指定しない更新は、ロット番号を確かめません。
  * @summary Update an inventory record
  */
 export const useInventoryCrudUpdate = <TError = ModelsProblemDetails,
@@ -1458,7 +1458,7 @@ export const getInventoryCrudDeleteUrl = (id: ModelsInventoryId,) => {
 }
 
 /**
- * 在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、在庫移動か棚卸で在庫数を0にします。この在庫の在庫移動の記録と、発注の明細は残り、その inventoryId は null になります。削除した在庫の履歴(listMovements)は取得できません。削除した在庫のロット番号は、ほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。
+ * 在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、使い切る(use・sale)、捨てる(disposal)、ほかのサロンに移す(transfer)、帳簿を直す(adjustment)などの在庫移動か、0と数える棚卸で、在庫数を0にします。この在庫の在庫移動の記録と、発注の明細は残り、その inventoryId は null になります。発注の途中の在庫も削除できます。削除した在庫の履歴(listMovements)は取得できません。削除した在庫のロット番号は、同じ商品のほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。
  * @summary Delete an inventory record
  */
 export const inventoryCrudDelete = async (id: ModelsInventoryId, options?: RequestInit): Promise<inventoryCrudDeleteResponse> => {
@@ -1511,7 +1511,7 @@ const {mutation: mutationOptions} = options ?
     export type InventoryCrudDeleteMutationVariables = {id: ModelsInventoryId}
 
     /**
- * 在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、在庫移動か棚卸で在庫数を0にします。この在庫の在庫移動の記録と、発注の明細は残り、その inventoryId は null になります。削除した在庫の履歴(listMovements)は取得できません。削除した在庫のロット番号は、ほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。
+ * 在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、使い切る(use・sale)、捨てる(disposal)、ほかのサロンに移す(transfer)、帳簿を直す(adjustment)などの在庫移動か、0と数える棚卸で、在庫数を0にします。この在庫の在庫移動の記録と、発注の明細は残り、その inventoryId は null になります。発注の途中の在庫も削除できます。削除した在庫の履歴(listMovements)は取得できません。削除した在庫のロット番号は、同じ商品のほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。
  * @summary Delete an inventory record
  */
 export const useInventoryCrudDelete = <TError = ModelsProblemDetails,

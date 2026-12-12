@@ -157,7 +157,7 @@ export type BookingRequirementType = z.infer<typeof BookingRequirementTypeSchema
  *
  * confirmed: 確定 - サロンが確定した予約
  *
- * in_progress: 施術中 - 施術を始めた予約(start で記録する)。キャンセルも、無断キャンセルの記録もできない
+ * in_progress: 施術中 - 施術を始めた予約(start で記録する)。顧客は来店しているので、キャンセルも、無断キャンセルの記録もできない
  *
  * completed: 完了 - 施術を終えた予約
  *
@@ -185,7 +185,7 @@ export const BookingStatusTypeSchema = z.enum([
  *
  * confirmed: 確定 - サロンが確定した予約
  *
- * in_progress: 施術中 - 施術を始めた予約(start で記録する)。キャンセルも、無断キャンセルの記録もできない
+ * in_progress: 施術中 - 施術を始めた予約(start で記録する)。顧客は来店しているので、キャンセルも、無断キャンセルの記録もできない
  *
  * completed: 完了 - 施術を終えた予約
  *

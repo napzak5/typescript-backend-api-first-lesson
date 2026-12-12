@@ -54,7 +54,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | CommonErrors;
 
-      @doc("商品を更新します。実行できるのは、商品の登録と同じ利用者です。取り扱いをやめた商品も、在庫のある商品も更新できます。更新後の在庫数の3つの値が順に並んでいない場合は400を返します(一部だけを指定した場合は、ほかの値の現在の値と比べます)。productCode が、サロンの削除されていないほかの商品と重複する場合は409を返します。値が変わらない更新でも、updatedAt は更新した時刻になります。")
+      @doc("商品を更新します。実行できるのは、商品の登録と同じ利用者です。取り扱いをやめた商品も、在庫のある商品も更新できます。更新後の在庫数の3つの値が順に並んでいない場合は400を返します(一部だけを指定した場合は、ほかの値の現在の値と比べます)。保存されている発注点や最大在庫数を上回る最低在庫数にするときは、同じリクエストで、その値も書き換えるか null にします。productCode が、サロンの削除されていないほかの商品と重複する場合は409を返します。値が変わらない更新でも、updatedAt は更新した時刻になります。")
       @summary("Update product")
       @patch
       update(
@@ -127,7 +127,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | CommonErrors;
 
-      @doc("在庫のロット番号、使用期限、保管場所、棚番号、備考を更新します。在庫数、サロン、商品は変更できません。サロンの中で保管場所を変える場合は、在庫移動ではなく、この更新を使います。値が変わらない更新でも、updatedAt は更新した時刻になります。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。lotNumberを指定した場合に、商品のロット管理(requiresLotTracking)と合わないときは400を、同じサロン・商品のほかの在庫と重複するときは409を返します。lotNumberを指定しない更新は、ロット番号を確かめません。")
+      @doc("在庫のロット番号、使用期限、保管場所、棚番号、備考を更新します。在庫数、サロン、商品は変更できません。サロンの中で保管場所を変える場合は、在庫移動ではなく、この更新を使います。1つの商品の1つのロットは、サロンの中で1件の在庫だからです。値が変わらない更新でも、updatedAt は更新した時刻になります。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。lotNumberを指定した場合に、商品のロット管理(requiresLotTracking)と合わないときは400を、同じサロン・商品のほかの在庫と重複するときは409を返します。lotNumberを指定しない更新は、ロット番号を確かめません。")
       @summary("Update an inventory record")
       @patch
       update(@path id: InventoryId, @body request: InventoryUpdateRequest):
@@ -141,7 +141,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、在庫移動か棚卸で在庫数を0にします。この在庫の在庫移動の記録と、発注の明細は残り、その inventoryId は null になります。削除した在庫の履歴(listMovements)は取得できません。削除した在庫のロット番号は、ほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。")
+      @doc("在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、使い切る(use・sale)、捨てる(disposal)、ほかのサロンに移す(transfer)、帳簿を直す(adjustment)などの在庫移動か、0と数える棚卸で、在庫数を0にします。この在庫の在庫移動の記録と、発注の明細は残り、その inventoryId は null になります。発注の途中の在庫も削除できます。削除した在庫の履歴(listMovements)は取得できません。削除した在庫のロット番号は、同じ商品のほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。")
       @summary("Delete an inventory record")
       @delete
       delete(@path id: InventoryId):
@@ -209,7 +209,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | CommonErrors;
 
-      @doc("棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値に、availableStock を数えた値から reservedStock を引いた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻です。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を、数えた値が reservedStock を下回る在庫がある場合は409を返して、どの在庫も更新しません。409の detail は、items の順で最初の、その在庫を示します。")
+      @doc("棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値に、availableStock を数えた値から reservedStock を引いた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻で、履歴(listMovements)では、同じ棚卸の調整が同じ時刻に並びます。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を、数えた値が reservedStock を下回る在庫がある場合は409を返して、どの在庫も更新しません。409の detail は、items の順で最初の、その在庫を示します。")
       @summary("Perform a stock count")
       @route("/stock-count")
       @post
@@ -223,7 +223,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。")
+      @doc("サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。")
       @summary("Get the inventory value report")
       @route("/value-report")
       @get
@@ -305,7 +305,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<409>
         | CommonErrors;
 
-      @doc("発注を取り消し、ステータスを cancelled にします。取り消した日時を cancelledAt に、本文の理由を cancellationReason に記録します。納品されるまでの発注は、仕入先が出荷したあと(shipped)でも取り消せます。実行できるのは、発注の承認と同じ利用者です。発注が delivered か cancelled の場合は409を返します。")
+      @doc("発注を取り消し、ステータスを cancelled にします。取り消した日時を cancelledAt に、本文の理由を cancellationReason に記録します。納品されるまでの発注は、仕入先が出荷したあと(shipped)でも取り消せます。仕入先との話し合いで、返送することがあるからです。実行できるのは、発注の承認と同じ利用者です。発注が delivered か cancelled の場合は409を返します。")
       @summary("Cancel a purchase order")
       @route("/{id}/cancel")
       @post
@@ -320,7 +320,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。本文の明細ごとに、在庫の行の currentStock と availableStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。")
+      @doc("仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。出荷を記録していない ordered の発注も入荷できます。approved までの発注は、まだ仕入先に頼んでいないので、入荷できません。本文の明細ごとに、在庫の行の currentStock と availableStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。届かなかった明細も、そのあとに届くことはないものとして、発注を閉じます。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。")
       @summary("Receive a purchase order")
       @route("/{id}/receive")
       @post
@@ -335,7 +335,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。何も記録しないので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。")
+      @doc("サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。")
       @summary("List reorder suggestions")
       @route("/reorder-suggestions")
       @get
