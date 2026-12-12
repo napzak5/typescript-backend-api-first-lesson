@@ -173,7 +173,7 @@ describe('the sales of a salon, against the API', () => {
       expect(billed).toBeVisible()
     })
 
-    it('should share the tax among the lines whose prices leave it out, the yen that is left over to the first', async () => {
+    it('should share the tax among the lines whose prices leave it out, what is left over to the first', async () => {
       // Arrange: the cut of the booking and the service added, their prices without the tax
       const id = await arrange({
         bookingNumber: 'BK-TEST-0006',
@@ -209,7 +209,7 @@ describe('the sales of a salon, against the API', () => {
       // Act
       await user.click(screen.getByRole('button', { name: '会計を入れる' }))
 
-      // Assert: 10 % of 9,505 yen without what is less than a yen, shared by the prices
+      // Assert: 10 % of 9,505 without the fraction, shared by the prices
       await theSale()
       expect(await storedSaleOf(id)).toMatchObject({
         subtotal: 9505,

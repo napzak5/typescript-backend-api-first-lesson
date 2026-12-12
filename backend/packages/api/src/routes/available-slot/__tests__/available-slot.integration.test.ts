@@ -628,8 +628,8 @@ describe('Available slot API', () => {
         const hours = [
           weeklyHours(DAY, {
             effectivePeriod: {
-              startDate: `${daysAfter(DAY, -3)}T00:00:00Z`,
-              endDate: `${daysAfter(DAY, 3)}T00:00:00Z`,
+              startDate: `${daysAfter(DAY, -3)}T00:00:00.000Z`,
+              endDate: `${daysAfter(DAY, 3)}T00:00:00.000Z`,
             },
           }),
         ]
@@ -896,7 +896,6 @@ describe('Available slot API', () => {
         })
 
         it.each<[string, NewBooking['status'], number]>([
-          ['a draft', 'draft', 0],
           ['a pending booking', 'pending', 0],
           ['a confirmed booking', 'confirmed', 0],
           ['a booking in progress', 'in_progress', 0],
@@ -967,7 +966,6 @@ describe('Available slot API', () => {
       })
 
       it.each<[string, NewBooking['status'], number]>([
-        ['a draft', 'draft', 9],
         ['a confirmed booking', 'confirmed', 9],
         ['a booking in progress', 'in_progress', 9],
         ['a completed booking', 'completed', 9],
@@ -1420,6 +1418,43 @@ describe('Available slot API', () => {
         ).toEqual([`10:00 ${last}`, `10:30 ${first}`])
       })
 
+      it.each<[string, () => Promise<string>, string[]]>([
+        [
+          'a time off the grid of the slots',
+          async () => `${iso('10:15')}_${staffId}`,
+          STARTS.slice(1),
+        ],
+        [
+          'a staff member of another salon',
+          async () => `${iso('13:10')}_${await staffMember({}, await salon())}`,
+          STARTS.slice(4),
+        ],
+        [
+          'a staff member nobody is',
+          async () => `${iso('16:45')}_${UNKNOWN_ID}`,
+          STARTS.slice(11),
+        ],
+        [
+          'the day before',
+          async () => `${iso('17:00', daysAfter(DAY, -1))}_${staffId}`,
+          STARTS,
+        ],
+        [
+          'the day after',
+          async () => `${iso('09:00', daysAfter(DAY, 1))}_${staffId}`,
+          [],
+        ],
+      ])(
+        'takes a position that is no slot, %s, and goes on after it',
+        async (_case, cursorOf, starts) => {
+          const response = await list(searching({ cursor: await cursorOf() }))
+
+          expect(response.status).toBe(200)
+          expect(startsOf(response)).toEqual(starts)
+          expect(response.body.meta.total).toBe(12)
+        },
+      )
+
       it('returns an empty page after the last slot', async () => {
         const response = await list(
           searching({ cursor: `${iso('17:00')}_${staffId}` }),
@@ -1518,7 +1553,7 @@ describe('Available slot API', () => {
         [
           'a cursor of another list',
           () => searching({ cursor: UNKNOWN_ID }),
-          ['cursor:custom'],
+          ['cursor:invalid_format'],
         ],
         [
           'parameters the list does not have',
@@ -1530,7 +1565,7 @@ describe('Available slot API', () => {
           () => 'serviceId=cut&date=today&limit=0&duration=0&cursor=-',
           [
             'limit:too_small',
-            'cursor:custom',
+            'cursor:invalid_format',
             'serviceId:invalid_format',
             'date:invalid_format',
             'duration:too_small',
@@ -1760,7 +1795,6 @@ describe('Available slot API', () => {
     })
 
     it.each<[string, NewBooking['status'], boolean]>([
-      ['a draft', 'draft', false],
       ['a pending booking', 'pending', false],
       ['a confirmed booking', 'confirmed', false],
       ['a booking in progress', 'in_progress', false],

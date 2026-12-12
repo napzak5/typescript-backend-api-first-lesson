@@ -79,23 +79,25 @@ const BYTE_ORDER_MARK = '\uFEFF'
 /**
  * A text a spreadsheet would take for a formula begins with one of these:
  * `=`, `+`, `-`, `@`, a tab or a carriage return (CSV injection, as OWASP
- * describes it).
+ * describes it). A text that begins with the `'` the file puts before
+ * them is marked too: then one `'` taken off every cell that begins with
+ * it gives the text as it is stored.
  */
-const FORMULA = /^[=+\-@\t\r]/
+const MARKED = /^[=+\-@\t\r']/
 
 /** A value with a comma, a double quote or a line break is quoted. */
 const fielded = (text: string): string =>
   /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 
 /**
- * One cell: null is empty, a text that begins as a formula is preceded by
- * `'`, and any other value is written as JSON (`true`, `12`, a list or an
- * object).
+ * One cell: null is empty, a text that begins as a formula or with `'` is
+ * preceded by `'`, and any other value is written as JSON (`true`, `12`, a
+ * list or an object).
  */
 const cellOf = (value: ApiCustomerResponse[keyof ApiCustomerResponse]) =>
   match(value)
     .with(null, () => '')
-    .with(P.string, (text) => fielded(FORMULA.test(text) ? `'${text}` : text))
+    .with(P.string, (text) => fielded(MARKED.test(text) ? `'${text}` : text))
     .with(P.nonNullable, (other) => fielded(JSON.stringify(other)))
     .exhaustive()
 

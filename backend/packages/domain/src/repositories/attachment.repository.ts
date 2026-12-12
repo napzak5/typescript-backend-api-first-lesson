@@ -33,8 +33,9 @@ export type AttachmentPurge =
 /**
  * Persistence of the attachments: what is known of a file, not the file.
  * An attachment that was deleted is one that does not exist, to every
- * method but the two of the purge; its row stays until the purge removes
- * it, because the URL that took its upload may still work.
+ * method but the two of the purge and the cursor of a list, where it keeps
+ * its place; its row stays until the purge removes it, because the URL
+ * that took its upload may still work.
  *
  * `findById` and `list` are given the reach of the reader: an attachment
  * outside it is one that does not exist. The files of no salon are within
@@ -58,7 +59,9 @@ export interface IAttachmentRepository {
   /**
    * The uploaded attachments, the one uploaded last first, and of two
    * uploaded at the same moment the one with the greater ID. Resolves to
-   * null when the cursor (`after`) names no attachment the list holds.
+   * null when the cursor (`after`) names no attachment that was uploaded
+   * within the reach of the criteria, of whichever salon; one that was
+   * deleted since is a place the page starts after.
    */
   list(
     criteria: AttachmentListCriteria,

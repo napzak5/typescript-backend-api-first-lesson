@@ -7,8 +7,7 @@ import type { ModelsStaffId } from './modelsStaffId';
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * スタッフ台帳のレスポンス - サロンが雇用主として持つ、スタッフ1人の記録。雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、
- * 管理者と、そのサロンの owner だけに返す。
+ * スタッフ台帳のレスポンス - サロンが雇用主として持つ、スタッフ1人の記録。雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含む。
  * 勤務スケジュールは含まない(StaffSchedules の list で取得する)
  */
 export interface ModelsStaffResponse {
@@ -17,7 +16,7 @@ export interface ModelsStaffResponse {
   /** 所属サロンのID */
   salonId: ModelsSalonId;
   /**
-     * スタッフがログインに使うユーザーアカウントのID。ログインアカウントと紐づいていない場合はnull。登録と更新のリクエストでは指定できない。招待の受け入れと参加が紐づけ、紐づけの解除が外す
+     * スタッフがログインに使うユーザーアカウントのID。ログインアカウントと紐づいていない場合はnull。登録と更新のリクエストでは指定できない。招待の受け入れと参加が紐づけ、紐づけの解除と、アカウントがほかのスタッフの招待に参加することが外す
      * @nullable
      */
   userId: string | null;
@@ -61,7 +60,7 @@ export interface ModelsStaffResponse {
   /** 得意分野や専門メニューの一覧。ない場合は空配列 */
   specialties: string[];
   /**
-     * 自己紹介や経歴の概要 - プロフィール未記入の新人スタッフの場合はnull
+     * 自己紹介や経歴の概要。未設定の場合はnull
      * @nullable
      */
   bio: string | null;
@@ -71,7 +70,7 @@ export interface ModelsStaffResponse {
      */
   imageUrl: string | null;
   /**
-     * 実務経験年数 - 経験年数未記載またはアシスタントスタッフの場合はnull
+     * 実務経験年数。未設定の場合はnull
      * @nullable
      */
   yearsOfExperience: number | null;

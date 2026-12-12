@@ -289,7 +289,7 @@ const statusChangeOf = (answer: StatusAnswer | null): StatusChange =>
     .with(P.union(...REFUSED_PARTS), unreadOf)
     .exhaustive(outsideTheContract)
 
-/** Confirms a booking that waits for it (`draft`, `pending`). */
+/** Confirms a booking that waits for it (`pending`). */
 export const confirmBooking = async (id: string): Promise<StatusChange> =>
   statusChangeOf(await bookingCrudConfirm(id).catch(() => null))
 

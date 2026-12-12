@@ -21,7 +21,7 @@ import {
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { adminPurchaseOrderMessages } from '@beauty-salon-shared/i18n/messages/admin'
 import { match } from 'ts-pattern'
-import { yenOf } from '../../bookings/utils/booking-entry'
+import { wholeAmountOf } from '../../bookings/utils/booking-entry'
 import { levelOf } from '../../products/utils/product-form'
 import { hundredthsOf } from '../../products/utils/quantity'
 import type { OrderEntry } from '../api/purchase-orders-api'
@@ -35,8 +35,8 @@ import type { OrderEntry } from '../api/purchase-orders-api'
 /** The most items one order holds */
 const MOST_ITEMS = 100
 
-/** The most yen an amount of an order holds, as an `integer` column does */
-const MOST_YEN = 2_147_483_647
+/** The most an amount of an order holds, as an `integer` column does */
+const MOST_AMOUNT = 2_147_483_647
 
 /** The longest name of a supplier */
 const LONGEST_SUPPLIER = 255
@@ -50,7 +50,7 @@ export const DAY_ERROR = words.dayMissing
 
 /** What is said of amounts larger than one order holds, in the currency of the salon */
 const tooMuchIn = (currency: string): LocalizedText =>
-  ERRORS.tooMuch(amountOf(MOST_YEN, currency))
+  ERRORS.tooMuch(amountOf(MOST_AMOUNT, currency))
 
 /** The name of the control of the quantity of a row */
 export const quantityControlOf = (inventoryId: string): string =>
@@ -62,14 +62,14 @@ export const unitPriceControlOf = (inventoryId: string): string =>
 
 /**
  * What an item comes to, as the API works it out: its quantity times its
- * unit price, rounded half up to the yen, exactly.
+ * unit price, rounded half up to a whole number, exactly.
  */
 const itemTotalOf = (quantity: number, unitPrice: number): bigint =>
   (BigInt(hundredthsOf(quantity)) * BigInt(unitPrice) + 50n) / 100n
 
 /** The largest unit price at which an item of the quantity still comes to no more than an amount holds. */
 const largestUnitPriceOf = (quantity: number): bigint =>
-  (BigInt(MOST_YEN + 1) * 100n - 51n) / BigInt(hundredthsOf(quantity))
+  (BigInt(MOST_AMOUNT + 1) * 100n - 51n) / BigInt(hundredthsOf(quantity))
 
 /** What a row of the form holds: nothing when it is not ordered */
 type OrderedRow =
@@ -87,7 +87,7 @@ const orderedRowOf = (
   if (quantity === null) {
     return { type: 'notOrdered' }
   }
-  const unitPrice = yenOf(textOf(values, unitPriceControlOf(id)))
+  const unitPrice = wholeAmountOf(textOf(values, unitPriceControlOf(id)))
   const errors = {
     ...(quantity === undefined || quantity === 0
       ? { [quantityControlOf(id)]: ERRORS.quantity }
@@ -104,7 +104,7 @@ const orderedRowOf = (
   ) {
     return { type: 'wrong', errors }
   }
-  if (itemTotalOf(quantity, unitPrice) > BigInt(MOST_YEN)) {
+  if (itemTotalOf(quantity, unitPrice) > BigInt(MOST_AMOUNT)) {
     return {
       type: 'tooHigh',
       control: unitPriceControlOf(id),
@@ -136,7 +136,7 @@ export const subtotalOf = (
     }, 0n),
   )
 
-/** The tax of a subtotal at the rate of the salon, in whole yen, rounded down: what the form suggests. */
+/** The tax of a subtotal at the rate of the salon, a whole number, rounded down: what the form suggests. */
 export const taxAt = (subtotal: number, taxRate: number): number =>
   Math.floor((subtotal * taxRate) / 100)
 
@@ -185,7 +185,8 @@ export const deliveryOf = (
 /**
  * A new order of the rows that have a quantity, in the order of the form,
  * with what the API checks of it: a supplier, one to a hundred items, each
- * more than none at a price in whole yen, and amounts that one order holds.
+ * more than none at a price that is a whole number, and amounts that one
+ * order holds.
  */
 export const readOrderEntry = (
   values: FormData,
@@ -194,8 +195,8 @@ export const readOrderEntry = (
 ): OrderRead => {
   const read = rows.map((row) => orderedRowOf(values, row))
   const supplier = supplierOf(textOf(values, 'supplier'))
-  const taxAmount = yenOf(textOf(values, 'taxAmount'))
-  const shippingCost = yenOf(textOf(values, 'shippingCost'))
+  const taxAmount = wholeAmountOf(textOf(values, 'taxAmount'))
+  const shippingCost = wholeAmountOf(textOf(values, 'shippingCost'))
   const expectedDelivery = deliveryOf(
     textOf(values, 'expectedDelivery'),
     salon.timezone,
@@ -216,7 +217,7 @@ export const readOrderEntry = (
               control,
               ERRORS.unitPriceTooHigh(
                 amountOf(Number(largest), salon.currency),
-                amountOf(MOST_YEN, salon.currency),
+                amountOf(MOST_AMOUNT, salon.currency),
               ),
             ],
           ])
@@ -256,7 +257,7 @@ export const readOrderEntry = (
   )
   if (
     subtotal + BigInt(taxAmount) + BigInt(shippingCost ?? 0) >
-    BigInt(MOST_YEN)
+    BigInt(MOST_AMOUNT)
   ) {
     return { type: 'tooMuch', message: tooMuchIn(salon.currency) }
   }

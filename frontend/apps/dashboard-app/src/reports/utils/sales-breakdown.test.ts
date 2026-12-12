@@ -28,7 +28,7 @@ describe('perServiceOf', () => {
     [5500, 1, 5500],
     [0, 0, 0],
   ])(
-    'should make %s of %s services %s a service, without the part of a yen',
+    'should make %s of %s services %s a service, without the fraction',
     (amount, count, per) => {
       // Act, Assert
       expect(perServiceOf(amount, count)).toBe(per)

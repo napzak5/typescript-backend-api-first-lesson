@@ -8,7 +8,7 @@
  * シークレットとバックアップコードはこのレスポンスでのみ返し、ほかのレスポンスには含めない
  */
 export interface ModelsAuthTwoFactorSetupResponse {
-  /** 認証アプリに登録するための otpauth:// の URI。QRコードにして表示する。シークレットと、コードの方式(TOTP。SHA-1、6桁、30秒)を含む。 */
+  /** 認証アプリに登録するための otpauth:// の URI。QRコードにして表示する。シークレットと、コードの方式を含む。方式は、認証アプリが前提にしている既定値(TOTP。SHA-1、6桁、30秒)で、ほかの値を無視するアプリでも使える。 */
   qrCodeUrl: string;
   /** 手で登録するためのシークレット(Base32 の32文字)。 */
   secret: string;

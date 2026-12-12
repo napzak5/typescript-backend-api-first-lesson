@@ -468,7 +468,7 @@ describe('moving a booking and changing its lines, against the API', () => {
       // Assert
       expect(
         await screen.findByText(
-          'この予約は施術中のため、日時と担当を変えられません。日時と担当を変えられるのは、下書き、確定待ち、確定の予約です。',
+          'この予約は施術中のため、日時と担当を変えられません。日時と担当を変えられるのは、確定待ち、確定の予約です。',
         ),
       ).toBeVisible()
       expect(
@@ -496,7 +496,7 @@ describe('moving a booking and changing its lines, against the API', () => {
       // Assert
       expect(
         await screen.findByText(
-          'この予約は施術中のため、日時と担当を変えられません。日時と担当を変えられるのは、下書き、確定待ち、確定の予約です。',
+          'この予約は施術中のため、日時と担当を変えられません。日時と担当を変えられるのは、確定待ち、確定の予約です。',
         ),
       ).toBeVisible()
       expect(
@@ -782,7 +782,7 @@ describe('moving a booking and changing its lines, against the API', () => {
       // Assert
       expect(
         await screen.findByText(
-          'この予約は完了のため、施術明細を足せません。施術明細を変えられるのは、下書き、確定待ち、確定、施術中の予約です。',
+          'この予約は完了のため、施術明細を足せません。施術明細を変えられるのは、確定待ち、確定、施術中の予約です。',
         ),
       ).toBeVisible()
     })
@@ -811,7 +811,7 @@ describe('moving a booking and changing its lines, against the API', () => {
       // Assert
       expect(
         await screen.findByText(
-          'この予約は完了のため、施術明細を足せません。施術明細を変えられるのは、下書き、確定待ち、確定、施術中の予約です。',
+          'この予約は完了のため、施術明細を足せません。施術明細を変えられるのは、確定待ち、確定、施術中の予約です。',
         ),
       ).toBeVisible()
       expect(await lineIdsOf(id)).toHaveLength(1)
@@ -1394,7 +1394,7 @@ describe('moving a booking and changing its lines on a page in English', () => {
     // Assert
     expect(
       await screen.findByText(
-        'This booking is in the status “In progress”, so its date, time and staff cannot be changed. They can be changed for bookings in these statuses: Draft, Awaiting confirmation, Confirmed.',
+        'This booking is in the status “In progress”, so its date, time and staff cannot be changed. They can be changed for bookings in these statuses: Awaiting confirmation, Confirmed.',
       ),
     ).toBeVisible()
     expect(

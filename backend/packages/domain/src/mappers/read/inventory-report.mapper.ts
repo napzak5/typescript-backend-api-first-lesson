@@ -16,8 +16,8 @@ import { InventoryTransactionReadMapper } from './inventory-transaction.mapper'
 /**
  * What a stock count did and what the stock of a salon is worth → API
  * responses. The `numeric` figures are read as text and returned as
- * numbers; the value of the stock is a whole number of yen, returned only
- * while a number holds it exactly.
+ * numbers; the value of the stock is a whole amount, returned only while a
+ * number holds it exactly.
  */
 
 const discrepancySchema = z.object({
@@ -33,22 +33,22 @@ const discrepancySchema = z.object({
 
 const MOST_EXACT = BigInt(Number.MAX_SAFE_INTEGER)
 
-/** A whole number of yen that a number holds exactly. */
-const yenSchema = z
+/** A whole amount that a number holds exactly. */
+const wholeAmountSchema = z
   .string()
   .regex(/^[0-9]+$/)
   .transform((text) => BigInt(text))
-  .refine((yen) => yen <= MOST_EXACT, 'Must be held exactly by a number')
+  .refine((amount) => amount <= MOST_EXACT, 'Must be held exactly by a number')
 
 type ValueCategory = ApiInventoryValueReportResponse['categories'][number]
 
 /**
  * A category of the value report as the API shows it, but for its value: a
- * whole number of yen, summed exactly before it becomes a number.
+ * whole amount, summed exactly before it becomes a number.
  */
 const valueCategorySchema = z.object({
   category: z.string().nullable(),
-  value: yenSchema,
+  value: wholeAmountSchema,
   itemCount: z.number().int().min(1),
 }) satisfies z.ZodType<
   Pick<ValueCategory, 'category' | 'itemCount'> & { value: bigint }
@@ -80,7 +80,9 @@ export const InventoryReportReadMapper = {
 
   /**
    * The value of the stock of a salon by category. The totals are the sums
-   * of the categories, so the parts add up to them.
+   * of the categories, so the parts add up to them. A value that a number
+   * does not hold exactly is stored data that cannot be read: the use case
+   * refuses such a report before it gets here.
    */
   toApiValueReport(
     salonId: string,

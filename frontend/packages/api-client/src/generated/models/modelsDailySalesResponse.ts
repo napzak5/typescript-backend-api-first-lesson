@@ -4,7 +4,7 @@
  */
 
 /**
- * 1日の売上 - その売上日の、取り消していない売上を集計する
+ * 1日の売上 - サロンの売上を、1つの売上日(saleDate)で集計した値。数える売上は getDaily に書く
  */
 export interface ModelsDailySalesResponse {
   /** 売上日 */

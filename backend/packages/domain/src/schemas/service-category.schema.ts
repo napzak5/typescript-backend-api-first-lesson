@@ -8,7 +8,12 @@ import {
   type ApiServiceCategoryUpdateRequest,
   categoryIdSchema,
 } from '../models/service-category'
-import { atLeastOneProperty, MAX_INTEGER, nonBlankText } from './rules'
+import {
+  atLeastOneProperty,
+  MAX_INTEGER,
+  nonBlankText,
+  webAddressUpTo,
+} from './rules'
 
 /**
  * Validation of service category requests. The shapes are checked against
@@ -24,7 +29,7 @@ export const serviceCategoryCreateRequestSchema = z.strictObject({
   parentId: categoryIdSchema.nullable(),
   category: ServiceCategoryTypeSchema,
   displayOrder: z.number().int().min(0).max(MAX_INTEGER),
-  iconUrl: z.httpUrl().max(500).nullable(),
+  iconUrl: webAddressUpTo(500).nullable(),
   color: z
     .string()
     .regex(/^#[0-9A-Fa-f]{6}$/, asOneString(serviceCategoryMessages.colour))

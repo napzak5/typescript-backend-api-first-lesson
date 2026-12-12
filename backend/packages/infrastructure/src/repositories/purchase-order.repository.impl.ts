@@ -4,6 +4,7 @@ import {
   products,
   purchaseOrderItems,
   purchaseOrders,
+  salons,
 } from '@beauty-salon-backend/database'
 import {
   type DbPurchaseOrder,
@@ -38,6 +39,7 @@ import {
   count,
   desc,
   eq,
+  exists,
   inArray,
   isNull,
   ne,
@@ -52,15 +54,33 @@ import { totalOf } from '../database/count'
 import type { Database, DatabaseExecutor } from '../database/index'
 import { AT_ONE_MOMENT } from '../database/snapshot'
 import { rowWritten, writtenFor } from '../database/written'
+import { byCodePoint } from './_shared/code-point-order'
 
-/** The orders of the salons the reach covers. */
-const within = (reach: LedgerReach): SQL | undefined =>
-  match(reach)
-    .with({ type: 'everySalon' }, () => undefined)
-    .with({ type: 'salon' }, ({ salonId }) =>
-      eq(purchaseOrders.salonId, salonId),
-    )
-    .exhaustive()
+/**
+ * The orders of the salons the reach covers that are not deleted: a
+ * deleted salon is as if it were not there, and so are its orders.
+ */
+const within = (
+  executor: DatabaseExecutor,
+  reach: LedgerReach,
+): SQL | undefined =>
+  and(
+    match(reach)
+      .returnType<SQL | undefined>()
+      .with({ type: 'everySalon' }, () => undefined)
+      .with({ type: 'salon' }, ({ salonId }) =>
+        eq(purchaseOrders.salonId, salonId),
+      )
+      .exhaustive(),
+    exists(
+      executor
+        .select({ id: salons.id })
+        .from(salons)
+        .where(
+          and(eq(salons.id, purchaseOrders.salonId), isNull(salons.deletedAt)),
+        ),
+    ),
+  )
 
 /**
  * The date of an order as a response shows it, to the millisecond: a
@@ -120,7 +140,7 @@ const orderOf = async (
   const [order] = await executor
     .select()
     .from(purchaseOrders)
-    .where(and(eq(purchaseOrders.id, id), within(reach)))
+    .where(and(eq(purchaseOrders.id, id), within(executor, reach)))
 
   return order === undefined ? null : withItems(executor, order)
 }
@@ -245,21 +265,22 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
   }: PurchaseOrderListCriteria): Promise<
     Result<PurchaseOrderListing, DomainError>
   > {
-    const filters = and(
-      within(reach),
-      salonId === null ? undefined : eq(purchaseOrders.salonId, salonId),
-      status === null ? undefined : eq(purchaseOrders.status, status),
-      supplier === null ? undefined : eq(purchaseOrders.supplier, supplier),
-      startDate === null
-        ? undefined
-        : sql`${orderedAt} >= ${startDate}::timestamptz`,
-      endDate === null
-        ? undefined
-        : sql`${orderedAt} <= ${endDate}::timestamptz`,
-    )
-
     return attempt('Failed to list purchase orders', () =>
       this.db.transaction(async (tx): Promise<PurchaseOrderListing> => {
+        const reached = within(tx, reach)
+        const filters = and(
+          reached,
+          salonId === null ? undefined : eq(purchaseOrders.salonId, salonId),
+          status === null ? undefined : eq(purchaseOrders.status, status),
+          supplier === null ? undefined : eq(purchaseOrders.supplier, supplier),
+          startDate === null
+            ? undefined
+            : sql`${orderedAt} >= ${startDate}::timestamptz`,
+          endDate === null
+            ? undefined
+            : sql`${orderedAt} <= ${endDate}::timestamptz`,
+        )
+
         // Keyset pagination on (orderDate, id), downwards: the page starts
         // after the order the cursor names, which has to be one the reach
         // covers.
@@ -272,7 +293,7 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
                   id: purchaseOrders.id,
                 })
                 .from(purchaseOrders)
-                .where(and(eq(purchaseOrders.id, after), within(reach)))
+                .where(and(eq(purchaseOrders.id, after), reached))
         if (after !== null && cursor === undefined) {
           return { type: 'cursorNotFound' }
         }
@@ -372,7 +393,7 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
           const [held] = await tx
             .select({ status: purchaseOrders.status })
             .from(purchaseOrders)
-            .where(and(eq(purchaseOrders.id, id), within(reach)))
+            .where(and(eq(purchaseOrders.id, id), within(tx, reach)))
             .for('update')
           if (held === undefined) {
             return Result.success({ type: 'notFound' })
@@ -461,9 +482,7 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
           }
           const at = delivered.data.updatedAt
 
-          // The reserved stock stays, so what is available moves with what
-          // there is. What a row held before is what it holds now less what
-          // arrived.
+          // What a row held before is what it holds now less what arrived.
           const moved = writtenFor('Update of received stock rows')(
             movements,
             ({ inventoryId }) => inventoryId,
@@ -471,7 +490,6 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
               .update(inventory)
               .set({
                 currentStock: sql`${inventory.currentStock} + ${arriving}`,
-                availableStock: sql`${inventory.availableStock} + ${arriving}`,
                 updatedAt: at,
               })
               .where(inArray(inventory.id, ids))
@@ -618,8 +636,8 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
           sql`${suggested} > 0`,
         )
 
-        // Keyset pagination on (productCode, id), from a product of the
-        // salon to say where.
+        // Keyset pagination on (productCode, id), the code by its code
+        // points, from a product of the salon to say where.
         const [cursor] =
           after === null
             ? []
@@ -635,7 +653,7 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
         const afterCursor =
           cursor === undefined
             ? undefined
-            : sql`(${products.productCode}, ${products.id}) > (${cursor.productCode}, ${cursor.id}::uuid)`
+            : sql`(${byCodePoint(products.productCode)}, ${products.id}) > (${byCodePoint(sql`${cursor.productCode}::varchar`)}, ${cursor.id}::uuid)`
 
         const found = await tx
           .select({
@@ -658,7 +676,7 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
           .leftJoin(onOrder, eq(onOrder.productId, products.id))
           .leftJoin(lastOrder, eq(lastOrder.productId, products.id))
           .where(and(filters, afterCursor))
-          .orderBy(asc(products.productCode), asc(products.id))
+          .orderBy(asc(byCodePoint(products.productCode)), asc(products.id))
           // One extra product tells whether another page follows.
           .limit(limit + 1)
         const counted = await tx
@@ -697,7 +715,7 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
           const [held] = await tx
             .select({ status: purchaseOrders.status })
             .from(purchaseOrders)
-            .where(and(eq(purchaseOrders.id, id), within(reach)))
+            .where(and(eq(purchaseOrders.id, id), within(tx, reach)))
             .for('update')
           if (held === undefined) {
             return Result.success({ type: 'notFound' })

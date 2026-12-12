@@ -4,6 +4,7 @@ import { ADMIN, PORTAL } from '../support/applications'
 import { salonId } from '../support/bookings'
 import { edgesOf } from '../support/checks'
 import { expect, test } from '../support/fixtures'
+import { part } from '../support/screen'
 import { enterCredentials, heading, PORTAL_START } from '../support/sign-in'
 
 /*
@@ -139,7 +140,7 @@ test.describe('the type and the density of the screens', () => {
       )
       await enterCredentials(page, OWNER, api.seedPassword)
       await expect(heading(page, 'お客様の台帳')).toBeVisible()
-      const ledger = page.getByRole('region', { name: '台帳', exact: true })
+      const ledger = part(page, '台帳', { exact: true })
       const nameOf = (term: string): Locator =>
         ledger.getByRole('term').filter({ hasText: new RegExp(`^${term}$`) })
       const recordedFor = (term: string): Locator =>

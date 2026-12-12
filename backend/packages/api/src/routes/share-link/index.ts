@@ -1,5 +1,6 @@
 import type { ShareLinkUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { neverStored } from '../../shared/never-stored'
 import { createShareLinkHandler } from './create-share-link.handler'
@@ -39,6 +40,7 @@ export const createShareLinkRouter = (
   router.post(
     '/:attachmentId/share-links',
     neverStored,
+    jsonBody,
     createShareLinkHandler(dependencies, authenticated),
   )
   router.get(

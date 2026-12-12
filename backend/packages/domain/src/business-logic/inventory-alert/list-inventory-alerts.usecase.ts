@@ -22,7 +22,7 @@ import {
   pageOfAlerts,
 } from './_shared/alerts'
 import type { InventoryAlertUseCaseDependencies } from './_shared/dependencies'
-import { unknownTimeZone } from './_shared/refusals'
+import { timeZoneUnknown } from './_shared/refusals'
 
 const MESSAGE = inventoryAlertMessages.invalidInventoryAlertSearch
 
@@ -86,10 +86,9 @@ export class ListInventoryAlertsUseCase {
     if (found.data === null) {
       return Result.error(salonNotFound(MESSAGE))
     }
-    const { timezone } = found.data.salon
-    const days = alertDaysOf(clock(), timezone)
+    const days = alertDaysOf(clock(), found.data.salon.timezone)
     if (days === null) {
-      return Result.error(unknownTimeZone(salonId, timezone))
+      return Result.error(timeZoneUnknown())
     }
 
     const criteria = { salonId, lastExpiringDay: days.lastExpiringDay }

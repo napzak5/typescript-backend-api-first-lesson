@@ -27,7 +27,6 @@ export const RatingAlone: Story = {
       valueRating: null,
       title: null,
       comment: null,
-      isVerified: false,
       helpfulCount: 0,
       ownerResponse: null,
       ownerRespondedAt: null,

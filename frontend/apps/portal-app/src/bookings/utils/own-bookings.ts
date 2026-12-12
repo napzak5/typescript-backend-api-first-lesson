@@ -43,7 +43,6 @@ export const askedOf = (when: When, today: string): OwnBookingsAsked =>
 
 /** The states in which the API lets a customer cancel or move a booking */
 const CHANGEABLE: Record<ModelsBookingStatusType, boolean> = {
-  draft: true,
   pending: true,
   confirmed: true,
   in_progress: false,

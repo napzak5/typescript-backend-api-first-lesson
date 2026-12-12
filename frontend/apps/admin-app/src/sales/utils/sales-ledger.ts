@@ -21,7 +21,7 @@ export type LedgerConditions = {
   paymentStatus?: ModelsPaymentStatusType
 }
 
-/** The states of payment the API writes, in the order a sale goes through them */
+/** The states of payment of a sale, in the order a sale goes through them */
 export const PAYMENT_STATUSES: readonly ModelsPaymentStatusType[] = [
   'pending',
   'processing',

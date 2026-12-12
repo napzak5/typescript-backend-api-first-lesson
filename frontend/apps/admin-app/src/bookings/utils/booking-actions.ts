@@ -33,7 +33,6 @@ export type StatusAction =
  * A booking that was completed, cancelled or nobody came to stays so.
  */
 const ACTIONS: Record<ModelsBookingStatusType, readonly StatusAction[]> = {
-  draft: ['confirm', 'cancel'],
   pending: ['confirm', 'noShow', 'cancel'],
   confirmed: ['start', 'complete', 'noShow', 'cancel'],
   in_progress: ['complete'],

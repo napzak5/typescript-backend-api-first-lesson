@@ -251,6 +251,11 @@ describe('staffProfileUpdateRequestSchema', () => {
       ['specialties.1:invalid_format'],
     ],
     [
+      'an empty specialty',
+      { specialties: [''] },
+      ['specialties.0:invalid_format'],
+    ],
+    [
       'a specialty twice',
       { specialties: ['cut', 'color', 'cut'] },
       ['specialties.2:custom'],
@@ -266,6 +271,7 @@ describe('staffProfileUpdateRequestSchema', () => {
       ['certifications.1:custom'],
     ],
     ['a blank biography', { bio: '\n' }, ['bio:invalid_format']],
+    ['an empty biography', { bio: '' }, ['bio:invalid_format']],
     ['a biography that is no text', { bio: 3 }, ['bio:invalid_type']],
     [
       'an image URL that is not http or https',

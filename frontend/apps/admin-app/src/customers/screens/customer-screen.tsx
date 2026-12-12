@@ -139,8 +139,16 @@ const RecordPart = ({
       referrerOf(found),
     )
     .with([P.string, { type: 'notFound' }], ([id]) => ({ type: 'gone', id }))
+    // The referrer is read behind the customer of the address, whose read
+    // tells an account that belongs to no salon so: a 403 here is a salon it
+    // left meanwhile
     .with(
-      [P._, P.union(undefined, { type: P.union('notFound', ...UNREAD_TYPES) })],
+      [
+        P._,
+        P.union(undefined, {
+          type: P.union('notFound', 'forbidden', ...UNREAD_TYPES),
+        }),
+      ],
       () => undefined,
     )
     .exhaustive()

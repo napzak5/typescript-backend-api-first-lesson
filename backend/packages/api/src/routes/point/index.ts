@@ -1,5 +1,6 @@
 import type { PointUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { adjustPointsHandler } from './adjust-points.handler'
 import { earnPointsHandler } from './earn-points.handler'
@@ -37,14 +38,22 @@ export const createPointRouter = (
     '/customer/:customerId/transactions',
     listPointTransactionsHandler(dependencies, authenticated),
   )
-  router.post('/earn', earnPointsHandler(dependencies, authenticated))
-  router.post('/use', usePointsHandler(dependencies, authenticated))
-  router.post('/adjust', adjustPointsHandler(dependencies, authenticated))
+  router.post('/earn', jsonBody, earnPointsHandler(dependencies, authenticated))
+  router.post('/use', jsonBody, usePointsHandler(dependencies, authenticated))
+  router.post(
+    '/adjust',
+    jsonBody,
+    adjustPointsHandler(dependencies, authenticated),
+  )
   router.get(
     '/customer/:customerId/expiring',
     getExpiringPointsHandler(dependencies, authenticated),
   )
-  router.post('/expire', expirePointsHandler(dependencies, authenticated))
+  router.post(
+    '/expire',
+    jsonBody,
+    expirePointsHandler(dependencies, authenticated),
+  )
 
   return router
 }

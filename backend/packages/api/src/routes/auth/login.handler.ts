@@ -4,7 +4,7 @@ import {
 } from '@beauty-salon-backend/domain'
 import type { RequestHandler } from 'express'
 import { match } from 'ts-pattern'
-import { clientOf } from '../../shared/client'
+import { withAddress } from '../../shared/client'
 import { languageAsked } from '../../shared/language'
 import type { ProblemDetails } from '../../shared/problem-details'
 import { responseMeta, sendProblem } from '../../shared/responses'
@@ -22,18 +22,15 @@ export const loginHandler = (
 > => {
   const useCase = new LoginUseCase(dependencies)
 
-  return async (req, res) => {
-    const result = await useCase.execute(
-      req.body,
-      clientOf(req),
-      languageAsked(req),
-    )
+  return (req, res) =>
+    withAddress(req, res, async (client) => {
+      const result = await useCase.execute(req.body, client, languageAsked(req))
 
-    match(result)
-      .with({ type: 'success' }, ({ data }) => {
-        res.json({ data, meta: responseMeta(req), links: null })
-      })
-      .with({ type: 'error' }, ({ error }) => sendProblem(req, res, error))
-      .exhaustive()
-  }
+      match(result)
+        .with({ type: 'success' }, ({ data }) => {
+          res.json({ data, meta: responseMeta(req), links: null })
+        })
+        .with({ type: 'error' }, ({ error }) => sendProblem(req, res, error))
+        .exhaustive()
+    })
 }

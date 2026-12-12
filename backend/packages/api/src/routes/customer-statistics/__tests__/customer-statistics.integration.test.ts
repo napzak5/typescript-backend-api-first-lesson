@@ -38,6 +38,7 @@ import {
   expectProblem,
   forbidden,
   getTestDb,
+  getTestDbClient,
   invalidToken,
   notFound,
   request,
@@ -55,6 +56,23 @@ const INVALID_TOKEN_CHALLENGE =
 
 /** November 2026, the period of most tests. */
 const NOVEMBER = { startDate: '2026-11-01', endDate: '2026-11-30' }
+
+/** Waits until a statement of another connection waits for a lock. */
+const untilSomeoneWaits = async (
+  client: ReturnType<typeof getTestDbClient>,
+): Promise<void> => {
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const [activity] = await client<{ waiting: number }[]>`
+      SELECT count(*)::int AS waiting FROM pg_stat_activity
+      WHERE datname = current_database() AND wait_event_type = 'Lock'
+    `
+    if ((activity?.waiting ?? 0) > 0) {
+      return
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+  throw new Error('Nobody waited for a lock')
+}
 
 /** An ID that sorts by its last number. */
 const idOf = (last: number): string =>
@@ -459,8 +477,42 @@ describe('Customer statistics API', () => {
       })
     })
 
-    it('counts a service, a staff member and a booking that were deleted, and only completed bookings for the favorites', async () => {
+    it('counts the bookings and the sales of one moment: a sale committed while the count waits is not in it', async () => {
+      await insertBooking({ day: '2026-11-03', status: 'completed' })
+      await insertSale(4_400)
+      const client = getTestDbClient()
+      const held = Promise.withResolvers<void>()
+      const mayWrite = Promise.withResolvers<void>()
+      // The bookings are read before the sales: a lock on the sales stops
+      // the count after it began, until the holder has written a sale.
+      const holder = client.begin(async (tx) => {
+        await tx`LOCK TABLE sales IN ACCESS EXCLUSIVE MODE`
+        held.resolve()
+        await mayWrite.promise
+        await tx`
+          INSERT INTO sales ("saleNumber", "salonId", "customerId", "saleDate", "saleTime", subtotal, "discountAmount", "taxAmount", "totalAmount")
+          VALUES (${`SL-TEST-${nextRow()}`}, ${salonId}, ${customerId}, '2026-11-21', '2026-11-21T03:40:00Z', 2200, 0, 0, 2200)
+        `
+      })
+      await held.promise
+
+      const pending = statistics(november()).then((response) => response)
+      await untilSomeoneWaits(client)
+      mayWrite.resolve()
+      await holder
+      const response = await pending
+
+      expect(response.status).toBe(200)
+      expect(response.body.data).toMatchObject({
+        totalBookings: 1,
+        totalSpent: 4_400,
+      })
+      expect((await statistics(november())).body.data.totalSpent).toBe(6_600)
+    })
+
+    it('counts a service, a staff member and a booking that were made inactive and deleted, and only completed bookings for the favorites', async () => {
       const perm = await insertService('パーマ', {
+        isActive: false,
         deletedAt: '2026-11-25T00:00:00Z',
       })
       const mei = await insertStaff(db, salonId, {

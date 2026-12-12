@@ -1,5 +1,6 @@
 import type { ShareLinkUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import { neverStored } from '../../shared/never-stored'
 import { getSharedFileHandler } from './get-shared-file.handler'
 import { issueSharedFileDownloadUrlHandler } from './issue-shared-file-download-url.handler'
@@ -22,8 +23,12 @@ export const createSharedFileRouter = (
 
   router.use(neverStored)
 
-  router.post('/file', getSharedFileHandler(dependencies))
-  router.post('/download-url', issueSharedFileDownloadUrlHandler(dependencies))
+  router.post('/file', jsonBody, getSharedFileHandler(dependencies))
+  router.post(
+    '/download-url',
+    jsonBody,
+    issueSharedFileDownloadUrlHandler(dependencies),
+  )
 
   return router
 }

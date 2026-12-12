@@ -6,7 +6,6 @@ import type {
   ModelsInventoryResponse,
   ModelsInventoryStockCountItem,
   ModelsInventoryStockCountRequest,
-  ModelsProductResponse,
 } from '@beauty-salon-frontend/api-client'
 import {
   aboutTheAttempt,
@@ -20,9 +19,7 @@ import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { adminInventoryMessages } from '@beauty-salon-shared/i18n/messages/admin'
 import { match } from 'ts-pattern'
 import { levelOf } from '../../products/utils/product-form'
-import { hundredthsOf } from '../../products/utils/quantity'
 import type { StockCount } from '../api/count-api'
-import { productOf, quantityNameOf } from './stock-format'
 
 /*
  * How the form of a count is read, and what it says when the API did not
@@ -48,8 +45,7 @@ type CountedRow =
 
 const countedRowOf = (
   values: FormData,
-  row: Pick<ModelsInventoryResponse, 'id' | 'productId' | 'reservedStock'>,
-  products: readonly ModelsProductResponse[],
+  row: Pick<ModelsInventoryResponse, 'id'>,
 ): CountedRow => {
   const control = countedControlOf(row.id)
   const counted = levelOf(textOf(values, control))
@@ -59,15 +55,6 @@ const countedRowOf = (
   if (counted === undefined) {
     return { type: 'wrong', control, message: words.count }
   }
-  if (hundredthsOf(counted) < hundredthsOf(row.reservedStock)) {
-    return {
-      type: 'wrong',
-      control,
-      message: words.belowReserved(
-        quantityNameOf(row.reservedStock, productOf(products, row.productId)),
-      ),
-    }
-  }
 
   return {
     type: 'counted',
@@ -75,21 +62,13 @@ const countedRowOf = (
   }
 }
 
-/**
- * A count of the rows that were counted, in the order of the form. What
- * was counted of a row may not be below what is reserved of it: the
- * reserved stock is still on the shelf.
- */
+/** A count of the rows that were counted, in the order of the form. */
 export const readStockCount = (
   values: FormData,
   salonId: string,
-  rows: readonly Pick<
-    ModelsInventoryResponse,
-    'id' | 'productId' | 'reservedStock'
-  >[],
-  products: readonly ModelsProductResponse[],
+  rows: readonly Pick<ModelsInventoryResponse, 'id'>[],
 ): FormRead<ModelsInventoryStockCountRequest, FormErrors<LocalizedText>> => {
-  const read = rows.map((row) => countedRowOf(values, row, products))
+  const read = rows.map((row) => countedRowOf(values, row))
   const wrong = Object.fromEntries(
     read.flatMap((row): [string, LocalizedText][] =>
       row.type === 'wrong' ? [[row.control, row.message]] : [],
@@ -167,9 +146,6 @@ export const afterStockCount = (
       }
     })
     .with({ type: 'rowsChanged' }, () => aboutTheAttempt(count.rowsChanged))
-    .with({ type: 'belowReserved' }, () =>
-      aboutTheAttempt(count.reservedMeanwhile),
-    )
     .with({ type: 'forbidden' }, () => aboutTheAttempt(count.forbidden))
     .with({ type: 'tooManyRequests' }, () =>
       aboutTheAttempt(TOO_MANY_REQUESTS_MESSAGE),

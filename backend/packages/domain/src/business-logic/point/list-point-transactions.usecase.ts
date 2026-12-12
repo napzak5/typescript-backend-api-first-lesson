@@ -7,9 +7,11 @@ import { match } from 'ts-pattern'
 import { PointReadMapper } from '../../mappers/read/point.mapper'
 import { PointWriteMapper } from '../../mappers/write/point.mapper'
 import type { Actor } from '../../models/auth'
-import { parseCustomerId } from '../../models/customer'
 import type { ApiPage } from '../../models/page'
-import type { ApiPointTransactionResponse } from '../../models/point'
+import {
+  type ApiPointTransactionResponse,
+  parsePointCustomerId,
+} from '../../models/point'
 import { pointTransactionSearchRequestSchema } from '../../schemas/point.schema'
 import { type DomainError, DomainErrors, parseWith } from '../../shared'
 import { pointReachOf } from './_shared/authorization'
@@ -39,7 +41,7 @@ export class ListPointTransactionsUseCase {
       return Result.error(DomainErrors.forbidden())
     }
 
-    const id = parseCustomerId(customerId)
+    const id = parsePointCustomerId(customerId)
     if (id.type === 'error') {
       return id
     }

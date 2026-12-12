@@ -93,6 +93,11 @@ describe('readAlertPage', () => {
       () => problem(400, [{ field: 'cursor', rule: 'not_found' }]),
       'failed',
     ],
+    [
+      'a salon whose time zone the API does not know',
+      () => problem(409),
+      'timeZoneUnknown',
+    ],
     ...UNREAD,
   ])('should read no alerts after %s', async (_, given, type) => {
     // Arrange
@@ -124,6 +129,11 @@ describe('readAlertSummary', () => {
   it.each<[string, Answer, string]>([
     ['the account', () => problem(403), 'forbidden'],
     ['a salon removed meanwhile', () => problem(400), 'failed'],
+    [
+      'a salon whose time zone the API does not know',
+      () => problem(409),
+      'timeZoneUnknown',
+    ],
     ...UNREAD,
   ])('should read no count after %s', async (_, given, type) => {
     // Arrange

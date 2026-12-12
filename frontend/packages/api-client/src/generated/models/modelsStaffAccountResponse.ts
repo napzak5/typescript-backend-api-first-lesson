@@ -3,8 +3,8 @@
  * Do not edit manually.
  */
 import type { ModelsSalonRoleType } from './modelsSalonRoleType';
+import type { ModelsStaffAccountStatusType } from './modelsStaffAccountStatusType';
 import type { ModelsTwoFactorStatusType } from './modelsTwoFactorStatusType';
-import type { ModelsUserAccountStatusType } from './modelsUserAccountStatusType';
 import type { ModelsUserId } from './modelsUserId';
 
 /**
@@ -21,7 +21,7 @@ export interface ModelsStaffAccountResponse {
   /** アカウントのロール。サロンに対してできることを決める */
   role: ModelsSalonRoleType;
   /** アカウントの稼働状態 */
-  status: ModelsUserAccountStatusType;
+  status: ModelsStaffAccountStatusType;
   /** 2要素認証の設定状態。enabled のとき、ログインにコードが必要 */
   twoFactorStatus: ModelsTwoFactorStatusType;
   /**

@@ -88,13 +88,8 @@ const PAYMENT_PROPERTIES = [
   'cardBrand',
   'cardLastFour',
   'createdAt',
-  'errorCode',
-  'errorMessage',
-  'failedAt',
   'id',
   'paymentMethodId',
-  'processedAt',
-  'processorTransactionId',
   'refundAmount',
   'refundReason',
   'refundedAt',
@@ -158,7 +153,7 @@ describe('SaleReadMapper.toApiSale', () => {
     ])
   })
 
-  it('has exactly the properties of PaymentResponse for every payment: what the processor answered stays in the ledger', () => {
+  it('has exactly the properties of PaymentResponse for every payment', () => {
     const { payments } = mapped({}, dbSalesDetails(), [dbPayment()])
 
     expect(payments.map((payment) => Object.keys(payment).toSorted())).toEqual([
@@ -241,18 +236,9 @@ describe('SaleReadMapper.toApiSale', () => {
     ])
   })
 
-  it('returns what a payment gets when it fails or is refunded', () => {
+  it('returns what a payment gets when it is refunded, next to one that is not', () => {
     const { payments } = mapped({}, dbSalesDetails(), [
-      dbPayment({
-        status: 'failed',
-        processedAt: null,
-        failedAt: '2026-11-20 12:42:11+09',
-        errorCode: 'card_declined',
-        errorMessage: 'The card was declined',
-        cardLastFour: null,
-        cardBrand: null,
-        processorTransactionId: null,
-      }),
+      dbPayment({ cardLastFour: null, cardBrand: null }),
       dbPayment({
         id: '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f3c02',
         status: 'partial_refund',
@@ -263,16 +249,7 @@ describe('SaleReadMapper.toApiSale', () => {
     ])
 
     expect(payments).toEqual([
-      apiPayment({
-        status: 'failed',
-        processedAt: null,
-        failedAt: '2026-11-20T03:42:11.000Z',
-        errorCode: 'card_declined',
-        errorMessage: 'The card was declined',
-        cardLastFour: null,
-        cardBrand: null,
-        processorTransactionId: null,
-      }),
+      apiPayment({ cardLastFour: null, cardBrand: null }),
       apiPayment({
         id: '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f3c02',
         status: 'partial_refund',
@@ -323,8 +300,7 @@ describe('SaleReadMapper.toApiSale', () => {
   })
 
   it.each<[string, Partial<DbPaymentTransaction>]>([
-    ['a time it was processed at that is none', { processedAt: 'soon' }],
-    ['a time it failed at that is none', { failedAt: 'never' }],
+    ['a status that only a sale has', { status: 'pending' }],
     ['a time it was refunded at that is none', { refundedAt: 'later' }],
     ['a time it was created at that is none', { createdAt: '' }],
     ['a time it was updated at that is none', { updatedAt: 'now' }],

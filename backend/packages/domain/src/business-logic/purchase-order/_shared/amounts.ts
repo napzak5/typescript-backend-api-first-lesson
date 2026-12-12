@@ -5,10 +5,10 @@ import {
 } from '../../inventory/_shared/movements'
 
 /**
- * The amounts of a purchase order, in yen. The server works them out from
+ * The amounts of a purchase order, whole amounts. The server works them out from
  * what is ordered, so that they agree with each other as the database
  * checks them: an item comes to its quantity times its unit price, rounded
- * to the yen; the subtotal is what the items come to; the total is the
+ * to a whole amount; the subtotal is what the items come to; the total is the
  * subtotal with the tax and the shipping cost (none when there is none).
  * The tax is not worked out: its rate differs from salon to salon and from
  * product to product, so it is what the request states. Each of the amounts
@@ -18,7 +18,7 @@ import {
 
 /**
  * What an item comes to: its quantity times its unit price, rounded half
- * up to the yen as PostgreSQL rounds a `numeric`. It is worked out exactly,
+ * up to a whole amount as PostgreSQL rounds a `numeric`. It is worked out exactly,
  * as a stock movement's total cost is.
  */
 export const totalPriceOf = (unitPrice: number, quantity: number): bigint =>

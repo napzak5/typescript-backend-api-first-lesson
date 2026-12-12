@@ -224,25 +224,6 @@ describe('PerformStockCountUseCase', () => {
     ])
   })
 
-  it('refuses a count below what is reserved of a row as a conflict', async () => {
-    const dependencies = inventoryDependencies({
-      performStockCount: vi.fn(async () =>
-        Result.success<InventoryStockCount>({
-          type: 'belowReserved',
-          inventoryId: OTHER_INVENTORY_ID,
-        }),
-      ),
-    })
-
-    expect(await count(dependencies)).toEqual(
-      Result.error(
-        DomainErrors.conflict(
-          inventoryMessages.countedBelowReserved(OTHER_INVENTORY_ID),
-        ),
-      ),
-    )
-  })
-
   it('passes on a failure of the database', async () => {
     expect(
       await count(
@@ -386,6 +367,22 @@ describe('GetInventoryValueReportUseCase', () => {
         inventoryDependencies({ valueReport: vi.fn(async () => databaseDown) }),
       ),
     ).toEqual(databaseDown)
+  })
+
+  it('refuses as a conflict a value that a number of the report does not hold exactly', async () => {
+    const dependencies = inventoryDependencies({
+      valueReport: vi.fn(async () =>
+        Result.success([
+          { category: 'ヘアケア', value: '9007199254740991', itemCount: 1 },
+          { category: null, value: '1', itemCount: 1 },
+        ]),
+      ),
+    })
+
+    expect(await report(dependencies)).toEqual({
+      type: 'error',
+      error: { type: 'conflict', message: inventoryMessages.valueBeyondNumber },
+    })
   })
 
   it('tells the database is wrong of a value it cannot show', async () => {

@@ -20,7 +20,7 @@ export interface ModelsStaffInvitationResponse {
   email: string;
   /** 招待を受け入れるか、招待に参加したアカウントが持つロール */
   role: ModelsSalonRoleType;
-  /** 招待の有効期限 (UTC)。招待してから7日後。この日時から、招待は使えない */
+  /** 招待の有効期限 (UTC)。招待してから7日後で、この日時から、招待は使えない。スタッフが私用のメールを読むのは、休みの日だけのこともあるので、7日にしている */
   expiresAt: string;
   /** 招待した日時 (UTC) */
   createdAt: string;

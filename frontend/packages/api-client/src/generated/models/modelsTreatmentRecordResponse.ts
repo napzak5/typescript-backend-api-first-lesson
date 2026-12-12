@@ -12,7 +12,6 @@ import type { ModelsTreatmentRecordId } from './modelsTreatmentRecordId';
 
 /**
  * 施術記録レスポンス - サロンが予約の施術について書き残した記録1件を、使用商材と施術写真と一緒に返す。
- * 施術記録のサロンは、予約のサロン。
  * consultationNotes と staffEvaluation を持つサロンの記録なので、顧客には返さない
  */
 export interface ModelsTreatmentRecordResponse {

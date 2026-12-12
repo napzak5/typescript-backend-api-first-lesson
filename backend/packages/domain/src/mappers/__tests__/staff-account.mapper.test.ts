@@ -27,18 +27,14 @@ describe('StaffAccountReadMapper.toApiStaffAccount', () => {
     },
   )
 
-  it.each<DbStaffAccount['status']>([
-    'active',
-    'unverified',
-    'inactive',
-    'locked',
-    'suspended',
-    'deleted',
-  ])('keeps the status %s', (status) => {
-    expect(
-      StaffAccountReadMapper.toApiStaffAccount(dbStaffAccount({ status })),
-    ).toEqual({ type: 'success', data: apiStaffAccount({ status }) })
-  })
+  it.each<'active' | 'locked'>(['active', 'locked'])(
+    'keeps the status %s',
+    (status) => {
+      expect(
+        StaffAccountReadMapper.toApiStaffAccount(dbStaffAccount({ status })),
+      ).toEqual({ type: 'success', data: apiStaffAccount({ status }) })
+    },
+  )
 
   it.each<DbStaffAccount['twoFactorStatus']>([
     'disabled',
@@ -85,6 +81,23 @@ describe('StaffAccountReadMapper.toApiStaffAccount', () => {
     (role) => {
       const mapped = StaffAccountReadMapper.toApiStaffAccount(
         dbStaffAccount({ role }),
+      )
+
+      expect(mapped).toMatchObject({
+        type: 'error',
+        error: {
+          type: 'database',
+          message: `Stored account ${ACCOUNT_ID} of a staff member does not match the API model`,
+        },
+      })
+    },
+  )
+
+  it.each<DbStaffAccount['status']>(['unverified', 'deleted'])(
+    'reports a stored status %s as a database error that names the account: an account of a staff member is made active, and a deleted one is not read',
+    (status) => {
+      const mapped = StaffAccountReadMapper.toApiStaffAccount(
+        dbStaffAccount({ status }),
       )
 
       expect(mapped).toMatchObject({

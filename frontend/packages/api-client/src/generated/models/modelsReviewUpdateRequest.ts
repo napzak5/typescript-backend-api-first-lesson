@@ -5,7 +5,7 @@
 
 /**
  * レビュー部分更新リクエスト - 値の規則は投稿と同じ。
- * どの来店のレビューか(サロン、顧客、予約、スタッフ)と検証フラグは、投稿したときに決まり、変更できない
+ * どの来店のレビューか(サロン、顧客、予約、スタッフ)は、投稿したときに決まり、変更できない
  */
 export interface ModelsReviewUpdateRequest {
   /**
@@ -61,7 +61,7 @@ export interface ModelsReviewUpdateRequest {
      */
   comment?: string | null;
   /**
-     * 画像のURL(http または https、500文字まで)の一覧。指定した一覧全体で置き換える。空配列でクリア。同じURLの繰り返しは指定できない
+     * 画像のURL(500文字まで)の一覧。指定した一覧全体で置き換える。空配列でクリア。同じURLの繰り返しは指定できない
      * @maxItems 10
      */
   imageUrls?: string[];

@@ -297,8 +297,8 @@ describe('readNotes', () => {
       type: 'invalid',
       errors: {
         depositAmount: {
-          en: 'Enter the deposit as a whole number of yen, 0 or more.',
-          ja: '予約金は、0 以上の円の整数で入力してください。',
+          en: 'Enter the deposit as a whole number, 0 or more.',
+          ja: '予約金は、0 以上の整数で入力してください。',
         },
       },
     })
@@ -382,8 +382,8 @@ describe('readEntry', () => {
           ja: '開始の時刻を入力してください。',
         },
         depositAmount: {
-          en: 'Enter the deposit as a whole number of yen, 0 or more.',
-          ja: '予約金は、0 以上の円の整数で入力してください。',
+          en: 'Enter the deposit as a whole number, 0 or more.',
+          ja: '予約金は、0 以上の整数で入力してください。',
         },
       },
     })
@@ -414,8 +414,8 @@ describe('readEntry', () => {
       '-1',
       {
         depositAmount: {
-          en: 'Enter the deposit as a whole number of yen, 0 or more.',
-          ja: '予約金は、0 以上の円の整数で入力してください。',
+          en: 'Enter the deposit as a whole number, 0 or more.',
+          ja: '予約金は、0 以上の整数で入力してください。',
         },
       },
     ],
@@ -539,8 +539,8 @@ describe('readNotesChange', () => {
       type: 'invalid',
       errors: {
         depositAmount: {
-          en: 'Enter the deposit as a whole number of yen, 0 or more.',
-          ja: '予約金は、0 以上の円の整数で入力してください。',
+          en: 'Enter the deposit as a whole number, 0 or more.',
+          ja: '予約金は、0 以上の整数で入力してください。',
         },
       },
     })
@@ -595,8 +595,8 @@ describe('afterEntry', () => {
           ja: 'このスタッフは、もう選べません。選び直してください。',
         },
         depositAmount: {
-          en: 'Enter the deposit as a whole number of yen, 0 or more.',
-          ja: '予約金は、0 以上の円の整数で入力してください。',
+          en: 'Enter the deposit as a whole number, 0 or more.',
+          ja: '予約金は、0 以上の整数で入力してください。',
         },
         internalNotes: {
           en: 'This value was not accepted. Check what you entered.',

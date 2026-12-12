@@ -426,6 +426,54 @@ describe('paymentMethodCreateRequestSchema', () => {
     ])
   })
 
+  it('reports limits out of order together with a property it does not know', () => {
+    const rules = rulesBrokenBy(paymentMethodCreateRequestSchema, {
+      ...paymentMethodCreateRequest(),
+      minimumAmount: 5001,
+      maximumAmount: 5000,
+      surcharge: 100,
+    })
+
+    expect(rules).toEqual([
+      'surcharge:unrecognized_keys',
+      'maximumAmount:custom',
+    ])
+  })
+
+  it.each<[string, Record<string, unknown>, string[]]>([
+    [
+      'another property of a wrong type',
+      { isActive: 'yes' },
+      ['isActive:invalid_type'],
+    ],
+    ['a method that is none', { method: 'paypal' }, ['method:invalid_value']],
+  ])(
+    'does not compare the limits when the request has %s',
+    (_case, wrong, expected) => {
+      const rules = rulesBrokenBy(paymentMethodCreateRequestSchema, {
+        ...paymentMethodCreateRequest(),
+        minimumAmount: 5001,
+        maximumAmount: 5000,
+        ...wrong,
+      })
+
+      expect(rules).toEqual(expected)
+    },
+  )
+
+  it('does not compare the limits when the request leaves a property out', () => {
+    const { isActive: _isActive, ...withoutIsActive } =
+      paymentMethodCreateRequest()
+
+    const rules = rulesBrokenBy(paymentMethodCreateRequestSchema, {
+      ...withoutIsActive,
+      minimumAmount: 5001,
+      maximumAmount: 5000,
+    })
+
+    expect(rules).toEqual(['isActive:invalid_type'])
+  })
+
   it.each(Object.keys(paymentMethodCreateRequest()))(
     'rejects a request that leaves %s out',
     (property) => {

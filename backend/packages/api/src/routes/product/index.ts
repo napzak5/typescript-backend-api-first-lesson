@@ -1,5 +1,6 @@
 import type { ProductUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { createProductHandler } from './create-product.handler'
 import { deleteProductHandler } from './delete-product.handler'
@@ -26,9 +27,13 @@ export const createProductRouter = (
   const router = Router({ mergeParams: true })
 
   router.get('/', listProductsHandler(dependencies, authenticated))
-  router.post('/', createProductHandler(dependencies, authenticated))
+  router.post('/', jsonBody, createProductHandler(dependencies, authenticated))
   router.get('/:id', getProductHandler(dependencies, authenticated))
-  router.patch('/:id', updateProductHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updateProductHandler(dependencies, authenticated),
+  )
   router.delete('/:id', deleteProductHandler(dependencies, authenticated))
 
   return router

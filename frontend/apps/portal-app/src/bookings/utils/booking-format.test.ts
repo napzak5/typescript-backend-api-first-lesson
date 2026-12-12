@@ -14,7 +14,6 @@ import {
 } from './booking-format'
 
 const STATES: [ModelsBookingStatusType, LocalizedText, BadgeTone][] = [
-  ['draft', { en: 'Draft', ja: '下書き' }, 'neutral'],
   ['pending', { en: 'Awaiting confirmation', ja: '確定待ち' }, 'warning'],
   ['confirmed', { en: 'Confirmed', ja: '確定' }, 'success'],
   ['in_progress', { en: 'In progress', ja: '施術中' }, 'info'],
@@ -57,13 +56,6 @@ describe('statusNoteOf', () => {
     expect(statusNoteOf('pending')).toEqual({
       en: 'The booking is confirmed once the salon has checked it.',
       ja: 'サロンが内容を確認すると、予約が確定します。',
-    })
-  })
-
-  it('should say of a draft that the salon is working on it', () => {
-    expect(statusNoteOf('draft')).toEqual({
-      en: 'The salon is getting the details of the booking ready.',
-      ja: 'サロンが、予約の内容を整えています。',
     })
   })
 

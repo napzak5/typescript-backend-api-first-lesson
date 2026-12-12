@@ -2,8 +2,8 @@ import type { ModelsInventoryTransactionType } from '@beauty-salon-frontend/api-
 import { formOfEntries } from '@beauty-salon-frontend/testing/forms'
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { describe, expect, it } from 'vitest'
-import { colour, shampoo } from '../../products/components/examples'
-import { colourLot, shampooRow } from '../components/examples'
+import { colour } from '../../products/components/examples'
+import { colourLot } from '../components/examples'
 import { afterMovementRecord, readMovement } from './movement-form'
 import { recordedKindsOf } from './movement-format'
 
@@ -147,8 +147,8 @@ describe('readMovement', () => {
       { transactionType: 'use', quantity: '12.01' },
       {
         quantity: {
-          en: 'At most 12 本 is available to take out.',
-          ja: '減らせるのは、使える数の 12 本 までです。',
+          en: 'At most 12 本 is in stock to take out.',
+          ja: '減らせるのは、在庫数の 12 本 までです。',
         },
       },
     ],
@@ -167,8 +167,8 @@ describe('readMovement', () => {
       { transactionType: 'purchase', quantity: '1', unitCost: '12.5' },
       {
         unitCost: {
-          en: 'Enter the unit cost as a whole number of yen, 0 or more.',
-          ja: '単価は、0 以上の円の整数で入力してください。',
+          en: 'Enter the unit cost as a whole number, 0 or more.',
+          ja: '単価は、0 以上の整数で入力してください。',
         },
       },
     ],
@@ -181,8 +181,8 @@ describe('readMovement', () => {
       },
       {
         unitCost: {
-          en: 'The amount (unit cost × quantity) is more than 2,147,483,647 yen. Check the unit cost and the quantity.',
-          ja: '金額（単価 × 数量）が 2,147,483,647 円を超えます。単価と数量を確かめてください。',
+          en: 'The amount (unit cost × quantity) is more than 2,147,483,647. Check the unit cost and the quantity.',
+          ja: '金額（単価 × 数量）が 2,147,483,647 を超えます。単価と数量を確かめてください。',
         },
       },
     ],
@@ -230,33 +230,6 @@ describe('readMovement', () => {
         EVERY_KIND,
       ),
     ).toMatchObject({ type: 'valid', value: { unitCost: 2_147_483_647 } })
-  })
-
-  it('should take out no more than what is not reserved', () => {
-    expect(
-      readMovement(
-        movementForm({ transactionType: 'use', quantity: '6.01' }),
-        shampooRow,
-        shampoo,
-        EVERY_DAY,
-      ),
-    ).toEqual({
-      type: 'invalid',
-      errors: {
-        quantity: {
-          en: 'At most 6 本 is available to take out.',
-          ja: '減らせるのは、使える数の 6 本 までです。',
-        },
-      },
-    })
-    expect(
-      readMovement(
-        movementForm({ transactionType: 'use', quantity: '6' }),
-        shampooRow,
-        shampoo,
-        EVERY_DAY,
-      ),
-    ).toMatchObject({ type: 'valid', value: { quantity: -6 } })
   })
 
   it.each<ModelsInventoryTransactionType>([
@@ -310,8 +283,8 @@ describe('afterMovementRecord', () => {
       errors: {
         quantity: QUANTITY_ERROR,
         unitCost: {
-          en: 'The amount (unit cost × quantity) is more than 2,147,483,647 yen. Check the unit cost and the quantity.',
-          ja: '金額（単価 × 数量）が 2,147,483,647 円を超えます。単価と数量を確かめてください。',
+          en: 'The amount (unit cost × quantity) is more than 2,147,483,647. Check the unit cost and the quantity.',
+          ja: '金額（単価 × 数量）が 2,147,483,647 を超えます。単価と数量を確かめてください。',
         },
         reason: {
           en: 'For an adjustment and a disposal, enter the reason.',
@@ -341,8 +314,8 @@ describe('afterMovementRecord', () => {
           ja: '区分を選んでください。',
         },
         unitCost: {
-          en: 'Enter the unit cost as a whole number of yen, 0 or more.',
-          ja: '単価は、0 以上の円の整数で入力してください。',
+          en: 'Enter the unit cost as a whole number, 0 or more.',
+          ja: '単価は、0 以上の整数で入力してください。',
         },
       },
     })
@@ -365,11 +338,11 @@ describe('afterMovementRecord', () => {
 
   it.each<[string, number, LocalizedText]>([
     [
-      'out, that the stock would fall below what is reserved',
+      'out, that the stock would fall below 0',
       -3,
       {
-        en: 'Recording this would take the stock below what is reserved: the stock changed meanwhile. Check the stock that was loaded again, and try again.',
-        ja: '記録すると、在庫数が、引き当てた数を下回ります。その間に在庫数が変わりました。読み直した在庫数を確かめて、もう一度お試しください。',
+        en: 'Recording this would take the stock below 0: the stock changed meanwhile. Check the stock that was loaded again, and try again.',
+        ja: '記録すると、在庫数が 0 を下回ります。その間に在庫数が変わりました。読み直した在庫数を確かめて、もう一度お試しください。',
       },
     ],
     [

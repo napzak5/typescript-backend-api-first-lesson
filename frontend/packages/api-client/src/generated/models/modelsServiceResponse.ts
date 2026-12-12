@@ -56,10 +56,10 @@ export interface ModelsServiceResponse {
   imageUrl: string | null;
   /** サービス画像の URL 一覧。画像がない場合は空配列 */
   imageUrls: string[];
-  /** 必要なスタッフレベル。全スタッフが対応可能な場合はnull */
+  /** 必要なスタッフレベル。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。全スタッフが対応可能な場合はnull */
   requiredStaffLevel: ModelsStaffLevelType | null;
   /**
-     * 1 日あたりの提供上限。日次制限がない場合はnull
+     * 1 日あたりの提供上限。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。日次制限がない場合はnull
      * @nullable
      */
   maxBookingsPerDay: number | null;

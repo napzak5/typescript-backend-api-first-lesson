@@ -135,7 +135,7 @@ export const getSaleCrudListUrl = (params?: SaleCrudListParams,) => {
 }
 
 /**
- * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。salonId・customerId・bookingId が指すものがなくても400にはせず、一致する売上のない一覧を返します。cursor は、利用者が取得できる売上であれば、絞り込みに一致しない売上を指していてもよく、その売上の位置よりあとを返します。endDate が startDate より前の場合は400を返します。
+ * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。
  * @summary List sales
  */
 export const saleCrudList = async (params?: SaleCrudListParams, options?: RequestInit): Promise<saleCrudListResponse> => {
@@ -183,7 +183,7 @@ export type SaleCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。salonId・customerId・bookingId が指すものがなくても400にはせず、一致する売上のない一覧を返します。cursor は、利用者が取得できる売上であれば、絞り込みに一致しない売上を指していてもよく、その売上の位置よりあとを返します。endDate が startDate より前の場合は400を返します。
+ * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。
  * @summary List sales
  */
 export function useSaleCrudList<TData = Awaited<ReturnType<typeof saleCrudList>>, TError = ModelsProblemDetails>(
@@ -197,7 +197,7 @@ export function useSaleCrudList<TData = Awaited<ReturnType<typeof saleCrudList>>
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。salonId・customerId・bookingId が指すものがなくても400にはせず、一致する売上のない一覧を返します。cursor は、利用者が取得できる売上であれば、絞り込みに一致しない売上を指していてもよく、その売上の位置よりあとを返します。endDate が startDate より前の場合は400を返します。
+ * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。
  * @summary List sales
  */
 export function useSaleCrudList<TData = Awaited<ReturnType<typeof saleCrudList>>, TError = ModelsProblemDetails>(
@@ -211,7 +211,7 @@ export function useSaleCrudList<TData = Awaited<ReturnType<typeof saleCrudList>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。salonId・customerId・bookingId が指すものがなくても400にはせず、一致する売上のない一覧を返します。cursor は、利用者が取得できる売上であれば、絞り込みに一致しない売上を指していてもよく、その売上の位置よりあとを返します。endDate が startDate より前の場合は400を返します。
+ * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。
  * @summary List sales
  */
 export function useSaleCrudList<TData = Awaited<ReturnType<typeof saleCrudList>>, TError = ModelsProblemDetails>(
@@ -219,7 +219,7 @@ export function useSaleCrudList<TData = Awaited<ReturnType<typeof saleCrudList>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。salonId・customerId・bookingId が指すものがなくても400にはせず、一致する売上のない一覧を返します。cursor は、利用者が取得できる売上であれば、絞り込みに一致しない売上を指していてもよく、その売上の位置よりあとを返します。endDate が startDate より前の場合は400を返します。
+ * 絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。
  * @summary List sales
  */
 export function useSaleCrudList<TData = Awaited<ReturnType<typeof saleCrudList>>, TError = ModelsProblemDetails>(
@@ -302,7 +302,7 @@ export const getSaleCrudCreateUrl = () => {
 }
 
 /**
- * 1回の会計を、売上として登録します。予約の会計は、bookingId を指定します。売上番号・売上日・小計・値引額・消費税額・合計金額はシステムが決め、支払い状態(paymentStatus)は pending、決済取引(payments)は空で登録します。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。スタッフ・予約・サービス・商品は salonId のサロンのものでなければ、予約は customerId の顧客のものでなければ、ないものと同じです。サロンがない場合は、そのサロンのものかを確かめられないので、salonId と customerId だけを確かめます。サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約に取り消していない売上がすでにある場合は409を返します。links.self は登録した売上を、links.list は売上の一覧を指します。
+ * 1回の会計を、売上として登録します。予約の会計は、bookingId を指定します。売上番号・売上日・小計・値引額・消費税額・合計金額はシステムが決め、支払い状態(paymentStatus)は pending、決済取引(payments)は空で登録します。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。スタッフ・予約・サービス・商品は salonId のサロンのものでなければ、予約は customerId の顧客のものでなければ、ないものと同じです。サロンがない場合は、そのサロンのものかを確かめられないので、salonId と customerId だけを確かめます。サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約に取り消していない売上がすでにある場合は409を返します。サーバーが決めた売上番号がほかの売上の番号と重なった場合は、別の番号で登録し直します。3回続けて重なった場合だけ、500を返します。links.self は登録した売上を、links.list は売上の一覧を指します。
  * @summary Create a sale
  */
 export const saleCrudCreate = async (modelsSaleCreateRequest: ModelsSaleCreateRequest, options?: RequestInit): Promise<saleCrudCreateResponse> => {
@@ -355,7 +355,7 @@ const {mutation: mutationOptions} = options ?
     export type SaleCrudCreateMutationVariables = {data: ModelsSaleCreateRequest}
 
     /**
- * 1回の会計を、売上として登録します。予約の会計は、bookingId を指定します。売上番号・売上日・小計・値引額・消費税額・合計金額はシステムが決め、支払い状態(paymentStatus)は pending、決済取引(payments)は空で登録します。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。スタッフ・予約・サービス・商品は salonId のサロンのものでなければ、予約は customerId の顧客のものでなければ、ないものと同じです。サロンがない場合は、そのサロンのものかを確かめられないので、salonId と customerId だけを確かめます。サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約に取り消していない売上がすでにある場合は409を返します。links.self は登録した売上を、links.list は売上の一覧を指します。
+ * 1回の会計を、売上として登録します。予約の会計は、bookingId を指定します。売上番号・売上日・小計・値引額・消費税額・合計金額はシステムが決め、支払い状態(paymentStatus)は pending、決済取引(payments)は空で登録します。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。スタッフ・予約・サービス・商品は salonId のサロンのものでなければ、予約は customerId の顧客のものでなければ、ないものと同じです。サロンがない場合は、そのサロンのものかを確かめられないので、salonId と customerId だけを確かめます。サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約に取り消していない売上がすでにある場合は409を返します。サーバーが決めた売上番号がほかの売上の番号と重なった場合は、別の番号で登録し直します。3回続けて重なった場合だけ、500を返します。links.self は登録した売上を、links.list は売上の一覧を指します。
  * @summary Create a sale
  */
 export const useSaleCrudCreate = <TError = ModelsProblemDetails,
@@ -426,7 +426,7 @@ export const getSaleCrudCalculateUrl = () => {
 }
 
 /**
- * 売上を登録する前に、予約の施術明細と、加えるサービスから、請求金額を試算します。何も記録しません。読み取りと同じく、進行中の書き込みを待たず、確定している値で計算します。予約の施術明細は、予約のときに写した金額で、加えるサービスは、いまのメニューの金額で数えます。消費税は、サロンのいまの税率で、税込みでない明細の割引後の金額の合計に対して1回だけ計算します(1円未満は切り捨て)。予約のステータス、サービスが有効かどうか(isActive)、予約がすでに会計されているかは確かめません。売上の登録は、試算の結果と比べません。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、bookingId が salonId のサロンの予約でない場合、services に salonId のサロンの削除されていないサービスでない ID がある場合、予約の施術明細と services を合わせて1件もない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。サロンがない場合は、そのサロンのものかを確かめられないので、salonId だけを確かめます。試算には自分の URL がないので、links.self はこのオペレーションを、links.list は売上の一覧を指します。
+ * 売上を登録する前に、予約の施術明細と、加えるサービスから、請求金額を試算します。何も記録しません。読み取りと同じく、進行中の書き込みを待たず、確定している値で計算します。予約のステータス、サービスが有効かどうか(isActive)、予約がすでに会計されているかは確かめません。売上の登録は、試算の結果と比べません。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、bookingId が salonId のサロンの予約でない場合、services に salonId のサロンの削除されていないサービスでない ID がある場合、予約の施術明細と services を合わせて1件もない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。サロンがない場合は、そのサロンのものかを確かめられないので、salonId だけを確かめます。試算には自分の URL がないので、links.self はこのオペレーションを、links.list は売上の一覧を指します。
  * @summary Calculate the amount of a sale
  */
 export const saleCrudCalculate = async (modelsSaleCalculateRequest: ModelsSaleCalculateRequest, options?: RequestInit): Promise<saleCrudCalculateResponse> => {
@@ -479,7 +479,7 @@ const {mutation: mutationOptions} = options ?
     export type SaleCrudCalculateMutationVariables = {data: ModelsSaleCalculateRequest}
 
     /**
- * 売上を登録する前に、予約の施術明細と、加えるサービスから、請求金額を試算します。何も記録しません。読み取りと同じく、進行中の書き込みを待たず、確定している値で計算します。予約の施術明細は、予約のときに写した金額で、加えるサービスは、いまのメニューの金額で数えます。消費税は、サロンのいまの税率で、税込みでない明細の割引後の金額の合計に対して1回だけ計算します(1円未満は切り捨て)。予約のステータス、サービスが有効かどうか(isActive)、予約がすでに会計されているかは確かめません。売上の登録は、試算の結果と比べません。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、bookingId が salonId のサロンの予約でない場合、services に salonId のサロンの削除されていないサービスでない ID がある場合、予約の施術明細と services を合わせて1件もない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。サロンがない場合は、そのサロンのものかを確かめられないので、salonId だけを確かめます。試算には自分の URL がないので、links.self はこのオペレーションを、links.list は売上の一覧を指します。
+ * 売上を登録する前に、予約の施術明細と、加えるサービスから、請求金額を試算します。何も記録しません。読み取りと同じく、進行中の書き込みを待たず、確定している値で計算します。予約のステータス、サービスが有効かどうか(isActive)、予約がすでに会計されているかは確かめません。売上の登録は、試算の結果と比べません。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、bookingId が salonId のサロンの予約でない場合、services に salonId のサロンの削除されていないサービスでない ID がある場合、予約の施術明細と services を合わせて1件もない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。サロンがない場合は、そのサロンのものかを確かめられないので、salonId だけを確かめます。試算には自分の URL がないので、links.self はこのオペレーションを、links.list は売上の一覧を指します。
  * @summary Calculate the amount of a sale
  */
 export const useSaleCrudCalculate = <TError = ModelsProblemDetails,
@@ -545,7 +545,7 @@ export const getSaleCrudGetUrl = (id: ModelsSaleId,) => {
 }
 
 /**
- * IDを指定して売上を1件取得します。明細と決済取引を含み、売上・明細・決済取引は、同じ時点の値です(支払い状態と決済取引が食い違うことはありません)。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
+ * IDを指定して売上を1件取得します。明細と決済取引を含みます。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
  * @summary Get a sale
  */
 export const saleCrudGet = async (id: ModelsSaleId, options?: RequestInit): Promise<saleCrudGetResponse> => {
@@ -593,7 +593,7 @@ export type SaleCrudGetQueryError = ModelsProblemDetails
 
 
 /**
- * IDを指定して売上を1件取得します。明細と決済取引を含み、売上・明細・決済取引は、同じ時点の値です(支払い状態と決済取引が食い違うことはありません)。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
+ * IDを指定して売上を1件取得します。明細と決済取引を含みます。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
  * @summary Get a sale
  */
 export function useSaleCrudGet<TData = Awaited<ReturnType<typeof saleCrudGet>>, TError = ModelsProblemDetails>(
@@ -607,7 +607,7 @@ export function useSaleCrudGet<TData = Awaited<ReturnType<typeof saleCrudGet>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定して売上を1件取得します。明細と決済取引を含み、売上・明細・決済取引は、同じ時点の値です(支払い状態と決済取引が食い違うことはありません)。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
+ * IDを指定して売上を1件取得します。明細と決済取引を含みます。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
  * @summary Get a sale
  */
 export function useSaleCrudGet<TData = Awaited<ReturnType<typeof saleCrudGet>>, TError = ModelsProblemDetails>(
@@ -621,7 +621,7 @@ export function useSaleCrudGet<TData = Awaited<ReturnType<typeof saleCrudGet>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定して売上を1件取得します。明細と決済取引を含み、売上・明細・決済取引は、同じ時点の値です(支払い状態と決済取引が食い違うことはありません)。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
+ * IDを指定して売上を1件取得します。明細と決済取引を含みます。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
  * @summary Get a sale
  */
 export function useSaleCrudGet<TData = Awaited<ReturnType<typeof saleCrudGet>>, TError = ModelsProblemDetails>(
@@ -629,7 +629,7 @@ export function useSaleCrudGet<TData = Awaited<ReturnType<typeof saleCrudGet>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定して売上を1件取得します。明細と決済取引を含み、売上・明細・決済取引は、同じ時点の値です(支払い状態と決済取引が食い違うことはありません)。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
+ * IDを指定して売上を1件取得します。明細と決済取引を含みます。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。
  * @summary Get a sale
  */
 export function useSaleCrudGet<TData = Awaited<ReturnType<typeof saleCrudGet>>, TError = ModelsProblemDetails>(
@@ -717,7 +717,7 @@ export const getSaleCrudUpdateUrl = (id: ModelsSaleId,) => {
 }
 
 /**
- * 売上を更新します。details を指定した場合は、明細の全体を置き換え、小計・値引額・消費税額・合計金額を新しい明細から計算し直します。指定しなければ、明細も金額も変わりません。saleTime を指定した場合は、売上日を、サロンのいまのタイムゾーンで決め直します。売上はほかのサロンに移らないので、サロンは変えられません。値が変わらない更新も、updatedAt を書き換えます。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上は、取り消しの記録なので変えられず、409を返します。支払い状態が pending でない売上に details を指定した場合も409を返します(支払いが始まった売上の金額は、返金と取り消しで扱います)。明細でない項目は、支払い状態にかかわらず変えられます。指すものがあるかを確かめるのは、リクエストに書いた ID だけで、値がいまと同じでも確かめます(担当スタッフが削除された売上も、備考や会計日時は直せます。削除されたスタッフをもう一度書くと400なので、変えない項目は書きません。明細を置き換えるときは、新しい明細のスタッフ、サービス、商品をすべて確かめるので、削除されたサービスを指す明細を残すには、その明細の itemId を null にします)。書かなかった項目はいまの値のまま、更新後の売上が登録と同じ規則に合うことを確かめます。customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、更新後の売上の予約が、売上のサロンの、更新後の売上の顧客の予約でない場合、更新後の売上が顧客を持たずにポイントを持つ場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。saleTime を指定したときに、サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約にほかの取り消していない売上がある場合は409を返します。links は、取得(get)と同じです。
+ * 売上を更新します。明細は1件ごとの ID を持たないので、details を指定した場合は、明細の全体を置き換え、小計・値引額・消費税額・合計金額を新しい明細から計算し直します。指定しなければ、明細も金額も変わりません。saleTime を指定した場合は、売上日を、サロンのいまのタイムゾーンで決め直します。売上はほかのサロンに移らないので、サロンは変えられません。値が変わらない更新も、updatedAt を書き換えます。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上は、取り消しの記録なので変えられず、409を返します。支払い状態が pending でない売上に details を指定した場合も409を返します(支払いが始まった売上の金額は、返金と取り消しで扱います)。明細でない項目は、支払い状態にかかわらず変えられます。指すものがあるかを確かめるのは、リクエストに書いた ID だけで、値がいまと同じでも確かめます(担当スタッフが削除された売上も、備考や会計日時は直せます。削除されたスタッフをもう一度書くと400なので、変えない項目は書きません。明細を置き換えるときは、新しい明細のスタッフ、サービス、商品をすべて確かめるので、削除されたサービスを指す明細を残すには、その明細の itemId を null にします)。書かなかった項目はいまの値のまま、更新後の売上が登録と同じ規則に合うことを確かめます。customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、更新後の売上の予約が、売上のサロンの、更新後の売上の顧客の予約でない場合、更新後の売上が顧客を持たずにポイントを持つ場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。saleTime を指定したときに、サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約にほかの取り消していない売上がある場合は409を返します。links は、取得(get)と同じです。
  * @summary Update a sale
  */
 export const saleCrudUpdate = async (id: ModelsSaleId,
@@ -771,7 +771,7 @@ const {mutation: mutationOptions} = options ?
     export type SaleCrudUpdateMutationVariables = {id: ModelsSaleId;data: ModelsSaleUpdateRequest}
 
     /**
- * 売上を更新します。details を指定した場合は、明細の全体を置き換え、小計・値引額・消費税額・合計金額を新しい明細から計算し直します。指定しなければ、明細も金額も変わりません。saleTime を指定した場合は、売上日を、サロンのいまのタイムゾーンで決め直します。売上はほかのサロンに移らないので、サロンは変えられません。値が変わらない更新も、updatedAt を書き換えます。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上は、取り消しの記録なので変えられず、409を返します。支払い状態が pending でない売上に details を指定した場合も409を返します(支払いが始まった売上の金額は、返金と取り消しで扱います)。明細でない項目は、支払い状態にかかわらず変えられます。指すものがあるかを確かめるのは、リクエストに書いた ID だけで、値がいまと同じでも確かめます(担当スタッフが削除された売上も、備考や会計日時は直せます。削除されたスタッフをもう一度書くと400なので、変えない項目は書きません。明細を置き換えるときは、新しい明細のスタッフ、サービス、商品をすべて確かめるので、削除されたサービスを指す明細を残すには、その明細の itemId を null にします)。書かなかった項目はいまの値のまま、更新後の売上が登録と同じ規則に合うことを確かめます。customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、更新後の売上の予約が、売上のサロンの、更新後の売上の顧客の予約でない場合、更新後の売上が顧客を持たずにポイントを持つ場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。saleTime を指定したときに、サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約にほかの取り消していない売上がある場合は409を返します。links は、取得(get)と同じです。
+ * 売上を更新します。明細は1件ごとの ID を持たないので、details を指定した場合は、明細の全体を置き換え、小計・値引額・消費税額・合計金額を新しい明細から計算し直します。指定しなければ、明細も金額も変わりません。saleTime を指定した場合は、売上日を、サロンのいまのタイムゾーンで決め直します。売上はほかのサロンに移らないので、サロンは変えられません。値が変わらない更新も、updatedAt を書き換えます。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上は、取り消しの記録なので変えられず、409を返します。支払い状態が pending でない売上に details を指定した場合も409を返します(支払いが始まった売上の金額は、返金と取り消しで扱います)。明細でない項目は、支払い状態にかかわらず変えられます。指すものがあるかを確かめるのは、リクエストに書いた ID だけで、値がいまと同じでも確かめます(担当スタッフが削除された売上も、備考や会計日時は直せます。削除されたスタッフをもう一度書くと400なので、変えない項目は書きません。明細を置き換えるときは、新しい明細のスタッフ、サービス、商品をすべて確かめるので、削除されたサービスを指す明細を残すには、その明細の itemId を null にします)。書かなかった項目はいまの値のまま、更新後の売上が登録と同じ規則に合うことを確かめます。customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、更新後の売上の予約が、売上のサロンの、更新後の売上の顧客の予約でない場合、更新後の売上が顧客を持たずにポイントを持つ場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。saleTime を指定したときに、サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約にほかの取り消していない売上がある場合は409を返します。links は、取得(get)と同じです。
  * @summary Update a sale
  */
 export const useSaleCrudUpdate = <TError = ModelsProblemDetails,
@@ -852,7 +852,7 @@ export const getSaleCrudProcessUrl = (id: ModelsSaleId,) => {
 }
 
 /**
- * 売上に対して受け取った1回の支払いを、status が completed の決済取引として記録します。管理者と、売上のサロンのメンバーが実行できます。決済代行会社とは接続していないので、支払いを受け取ったあとに呼び出します。支払いは分けて記録でき、amount は未払い残額(totalAmount から、これまでに受け取った金額を引いた額。返金しても増えない)以下で指定します。取消済みの売上、返金のある売上、未払い残額のない売上(支払いが済んだ売上と、合計金額が 0 の売上)は409を返します。paymentMethodId に売上のサロンの有効な支払い方法ではないIDを指定した場合、amount が未払い残額を超える場合、amount が支払い方法の minimumAmount 未満または maximumAmount 超の場合、区分が credit_card でも debit_card でもない支払い方法に cardLastFour または cardBrand を指定した場合は400を返します。売上の paymentStatus は、受け取った金額の合計が totalAmount に達すると completed に、達しなければ processing になります。links.sale が、支払いを受けた売上を指します。
+ * 売上に対して受け取った1回の支払いを、status が completed の決済取引として記録します。管理者と、売上のサロンのメンバーが実行できます。支払いを受け取ったあとに呼び出します。支払いは分けて記録でき、amount は未払い残額(totalAmount から、これまでに受け取った金額を引いた額。返金しても増えない)以下で指定します。取消済みの売上、返金のある売上、未払い残額のない売上(支払いが済んだ売上と、合計金額が 0 の売上)は409を返します。paymentMethodId に売上のサロンの有効な支払い方法ではないIDを指定した場合、amount が未払い残額を超える場合、amount が支払い方法の minimumAmount 未満または maximumAmount 超の場合、区分が credit_card でも debit_card でもない支払い方法に cardLastFour または cardBrand を指定した場合は400を返します。売上の paymentStatus は、受け取った金額の合計が totalAmount に達すると completed に、達しなければ processing になります。サーバーが決めた取引番号がほかの決済取引の番号と重なった場合は、別の番号で記録し直します。3回続けて重なった場合だけ、500を返します。links.sale が、支払いを受けた売上を指します。
  * @summary Record a payment for a sale
  */
 export const saleCrudProcess = async (id: ModelsSaleId,
@@ -906,7 +906,7 @@ const {mutation: mutationOptions} = options ?
     export type SaleCrudProcessMutationVariables = {id: ModelsSaleId;data: ModelsSaleProcessRequest}
 
     /**
- * 売上に対して受け取った1回の支払いを、status が completed の決済取引として記録します。管理者と、売上のサロンのメンバーが実行できます。決済代行会社とは接続していないので、支払いを受け取ったあとに呼び出します。支払いは分けて記録でき、amount は未払い残額(totalAmount から、これまでに受け取った金額を引いた額。返金しても増えない)以下で指定します。取消済みの売上、返金のある売上、未払い残額のない売上(支払いが済んだ売上と、合計金額が 0 の売上)は409を返します。paymentMethodId に売上のサロンの有効な支払い方法ではないIDを指定した場合、amount が未払い残額を超える場合、amount が支払い方法の minimumAmount 未満または maximumAmount 超の場合、区分が credit_card でも debit_card でもない支払い方法に cardLastFour または cardBrand を指定した場合は400を返します。売上の paymentStatus は、受け取った金額の合計が totalAmount に達すると completed に、達しなければ processing になります。links.sale が、支払いを受けた売上を指します。
+ * 売上に対して受け取った1回の支払いを、status が completed の決済取引として記録します。管理者と、売上のサロンのメンバーが実行できます。支払いを受け取ったあとに呼び出します。支払いは分けて記録でき、amount は未払い残額(totalAmount から、これまでに受け取った金額を引いた額。返金しても増えない)以下で指定します。取消済みの売上、返金のある売上、未払い残額のない売上(支払いが済んだ売上と、合計金額が 0 の売上)は409を返します。paymentMethodId に売上のサロンの有効な支払い方法ではないIDを指定した場合、amount が未払い残額を超える場合、amount が支払い方法の minimumAmount 未満または maximumAmount 超の場合、区分が credit_card でも debit_card でもない支払い方法に cardLastFour または cardBrand を指定した場合は400を返します。売上の paymentStatus は、受け取った金額の合計が totalAmount に達すると completed に、達しなければ processing になります。サーバーが決めた取引番号がほかの決済取引の番号と重なった場合は、別の番号で記録し直します。3回続けて重なった場合だけ、500を返します。links.sale が、支払いを受けた売上を指します。
  * @summary Record a payment for a sale
  */
 export const useSaleCrudProcess = <TError = ModelsProblemDetails,
@@ -977,7 +977,7 @@ export const getSaleCrudGetReceiptUrl = (id: ModelsSaleId,) => {
 }
 
 /**
- * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。受け取った金額は、status が completed・partial_refund・refunded の決済取引の amount の合計で、売上の paymentStatus ではなく、決済取引で確かめます。返金は差し引かないので、全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
+ * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
  * @summary Get the receipt of a sale
  */
 export const saleCrudGetReceipt = async (id: ModelsSaleId, options?: RequestInit): Promise<saleCrudGetReceiptResponse> => {
@@ -1025,7 +1025,7 @@ export type SaleCrudGetReceiptQueryError = ModelsProblemDetails
 
 
 /**
- * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。受け取った金額は、status が completed・partial_refund・refunded の決済取引の amount の合計で、売上の paymentStatus ではなく、決済取引で確かめます。返金は差し引かないので、全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
+ * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
  * @summary Get the receipt of a sale
  */
 export function useSaleCrudGetReceipt<TData = Awaited<ReturnType<typeof saleCrudGetReceipt>>, TError = ModelsProblemDetails>(
@@ -1039,7 +1039,7 @@ export function useSaleCrudGetReceipt<TData = Awaited<ReturnType<typeof saleCrud
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。受け取った金額は、status が completed・partial_refund・refunded の決済取引の amount の合計で、売上の paymentStatus ではなく、決済取引で確かめます。返金は差し引かないので、全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
+ * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
  * @summary Get the receipt of a sale
  */
 export function useSaleCrudGetReceipt<TData = Awaited<ReturnType<typeof saleCrudGetReceipt>>, TError = ModelsProblemDetails>(
@@ -1053,7 +1053,7 @@ export function useSaleCrudGetReceipt<TData = Awaited<ReturnType<typeof saleCrud
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。受け取った金額は、status が completed・partial_refund・refunded の決済取引の amount の合計で、売上の paymentStatus ではなく、決済取引で確かめます。返金は差し引かないので、全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
+ * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
  * @summary Get the receipt of a sale
  */
 export function useSaleCrudGetReceipt<TData = Awaited<ReturnType<typeof saleCrudGetReceipt>>, TError = ModelsProblemDetails>(
@@ -1061,7 +1061,7 @@ export function useSaleCrudGetReceipt<TData = Awaited<ReturnType<typeof saleCrud
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。受け取った金額は、status が completed・partial_refund・refunded の決済取引の amount の合計で、売上の paymentStatus ではなく、決済取引で確かめます。返金は差し引かないので、全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
+ * 支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。
  * @summary Get the receipt of a sale
  */
 export function useSaleCrudGetReceipt<TData = Awaited<ReturnType<typeof saleCrudGetReceipt>>, TError = ModelsProblemDetails>(
@@ -1149,7 +1149,7 @@ export const getSaleCrudVoidSaleUrl = (id: ModelsSaleId,) => {
 }
 
 /**
- * 売上を取り消します。isVoid を true にし、取り消した日時(voidedAt)と理由(voidReason)を記録します。明細・金額・支払い状態・予約の参照は変えません。取り消した売上は台帳に残り、取得と一覧で読めます。取り消した売上の予約は、もう一度会計できます。売上をサロンの売上から外し、予約をもう一度会計できるようにする操作なので、実行できるのは、管理者と、売上のサロンの owner・manager です(staff と顧客のアカウントは403)。取り消した売上は、もう一度取り消せず、409を返します(最初の取り消しの日時と理由は変わりません)。返金していない支払いのある売上(status が completed か partial_refund の決済取引がある売上)も409を返します。売上の paymentStatus ではなく、決済取引で確かめます。links は、取得(get)と同じです。
+ * 売上を取り消します。isVoid を true にし、取り消した日時(voidedAt)と理由(voidReason)を記録します。明細・金額・支払い状態・予約の参照は変えません。取り消した売上は台帳に残り、取得と一覧で読めます。売上をサロンの売上から外し、予約をもう一度会計できるようにする操作なので、実行できるのは、管理者と、売上のサロンの owner・manager です(staff と顧客のアカウントは403)。取り消した売上は、もう一度取り消せず、409を返します(最初の取り消しの日時と理由は変わりません)。返金していない支払いのある売上(status が completed か partial_refund の決済取引がある売上)も409を返します。links は、取得(get)と同じです。
  * @summary Void a sale
  */
 export const saleCrudVoidSale = async (id: ModelsSaleId,
@@ -1203,7 +1203,7 @@ const {mutation: mutationOptions} = options ?
     export type SaleCrudVoidSaleMutationVariables = {id: ModelsSaleId;data: ModelsSaleVoidRequest}
 
     /**
- * 売上を取り消します。isVoid を true にし、取り消した日時(voidedAt)と理由(voidReason)を記録します。明細・金額・支払い状態・予約の参照は変えません。取り消した売上は台帳に残り、取得と一覧で読めます。取り消した売上の予約は、もう一度会計できます。売上をサロンの売上から外し、予約をもう一度会計できるようにする操作なので、実行できるのは、管理者と、売上のサロンの owner・manager です(staff と顧客のアカウントは403)。取り消した売上は、もう一度取り消せず、409を返します(最初の取り消しの日時と理由は変わりません)。返金していない支払いのある売上(status が completed か partial_refund の決済取引がある売上)も409を返します。売上の paymentStatus ではなく、決済取引で確かめます。links は、取得(get)と同じです。
+ * 売上を取り消します。isVoid を true にし、取り消した日時(voidedAt)と理由(voidReason)を記録します。明細・金額・支払い状態・予約の参照は変えません。取り消した売上は台帳に残り、取得と一覧で読めます。売上をサロンの売上から外し、予約をもう一度会計できるようにする操作なので、実行できるのは、管理者と、売上のサロンの owner・manager です(staff と顧客のアカウントは403)。取り消した売上は、もう一度取り消せず、409を返します(最初の取り消しの日時と理由は変わりません)。返金していない支払いのある売上(status が completed か partial_refund の決済取引がある売上)も409を返します。links は、取得(get)と同じです。
  * @summary Void a sale
  */
 export const useSaleCrudVoidSale = <TError = ModelsProblemDetails,

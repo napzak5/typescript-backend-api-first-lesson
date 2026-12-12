@@ -17,7 +17,7 @@ export interface ModelsPointTransactionResponse {
   customerId: ModelsCustomerId;
   /** 取引の種別 */
   transactionType: ModelsPointTransactionType;
-  /** ポイントの変動量。獲得は正、利用・失効は負の値、調整・移行は0以外の値 */
+  /** ポイントの変動量。獲得・移行は正、利用・失効は負の値、調整は0以外の値 */
   points: number;
   /** この取引の後のポイント残高。0 以上 */
   balance: number;
@@ -34,7 +34,7 @@ export interface ModelsPointTransactionResponse {
      */
   referenceId: string | null;
   /**
-     * ポイントの有効期限(この日まで使える)。付与(earned)と、メインに移した移行(transferred)の取引だけが持つ。移行の取引は、移したもとの付与の有効期限を引き継ぐ。有効期限のない付与・移行と、ほかの取引はnull
+     * ポイントの有効期限(この日まで使える)。付与(earned)と移行(transferred)の取引だけが持つ。移行の取引は、移したもとの付与の有効期限を引き継ぐ。有効期限のない付与・移行と、ほかの取引はnull
      * @nullable
      */
   expiryDate: string | null;

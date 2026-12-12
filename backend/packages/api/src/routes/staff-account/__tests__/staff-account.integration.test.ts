@@ -562,14 +562,25 @@ describe('Staff account API', () => {
 
     it('shows the status and the two-factor status of the account as they are stored', async () => {
       const colleague = await insertStaffRow()
-      await link(colleague, { status: 'suspended' })
+      await link(colleague, { status: 'locked' })
 
       const response = await get(asAdmin, colleague)
 
       expect(response.body.data).toMatchObject({
-        status: 'suspended',
+        status: 'locked',
         twoFactorStatus: 'disabled',
       })
+    })
+
+    it('keeps the address the account signs in with when the salon changes the address of the ledger', async () => {
+      await changeStaff({ email: 'hanako.new@example.com' }, staffId)
+
+      const response = await get()
+
+      expect((await staffRow()).email).toBe('hanako.new@example.com')
+      expect(response.status).toBe(200)
+      expect(response.body.data.email).toBe(MEMBER)
+      expect((await userRow(account.id)).email).toBe(MEMBER)
     })
 
     it('shows the account of a staff member who is inactive: it is still theirs', async () => {
@@ -603,7 +614,10 @@ describe('Staff account API', () => {
     it('answers 404 for a staff member without an account, and for one whose account is deleted', async () => {
       const never = await insertStaffRow()
       const deleted = await insertStaffRow()
-      await link(deleted, { deletedAt: '2026-11-01T00:00:00.000Z' })
+      await link(deleted, {
+        status: 'deleted',
+        deletedAt: '2026-11-01T00:00:00.000Z',
+      })
 
       const responses = [await get(asAdmin, never), await get(asAdmin, deleted)]
 
@@ -917,6 +931,7 @@ describe('Staff account API', () => {
       const former = await insertUser(db, {
         role: 'staff',
         staffId: colleague,
+        status: 'deleted',
         deletedAt: '2026-11-01T00:00:00.000Z',
       })
 
@@ -1104,6 +1119,7 @@ describe('Staff account API', () => {
       const former = await insertUser(db, {
         role: 'staff',
         staffId,
+        status: 'deleted',
         deletedAt: '2026-11-01T00:00:00.000Z',
       })
 
@@ -2483,7 +2499,10 @@ describe('Staff account API', () => {
       it.each<[string, Partial<NewUser>]>([
         ['a customer', { role: 'customer' }],
         ['an admin', { role: 'admin' }],
-        ['a user that is deleted', { role: 'staff', deletedAt: NOW }],
+        [
+          'a user that is deleted',
+          { role: 'staff', status: 'deleted', deletedAt: NOW },
+        ],
       ])(
         'does not let the account of %s join, whoever asks',
         async (_case, overrides) => {

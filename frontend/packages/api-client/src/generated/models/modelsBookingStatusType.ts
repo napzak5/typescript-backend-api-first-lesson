@@ -6,7 +6,6 @@
 /**
  * 予約ステータス区分 - 予約の進行状態を表す区分。completed・cancelled・no_show からは、どのステータスにも進まない
  *
- * draft: 下書き - まだ受け付けていない予約。下書きを作るオペレーションはないが、下書きの予約は確定とキャンセルができる
  * pending: 確定待ち - 作成した予約の最初のステータス。サロンの確定を待つ
  * confirmed: 確定 - サロンが確定した予約
  * in_progress: 施術中 - 施術を始めた予約(start で記録する)。顧客は来店しているので、キャンセルも、無断キャンセルの記録もできない
@@ -18,7 +17,6 @@ export type ModelsBookingStatusType = typeof ModelsBookingStatusType[keyof typeo
 
 
 export const ModelsBookingStatusType = {
-  draft: 'draft',
   pending: 'pending',
   confirmed: 'confirmed',
   in_progress: 'in_progress',

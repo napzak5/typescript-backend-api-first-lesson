@@ -39,19 +39,19 @@ export interface ModelsProductCreateRequest {
      */
   brand: string | null;
   /**
-     * 仕入価格(円)。未設定の場合はnull
+     * 仕入価格。未設定の場合はnull
      * @minimum 0
      * @nullable
      */
   purchasePrice: number | null;
   /**
-     * 希望小売価格(定価、円)。未設定の場合はnull
+     * 希望小売価格(定価)。未設定の場合はnull
      * @minimum 0
      * @nullable
      */
   retailPrice: number | null;
   /**
-     * サロンの店頭での販売価格(円)。未設定の場合はnull
+     * サロンの店頭での販売価格。未設定の場合はnull
      * @minimum 0
      * @nullable
      */
@@ -101,7 +101,7 @@ export interface ModelsProductCreateRequest {
      */
   leadTimeDays: number | null;
   /**
-     * 商品画像の URL。画面がそのままリンクにできるように、http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。未設定の場合はnull
+     * 商品画像の URL。未設定の場合はnull
      * @maxLength 500
      * @nullable
      */
@@ -130,7 +130,7 @@ export interface ModelsProductCreateRequest {
      */
   storageConditions: string | null;
   /**
-     * 安全データシート(SDS)の URL。画面がそのままリンクにできるように、http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。未設定の場合はnull
+     * 安全データシート(SDS)の URL。未設定の場合はnull
      * @maxLength 500
      * @nullable
      */

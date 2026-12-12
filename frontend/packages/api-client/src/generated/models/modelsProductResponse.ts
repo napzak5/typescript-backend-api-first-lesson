@@ -34,17 +34,17 @@ export interface ModelsProductResponse {
      */
   brand: string | null;
   /**
-     * 仕入価格(円)。未設定の場合はnull
+     * 仕入価格。未設定の場合はnull
      * @nullable
      */
   purchasePrice: number | null;
   /**
-     * 希望小売価格(定価、円)。未設定の場合はnull
+     * 希望小売価格(定価)。未設定の場合はnull
      * @nullable
      */
   retailPrice: number | null;
   /**
-     * サロンの店頭での販売価格(円)。未設定の場合はnull
+     * サロンの店頭での販売価格。未設定の場合はnull
      * @nullable
      */
   salonPrice: number | null;

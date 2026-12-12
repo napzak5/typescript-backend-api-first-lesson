@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import * as path from 'node:path'
+import { setTimeout } from 'node:timers/promises'
 import { useTestDatabases } from '@beauty-salon-backend/testing'
 import type postgres from 'postgres'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import {
   applyBaseline,
   dropHistory,
@@ -106,6 +108,33 @@ const recordedMigrations = async (): Promise<string[]> => {
   return rows.map((row) => row.name)
 }
 
+/** Until a statement of the database of the test waits for a lock. */
+const lockAwaited = async (): Promise<void> => {
+  const waiting = await sql`
+    SELECT pid FROM pg_stat_activity
+    WHERE datname = current_database() AND wait_event_type = 'Lock'
+  `
+  if (waiting.length > 0) {
+    return
+  }
+  await setTimeout(10)
+  return lockAwaited()
+}
+
+/** What the database says of a migration that fails, and what to do. */
+const explanationSchema = z.object({ message: z.string(), hint: z.string() })
+
+/** What the database said of the migration that failed; a migration that passes fails the test. */
+const explanationOf = async (
+  migration: Promise<void>,
+): Promise<z.infer<typeof explanationSchema>> =>
+  explanationSchema.parse(
+    await migration.then(
+      () => null,
+      (error: unknown) => error,
+    ),
+  )
+
 /** A database that was set up before migrations were recorded. */
 const createLegacyDatabase = async (): Promise<void> => {
   await sql.unsafe(
@@ -159,22 +188,46 @@ describe('migrate', () => {
     expect(await columnsOf('salons')).toEqual(['id', 'name', 'phone', 'email'])
   })
 
-  it('should roll back a failing migration entirely and keep the ones before it', async () => {
+  it('should roll back a failing migration entirely, keep the ones before it, and say which failed and which were applied', async () => {
     await createLegacyDatabase()
 
-    await expect(
-      migrate(sql, { baseline, migrations: [addPhone, broken, addEmail] }),
-    ).rejects.toThrow('column "name" of relation "salons" already exists')
+    const outcome = await migrate(sql, {
+      baseline,
+      migrations: [addPhone, broken, addEmail],
+    })
 
+    expect(outcome).toEqual({
+      type: 'failed',
+      applied: [addPhone.name],
+      failed: broken.name,
+      error: expect.objectContaining({
+        message: 'column "name" of relation "salons" already exists',
+      }),
+    })
     expect(await columnsOf('salons')).toEqual(['id', 'name', 'phone'])
+    expect(await recordedMigrations()).toEqual([addPhone.name])
+  })
+
+  it('should say that none was applied when the first migration it tries fails', async () => {
+    await createLegacyDatabase()
+    await migrate(sql, { baseline, migrations: [addPhone] })
+
+    const outcome = await migrate(sql, {
+      baseline,
+      migrations: [addPhone, broken, addEmail],
+    })
+
+    expect(outcome).toMatchObject({
+      type: 'failed',
+      applied: [],
+      failed: broken.name,
+    })
     expect(await recordedMigrations()).toEqual([addPhone.name])
   })
 
   it('should continue after the failing migration has been corrected', async () => {
     await createLegacyDatabase()
-    await migrate(sql, { baseline, migrations: [addPhone, broken] }).catch(
-      () => undefined,
-    )
+    await migrate(sql, { baseline, migrations: [addPhone, broken] })
     const corrected = {
       name: broken.name,
       sql: 'ALTER TABLE salons ADD COLUMN website text;',
@@ -432,6 +485,153 @@ describe('the migrations of this repository', () => {
     expect(files).toHaveLength(1)
     await Promise.all(files.map((file) => sql.unsafe(file.sql)))
   }
+
+  /**
+   * What the schema of the version before the release of 2026-12-12 had
+   * of what a migration of the release takes away: the values of its enums
+   * (a value added to an enum is used once it is committed), then its
+   * columns and its constraints.
+   */
+  type SchemaBefore = { enums: string | null; tables: string }
+
+  const BEFORE_THE_BOOKINGS_LOST_THEIR_COLUMNS: SchemaBefore = {
+    enums: `ALTER TYPE booking_status ADD VALUE 'draft' BEFORE 'pending';`,
+    tables: `
+      ALTER TABLE bookings
+        DROP CONSTRAINT bookings_amounts_not_negative,
+        DROP CONSTRAINT bookings_cancellation_only_when_cancelled,
+        ADD COLUMN "pointsUsed" integer,
+        ADD COLUMN "pointsEarned" integer,
+        ADD COLUMN "reminderSent" boolean DEFAULT false NOT NULL,
+        ADD COLUMN "reminderSentAt" timestamp with time zone,
+        ADD COLUMN "cancellationFee" integer,
+        ADD CONSTRAINT bookings_amounts_not_negative CHECK (
+          subtotal >= 0
+          AND "discountAmount" >= 0
+          AND "taxAmount" >= 0
+          AND "totalAmount" >= 0
+          AND ("depositAmount" IS NULL OR "depositAmount" >= 0)
+          AND ("pointsUsed" IS NULL OR "pointsUsed" >= 0)
+          AND ("pointsEarned" IS NULL OR "pointsEarned" >= 0)
+          AND ("cancellationFee" IS NULL OR "cancellationFee" >= 0)
+        ),
+        ADD CONSTRAINT bookings_cancellation_only_when_cancelled CHECK (
+          status = 'cancelled'
+          OR (
+            "cancelledBy" IS NULL
+            AND "cancellationReason" IS NULL
+            AND "cancellationFee" IS NULL
+          )
+        );
+      ALTER TABLE booking_status_histories
+        DROP CONSTRAINT booking_status_histories_changes_status,
+        ADD COLUMN metadata jsonb;
+    `,
+  }
+
+  const BEFORE_THE_PAYMENTS_WERE_RECEIVED_ONLY: SchemaBefore = {
+    enums: `ALTER TYPE payment_status ADD VALUE 'failed' AFTER 'completed';`,
+    tables: `
+      ALTER TABLE payment_transactions
+        DROP CONSTRAINT payment_transactions_status_received,
+        ADD COLUMN "processorTransactionId" varchar(255),
+        ADD COLUMN "processorResponse" jsonb,
+        ADD COLUMN "errorCode" varchar(100),
+        ADD COLUMN "errorMessage" text,
+        ADD COLUMN "processedAt" timestamp with time zone,
+        ADD COLUMN "failedAt" timestamp with time zone,
+        ADD COLUMN metadata jsonb,
+        ADD CONSTRAINT payment_transactions_received_has_time CHECK (
+          (status IN ('completed', 'refunded', 'partial_refund'))
+          = ("processedAt" IS NOT NULL)
+        ),
+        ADD CONSTRAINT payment_transactions_failure_of_failed CHECK (
+          ((status = 'failed') = ("failedAt" IS NOT NULL))
+          AND (
+            status = 'failed'
+            OR ("errorCode" IS NULL AND "errorMessage" IS NULL)
+          )
+        );
+    `,
+  }
+
+  const BEFORE_THE_ACCOUNT_STATUSES_WENT: SchemaBefore = {
+    enums: `
+      ALTER TYPE account_status ADD VALUE 'inactive' AFTER 'unverified';
+      ALTER TYPE account_status ADD VALUE 'suspended' AFTER 'locked';
+    `,
+    tables: `
+      ALTER TABLE users
+        DROP CONSTRAINT users_deleted_has_time,
+        DROP CONSTRAINT users_staff_not_unverified;
+    `,
+  }
+
+  const BEFORE_THE_RESERVATIONS_WENT: SchemaBefore = {
+    enums: null,
+    tables: `
+      ALTER TABLE inventory
+        DROP CONSTRAINT inventory_stock,
+        ADD COLUMN "availableStock" numeric(10, 2) NOT NULL,
+        ADD COLUMN "reservedStock" numeric(10, 2) DEFAULT '0' NOT NULL,
+        ADD CONSTRAINT inventory_stock CHECK (
+          "currentStock" >= 0
+          AND "reservedStock" >= 0
+          AND "reservedStock" <= "currentStock"
+          AND "availableStock" = "currentStock" - "reservedStock"
+        );
+    `,
+  }
+
+  const BEFORE_THE_REVIEWS_LOST_THEIR_FLAG: SchemaBefore = {
+    enums: null,
+    tables: `
+      ALTER TABLE reviews
+        ADD COLUMN "isVerified" boolean DEFAULT false NOT NULL;
+    `,
+  }
+
+  const BEFORE_EVERY_SESSION_HAD_AN_ADDRESS: SchemaBefore = {
+    enums: null,
+    tables: `
+      ALTER TABLE sessions ALTER COLUMN "ipAddress" DROP NOT NULL;
+    `,
+  }
+
+  /** What an account names besides its status, where a test writes one by hand. */
+  type StoredAccount = {
+    staffId?: string | null
+    deletedAt?: string | null
+  }
+
+  /** Gives the empty database of setup.sql what the schema before had. */
+  const restoreSchemaBefore = async ({
+    enums,
+    tables,
+  }: SchemaBefore): Promise<void> => {
+    if (enums !== null) {
+      await sql.unsafe(enums)
+    }
+    await sql.unsafe(tables)
+  }
+
+  // Two migrations from before the removal of the columns that nothing
+  // wrote skip what a later migration takes out again: on a database that
+  // has the later changes, each of them is without effect.
+  it.each([
+    '202611160200_bookings_rules.sql',
+    '202611160900_payment_transaction_rules.sql',
+  ])(
+    'should leave a database created from setup.sql as it is with %s',
+    async (migration) => {
+      await applyBaseline(sql, plan)
+      const schemaOfSetup = await describeSchema()
+
+      await runMigration(migration)
+
+      expect(await describeSchema()).toEqual(schemaOfSetup)
+    },
+  )
 
   describe('202611160500_business_hours_without_time_zone.sql', () => {
     const monday = {
@@ -1605,21 +1805,27 @@ describe('the migrations of this repository', () => {
     }
 
     // A database from before the migration: any number of rows of a
-    // product without a lot number, and no rule for the stock figures.
+    // product without a lot number, no rule for the stock figures, and the
+    // reservation that 202612121300_inventory_without_reservations.sql
+    // took out since.
     beforeEach(async () => {
       await applyBaseline(sql, plan)
       schemaOfSetup = await describeSchema()
       await sql.unsafe(`
         DROP INDEX inventory_unique_without_lot;
-        ALTER TABLE inventory DROP CONSTRAINT inventory_stock;
+        ALTER TABLE inventory
+          DROP CONSTRAINT inventory_stock,
+          ADD COLUMN "availableStock" numeric(10, 2) NOT NULL,
+          ADD COLUMN "reservedStock" numeric(10, 2) DEFAULT '0' NOT NULL;
       `)
     })
 
-    it('should give the database the rules of setup.sql, and keep them on a second run', async () => {
+    it('should give the database the rules of setup.sql, with the reservation taken out since, and keep them on a second run', async () => {
       expect(await describeSchema()).not.toEqual(schemaOfSetup)
 
       await run()
       await run()
+      await runMigration('202612121300_inventory_without_reservations.sql')
 
       expect(await describeSchema()).toEqual(schemaOfSetup)
     })
@@ -1779,11 +1985,11 @@ describe('the migrations of this repository', () => {
       await sql`
         INSERT INTO inventory (
           id, "salonId", "productId", "lotNumber", "expiryDate",
-          "currentStock", "availableStock", "reservedStock"
+          "currentStock"
         )
         VALUES (
           ${id}, ${salonId}, ${productId}, ${`LOT-${id}`}, '2027-03-31',
-          ${currentStock}, ${currentStock}, '0'
+          ${currentStock}
         )
       `
       return { id, productId }
@@ -2160,10 +2366,8 @@ describe('the migrations of this repository', () => {
         VALUES (${productId}, ${salonId}, ${`CODE-${productId}`}, 'Shampoo', 'bottle')
       `
       await sql`
-        INSERT INTO inventory (
-          id, "salonId", "productId", "currentStock", "availableStock"
-        )
-        VALUES (${id}, ${salonId}, ${productId}, '0', '0')
+        INSERT INTO inventory (id, "salonId", "productId", "currentStock")
+        VALUES (${id}, ${salonId}, ${productId}, '0')
       `
       return id
     }
@@ -2588,10 +2792,9 @@ describe('the migrations of this repository', () => {
       `
       await sql`
         INSERT INTO inventory (
-          id, "salonId", "productId", "currentStock", "availableStock",
-          "expiryDate"
+          id, "salonId", "productId", "currentStock", "expiryDate"
         )
-        VALUES (${inventoryId}, ${salonId}, ${productId}, '0', '0', '2026-12-01')
+        VALUES (${inventoryId}, ${salonId}, ${productId}, '0', '2026-12-01')
       `
       return { salonId, productId, inventoryId }
     }
@@ -4783,6 +4986,1839 @@ describe('the migrations of this repository', () => {
       )
       expect(definitionOf('share_links_token_hash_unique')).toMatch(
         /^CREATE UNIQUE INDEX .* \("tokenHash"\)$/,
+      )
+    })
+  })
+
+  describe('202612120900_check_before_the_removals.sql', () => {
+    const run = (): Promise<void> =>
+      runMigration('202612120900_check_before_the_removals.sql')
+
+    /** The migrations of the release the check runs before, in their order. */
+    const RELEASE = [
+      '202612121000_bookings_without_unused_columns_and_drafts.sql',
+      '202612121100_payments_received_only.sql',
+      '202612121200_account_status_without_inactive_and_suspended.sql',
+      '202612121300_inventory_without_reservations.sql',
+      '202612121400_reviews_without_is_verified.sql',
+      '202612121500_business_hours_moments_to_the_millisecond.sql',
+      '202612121600_sessions_always_with_an_address.sql',
+    ]
+
+    /** Every row of every table, as text, so that two states can be compared as a whole. */
+    const describeRows = async (): Promise<string[]> => {
+      const tables = await sql<{ name: string }[]>`
+        SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'
+      `
+      const rows = await Promise.all(
+        tables.map(
+          ({ name }) => sql<{ line: string }[]>`
+            SELECT ${name}::text || ' ' || row_to_json(t)::text AS line
+            FROM ${sql(name)} AS t
+          `,
+        ),
+      )
+      return rows
+        .flat()
+        .map(({ line }) => line)
+        .sort()
+    }
+
+    it('should find nothing and change nothing on a database created from setup.sql', async () => {
+      await applyBaseline(sql, plan)
+      const salonId = await storeSalon(null)
+      await storeReview(salonId, { overallRating: 4 })
+      await storeNewUser()
+      const schema = await describeSchema()
+      const rows = await describeRows()
+
+      await run()
+
+      expect(rows.length).toBeGreaterThan(0)
+      expect(await describeSchema()).toEqual(schema)
+      expect(await describeRows()).toEqual(rows)
+    })
+
+    describe('on a database of the version before', () => {
+      /** The schema of setup.sql, which the migrations of the release bring a database to. */
+      let schemaOfSetup: string[] = []
+
+      /**
+       * Rows as the version before and its seed wrote them, with a value
+       * in each column the release drops; returns what a test changes of
+       * them.
+       */
+      const storeRowsOfTheVersionBefore = async () => {
+        const salonId = await storeSalon(null)
+        const customerId = await storeNewCustomer()
+        const staffId = randomUUID()
+        await sql`
+          INSERT INTO staff (
+            id, "salonId", "firstName", "lastName", "displayName", email,
+            "phoneNumber", specialties, certifications
+          )
+          VALUES (
+            ${staffId}, ${salonId}, 'Hanako', 'Sato', 'Hanako',
+            ${`${staffId}@example.com`}, '03-1234-5678', '{}', '{}'
+          )
+        `
+        const [cancelled, completed, pending] = [
+          randomUUID(),
+          randomUUID(),
+          randomUUID(),
+        ]
+        // A cancellation wrote a fee of 0, and the seed noted a reminder on
+        // the visits that were completed.
+        await sql`
+          INSERT INTO bookings (
+            id, "bookingNumber", "salonId", "customerId", "staffId",
+            "bookingDate", "startTime", "endTime", duration, subtotal,
+            "totalAmount", status, "reminderSent", "reminderSentAt",
+            "cancelledAt", "cancellationReason", "cancellationFee",
+            "completedAt", "actualStartTime", "actualEndTime"
+          )
+          VALUES
+            (${cancelled}, 'BK-SEED-0001', ${salonId}, ${customerId},
+              ${staffId}, '2026-11-01', '2026-11-01T01:00:00Z',
+              '2026-11-01T02:00:00Z', 60, 6600, 6600, 'cancelled', false,
+              null, '2026-10-31T01:00:00Z', 'お客様のご都合', 0, null, null,
+              null),
+            (${completed}, 'BK-SEED-0002', ${salonId}, ${customerId},
+              ${staffId}, '2026-11-02', '2026-11-02T01:00:00Z',
+              '2026-11-02T02:00:00Z', 60, 6600, 6600, 'completed', true,
+              '2026-11-01T01:00:00Z', null, null, null,
+              '2026-11-02T02:00:00Z', '2026-11-02T01:00:00Z',
+              '2026-11-02T02:00:00Z'),
+            (${pending}, 'BK-SEED-0003', ${salonId}, ${customerId},
+              ${staffId}, '2026-11-03', '2026-11-03T01:00:00Z',
+              '2026-11-03T02:00:00Z', 60, 6600, 6600, 'pending', false, null,
+              null, null, null, null, null, null)
+        `
+        // A JSON null in the metadata of a change says nothing, as null
+        // does.
+        await sql`
+          INSERT INTO booking_status_histories (
+            "bookingId", "fromStatus", "toStatus", reason, metadata,
+            "createdAt"
+          )
+          VALUES
+            (${completed}, null, 'pending', null, null,
+              '2026-10-01T00:00:00Z'),
+            (${completed}, 'pending', 'confirmed', 'Customer confirmed',
+              'null'::jsonb, '2026-10-02T00:00:00Z'),
+            (${completed}, 'confirmed', 'completed', 'Service completed', null,
+              '2026-11-02T02:00:00Z'),
+            (${pending}, null, 'pending', null, null, '2026-10-03T00:00:00Z')
+        `
+        const methodId = randomUUID()
+        await sql`
+          INSERT INTO payment_methods (id, "salonId", method, "displayName")
+          VALUES (${methodId}, ${salonId}, 'cash', '現金')
+        `
+        const [saleId, refundedSaleId] = [randomUUID(), randomUUID()]
+        await sql`
+          INSERT INTO sales (
+            id, "saleNumber", "salonId", "saleDate", "saleTime", subtotal,
+            "taxAmount", "totalAmount", "paymentStatus"
+          )
+          VALUES
+            (${saleId}, 'SL-0001', ${salonId}, '2026-11-01',
+              '2026-11-01T01:00:00Z', 1000, 100, 1100, 'completed'),
+            (${refundedSaleId}, 'SL-0002', ${salonId}, '2026-11-01',
+              '2026-11-01T01:00:00Z', 1000, 100, 1100, 'refunded')
+        `
+        // The versions before #402 wrote the two moments of a payment with
+        // two readings of the clock in one statement, a microsecond or so
+        // apart. A JSON null of a processor, or as the metadata, says
+        // nothing, as null does.
+        const paymentId = randomUUID()
+        await sql`
+          INSERT INTO payment_transactions (
+            id, "saleId", "paymentMethodId", "transactionNumber", amount,
+            status, "processedAt", "refundedAt", "refundAmount",
+            "processorResponse", metadata, "createdAt"
+          )
+          VALUES
+            (${paymentId}, ${saleId}, ${methodId}, 'PT-0000-0001', 1100,
+              'completed', '2026-11-01T01:00:00Z', null, null, null, null,
+              '2026-11-01T01:00:00Z'),
+            (${randomUUID()}, ${refundedSaleId}, ${methodId}, 'PT-0000-0002',
+              1100, 'refunded', '2026-11-01T01:00:00.000003Z',
+              '2026-11-02T01:00:00Z', 1100, 'null'::jsonb, 'null'::jsonb,
+              '2026-11-01T01:00:00Z')
+        `
+        const [productId, stockId] = [randomUUID(), randomUUID()]
+        await sql`
+          INSERT INTO products (id, "salonId", "productCode", name, unit)
+          VALUES (${productId}, ${salonId}, 'CODE-1', 'Shampoo', 'bottle')
+        `
+        await sql`
+          INSERT INTO inventory (
+            id, "salonId", "productId", "currentStock", "availableStock",
+            "reservedStock"
+          )
+          VALUES (${stockId}, ${salonId}, ${productId}, '20', '20', '0')
+        `
+        const reviewId = await storeReview(salonId, { overallRating: 5 })
+        await sql`UPDATE reviews SET "isVerified" = true WHERE id = ${reviewId}`
+        const userId = await storeNewUser()
+        await sql`
+          INSERT INTO sessions (
+            "userId", "tokenHash", "refreshTokenHash", "ipAddress",
+            "expiresAt", "refreshExpiresAt"
+          )
+          VALUES
+            (${userId}, 'token-1', 'refresh-1', '203.0.113.7',
+              '2026-12-12T07:15:00Z', '2026-12-19T07:00:00Z'),
+            (${userId}, 'token-2', 'refresh-2', null,
+              '2026-12-12T07:15:00Z', '2026-12-19T07:00:00Z')
+        `
+        await sql`
+          INSERT INTO users (email, "passwordHash", role, status, "customerId", "deletedAt")
+          VALUES
+            ('unverified@example.com', 'hash', 'customer', 'unverified',
+              ${customerId}, null),
+            ('locked@example.com', 'hash', 'customer', 'locked', null, null),
+            ('deleted@example.com', 'hash', 'customer', 'deleted', null,
+              '2026-11-01T00:00:00Z')
+        `
+        return {
+          cancelled,
+          completed,
+          pending,
+          staffId,
+          saleId,
+          methodId,
+          paymentId,
+          stockId,
+          reviewId,
+        }
+      }
+
+      type Stored = Awaited<ReturnType<typeof storeRowsOfTheVersionBefore>>
+      let stored: Stored
+
+      /** An account, as a statement writes one by hand. */
+      const storeAccount = (
+        status: string,
+        { staffId = null, deletedAt = null }: StoredAccount = {},
+      ) => sql`
+        INSERT INTO users (email, "passwordHash", role, status, "staffId", "deletedAt")
+        VALUES (
+          ${`${randomUUID()}@example.com`}, 'hash',
+          ${staffId === null ? 'customer' : 'staff'}::user_role,
+          ${status}::account_status, ${staffId}, ${deletedAt}
+        )
+      `
+
+      /** A payment of the sale that was not received, as a statement writes one by hand. */
+      const storeUnreceivedPayment = (
+        { saleId, methodId }: Stored,
+        status: string,
+        failedAt: string | null,
+      ) => sql`
+        INSERT INTO payment_transactions (
+          "saleId", "paymentMethodId", "transactionNumber", amount, status,
+          "failedAt", "errorCode"
+        )
+        VALUES (
+          ${saleId}, ${methodId}, 'PT-0000-0009', 1100,
+          ${status}::payment_status, ${failedAt},
+          ${failedAt === null ? null : 'card_declined'}
+        )
+      `
+
+      beforeEach(async () => {
+        await applyBaseline(sql, plan)
+        schemaOfSetup = await describeSchema()
+        for (const schemaBefore of [
+          BEFORE_THE_BOOKINGS_LOST_THEIR_COLUMNS,
+          BEFORE_THE_PAYMENTS_WERE_RECEIVED_ONLY,
+          BEFORE_THE_ACCOUNT_STATUSES_WENT,
+          BEFORE_THE_RESERVATIONS_WENT,
+          BEFORE_THE_REVIEWS_LOST_THEIR_FLAG,
+          BEFORE_EVERY_SESSION_HAD_AN_ADDRESS,
+        ]) {
+          await restoreSchemaBefore(schemaBefore)
+        }
+        stored = await storeRowsOfTheVersionBefore()
+      })
+
+      it('should pass and change nothing where every row is one the version before or its seed wrote, and leave the rest to the migrations of the release', async () => {
+        const schema = await describeSchema()
+        const rows = await describeRows()
+
+        await run()
+
+        expect(await describeSchema()).toEqual(schema)
+        expect(await describeRows()).toEqual(rows)
+        for (const migration of RELEASE) {
+          await runMigration(migration)
+        }
+        expect(await describeSchema()).toEqual(schemaOfSetup)
+      })
+
+      /** A kind of row the check stops on: what writes one, and the line of the message that names it. */
+      type Kind = [string, (rows: Stored) => Promise<unknown>, string]
+
+      /**
+       * The kinds that a migration of the release stops on too, before it
+       * changes anything, by the same condition and with the same hint,
+       * with that migration.
+       */
+      const KINDS_A_MIGRATION_CHECKS_AGAIN: [...Kind, string][] = [
+        [
+          'a cancellation fee above 0',
+          ({ cancelled }) =>
+            sql`UPDATE bookings SET "cancellationFee" = 500 WHERE id = ${cancelled}`,
+          '1 booking(s) have a cancellation fee above 0',
+          '202612121000_bookings_without_unused_columns_and_drafts.sql',
+        ],
+        [
+          'points used on a booking',
+          ({ pending }) =>
+            sql`UPDATE bookings SET "pointsUsed" = 100 WHERE id = ${pending}`,
+          '1 booking(s) have points used or earned',
+          '202612121000_bookings_without_unused_columns_and_drafts.sql',
+        ],
+        [
+          'points earned on a booking',
+          ({ completed }) =>
+            sql`UPDATE bookings SET "pointsEarned" = 50 WHERE id = ${completed}`,
+          '1 booking(s) have points used or earned',
+          '202612121000_bookings_without_unused_columns_and_drafts.sql',
+        ],
+        [
+          'metadata of a change of the status of a booking',
+          ({ pending }) => sql`
+            UPDATE booking_status_histories
+            SET metadata = '{"source": "phone"}'
+            WHERE "bookingId" = ${pending}
+          `,
+          '1 change(s) of the status of a booking have metadata',
+          '202612121000_bookings_without_unused_columns_and_drafts.sql',
+        ],
+        [
+          'a payment that is pending',
+          (rows) => storeUnreceivedPayment(rows, 'pending', null),
+          '1 payment transaction(s) are pending, processing or failed',
+          '202612121100_payments_received_only.sql',
+        ],
+        [
+          'a payment that failed',
+          (rows) =>
+            storeUnreceivedPayment(rows, 'failed', '2026-11-01T01:00:00Z'),
+          '1 payment transaction(s) are pending, processing or failed',
+          '202612121100_payments_received_only.sql',
+        ],
+        [
+          'a sale whose payment status is failed',
+          ({ saleId }) =>
+            sql`UPDATE sales SET "paymentStatus" = 'failed' WHERE id = ${saleId}`,
+          '1 sale(s) have the payment status failed',
+          '202612121100_payments_received_only.sql',
+        ],
+        [
+          'what a processor answered on a payment that was received',
+          ({ paymentId }) => sql`
+            UPDATE payment_transactions
+            SET "processorTransactionId" = 'ch_1', "processorResponse" = '{}'
+            WHERE id = ${paymentId}
+          `,
+          '1 payment transaction(s) that were received have what a payment processor answered, or metadata',
+          '202612121100_payments_received_only.sql',
+        ],
+        [
+          'metadata on a payment that was received',
+          ({ paymentId }) => sql`
+            UPDATE payment_transactions SET metadata = '{}' WHERE id = ${paymentId}
+          `,
+          '1 payment transaction(s) that were received have what a payment processor answered, or metadata',
+          '202612121100_payments_received_only.sql',
+        ],
+        [
+          'a payment received a second before it was recorded',
+          ({ paymentId }) => sql`
+            UPDATE payment_transactions
+            SET "processedAt" = "createdAt" - interval '1 second'
+            WHERE id = ${paymentId}
+          `,
+          '1 payment transaction(s) were received at another moment than they were recorded at',
+          '202612121100_payments_received_only.sql',
+        ],
+        [
+          'a reservation of stock',
+          ({ stockId }) => sql`
+            UPDATE inventory
+            SET "reservedStock" = '2.5', "availableStock" = '17.5'
+            WHERE id = ${stockId}
+          `,
+          '1 stock row(s) reserve some of their stock',
+          '202612121300_inventory_without_reservations.sql',
+        ],
+        [
+          'a review that is not marked verified',
+          ({ reviewId }) =>
+            sql`UPDATE reviews SET "isVerified" = false WHERE id = ${reviewId}`,
+          '1 review(s) are not marked verified',
+          '202612121400_reviews_without_is_verified.sql',
+        ],
+      ]
+
+      /** The kinds of accounts, which 202612121200 stops on in words of its own (see its tests). */
+      const KINDS_OF_ACCOUNTS: Kind[] = [
+        [
+          'an account that is inactive',
+          () => storeAccount('inactive'),
+          '1 account(s) are inactive or suspended',
+        ],
+        [
+          'an account that is suspended',
+          () => storeAccount('suspended'),
+          '1 account(s) are inactive or suspended',
+        ],
+        [
+          'an account deleted without the time',
+          () => storeAccount('deleted'),
+          '1 account(s) have the status deleted without the time they were deleted at, or the time without the status',
+        ],
+        [
+          'the time of a deletion on an account that is active',
+          () => storeAccount('active', { deletedAt: '2026-11-01T00:00:00Z' }),
+          '1 account(s) have the status deleted without the time they were deleted at, or the time without the status',
+        ],
+        [
+          'the account of a staff member that is unverified',
+          ({ staffId }) => storeAccount('unverified', { staffId }),
+          '1 account(s) of staff members are unverified',
+        ],
+      ]
+
+      it.each<Kind>([
+        ...KINDS_A_MIGRATION_CHECKS_AGAIN.map(
+          ([kind, write, found]): Kind => [kind, write, found],
+        ),
+        ...KINDS_OF_ACCOUNTS,
+      ])(
+        'should fail and change nothing where there is %s',
+        async (_case, write, found) => {
+          await write(stored)
+          const schema = await describeSchema()
+          const rows = await describeRows()
+
+          await expect(run()).rejects.toThrow(`\n- ${found}`)
+
+          expect(await describeSchema()).toEqual(schema)
+          expect(await describeRows()).toEqual(rows)
+        },
+      )
+
+      it.each(KINDS_A_MIGRATION_CHECKS_AGAIN)(
+        'should leave %s written once the check passed to the migration that drops or changes it, which fails as the check does and changes nothing',
+        async (_case, write, found, migration) => {
+          await run()
+          await write(stored)
+          for (const earlier of RELEASE.slice(0, RELEASE.indexOf(migration))) {
+            await runMigration(earlier)
+          }
+          const schema = await describeSchema()
+          const rows = await describeRows()
+
+          const stopped = await explanationOf(runMigration(migration))
+
+          expect(stopped.message).toBe(
+            `This migration cannot take these rows, and has changed nothing:\n- ${found}`,
+          )
+          expect(await describeSchema()).toEqual(schema)
+          expect(await describeRows()).toEqual(rows)
+          expect(stopped.hint).toBe((await explanationOf(run())).hint)
+        },
+      )
+
+      it('should name every kind it finds in one message, of an account that breaks two rules too, and say what to do with each', async () => {
+        await sql`
+          UPDATE bookings SET "cancellationFee" = 500
+          WHERE id = ${stored.cancelled}
+        `
+        await storeUnreceivedPayment(stored, 'processing', null)
+        await storeAccount('unverified', {
+          staffId: stored.staffId,
+          deletedAt: '2026-11-01T00:00:00Z',
+        })
+
+        await expect(run()).rejects.toMatchObject({
+          message: [
+            'The migrations of this release cannot take these rows, and nothing has been changed:',
+            '- 1 booking(s) have a cancellation fee above 0',
+            '- 1 payment transaction(s) are pending, processing or failed',
+            '- 1 account(s) have the status deleted without the time they were deleted at, or the time without the status',
+            '- 1 account(s) of staff members are unverified',
+          ].join('\n'),
+          hint: expect.stringMatching(
+            /^Correct each kind, and apply the migrations again\.\n- A cancellation fee: .+\n- A payment that is pending, processing or failed: .+\n- An account deleted without the time, .+\n- The account of a staff member that is unverified: .+$/,
+          ),
+        })
+      })
+    })
+  })
+
+  describe('202612121000_bookings_without_unused_columns_and_drafts.sql', () => {
+    const run = (): Promise<void> =>
+      runMigration(
+        '202612121000_bookings_without_unused_columns_and_drafts.sql',
+      )
+
+    /** The schema of setup.sql, which the migration brings a database to. */
+    let schemaOfSetup: string[] = []
+
+    /**
+     * A booking in the status, of a customer and a staff member of their
+     * own, with the points the seed and the API wrote and a reminder the
+     * seed made up; returns its ID.
+     */
+    const storeBooking = async (
+      salonId: string,
+      status: string,
+    ): Promise<string> => {
+      const customerId = await storeNewCustomer()
+      const staffId = randomUUID()
+      await sql`
+        INSERT INTO staff (
+          id, "salonId", "firstName", "lastName", "displayName", email,
+          "phoneNumber", specialties, certifications
+        )
+        VALUES (
+          ${staffId}, ${salonId}, 'Hanako', 'Sato', 'Hanako',
+          ${`${staffId}@example.com`}, '03-1234-5678', '{}', '{}'
+        )
+      `
+      const id = randomUUID()
+      await sql`
+        INSERT INTO bookings (
+          id, "bookingNumber", "salonId", "customerId", "staffId",
+          "bookingDate", "startTime", "endTime", duration, subtotal,
+          "totalAmount", status, "pointsUsed", "pointsEarned",
+          "reminderSent", "reminderSentAt", "updatedAt"
+        )
+        VALUES (
+          ${id}, ${`BK-${id.slice(0, 8)}`}, ${salonId}, ${customerId},
+          ${staffId}, '2026-11-01', '2026-11-01T01:00:00Z',
+          '2026-11-01T02:00:00Z', 60, 0, 0, ${status}::booking_status, 0,
+          null, true, '2026-10-31T01:00:00Z', '2026-10-01T00:00:00Z'
+        )
+      `
+      return id
+    }
+
+    /** A change of the status of the booking, as its history records it, without metadata. */
+    const storeChange = (
+      bookingId: string,
+      fromStatus: string | null,
+      toStatus: string,
+    ) => sql`
+      INSERT INTO booking_status_histories (
+        "bookingId", "fromStatus", "toStatus", metadata
+      )
+      VALUES (
+        ${bookingId}, ${fromStatus}::booking_status,
+        ${toStatus}::booking_status, null
+      )
+    `
+
+    /** The status of the booking, when it says it was changed, and the transaction that wrote it. */
+    const bookingOf = (id: string) => sql<
+      { status: string; updatedAt: string; writtenBy: string }[]
+    >`
+      SELECT
+        status::text AS status,
+        "updatedAt"::text AS "updatedAt",
+        xmin::text AS "writtenBy"
+      FROM bookings
+      WHERE id = ${id}
+    `
+
+    /** A cancelled booking, noted with the fee, of a customer and a staff member of their own; returns its ID. */
+    const storeCancelledBooking = async (
+      salonId: string,
+      cancellationFee: number | null,
+    ): Promise<string> => {
+      const id = await storeBooking(salonId, 'pending')
+      const cancelledBy = await storeNewUser()
+      await sql`
+        UPDATE bookings
+        SET status = 'cancelled',
+            "cancelledAt" = '2026-10-31T00:00:00Z',
+            "cancelledBy" = ${cancelledBy},
+            "cancellationReason" = 'お客様のご都合',
+            "cancellationFee" = ${cancellationFee}
+        WHERE id = ${id}
+      `
+      return id
+    }
+
+    /** What the booking has of its cancellation, and when it says it was changed. */
+    const cancellationOf = (id: string) => sql<
+      {
+        status: string
+        cancelledAt: string | null
+        cancelledBy: string | null
+        cancellationReason: string | null
+        updatedAt: string
+      }[]
+    >`
+      SELECT
+        status::text AS status,
+        "cancelledAt"::text AS "cancelledAt",
+        "cancelledBy"::text AS "cancelledBy",
+        "cancellationReason",
+        "updatedAt"::text AS "updatedAt"
+      FROM bookings
+      WHERE id = ${id}
+    `
+
+    /** The history of the booking, as `from → to`. */
+    const historyOf = async (id: string): Promise<string[]> => {
+      const rows = await sql<{ line: string }[]>`
+        SELECT concat_ws(' → ', "fromStatus", "toStatus") AS line
+        FROM booking_status_histories
+        WHERE "bookingId" = ${id}
+        ORDER BY "createdAt", "toStatus"
+      `
+      return rows.map(({ line }) => line)
+    }
+
+    // A database from before the migration: the points, the reminder and
+    // the cancellation fee of a booking, the metadata of its history and the
+    // status draft.
+    beforeEach(async () => {
+      await applyBaseline(sql, plan)
+      schemaOfSetup = await describeSchema()
+      await restoreSchemaBefore(BEFORE_THE_BOOKINGS_LOST_THEIR_COLUMNS)
+    })
+
+    it('should give the database the schema of setup.sql, and keep it on a second run', async () => {
+      expect(await describeSchema()).not.toEqual(schemaOfSetup)
+
+      await run()
+      await run()
+
+      expect(await describeSchema()).toEqual(schemaOfSetup)
+    })
+
+    it('should make a draft pending, in the booking and in its history, and not say that the booking was changed', async () => {
+      const salonId = await storeSalon(null)
+      const draft = await storeBooking(salonId, 'draft')
+      await storeChange(draft, null, 'draft')
+      const confirmed = await storeBooking(salonId, 'confirmed')
+      await storeChange(confirmed, null, 'draft')
+      await storeChange(confirmed, 'draft', 'confirmed')
+      const [before] = await bookingOf(draft)
+
+      await run()
+
+      const [after] = await bookingOf(draft)
+      expect(after?.status).toBe('pending')
+      expect(after?.updatedAt).toBe(before?.updatedAt)
+      expect(await historyOf(draft)).toEqual(['pending'])
+      expect(await historyOf(confirmed)).toEqual([
+        'pending',
+        'pending → confirmed',
+      ])
+    })
+
+    it('should delete the rows of a history that change nothing once a draft is pending, and keep the others', async () => {
+      const salonId = await storeSalon(null)
+      const confirmed = await storeBooking(salonId, 'confirmed')
+      await storeChange(confirmed, null, 'draft')
+      await storeChange(confirmed, 'draft', 'pending')
+      await storeChange(confirmed, 'pending', 'draft')
+      await storeChange(confirmed, 'draft', 'draft')
+      await storeChange(confirmed, 'draft', 'confirmed')
+      const noShow = await storeBooking(salonId, 'no_show')
+      await storeChange(noShow, null, 'pending')
+      await storeChange(noShow, 'pending', 'no_show')
+
+      await run()
+
+      expect(await historyOf(confirmed)).toEqual([
+        'pending',
+        'pending → confirmed',
+      ])
+      expect(await historyOf(noShow)).toEqual(['pending', 'pending → no_show'])
+    })
+
+    it('should delete a row of a history that records a status again, whoever wrote it, and keep the others', async () => {
+      const salonId = await storeSalon(null)
+      const completed = await storeBooking(salonId, 'confirmed')
+      await storeChange(completed, null, 'pending')
+      await storeChange(completed, 'pending', 'confirmed')
+      await sql`
+        INSERT INTO booking_status_histories (
+          "bookingId", "fromStatus", "toStatus", reason
+        )
+        VALUES (${completed}, 'confirmed', 'confirmed', '電話で再確認')
+      `
+
+      await run()
+
+      expect(await historyOf(completed)).toEqual([
+        'pending',
+        'pending → confirmed',
+      ])
+    })
+
+    it('should keep a row of a history that changes no status out from then on, and take the first row of a booking', async () => {
+      const salonId = await storeSalon(null)
+      const booking = await storeBooking(salonId, 'confirmed')
+
+      await run()
+      const write = (fromStatus: string | null, toStatus: string) => sql`
+        INSERT INTO booking_status_histories (
+          "bookingId", "fromStatus", "toStatus"
+        )
+        VALUES (
+          ${booking}, ${fromStatus}::booking_status, ${toStatus}::booking_status
+        )
+      `
+
+      await expect(write('confirmed', 'confirmed')).rejects.toThrow(
+        'booking_status_histories_changes_status',
+      )
+      await expect(write(null, 'pending')).resolves.toHaveLength(0)
+      expect(await historyOf(booking)).toEqual(['pending'])
+    })
+
+    it('should keep the bookings in every other status, without their points and their reminder', async () => {
+      const salonId = await storeSalon(null)
+      const pending = await storeBooking(salonId, 'pending')
+      const noShow = await storeBooking(salonId, 'no_show')
+
+      await run()
+
+      expect(
+        await sql`
+          SELECT id, status::text AS status FROM bookings ORDER BY bookings.status
+        `,
+      ).toEqual([
+        { id: pending, status: 'pending' },
+        { id: noShow, status: 'no_show' },
+      ])
+    })
+
+    it('should keep a cancelled booking with when, by whom and why, without the fee of 0 it was noted with, or without one', async () => {
+      const salonId = await storeSalon(null)
+      const free = await storeCancelledBooking(salonId, 0)
+      const unnoted = await storeCancelledBooking(salonId, null)
+      const before = [
+        ...(await cancellationOf(free)),
+        ...(await cancellationOf(unnoted)),
+      ]
+
+      await run()
+
+      const after = [
+        ...(await cancellationOf(free)),
+        ...(await cancellationOf(unnoted)),
+      ]
+      const kept = expect.objectContaining({
+        status: 'cancelled',
+        cancellationReason: 'お客様のご都合',
+      })
+      expect(after).toEqual([kept, kept])
+      expect(after).toEqual(before)
+      expect(await columnsOf('bookings')).not.toContain('cancellationFee')
+    })
+
+    it('should keep a cancelled booking that says neither by whom nor why', async () => {
+      const salonId = await storeSalon(null)
+      const id = await storeBooking(salonId, 'pending')
+      await sql`
+        UPDATE bookings
+        SET status = 'cancelled', "cancelledAt" = '2026-10-31T00:00:00Z',
+            "cancellationFee" = 0
+        WHERE id = ${id}
+      `
+      const before = await cancellationOf(id)
+
+      await run()
+
+      expect(await cancellationOf(id)).toEqual(before)
+      expect(before).toEqual([
+        expect.objectContaining({
+          status: 'cancelled',
+          cancelledBy: null,
+          cancellationReason: null,
+        }),
+      ])
+    })
+
+    it('should fail and change nothing where bookings have a fee, points or metadata that is no JSON null, and name how many of each kind', async () => {
+      const salonId = await storeSalon(null)
+      const charged = await storeCancelledBooking(salonId, 1100)
+      const used = await storeBooking(salonId, 'pending')
+      const earned = await storeBooking(salonId, 'confirmed')
+      await sql`
+        UPDATE bookings
+        SET "pointsUsed" = CASE WHEN id = ${used} THEN 100 ELSE 0 END,
+            "pointsEarned" = CASE WHEN id = ${earned} THEN 84 END
+        WHERE id IN (${used}, ${earned})
+      `
+      await sql`
+        INSERT INTO booking_status_histories (
+          "bookingId", "fromStatus", "toStatus", metadata
+        )
+        VALUES
+          (${earned}, null, 'pending', 'null'::jsonb),
+          (${earned}, 'pending', 'confirmed', '{"confirmedVia": "online"}')
+      `
+      const draft = await storeBooking(salonId, 'draft')
+      const schema = await describeSchema()
+      const before = [
+        await cancellationOf(charged),
+        await bookingOf(draft),
+        await historyOf(earned),
+      ]
+
+      await expect(run()).rejects.toMatchObject({
+        message: [
+          'This migration cannot take these rows, and has changed nothing:',
+          '- 1 booking(s) have a cancellation fee above 0',
+          '- 2 booking(s) have points used or earned',
+          '- 1 change(s) of the status of a booking have metadata',
+        ].join('\n'),
+        hint: expect.stringMatching(
+          /^Correct each kind, and apply the migrations again\.\n- A cancellation fee: .+\n- Points on a booking: .+\n- The metadata of a change of a status: .+$/,
+        ),
+      })
+
+      expect(await describeSchema()).toEqual(schema)
+      expect([
+        await cancellationOf(charged),
+        await bookingOf(draft),
+        await historyOf(earned),
+      ]).toEqual(before)
+    })
+
+    it('should keep who cancelled a booking and why out of one that is not cancelled from then on', async () => {
+      const salonId = await storeSalon(null)
+      const pending = await storeBooking(salonId, 'pending')
+
+      await run()
+
+      await expect(
+        sql`UPDATE bookings SET "cancellationReason" = 'x' WHERE id = ${pending}`,
+      ).rejects.toThrow('bookings_cancellation_only_when_cancelled')
+      await expect(
+        sql`UPDATE bookings SET "cancelledBy" = ${randomUUID()} WHERE id = ${pending}`,
+      ).rejects.toThrow('bookings_cancellation_only_when_cancelled')
+    })
+
+    it('should write nothing on a second run', async () => {
+      const salonId = await storeSalon(null)
+      const cancelled = await storeCancelledBooking(salonId, 0)
+      const draft = await storeBooking(salonId, 'draft')
+      await storeChange(draft, null, 'draft')
+
+      await run()
+      const after = [await bookingOf(draft), await bookingOf(cancelled)]
+      await run()
+
+      expect([await bookingOf(draft), await bookingOf(cancelled)]).toEqual(
+        after,
+      )
+      expect(await historyOf(draft)).toEqual(['pending'])
+    })
+
+    it('should keep a draft out from then on', async () => {
+      await run()
+
+      await expect(sql`SELECT 'draft'::booking_status`).rejects.toThrow(
+        'invalid input value for enum booking_status',
+      )
+    })
+  })
+
+  describe('202612121100_payments_received_only.sql', () => {
+    const run = (): Promise<void> =>
+      runMigration('202612121100_payments_received_only.sql')
+
+    /** The schema of setup.sql, which the migration brings a database to. */
+    let schemaOfSetup: string[] = []
+
+    /** A sale of the salon with the payment status, and a payment method of the salon. */
+    const storeSale = async (
+      paymentStatus = 'completed',
+    ): Promise<{ saleId: string; methodId: string }> => {
+      const salonId = await storeSalon(null)
+      const methodId = randomUUID()
+      await sql`
+        INSERT INTO payment_methods (id, "salonId", method, "displayName")
+        VALUES (${methodId}, ${salonId}, 'cash', '現金')
+      `
+      const saleId = randomUUID()
+      await sql`
+        INSERT INTO sales (
+          id, "saleNumber", "salonId", "saleDate", "saleTime", subtotal,
+          "taxAmount", "totalAmount", "paymentStatus"
+        )
+        VALUES (
+          ${saleId}, ${`SL-${saleId.slice(0, 8)}`}, ${salonId}, '2026-11-01',
+          '2026-11-01T01:00:00Z', 1000, 100, 1100,
+          ${paymentStatus}::payment_status
+        )
+      `
+      return { saleId, methodId }
+    }
+
+    type StoredPayment = {
+      status: string
+      processedAt?: string | null
+      failedAt?: string | null
+      refundAmount?: number | null
+    }
+
+    /**
+     * A payment of 1100 of the sale, recorded at the moment it was
+     * received, with nothing of a processor, and why it failed where it
+     * did; returns its ID.
+     */
+    const storePayment = async (
+      { saleId, methodId }: { saleId: string; methodId: string },
+      {
+        status,
+        processedAt = '2026-11-01T01:00:00Z',
+        failedAt = null,
+        refundAmount = null,
+      }: StoredPayment,
+    ): Promise<string> => {
+      const id = randomUUID()
+      await sql`
+        INSERT INTO payment_transactions (
+          id, "saleId", "paymentMethodId", "transactionNumber", amount,
+          status, "processedAt", "failedAt", "refundedAt", "refundAmount",
+          "errorCode", "createdAt"
+        )
+        VALUES (
+          ${id}, ${saleId}, ${methodId}, ${`PT-${id.slice(0, 8)}`}, 1100,
+          ${status}::payment_status, ${processedAt}, ${failedAt},
+          ${refundAmount === null ? null : '2026-11-02T01:00:00Z'},
+          ${refundAmount}, ${status === 'failed' ? 'card_declined' : null},
+          ${processedAt ?? '2026-11-01T00:00:00Z'}
+        )
+      `
+      return id
+    }
+
+    /** The payments there are, with their status and what was refunded of them. */
+    const payments = () => sql<
+      { id: string; status: string; refundAmount: number | null }[]
+    >`
+      SELECT id, status::text AS status, "refundAmount"
+      FROM payment_transactions
+      ORDER BY status
+    `
+
+    /** The payment status of every sale, as their numbers sort. */
+    const paymentStatuses = async (): Promise<string[]> => {
+      const rows = await sql<{ status: string }[]>`
+        SELECT "paymentStatus"::text AS status FROM sales ORDER BY "saleNumber"
+      `
+      return rows.map(({ status }) => status)
+    }
+
+    // A database from before the migration: the columns of a processor and
+    // of a failure, the time of receipt, which a payment that was not
+    // received lacks, and the status failed.
+    beforeEach(async () => {
+      await applyBaseline(sql, plan)
+      schemaOfSetup = await describeSchema()
+      await restoreSchemaBefore(BEFORE_THE_PAYMENTS_WERE_RECEIVED_ONLY)
+    })
+
+    it('should give the database the schema of setup.sql, and keep it on a second run', async () => {
+      expect(await describeSchema()).not.toEqual(schemaOfSetup)
+
+      await run()
+      await run()
+
+      expect(await describeSchema()).toEqual(schemaOfSetup)
+    })
+
+    it('should keep every payment that was received, and the sales, on every run', async () => {
+      const sale = await storeSale('partial_refund')
+      const completed = await storePayment(sale, { status: 'completed' })
+      const refunded = await storePayment(sale, {
+        status: 'partial_refund',
+        refundAmount: 100,
+      })
+
+      await run()
+      await run()
+
+      expect(await payments()).toEqual([
+        { id: completed, status: 'completed', refundAmount: null },
+        { id: refunded, status: 'partial_refund', refundAmount: 100 },
+      ])
+      expect(await paymentStatuses()).toEqual(['partial_refund'])
+      expect(await columnsOf('payment_transactions')).not.toContain(
+        'processedAt',
+      )
+    })
+
+    it('should keep a payment refunded in full, and the sales that are still to be paid in full or in part', async () => {
+      const refunded = await storeSale('refunded')
+      const payment = await storePayment(refunded, {
+        status: 'refunded',
+        refundAmount: 1100,
+      })
+      await storeSale('pending')
+      await storeSale('processing')
+      const statusesBefore = await paymentStatuses()
+
+      await run()
+
+      expect(await payments()).toEqual([
+        { id: payment, status: 'refunded', refundAmount: 1100 },
+      ])
+      expect(await paymentStatuses()).toEqual(statusesBefore)
+      expect(statusesBefore.toSorted()).toEqual([
+        'pending',
+        'processing',
+        'refunded',
+      ])
+    })
+
+    it('should wait for a payment that holds its sale, and let the payment be written meanwhile', async () => {
+      const sale = await storeSale('pending')
+      const id = randomUUID()
+      // A payment is recorded as the application records one: the sale is
+      // held first, then the payment is written.
+      const recording = await sql.reserve()
+      try {
+        await recording`BEGIN`
+        await recording`
+          SELECT id FROM sales WHERE id = ${sale.saleId} FOR UPDATE
+        `
+        const migrated = run()
+        await lockAwaited()
+        await recording`
+          INSERT INTO payment_transactions (
+            id, "saleId", "paymentMethodId", "transactionNumber", amount,
+            status, "processedAt", "createdAt"
+          )
+          VALUES (
+            ${id}, ${sale.saleId}, ${sale.methodId}, 'PT-0000-0001', 1100,
+            'completed', '2026-11-01T01:00:00Z', '2026-11-01T01:00:00Z'
+          )
+        `
+        await recording`COMMIT`
+        await migrated
+      } finally {
+        recording.release()
+      }
+
+      expect(await payments()).toEqual([
+        { id, status: 'completed', refundAmount: null },
+      ])
+      expect(await describeSchema()).toEqual(schemaOfSetup)
+    })
+
+    it.each<[string, StoredPayment]>([
+      [
+        'failed',
+        {
+          status: 'failed',
+          processedAt: null,
+          failedAt: '2026-11-01T01:00:00Z',
+        },
+      ],
+      ['pending', { status: 'pending', processedAt: null }],
+      ['processing', { status: 'processing', processedAt: null }],
+    ])(
+      'should fail and change nothing where a payment is %s',
+      async (_, payment) => {
+        await storePayment(await storeSale('pending'), payment)
+        const before = await describeSchema()
+
+        await expect(run()).rejects.toThrow(
+          '1 payment transaction(s) are pending, processing or failed',
+        )
+
+        expect(await describeSchema()).toEqual(before)
+        expect(await payments()).toHaveLength(1)
+      },
+    )
+
+    it('should fail and change nothing where the payment status of a sale is failed', async () => {
+      await storeSale('failed')
+      const before = await describeSchema()
+
+      await expect(run()).rejects.toThrow(
+        '1 sale(s) have the payment status failed',
+      )
+
+      expect(await describeSchema()).toEqual(before)
+    })
+
+    it('should fail and change nothing where payments that were received have what a processor answered or another moment, and name how many of each kind', async () => {
+      const sale = await storeSale('refunded')
+      const answered = await storePayment(sale, { status: 'completed' })
+      const described = await storePayment(sale, {
+        status: 'refunded',
+        refundAmount: 1100,
+      })
+      const late = await storePayment(sale, { status: 'completed' })
+      const silent = await storePayment(sale, { status: 'completed' })
+      await sql`
+        UPDATE payment_transactions
+        SET "processorTransactionId" = 'ch_1'
+        WHERE id = ${answered}
+      `
+      await sql`
+        UPDATE payment_transactions SET metadata = '{"till": 2}'
+        WHERE id = ${described}
+      `
+      await sql`
+        UPDATE payment_transactions
+        SET "processedAt" = "createdAt" + interval '1 millisecond'
+        WHERE id = ${late}
+      `
+      await sql`
+        UPDATE payment_transactions
+        SET "processorResponse" = 'null'::jsonb, metadata = 'null'::jsonb,
+            "processedAt" = "createdAt" + interval '999 microseconds'
+        WHERE id = ${silent}
+      `
+      const schema = await describeSchema()
+      const before = await sql`
+        SELECT * FROM payment_transactions ORDER BY id
+      `
+
+      await expect(run()).rejects.toMatchObject({
+        message: [
+          'This migration cannot take these rows, and has changed nothing:',
+          '- 2 payment transaction(s) that were received have what a payment processor answered, or metadata',
+          '- 1 payment transaction(s) were received at another moment than they were recorded at',
+        ].join('\n'),
+        hint: expect.stringMatching(
+          /^Correct each kind, and apply the migrations again\.\n- What a processor answered on a payment that was received, .+\n- A payment received at another moment than it was recorded at: .+$/,
+        ),
+      })
+
+      expect(await describeSchema()).toEqual(schema)
+      expect(await sql`SELECT * FROM payment_transactions ORDER BY id`).toEqual(
+        before,
+      )
+    })
+
+    it('should keep a payment that is pending out from then on', async () => {
+      await run()
+      const sale = await storeSale()
+
+      await expect(
+        sql`
+          INSERT INTO payment_transactions (
+            "saleId", "paymentMethodId", "transactionNumber", amount, status
+          )
+          VALUES (
+            ${sale.saleId}, ${sale.methodId}, 'PT-0000-0001', 1100, 'pending'
+          )
+        `,
+      ).rejects.toThrow('payment_transactions_status_received')
+    })
+  })
+
+  describe('202612121200_account_status_without_inactive_and_suspended.sql', () => {
+    const run = (): Promise<void> =>
+      runMigration(
+        '202612121200_account_status_without_inactive_and_suspended.sql',
+      )
+
+    /** The schema of setup.sql, which the migration brings a database to. */
+    let schemaOfSetup: string[] = []
+
+    /** An account in the status, of a staff member when it names one; returns its ID. */
+    const storeAccount = async (
+      status: string,
+      { deletedAt = null, staffId = null }: StoredAccount = {},
+    ): Promise<string> => {
+      const [user] = await sql<{ id: string }[]>`
+        INSERT INTO users (
+          email, "passwordHash", role, status, "deletedAt", "staffId"
+        )
+        VALUES (
+          ${`${randomUUID()}@example.com`}, 'hash',
+          ${staffId === null ? 'customer' : 'staff'}::user_role,
+          ${status}::account_status, ${deletedAt}, ${staffId}
+        )
+        RETURNING id
+      `
+      if (user === undefined) {
+        throw new Error('No user was stored')
+      }
+      return user.id
+    }
+
+    /** A staff member of a salon of their own; returns the ID. */
+    const storeStaffMember = async (): Promise<string> => {
+      const salonId = await storeSalon(null)
+      const id = randomUUID()
+      await sql`
+        INSERT INTO staff (
+          id, "salonId", "firstName", "lastName", "displayName", email,
+          "phoneNumber", specialties, certifications
+        )
+        VALUES (
+          ${id}, ${salonId}, 'Hanako', 'Sato', 'Hanako',
+          ${`${id}@example.com`}, '03-1234-5678', '{}', '{}'
+        )
+      `
+      return id
+    }
+
+    const DELETED_AT = '2026-11-01T00:00:00Z'
+
+    const statuses = async (): Promise<string[]> => {
+      const rows = await sql<{ status: string }[]>`
+        SELECT status::text AS status FROM users ORDER BY users.status
+      `
+      return rows.map(({ status }) => status)
+    }
+
+    // A database from before the migration: the two statuses in the type,
+    // and no rule that ties the status to the time of the deletion or to
+    // the staff member.
+    beforeEach(async () => {
+      await applyBaseline(sql, plan)
+      schemaOfSetup = await describeSchema()
+      await restoreSchemaBefore(BEFORE_THE_ACCOUNT_STATUSES_WENT)
+    })
+
+    it('should give the database the schema of setup.sql, and keep it on a second run', async () => {
+      expect(await describeSchema()).not.toEqual(schemaOfSetup)
+
+      await run()
+      await run()
+
+      expect(await describeSchema()).toEqual(schemaOfSetup)
+    })
+
+    it('should keep the accounts in every status that stays, a deleted one with the time it was deleted at, and the accounts of staff members that are not unverified', async () => {
+      for (const status of ['active', 'unverified', 'locked']) {
+        await storeAccount(status)
+      }
+      await storeAccount('deleted', { deletedAt: DELETED_AT })
+      for (const status of ['active', 'locked']) {
+        await storeAccount(status, { staffId: await storeStaffMember() })
+      }
+      await storeAccount('deleted', {
+        deletedAt: DELETED_AT,
+        staffId: await storeStaffMember(),
+      })
+
+      await run()
+
+      expect(await statuses()).toEqual([
+        'active',
+        'active',
+        'unverified',
+        'locked',
+        'locked',
+        'deleted',
+        'deleted',
+      ])
+    })
+
+    it('should keep an account locked until a time, and an unverified account of a customer', async () => {
+      const customerId = await storeNewCustomer()
+      const [locked, unverified] = [randomUUID(), randomUUID()]
+      await sql`
+        INSERT INTO users (
+          id, email, "passwordHash", role, status, "lockedUntil", "customerId"
+        )
+        VALUES
+          (${locked}, ${`${locked}@example.com`}, 'hash', 'customer', 'locked',
+            '2027-01-01T00:00:00Z', null),
+          (${unverified}, ${`${unverified}@example.com`}, 'hash', 'customer',
+            'unverified', null, ${customerId})
+      `
+
+      await run()
+
+      expect(
+        await sql`
+          SELECT
+            id, status::text AS status,
+            "lockedUntil" = '2027-01-01T00:00:00Z' AS "lockedUntilKept",
+            "customerId"
+          FROM users
+          ORDER BY users.status
+        `,
+      ).toEqual([
+        {
+          id: unverified,
+          status: 'unverified',
+          lockedUntilKept: null,
+          customerId,
+        },
+        {
+          id: locked,
+          status: 'locked',
+          lockedUntilKept: true,
+          customerId: null,
+        },
+      ])
+    })
+
+    it.each(['inactive', 'suspended'])(
+      'should fail and change nothing where an account is %s',
+      async (status) => {
+        await storeAccount('active')
+        await storeAccount(status)
+        const before = await describeSchema()
+
+        await expect(run()).rejects.toThrow(
+          '1 account(s) are inactive or suspended',
+        )
+
+        expect(await describeSchema()).toEqual(before)
+        expect(await statuses()).toEqual(['active', status])
+      },
+    )
+
+    it.each<[string, string, StoredAccount, string[]]>([
+      [
+        'the status deleted without the time',
+        'deleted',
+        {},
+        ['deleted', 'deleted'],
+      ],
+      [
+        'the time without the status deleted',
+        'active',
+        { deletedAt: DELETED_AT },
+        ['active', 'deleted'],
+      ],
+    ])(
+      'should fail and change nothing where an account has %s it was deleted at',
+      async (_, status, account, kept) => {
+        await storeAccount('deleted', { deletedAt: DELETED_AT })
+        await storeAccount(status, account)
+        const before = await describeSchema()
+
+        await expect(run()).rejects.toThrow(
+          '1 account(s) have the status deleted without the time they were deleted at, or the time without the status',
+        )
+
+        expect(await describeSchema()).toEqual(before)
+        expect(await statuses()).toEqual(kept)
+      },
+    )
+
+    it('should fail and change nothing where the account of a staff member is unverified', async () => {
+      await storeAccount('active', { staffId: await storeStaffMember() })
+      await storeAccount('unverified', { staffId: await storeStaffMember() })
+      const before = await describeSchema()
+
+      await expect(run()).rejects.toThrow(
+        '1 account(s) of staff members are unverified',
+      )
+
+      expect(await describeSchema()).toEqual(before)
+      expect(await statuses()).toEqual(['active', 'unverified'])
+    })
+
+    it.each<[string, string, StoredAccount, string]>([
+      [
+        'an account that is suspended',
+        'suspended',
+        {},
+        'invalid input value for enum account_status',
+      ],
+      [
+        'the status deleted without the time it was deleted at',
+        'deleted',
+        {},
+        'users_deleted_has_time',
+      ],
+      [
+        'the time an account was deleted at without the status deleted',
+        'locked',
+        { deletedAt: DELETED_AT },
+        'users_deleted_has_time',
+      ],
+    ])('should keep %s out from then on', async (_, status, account, rule) => {
+      await run()
+
+      await expect(storeAccount(status, account)).rejects.toThrow(rule)
+    })
+
+    it('should keep the account of a staff member that is unverified out from then on', async () => {
+      await run()
+      const staffId = await storeStaffMember()
+
+      await expect(storeAccount('unverified', { staffId })).rejects.toThrow(
+        'users_staff_not_unverified',
+      )
+    })
+  })
+
+  describe('202612121300_inventory_without_reservations.sql', () => {
+    const run = (): Promise<void> =>
+      runMigration('202612121300_inventory_without_reservations.sql')
+
+    /** The schema of setup.sql, which the migration brings a database to. */
+    let schemaOfSetup: string[] = []
+
+    /** A stock row of a new product of the salon, with what it reserves of its stock. */
+    const storeStock = async (
+      salonId: string,
+      currentStock: string,
+      reservedStock: string,
+    ): Promise<string> => {
+      const productId = randomUUID()
+      await sql`
+        INSERT INTO products (id, "salonId", "productCode", name, unit)
+        VALUES (${productId}, ${salonId}, ${`CODE-${productId}`}, 'Shampoo', 'bottle')
+      `
+      const id = randomUUID()
+      await sql`
+        INSERT INTO inventory (
+          id, "salonId", "productId", "currentStock", "availableStock",
+          "reservedStock"
+        )
+        VALUES (
+          ${id}, ${salonId}, ${productId}, ${currentStock},
+          ${currentStock}::numeric - ${reservedStock}::numeric,
+          ${reservedStock}
+        )
+      `
+      return id
+    }
+
+    // A database from before the migration: the reserved and the available
+    // stock of a row, and the rule that tied them to the stock.
+    beforeEach(async () => {
+      await applyBaseline(sql, plan)
+      schemaOfSetup = await describeSchema()
+      await restoreSchemaBefore(BEFORE_THE_RESERVATIONS_WENT)
+    })
+
+    it('should give the database the schema of setup.sql, and keep it on a second run', async () => {
+      expect(await describeSchema()).not.toEqual(schemaOfSetup)
+
+      await run()
+      await run()
+
+      expect(await describeSchema()).toEqual(schemaOfSetup)
+    })
+
+    it('should keep the stock of every row', async () => {
+      const salonId = await storeSalon(null)
+      const full = await storeStock(salonId, '20', '0')
+      const empty = await storeStock(salonId, '0', '0')
+
+      await run()
+
+      expect(
+        await sql`
+          SELECT id, "currentStock" FROM inventory ORDER BY "currentStock"
+        `,
+      ).toEqual([
+        { id: empty, currentStock: '0.00' },
+        { id: full, currentStock: '20.00' },
+      ])
+    })
+
+    it('should fail and change nothing where stock rows reserve some of their stock, and name how many', async () => {
+      const salonId = await storeSalon(null)
+      await storeStock(salonId, '20', '2.50')
+      await storeStock(salonId, '20', '2')
+      await storeStock(salonId, '5', '0')
+      const schema = await describeSchema()
+      const before = await sql`SELECT * FROM inventory ORDER BY id`
+
+      await expect(run()).rejects.toMatchObject({
+        message: [
+          'This migration cannot take these rows, and has changed nothing:',
+          '- 2 stock row(s) reserve some of their stock',
+        ].join('\n'),
+        hint: expect.stringMatching(
+          /^Correct each kind, and apply the migrations again\.\n- A reservation of stock: .+$/,
+        ),
+      })
+
+      expect(await describeSchema()).toEqual(schema)
+      expect(await sql`SELECT * FROM inventory ORDER BY id`).toEqual(before)
+    })
+
+    it('should keep a negative stock out from then on, and take a row without stock', async () => {
+      await run()
+      const salonId = await storeSalon(null)
+      const productId = randomUUID()
+      await sql`
+        INSERT INTO products (id, "salonId", "productCode", name, unit)
+        VALUES (${productId}, ${salonId}, 'CODE-1', 'Shampoo', 'bottle')
+      `
+      const write = (currentStock: string, lotNumber: string) => sql`
+        INSERT INTO inventory ("salonId", "productId", "currentStock", "lotNumber")
+        VALUES (${salonId}, ${productId}, ${currentStock}, ${lotNumber})
+      `
+
+      await expect(write('-0.01', 'LOT-1')).rejects.toThrow('inventory_stock')
+      await expect(write('0', 'LOT-2')).resolves.toHaveLength(0)
+    })
+  })
+
+  describe('202612121400_reviews_without_is_verified.sql', () => {
+    const run = (): Promise<void> =>
+      runMigration('202612121400_reviews_without_is_verified.sql')
+
+    /** The schema of setup.sql, which the migration brings a database to. */
+    let schemaOfSetup: string[] = []
+
+    // A database from before the migration: the flag of a verified review.
+    beforeEach(async () => {
+      await applyBaseline(sql, plan)
+      schemaOfSetup = await describeSchema()
+      await restoreSchemaBefore(BEFORE_THE_REVIEWS_LOST_THEIR_FLAG)
+    })
+
+    it('should give the database the schema of setup.sql, and keep it on a second run', async () => {
+      expect(await describeSchema()).not.toEqual(schemaOfSetup)
+
+      await run()
+      await run()
+
+      expect(await describeSchema()).toEqual(schemaOfSetup)
+    })
+
+    it('should keep every review, each marked verified as the API marked it', async () => {
+      const salonId = await storeSalon(null)
+      const good = await storeReview(salonId, { overallRating: 5 })
+      const fair = await storeReview(salonId, { overallRating: 3 })
+      await sql`UPDATE reviews SET "isVerified" = true`
+
+      await run()
+
+      expect(
+        await sql`SELECT id FROM reviews ORDER BY "overallRating"`,
+      ).toEqual([{ id: fair }, { id: good }])
+    })
+
+    it('should fail and change nothing where reviews are not marked verified, and name how many', async () => {
+      const salonId = await storeSalon(null)
+      await storeReview(salonId, { overallRating: 5 })
+      await storeReview(salonId, { overallRating: 3 })
+      const verified = await storeReview(salonId, { overallRating: 4 })
+      await sql`UPDATE reviews SET "isVerified" = true WHERE id = ${verified}`
+      const schema = await describeSchema()
+      const before = await sql`SELECT * FROM reviews ORDER BY id`
+
+      await expect(run()).rejects.toMatchObject({
+        message: [
+          'This migration cannot take these rows, and has changed nothing:',
+          '- 2 review(s) are not marked verified',
+        ].join('\n'),
+        hint: expect.stringMatching(
+          /^Correct each kind, and apply the migrations again\.\n- A review that is not marked verified: .+DELETE \/api\/v1\/reviews\/\{id\}.+$/,
+        ),
+      })
+
+      expect(await describeSchema()).toEqual(schema)
+      expect(await sql`SELECT * FROM reviews ORDER BY id`).toEqual(before)
+    })
+  })
+
+  describe('202612121500_business_hours_moments_to_the_millisecond.sql', () => {
+    const run = (): Promise<void> =>
+      runMigration('202612121500_business_hours_moments_to_the_millisecond.sql')
+
+    const monday = {
+      dayOfWeek: 'monday',
+      operatingSlots: [{ startTime: '10:00', endTime: '19:00' }],
+      breakSlots: null,
+      isClosed: false,
+      effectivePeriod: null,
+    }
+
+    /** The day, in effect for the period. */
+    const during = (
+      dayOfWeek: string,
+      startDate: unknown,
+      endDate: unknown,
+    ) => ({ ...monday, dayOfWeek, effectivePeriod: { startDate, endDate } })
+
+    /**
+     * What the salon has of hours, when it says it was last changed, and
+     * the transaction that wrote the row: the same as long as nothing did.
+     */
+    const rowOf = (id: string) => sql<
+      { hours: unknown; updatedAt: string; writtenBy: string }[]
+    >`
+      SELECT
+        "businessHours" AS hours,
+        "updatedAt"::text AS "updatedAt",
+        xmin::text AS "writtenBy"
+      FROM salons
+      WHERE id = ${id}
+    `
+
+    const hoursOf = async (id: string): Promise<unknown[]> =>
+      (await rowOf(id)).map(({ hours }) => hours)
+
+    beforeEach(async () => {
+      await applyBaseline(sql, plan)
+    })
+
+    it('should write every moment of a period to the millisecond, and keep the rest of the hours in its order', async () => {
+      const id = await storeSalon([
+        during('tuesday', '2026-11-01T00:00:00Z', '2026-12-31T23:59:59.5Z'),
+        monday,
+        during(
+          'wednesday',
+          '2026-11-01T00:00:00.12Z',
+          '2026-11-30T15:00:00.123456789Z',
+        ),
+        during('thursday', '2026-11-01T00:00:00.000Z', '2026-11-02T00:00:00Z'),
+      ])
+
+      await run()
+
+      expect(await hoursOf(id)).toEqual([
+        [
+          during(
+            'tuesday',
+            '2026-11-01T00:00:00.000Z',
+            '2026-12-31T23:59:59.500Z',
+          ),
+          monday,
+          during(
+            'wednesday',
+            '2026-11-01T00:00:00.120Z',
+            '2026-11-30T15:00:00.123Z',
+          ),
+          during(
+            'thursday',
+            '2026-11-01T00:00:00.000Z',
+            '2026-11-02T00:00:00.000Z',
+          ),
+        ],
+      ])
+    })
+
+    it('should not say that the salon was changed, and write nothing on a second run', async () => {
+      const id = await storeSalon([
+        during('monday', '2026-11-01T00:00:00Z', '2026-11-02T00:00:00Z'),
+      ])
+      const [before] = await rowOf(id)
+
+      await run()
+      const [after] = await rowOf(id)
+      await run()
+
+      expect(after?.hours).toEqual([
+        during(
+          'monday',
+          '2026-11-01T00:00:00.000Z',
+          '2026-11-02T00:00:00.000Z',
+        ),
+      ])
+      expect(after?.updatedAt).toBe(before?.updatedAt)
+      expect(after?.writtenBy).not.toBe(before?.writtenBy)
+      expect(await rowOf(id)).toEqual([after])
+    })
+
+    it('should keep the values that are no moment in the form the API took where they are', async () => {
+      const other = {
+        ...monday,
+        dayOfWeek: 'friday',
+        effectivePeriod: { startDate: 7, endDate: '2026-11-01', note: 'x' },
+      }
+      const id = await storeSalon([
+        '2026-11-01T00:00:00Z',
+        during('monday', '2026-11-01T00:00:00Z', '2026-11-01T09:00:00+09:00'),
+        {
+          ...monday,
+          dayOfWeek: 'sunday',
+          effectivePeriod: ['2026-11-01T00:00:00Z'],
+        },
+        other,
+      ])
+
+      await run()
+
+      expect(await hoursOf(id)).toEqual([
+        [
+          '2026-11-01T00:00:00Z',
+          during(
+            'monday',
+            '2026-11-01T00:00:00.000Z',
+            '2026-11-01T09:00:00+09:00',
+          ),
+          {
+            ...monday,
+            dayOfWeek: 'sunday',
+            effectivePeriod: ['2026-11-01T00:00:00Z'],
+          },
+          other,
+        ],
+      ])
+    })
+
+    it.each([
+      ['no weekly hours', null],
+      ['an empty list of days', []],
+      ['days without a period', [monday]],
+      [
+        'periods to the millisecond',
+        [
+          during(
+            'monday',
+            '2026-11-01T00:00:00.000Z',
+            '2999-12-31T23:59:59.999Z',
+          ),
+        ],
+      ],
+      [
+        'hours that are not a list',
+        { effectivePeriod: { startDate: '2026-11-01T00:00:00Z' } },
+      ],
+      ['a list without objects', ['2026-11-01T00:00:00Z', null, 7]],
+      [
+        'periods without a moment in the form the API took',
+        [during('monday', '2026-11-01', '2026-11-01T00:00:00+09:00')],
+      ],
+    ])('should not write a salon that has %s', async (_case, businessHours) => {
+      const id = await storeSalon(businessHours)
+      const before = await rowOf(id)
+
+      await run()
+
+      expect(before).toHaveLength(1)
+      expect(await rowOf(id)).toEqual(before)
+    })
+  })
+
+  describe('202612121600_sessions_always_with_an_address.sql', () => {
+    const run = (): Promise<void> =>
+      runMigration('202612121600_sessions_always_with_an_address.sql')
+
+    /** The schema of setup.sql, which the migration brings a database to. */
+    let schemaOfSetup: string[] = []
+
+    /** A session of the user, started from the address; returns its ID. */
+    const storeSession = async (
+      userId: string,
+      ipAddress: string | null,
+    ): Promise<string> => {
+      const [session] = await sql<{ id: string }[]>`
+        INSERT INTO sessions (
+          "userId", "tokenHash", "refreshTokenHash", "ipAddress",
+          "expiresAt", "refreshExpiresAt"
+        )
+        VALUES (
+          ${userId}, ${randomUUID()}, ${randomUUID()}, ${ipAddress},
+          '2026-12-12T07:15:00Z', '2026-12-19T07:00:00Z'
+        )
+        RETURNING id
+      `
+      if (session === undefined) {
+        throw new Error('No session was stored')
+      }
+      return session.id
+    }
+
+    const storedSessions = () => sql`
+      SELECT id, "ipAddress" FROM sessions ORDER BY "ipAddress"
+    `
+
+    // A database from before the migration: a session without an address.
+    beforeEach(async () => {
+      await applyBaseline(sql, plan)
+      schemaOfSetup = await describeSchema()
+      await restoreSchemaBefore(BEFORE_EVERY_SESSION_HAD_AN_ADDRESS)
+    })
+
+    it('should give the database the schema of setup.sql, and keep it on a second run', async () => {
+      expect(await describeSchema()).not.toEqual(schemaOfSetup)
+
+      await run()
+      await run()
+
+      expect(await describeSchema()).toEqual(schemaOfSetup)
+    })
+
+    it('should sign out every session without an address, of every user, and keep the others', async () => {
+      const userId = await storeNewUser()
+      const otherUserId = await storeNewUser()
+      const fromIPv4 = await storeSession(userId, '203.0.113.7')
+      const fromIPv6 = await storeSession(otherUserId, '2001:db8::7')
+      await storeSession(userId, null)
+      await storeSession(otherUserId, null)
+
+      await run()
+
+      expect(await storedSessions()).toEqual([
+        { id: fromIPv6, ipAddress: '2001:db8::7' },
+        { id: fromIPv4, ipAddress: '203.0.113.7' },
+      ])
+    })
+
+    it('should sign out no session that has an address, and nothing on a second run', async () => {
+      const userId = await storeNewUser()
+      const sessions = [
+        {
+          id: await storeSession(userId, '198.51.100.23'),
+          ipAddress: '198.51.100.23',
+        },
+        {
+          id: await storeSession(userId, '203.0.113.7'),
+          ipAddress: '203.0.113.7',
+        },
+      ]
+
+      await run()
+      await run()
+
+      expect(await storedSessions()).toEqual(sessions)
+    })
+
+    it('should wait for a request that holds a session, and let it change the session the migration deletes meanwhile', async () => {
+      const userId = await storeNewUser()
+      const withAddress = await storeSession(userId, '203.0.113.7')
+      const withoutAddress = await storeSession(userId, null)
+      // A request that changes sessions holds the table: a refresh of a
+      // session, then of another one, in one transaction.
+      const refreshing = await sql.reserve()
+      try {
+        await refreshing`BEGIN`
+        await refreshing`
+          UPDATE sessions SET "lastActivityAt" = now() WHERE id = ${withAddress}
+        `
+        const migrated = run()
+        await lockAwaited()
+        await refreshing`
+          UPDATE sessions SET "lastActivityAt" = now() WHERE id = ${withoutAddress}
+        `
+        await refreshing`COMMIT`
+        await migrated
+      } finally {
+        refreshing.release()
+      }
+
+      expect(await storedSessions()).toEqual([
+        { id: withAddress, ipAddress: '203.0.113.7' },
+      ])
+      expect(await describeSchema()).toEqual(schemaOfSetup)
+    })
+
+    it('should keep a session without an address out from then on', async () => {
+      await run()
+      const userId = await storeNewUser()
+
+      await expect(storeSession(userId, null)).rejects.toThrow(
+        'null value in column "ipAddress"',
       )
     })
   })

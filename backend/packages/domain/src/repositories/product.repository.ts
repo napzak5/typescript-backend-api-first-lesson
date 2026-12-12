@@ -74,9 +74,10 @@ export interface IProductRepository {
   ): Promise<Result<DbProduct | null, DomainError>>
 
   /**
-   * In the order of the product codes, then of the IDs. Resolves to null
-   * when the cursor (`after`) names no product of the salon: a deleted one
-   * is gone, and nothing says where the page would begin.
+   * In the order of the product codes by their code points, then of the
+   * IDs, the page and the count of one moment. Resolves to null when the
+   * cursor (`after`) names no product of the salon: a deleted one is gone,
+   * and nothing says where the page would begin.
    */
   list(
     criteria: ProductListCriteria,

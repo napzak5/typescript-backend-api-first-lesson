@@ -157,22 +157,23 @@ describe('retagCustomers', () => {
     },
   )
 
-  it('should name those removed between the read and the write', async () => {
+  it('should name those removed between the read and the write, as the API names them', async () => {
     // Arrange
-    let reads = 0
-    answering((request) => {
-      if (request.url.endsWith('/batch/get')) {
-        reads += 1
-        return reads === 1 ? readAnswer([hanako, ichiro]) : problem(404)
-      }
-      return problem(404)
-    })
+    const fetched = answering((request) =>
+      request.url.endsWith('/batch/get')
+        ? readAnswer([hanako, ichiro])
+        : problem(400, [{ field: 'items.1.id', rule: 'not_found' }]),
+    )
 
     // Act
     const attempt = await retagCustomers(ids, { way: 'add', tag: '秋' })
 
-    // Assert: one by one, after the batch read was refused
-    expect(attempt).toEqual({ type: 'gone', ids })
+    // Assert
+    expect(attempt).toEqual({ type: 'gone', ids: [ichiro.id] })
+    expect(asked(fetched)).toEqual([
+      'POST /customers/batch/get',
+      'PATCH /customers/bulk',
+    ])
   })
 })
 
@@ -260,34 +261,20 @@ describe('removeCustomers', () => {
     expect(attempt).toEqual({ type: 'unfinished', id: undefined })
   })
 
-  it.each(UNREAD)(
-    'should say why nothing came of it when somebody is gone and the chosen cannot be read anew: %s',
-    async (_, answer, type) => {
-      // Arrange
-      answering((request) =>
-        request.url.endsWith('/batch/get') ? answer() : problem(404),
-      )
-
-      // Act
-      const attempt = await removeCustomers(ids)
-
-      // Assert
-      expect(attempt).toEqual({ type })
-    },
-  )
-
-  it('should fail when the API says somebody is gone and everybody is found', async () => {
+  it('should name those no longer in the ledger, as the API names them, and ask for nothing more', async () => {
     // Arrange
-    answering((request) =>
-      request.url.endsWith('/batch/get')
-        ? readAnswer([hanako, ichiro])
-        : problem(404),
+    const fetched = answering(() =>
+      problem(400, [
+        { field: 'ids.0', rule: 'not_found' },
+        { field: 'ids.1', rule: 'not_found' },
+      ]),
     )
 
     // Act
     const attempt = await removeCustomers(ids)
 
     // Assert
-    expect(attempt).toEqual({ type: 'failed' })
+    expect(attempt).toEqual({ type: 'gone', ids })
+    expect(asked(fetched)).toEqual(['DELETE /customers/bulk'])
   })
 })

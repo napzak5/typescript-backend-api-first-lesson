@@ -7,6 +7,7 @@ import { expectSoundPage } from '../support/checks'
 import { expect, type TestApi, test } from '../support/fixtures'
 import {
   chooseWithTheKeyboard,
+  part,
   pressWithTheKeyboard,
   typeInto,
 } from '../support/screen'
@@ -40,7 +41,7 @@ const storedAllergies = async (api: TestApi, customer: string) =>
   )
 
 const allergies = (page: Page): Locator =>
-  page.getByRole('region', { name: 'アレルギー', exact: true })
+  part(page, 'アレルギー', { exact: true })
 
 test.describe('the allergies of the customers, in a browser', () => {
   test('should record an allergy, make it heavier and remove it, with the keyboard', async ({

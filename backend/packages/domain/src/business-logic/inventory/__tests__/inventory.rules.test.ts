@@ -10,6 +10,7 @@ import {
   inventoryReachOf,
 } from '../_shared/authorization'
 import { lastExpiringDayOf } from '../_shared/expiry'
+import { valueBeyondNumber } from '../_shared/value'
 
 describe('lotNumberRefusal', () => {
   it.each<[string, boolean, string | null, LocalizedText | null]>([
@@ -141,5 +142,44 @@ describe('who reaches the stock of a salon', () => {
     const reach = inventoryReachOf(actors.ofSalon('owner', OTHER_SALON_ID))
 
     expect(reach).toEqual({ type: 'salon', salonId: OTHER_SALON_ID })
+  })
+})
+
+describe('valueBeyondNumber', () => {
+  it.each<[string, { category: string | null; value: string }[], boolean]>([
+    ['no category', [], false],
+    [
+      'categories that sum to the most a number holds exactly',
+      [
+        { category: 'ヘアケア', value: '9007199254740990' },
+        { category: null, value: '1' },
+      ],
+      false,
+    ],
+    [
+      'categories that sum to one more than that',
+      [
+        { category: 'ヘアケア', value: '9007199254740991' },
+        { category: null, value: '1' },
+      ],
+      true,
+    ],
+    [
+      'a category alone beyond it',
+      [{ category: 'ヘアケア', value: '9007199254740992' }],
+      true,
+    ],
+    [
+      'a value that is no whole amount, which it does not count',
+      [
+        { category: 'ヘアケア', value: '9007199254740991' },
+        { category: null, value: '1.5' },
+      ],
+      false,
+    ],
+  ])('answers for %s', (_case, values, beyond) => {
+    const categories = values.map((value) => ({ ...value, itemCount: 1 }))
+
+    expect(valueBeyondNumber(categories)).toBe(beyond)
   })
 })

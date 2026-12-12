@@ -7,7 +7,7 @@ import type { ModelsStaffSchedule } from './modelsStaffSchedule';
 /**
  * スタッフ勤務スケジュール更新リクエスト - スタッフの勤務スケジュール全体を置き換える行の一覧。
  * ほかの更新リクエストと違い、指定した項目だけを変えるのではなく、一覧の全体を置き換える。空の配列を指定すると、スケジュールは空になる。
- * 行は、毎週の7行と1年分の単日の366行を合わせた373件まで指定できる
+ * 行の数の上限は、毎週の7行と、1年分の単日の行を合わせた数
  * @maxItems 373
  */
 export type ModelsStaffScheduleUpdateRequest = ModelsStaffSchedule[];

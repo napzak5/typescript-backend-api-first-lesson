@@ -1184,14 +1184,9 @@ describe('modelRules', () => {
           'discountAmount',
           'taxAmount',
           'totalAmount',
-          'pointsUsed',
-          'pointsEarned',
-          'reminderSent',
-          'reminderSentAt',
           'cancelledAt',
           'cancelledBy',
           'cancellationReason',
-          'cancellationFee',
           'completedAt',
           'actualStartTime',
           'actualEndTime',
@@ -1258,8 +1253,6 @@ describe('modelRules', () => {
           'userAgent',
           'internalNotes',
           'source',
-          'reminderSent',
-          'reminderSentAt',
           'actualStartTime',
           'actualEndTime',
           'cancelledBy',
@@ -1366,18 +1359,21 @@ describe('modelRules', () => {
     ])
   })
 
-  it('narrows nothing but the role of the account of a staff member', () => {
+  it('narrows nothing but the role of the account of a staff member, the statuses of an account and of a payment that are never shown, and the status an update of a purchase order writes', () => {
     const narrowed = modelRules
       .filter((modelRule) => modelRule.narrowed !== undefined)
       .map(({ model, narrowed }) => [model, narrowed])
 
     expect(narrowed).toEqual([
-      ['Models.StaffAccountResponse', ['role']],
+      ['Models.UserResponse', ['status']],
+      ['Models.StaffAccountResponse', ['role', 'status']],
       ['Models.StaffAccountUpdateRequest', ['role']],
+      ['Models.PaymentResponse', ['status']],
+      ['Models.PurchaseOrderUpdateRequest', ['status']],
     ])
   })
 
-  it('shows a purchase order with its items and every column, lets the request that creates one state the salon, the supplier, the items, the tax, the shipping, the delivery date, the terms and the notes, and an update the status, the delivery date and the notes', () => {
+  it('shows a purchase order with its items and every column, lets the request that creates one state the salon, the supplier, the items, the tax, the shipping, the delivery date, the terms and the notes, and an update an open status, the delivery date and the notes', () => {
     const managed = [
       'id',
       'orderNumber',
@@ -1455,6 +1451,7 @@ describe('modelRules', () => {
         ],
         embedded: undefined,
         ...none,
+        narrowed: ['status'],
       },
       {
         model: 'Models.PurchaseOrderItem',
@@ -1874,12 +1871,13 @@ describe('modelRules', () => {
     ])
   })
 
-  it('lets nothing but the stock row of a new item of a purchase order leave out the null of its column', () => {
+  it('lets nothing but the stock row of a movement that is read and of a new item of a purchase order leave out the null of its column', () => {
     const nonNullable = modelRules
       .filter((modelRule) => modelRule.nonNullable !== undefined)
       .map(({ model, nonNullable }) => [model, nonNullable])
 
     expect(nonNullable).toEqual([
+      ['Models.InventoryTransactionResponse', ['inventoryId']],
       ['Models.PurchaseOrderItemCreateRequest', ['inventoryId']],
     ])
   })

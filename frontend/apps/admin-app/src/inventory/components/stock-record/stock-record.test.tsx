@@ -34,8 +34,6 @@ describe('StockRecord', () => {
     ])
     expect(terms('在庫')).toEqual([
       ['在庫数', '12 本'],
-      ['引き当てた数', '0 本'],
-      ['使える数', '12 本'],
       ['最後の棚卸し', '2026年11月1日（日） 10:00（佐藤 健）'],
     ])
   })
@@ -49,7 +47,7 @@ describe('StockRecord', () => {
       '使用期限',
       '2025年12月31日 期限切れ',
     ])
-    expect(terms('在庫')[3]).toEqual(['最後の棚卸し', '棚卸ししていません'])
+    expect(terms('在庫')[1]).toEqual(['最後の棚卸し', '棚卸ししていません'])
   })
 
   it.each<[keyof typeof stories]>([
@@ -60,13 +58,13 @@ describe('StockRecord', () => {
     await stories[story].run()
 
     // Assert
-    expect(terms('在庫')[3]).toEqual([
+    expect(terms('在庫')[1]).toEqual([
       '最後の棚卸し',
       '2026年11月1日（日） 10:00',
     ])
   })
 
-  it('should keep the lines of the notes, and say what is reserved', async () => {
+  it('should keep the lines of the notes, and say how much is in stock', async () => {
     // Act
     await stories.WithNotes.run()
 
@@ -79,11 +77,7 @@ describe('StockRecord', () => {
       ['棚', '記録なし'],
       ['メモ', '箱を開けたものから使う。\n店頭の見本は数えない。'],
     ])
-    expect(terms('在庫').slice(0, 3)).toEqual([
-      ['在庫数', '8 本'],
-      ['引き当てた数', '2 本'],
-      ['使える数', '6 本'],
-    ])
+    expect(terms('在庫')[0]).toEqual(['在庫数', '8 本'])
   })
 
   it('should name a product that was removed, and leave the units out', async () => {
@@ -119,8 +113,6 @@ describe('StockRecord on a page in English', () => {
     ])
     expect(terms('Stock')).toEqual([
       ['In stock', '12 本'],
-      ['Reserved', '0 本'],
-      ['Available', '12 本'],
       ['Last counted', 'Sun, November 1, 2026 at 10:00 (佐藤 健)'],
     ])
   })
@@ -137,7 +129,7 @@ describe('StockRecord on a page in English', () => {
       'Expiry date',
       'December 31, 2025 Expired',
     ])
-    expect(terms('Stock')[3]).toEqual(['Last counted', 'Not counted yet'])
+    expect(terms('Stock')[1]).toEqual(['Last counted', 'Not counted yet'])
   })
 
   it('should name a product that was removed in English', async () => {

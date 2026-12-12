@@ -340,7 +340,7 @@ export const newSession = (
     userId,
     tokenHash: `access-${number}`,
     refreshTokenHash: `refresh-${number}`,
-    ipAddress: null,
+    ipAddress: '198.51.100.23',
     userAgent: null,
     expiresAt: '2026-12-07T01:15:00.000Z',
     refreshExpiresAt: '2026-12-14T01:00:00.000Z',
@@ -590,7 +590,6 @@ export const insertPayment = async (
         transactionNumber: `TX-TEST-${String(nextNumber()).padStart(4, '0')}`,
         amount: 6600,
         status: 'completed',
-        processedAt: '2026-12-07T02:00:00Z',
         ...overrides,
       })
       .returning(),
@@ -723,7 +722,7 @@ export const insertReviewReport = async (
       .returning(),
   )
 
-/** A stock row of the product of the salon in the table: 10 in stock, none of it reserved, of no lot. */
+/** A stock row of the product of the salon in the table: 10 in stock, of no lot. */
 export const insertStock = async (
   db: Database,
   salonId: string,
@@ -737,7 +736,6 @@ export const insertStock = async (
         salonId,
         productId,
         currentStock: '10.00',
-        availableStock: '10.00',
         ...overrides,
       })
       .returning(),

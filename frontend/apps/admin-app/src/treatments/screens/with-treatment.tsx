@@ -12,6 +12,7 @@ import type {
   ModelsStaffProfileResponse,
   ModelsTreatmentRecordResponse,
 } from '@beauty-salon-frontend/api-client'
+import { OtherSalonNotice } from '@beauty-salon-frontend/salon-screens'
 import {
   ButtonLink,
   LoadingIndicator,
@@ -131,6 +132,13 @@ export const WithTreatment = ({
       .with([{ type: 'notFound' }, P._, P._, P._], () => (
         <TreatmentNotFound salonId={salon.id} />
       ))
+      // To a member of another salon the record is not found: a 403 is the answer to an account of no salon
+      .with([{ type: 'forbidden' }, P._, P._, P._], () => (
+        <>
+          {header}
+          <OtherSalonNotice what={names.recordsOfTheSalon} />
+        </>
+      ))
       .with([{ type: P.union(...UNREAD_TYPES) }, P._, P._, P._], ([reason]) => (
         <>
           {header}
@@ -193,7 +201,14 @@ export const WithTreatment = ({
       )
       .with(
         [{ type: 'found' }, { type: P.union(...UNREAD_TYPES) }, P._, P._],
-        [{ type: 'found' }, P._, { type: P.union(...UNREAD_TYPES) }, P._],
+        // The customer is read behind the record, whose read tells an account
+        // that belongs to no salon so: a 403 here is a salon it left meanwhile
+        [
+          { type: 'found' },
+          P._,
+          { type: P.union(...UNREAD_TYPES, 'forbidden') },
+          P._,
+        ],
         [
           { type: 'found' },
           P._,

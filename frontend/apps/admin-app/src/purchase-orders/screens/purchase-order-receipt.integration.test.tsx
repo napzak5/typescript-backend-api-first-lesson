@@ -467,7 +467,7 @@ describe('the goods that come for a purchase order, and what to order', () => {
     expect(screen.getByText('小計 ￥76,000')).toBeVisible()
 
     // Act
-    await user.type(box('税額（円）'), '7600')
+    await user.type(box('税額（日本円）'), '7600')
     await user.click(screen.getByRole('button', { name: '発注を作る' }))
 
     // Assert

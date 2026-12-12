@@ -40,8 +40,8 @@ export type StockRecordProps = {
 /**
  * What a stock row keeps: the product and the lot, the expiry (marked when
  * it is past), where it is kept and what is noted of it; how much there
- * is, how much of it is reserved and how much may be used; and when it was
- * last counted, and by whom: nobody is named for an administrator.
+ * is; and when it was last counted, and by whom: nobody is named for an
+ * administrator.
  */
 export const StockRecord = ({
   row,
@@ -88,14 +88,6 @@ export const StockRecord = ({
             {
               term: say(record.inStock),
               description: say(quantityNameOf(row.currentStock, product)),
-            },
-            {
-              term: say(record.reserved),
-              description: say(quantityNameOf(row.reservedStock, product)),
-            },
-            {
-              term: say(record.available),
-              description: say(quantityNameOf(row.availableStock, product)),
             },
             {
               term: say(record.lastCounted),

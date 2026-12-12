@@ -25,6 +25,7 @@ import { CLOCK } from '../database/clock'
 import { totalOf } from '../database/count'
 import { describeDatabaseError } from '../database/failure'
 import type { Database } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { written } from '../database/written'
 import {
   hasLineOfUnfinishedBooking,
@@ -141,42 +142,45 @@ export class StaffRepository implements IStaffRepository {
   }: StaffListCriteria): Promise<Result<StaffList | null, DomainError>> {
     const filters = and(eq(staff.salonId, salonId), notDeleted)
 
-    return attempt('Failed to list staff', async () => {
-      // Keyset pagination on (createdAt, id): the page starts after the
-      // staff member the cursor names. A deleted staff member keeps its
-      // row, so it still says where.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({ createdAt: staff.createdAt, id: staff.id })
-              .from(staff)
-              .where(ofSalon(salonId, after))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${staff.createdAt}, ${staff.id}) > (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
+    return attempt('Failed to list staff', () =>
+      this.db.transaction(async (tx): Promise<StaffList | null> => {
+        // Keyset pagination on (createdAt, id): the page starts after the
+        // staff member the cursor names. A deleted staff member keeps its
+        // row, so it still says where.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ createdAt: staff.createdAt, id: staff.id })
+                .from(staff)
+                .where(ofSalon(salonId, after))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${staff.createdAt}, ${staff.id}) > (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select()
           .from(staff)
           .where(and(filters, afterCursor))
           .orderBy(asc(staff.createdAt), asc(staff.id))
           // One extra row tells whether another page follows.
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(staff).where(filters),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(staff)
+          .where(filters)
 
-      return {
-        staff: page.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          staff: page.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async update(

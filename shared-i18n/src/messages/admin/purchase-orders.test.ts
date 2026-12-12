@@ -24,6 +24,9 @@ const TAX = { en: '¥550', ja: '￥550' }
 const LARGEST = { en: '¥21,474,836', ja: '￥21,474,836' }
 const MOST = { en: '¥2,147,483,647', ja: '￥2,147,483,647' }
 
+/** The currency of a salon, as the formats name it */
+const YEN = { en: 'Japanese Yen', ja: '日本円' }
+
 /** Every message that is made from a value, with the value and what it says */
 const MADE: [string, LocalizedText, LocalizedText][] = [
   [
@@ -130,12 +133,27 @@ const MADE: [string, LocalizedText, LocalizedText][] = [
     { en: 'Subtotal ¥5,500', ja: '小計 ￥5,500' },
   ],
   [
+    'adminPurchaseOrderMessages.form.entry.unitPrice',
+    form.entry.unitPrice(YEN),
+    { en: 'Unit price (Japanese Yen)', ja: '単価（日本円）' },
+  ],
+  [
+    'adminPurchaseOrderMessages.form.entry.tax',
+    form.entry.tax(YEN),
+    { en: 'Tax (Japanese Yen)', ja: '税額（日本円）' },
+  ],
+  [
     'adminPurchaseOrderMessages.form.entry.taxDescription',
     form.entry.taxDescription({ en: '10%', ja: '10%' }, TAX),
     {
-      en: 'Enter it as the bill of the supplier says. 10% of the subtotal is ¥550 (rounded down to the yen).',
-      ja: '仕入先の請求に合わせて入力します。小計の 10% は ￥550 です（円未満切り捨て）。',
+      en: 'Enter it as the bill of the supplier says. 10% of the subtotal is ¥550 (rounded down to a whole number).',
+      ja: '仕入先の請求に合わせて入力します。小計の 10% は ￥550 です（小数は切り捨て）。',
     },
+  ],
+  [
+    'adminPurchaseOrderMessages.form.entry.shipping',
+    form.entry.shipping(YEN),
+    { en: 'Shipping (Japanese Yen)', ja: '送料（日本円）' },
   ],
   [
     'adminPurchaseOrderMessages.form.entry.suggested.noSupplier',

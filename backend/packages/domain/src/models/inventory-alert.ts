@@ -38,7 +38,7 @@ export type InventoryAlertSeverity = DbInventoryAlertAcknowledgement['severity']
  * figures are the text of a `numeric`, dates the text of a `date`. The
  * place of a product is where it stands among every product of the salon,
  * deleted ones included, by product code and then by ID: the order of the
- * alerts, which the database sorts by its collation.
+ * alerts, which the database sorts, the codes by their code points.
  */
 
 /**

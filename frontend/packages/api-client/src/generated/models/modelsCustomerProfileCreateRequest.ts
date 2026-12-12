@@ -6,7 +6,7 @@ import type { ModelsCustomerBasicPreferences } from './modelsCustomerBasicPrefer
 import type { ModelsCustomerGenderType } from './modelsCustomerGenderType';
 
 /**
- * 顧客本人のプロフィールの作成リクエスト - ログインしているアカウントの、台帳の顧客を作る。
+ * 顧客本人のプロフィールの作成リクエスト - ログインしているアカウントのプロフィールとして、台帳の顧客を作るか、同じメールアドレスの顧客を引き継ぐ(CustomerProfile の create)。
  * メールアドレスはアカウントのものを使うので、リクエストには含めない。
  * 会員ランク、ポイント、スタッフ用の項目は指定できない。項目の規則は、台帳の顧客の登録(CustomerCreateRequest)と同じ
  */
@@ -81,7 +81,7 @@ export interface ModelsCustomerProfileCreateRequest {
      * @nullable
      */
   birthDate: string | null;
-  /** 性別。未登録または非公開の場合はnull */
+  /** 性別。未登録の場合はnull(回答しない場合は prefer_not_to_say) */
   gender: ModelsCustomerGenderType | null;
   /**
      * 職業。未登録の場合はnull

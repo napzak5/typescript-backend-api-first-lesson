@@ -258,7 +258,6 @@ describe('Products API', () => {
         salonId,
         productId,
         currentStock: '0',
-        availableStock: '0',
       })
       .returning({ id: inventory.id })
     if (row === undefined) {
@@ -1231,6 +1230,17 @@ describe('Products API', () => {
 
         expect(idsOf(response)).toEqual([oil])
         expect(response.body.meta).toMatchObject({ total: 2, hasMore: false })
+      })
+
+      it('goes on from the place of a product the filters leave out', async () => {
+        const response = await list({ isForSale: true, cursor: color })
+
+        expect(idsOf(response)).toEqual([oil])
+        expect(response.body.meta).toMatchObject({
+          total: 2,
+          cursor: color,
+          hasMore: false,
+        })
       })
     })
 

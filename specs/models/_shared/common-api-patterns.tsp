@@ -38,7 +38,7 @@ namespace BeautySalon.Models {
   @doc("""
     エラーの文の言語区分 - エラーレスポンスの title、detail、errors[].message を書く言語
     
-    en: 英語 - Accept-Language ヘッダーがない、または合う言語がないリクエストにも、この言語で答える
+    en: 英語
     ja: 日本語
     """)
   enum LanguageType {
@@ -78,7 +78,7 @@ namespace BeautySalon.Models {
   @doc("リクエスト本文が 100,000 バイトを超えている (413)。")
   model PayloadTooLargeResponse is ProblemResponse<413>;
 
-  @doc("リクエスト本文が JSON ではない (415)。本文を送るリクエストの Content-Type は application/json にする。")
+  @doc("リクエスト本文を JSON として受け取れない (415)。本文を送るリクエストの Content-Type は application/json にする。")
   model UnsupportedMediaTypeResponse is ProblemResponse<415>;
 
   @doc("""
@@ -116,7 +116,7 @@ namespace BeautySalon.Models {
     
     // 認証・認可 (1xxx)
     1001: 認証必須 (401) - アクセストークンがない
-    1002: 無効な資格情報 - ログインのメールアドレスかパスワードが正しくない (401)。共有リンクのパスワードがない、または正しくない (403)
+    1002: 無効な資格情報 - ログインのメールアドレスかパスワードが正しくない (401)。共有リンクのパスワードがない、正しくない、またはリンクがロック中 (403)
     1003: トークン期限切れ (401) - アクセストークンの有効期限が切れている
     1004: トークン無効 (401) - アクセストークンかリフレッシュトークンが無効
     1005: 権限不足 (403) - 操作を行う権限がない
@@ -248,7 +248,7 @@ namespace BeautySalon.Models {
 
   @doc("稼働の状態と、依存先ごとの確認の結果を表すモデル。")
   model HealthStatus {
-    @doc("全体の状態。`healthy` は、どの依存先も応答した。`unhealthy` は、応答しない依存先がある。")
+    @doc("全体の状態。`healthy` は、どの依存先も、失敗せずに応答した。`unhealthy` は、失敗したか、応答しなかった依存先がある。")
     status: "healthy" | "unhealthy";
 
     @doc("API の版 (`v1`)。")
@@ -266,7 +266,7 @@ namespace BeautySalon.Models {
     @doc("リクエストを処理できる状態であればtrue。")
     ready: boolean;
 
-    @doc("応答しない依存先の名前 (`database`)。リクエストを処理できる場合はnull")
+    @doc("失敗したか、応答しなかった依存先の名前 (`database`)。リクエストを処理できる場合はnull")
     reason: string | null;
   }
 
@@ -275,13 +275,13 @@ namespace BeautySalon.Models {
     @doc("依存先の名前 (`database`)。")
     name: string;
 
-    @doc("依存先の状態。`up` は応答した、`down` は応答しなかった。")
+    @doc("依存先の状態。`up` は失敗せずに応答した、`down` は失敗したか、応答しなかった。")
     status: "up" | "down";
 
     @doc("応答を待った時間 (ミリ秒)。")
     responseTime: int32;
 
-    @doc("応答しなかったことの説明。応答した場合はnull")
+    @doc("失敗したか、応答しなかったことの説明。失敗せずに応答した場合はnull")
     error: string | null;
   }
 }

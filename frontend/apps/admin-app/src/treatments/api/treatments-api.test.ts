@@ -73,10 +73,10 @@ describe('treatmentListParamsOf', () => {
 })
 
 describe('readTreatmentPage', () => {
-  it.each<[string, () => Response]>([
-    ['403', () => problem(403)],
-    ['400', () => problem(400)],
-  ])('should read nothing after %s', async (_, answer) => {
+  it.each<[string, () => Response, string]>([
+    ['403', () => problem(403), 'forbidden'],
+    ['400', () => problem(400), 'failed'],
+  ])('should take %s as %s', async (_, answer, type) => {
     // Arrange
     answering(answer)
 
@@ -84,7 +84,7 @@ describe('readTreatmentPage', () => {
     const read = await readTreatmentPage(salon.id, {}, 'Asia/Tokyo', undefined)
 
     // Assert
-    expect(read).toEqual({ type: 'failed' })
+    expect(read).toEqual({ type })
   })
 
   it.each(UNREAD)('should read nothing after %s', async (_, answer, type) => {
@@ -178,10 +178,10 @@ describe('readTreatment', () => {
     expect(fetched).not.toHaveBeenCalled()
   })
 
-  it.each<[string, () => Response]>([
-    ['403', () => problem(403)],
-    ['400', () => problem(400)],
-  ])('should read nothing after %s', async (_, answer) => {
+  it.each<[string, () => Response, string]>([
+    ['403', () => problem(403), 'forbidden'],
+    ['400', () => problem(400), 'failed'],
+  ])('should take %s as %s', async (_, answer, type) => {
     // Arrange
     answering(answer)
 
@@ -189,7 +189,7 @@ describe('readTreatment', () => {
     const read = await readTreatment(treatment.id)
 
     // Assert
-    expect(read).toEqual({ type: 'failed' })
+    expect(read).toEqual({ type })
   })
 
   it.each(UNREAD)('should read nothing after %s', async (_, answer, type) => {
@@ -458,10 +458,10 @@ describe('readTreatmentStatistics', () => {
     ])
   })
 
-  it.each<[string, () => Response]>([
-    ['403', () => problem(403)],
-    ['400', () => problem(400)],
-  ])('should read nothing after %s', async (_, answer) => {
+  it.each<[string, () => Response, string]>([
+    ['403', () => problem(403), 'forbidden'],
+    ['400', () => problem(400), 'failed'],
+  ])('should take %s as %s', async (_, answer, type) => {
     // Arrange
     answering(answer)
 
@@ -473,7 +473,7 @@ describe('readTreatmentStatistics', () => {
     )
 
     // Assert
-    expect(read).toEqual({ type: 'failed' })
+    expect(read).toEqual({ type })
   })
 
   it.each(UNREAD)('should read nothing after %s', async (_, answer, type) => {

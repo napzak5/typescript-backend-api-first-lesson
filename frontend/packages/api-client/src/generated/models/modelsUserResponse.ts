@@ -29,10 +29,10 @@ export interface ModelsUserResponse {
   lastPasswordChange: string | null;
   /** 2要素認証の設定状態。enabled のとき、ログインにコードが必要。 */
   twoFactorStatus: ModelsTwoFactorStatusType;
-  /** パスワードと、2要素認証のコードを、続けて誤った回数。ログイン、パスワードの変更、2要素認証の設定での誤りを、まとめて数える。正しいログイン、パスワードの再設定と変更、管理者によるロックの解除で0に戻る。 */
+  /** パスワードと、2要素認証のコードを、続けて誤った回数。ログイン、パスワードの変更、2要素認証の設定での誤りを、まとめて数える。正しいログイン、パスワードの再設定と変更、管理者によるロックの解除、メールアドレスが未確認のアカウントの登録し直し(register)とスタッフの招待の受け入れ(acceptStaffInvitation)で0に戻る。 */
   failedLoginAttempts: number;
   /**
-     * ロックが明ける日時。この日時を過ぎると、ロックは明けている。ロックされたことがない場合と、正しいログイン、パスワードの再設定、管理者によるロックの解除のあとはnull。status が locked で、この値が null のアカウントは、管理者が解除するまでロックされている。
+     * ロックが明ける日時。この日時を過ぎると、ロックは明けている。ロックされたことがない場合と、正しいログイン、パスワードの再設定、管理者によるロックの解除、メールアドレスが未確認のアカウントの登録し直し(register)とスタッフの招待の受け入れ(acceptStaffInvitation)のあとはnull。status が locked で、この値が null のアカウントは、管理者が解除するまでロックされている。
      * @nullable
      */
   lockedUntil: string | null;
@@ -47,7 +47,7 @@ export interface ModelsUserResponse {
      */
   lastLoginIp: string | null;
   /**
-     * 顧客のアカウントに紐づく、顧客の ID。顧客のアカウントが自分のプロフィールを作るまでと、顧客以外のロールのアカウントではnull。
+     * 顧客のアカウントがプロフィールにしている、顧客の ID。顧客のアカウントが自分のプロフィールを作るまでと、台帳でその顧客が削除されてから、もう一度作るまではnull。顧客以外のロールのアカウントでもnull。
      * @nullable
      */
   customerId: string | null;

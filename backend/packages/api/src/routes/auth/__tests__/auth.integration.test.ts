@@ -105,13 +105,6 @@ const USER_PROPERTIES = [
   'updatedAt',
 ]
 
-/** The statuses of an account that may not sign in and whose sessions stop working. */
-const blockedStatuses: ('suspended' | 'inactive' | 'deleted')[] = [
-  'suspended',
-  'inactive',
-  'deleted',
-]
-
 /** A problem without what identifies its response. */
 const withoutIdentity = (response: Response): Record<string, unknown> => {
   const { correlationId, timestamp, instance, ...rest } = response.body
@@ -446,10 +439,7 @@ describe('Authentication API', () => {
           {},
         ],
         ['an unverified account', { status: 'unverified' }, {}],
-        ['an inactive account', { status: 'inactive' }, {}],
-        ['a suspended account', { status: 'suspended' }, {}],
-        ['an account with the status deleted', { status: 'deleted' }, {}],
-        ['a deleted user', { deletedAt: aMinuteAgo }, {}],
+        ['a deleted user', { status: 'deleted', deletedAt: aMinuteAgo }, {}],
         [
           'a wrong password of an account whose two-factor status is enabled',
           {
@@ -714,9 +704,10 @@ describe('Authentication API', () => {
       })
     })
 
-    it('locks a suspended account at the fifth wrong password without changing its status', async () => {
+    it('locks an unverified account at the fifth wrong password without changing its status', async () => {
       const user = await insertUser(db, {
-        status: 'suspended',
+        status: 'unverified',
+        emailVerified: false,
         failedLoginAttempts: 4,
       })
 
@@ -726,7 +717,7 @@ describe('Authentication API', () => {
 
       expect(await lockStateOf(user.id)).toMatchObject({
         failedLoginAttempts: 5,
-        status: 'suspended',
+        status: 'unverified',
         lockedUntil: expect.any(Number),
       })
     })
@@ -797,6 +788,7 @@ describe('Authentication API', () => {
         code: '2002',
         type: 'malformed-body',
       })
+      expect(response.headers['cache-control']).toBe('no-store')
     })
 
     it('rejects a body that is not JSON', async () => {
@@ -810,6 +802,7 @@ describe('Authentication API', () => {
         code: '2002',
         type: 'unsupported-media-type',
       })
+      expect(response.headers['cache-control']).toBe('no-store')
     })
 
     it('rejects a body over the size limit', async () => {
@@ -824,6 +817,7 @@ describe('Authentication API', () => {
         code: '2004',
         type: 'body-too-large',
       })
+      expect(response.headers['cache-control']).toBe('no-store')
     })
 
     it('shows no password hash, secret, token column or internal column of the user', async () => {
@@ -1005,21 +999,13 @@ describe('Authentication API', () => {
           return refreshToken
         },
       ],
-      ...blockedStatuses.map(
-        (
-          status,
-        ): [string, (signedIn: TestUser & Session) => Promise<string>] => [
-          `the token of a user whose status is ${status}`,
-          async ({ id, refreshToken }) => {
-            await updateUser(db, id, { status })
-            return refreshToken
-          },
-        ],
-      ),
       [
         'the token of a deleted user',
         async ({ id, refreshToken }) => {
-          await updateUser(db, id, { deletedAt: minutesFromNow(-1) })
+          await updateUser(db, id, {
+            status: 'deleted',
+            deletedAt: minutesFromNow(-1),
+          })
           return refreshToken
         },
       ],
@@ -1136,28 +1122,25 @@ describe('Authentication API', () => {
         tokenExpired,
         INVALID_TOKEN_CHALLENGE,
       ],
-      ...blockedStatuses.map(
-        (
-          status,
-        ): [
-          string,
-          (signedIn: TestUser & Session) => Promise<string | null>,
-          ExpectedProblem,
-          string,
-        ] => [
-          `the token of a user whose status is ${status}`,
-          async ({ id, authorization }) => {
-            await updateUser(db, id, { status })
-            return authorization
-          },
-          invalidToken,
-          INVALID_TOKEN_CHALLENGE,
-        ],
-      ),
+      [
+        'the access token of a session that has ended, which no refresh can replace',
+        async ({ authorization }) => {
+          await db.update(sessions).set({
+            expiresAt: minutesFromNow(-61),
+            refreshExpiresAt: minutesFromNow(-1),
+          })
+          return authorization
+        },
+        invalidToken,
+        INVALID_TOKEN_CHALLENGE,
+      ],
       [
         'the token of a deleted user',
         async ({ id, authorization }) => {
-          await updateUser(db, id, { deletedAt: minutesFromNow(-1) })
+          await updateUser(db, id, {
+            status: 'deleted',
+            deletedAt: minutesFromNow(-1),
+          })
           return authorization
         },
         invalidToken,

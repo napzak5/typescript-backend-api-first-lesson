@@ -136,6 +136,23 @@ const profileRequest = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 
+/** A registration of the ledger with the email, as the staff send it. */
+const ledgerRequest = (email: string) => ({
+  ...profileRequest(),
+  email,
+  membershipTier: 'gold',
+  notes: null,
+  internalNotes: null,
+  tags: [],
+  referredBy: null,
+  referralCode: null,
+  isActive: true,
+  hairType: null,
+  hairThickness: null,
+  scalpCondition: null,
+  customerStatus: 'active',
+})
+
 /** The properties of a profile that may be unset, all unset. */
 const unset = {
   firstNameKana: null,
@@ -274,6 +291,14 @@ describe('Customer profile API', () => {
 
   const removeFromLedger = (id: string, as: string = asAdmin) =>
     authorized(request(app).delete(`${CUSTOMERS}/${id}`), as)
+
+  /** The staff register a customer with the email in the ledger. */
+  const register = (email: string) =>
+    authorized(request(app).post(CUSTOMERS), asAdmin).send(ledgerRequest(email))
+
+  /** The staff change a customer in the ledger. */
+  const changeInLedger = (id: string, body: object) =>
+    authorized(request(app).patch(`${CUSTOMERS}/${id}`), asAdmin).send(body)
 
   type Account = TestUser & { authorization: string }
 
@@ -1024,6 +1049,40 @@ describe('Customer profile API', () => {
       expect(await storedCustomer(owner.profile.id)).toMatchObject(changes)
     })
 
+    it.each<
+      [
+        string,
+        { isActive?: boolean; customerStatus?: 'inactive' | 'blacklisted' },
+      ]
+    >([
+      ['inactive', { isActive: false }],
+      ['of the status inactive', { customerStatus: 'inactive' }],
+      ['blacklisted', { customerStatus: 'blacklisted' }],
+    ])(
+      'changes the profile whatever the staff say of the customer: one that is %s stays so',
+      async (_case, state) => {
+        const owner = await accountWithProfile()
+        await db
+          .update(customers)
+          .set(state)
+          .where(eq(customers.id, owner.profile.id))
+
+        const response = await patch(
+          { occupation: 'Changed' },
+          owner.authorization,
+        )
+
+        expect(response.status).toBe(200)
+        expect(response.body.data.occupation).toBe('Changed')
+        expect(await storedCustomer(owner.profile.id)).toMatchObject({
+          isActive: true,
+          customerStatus: 'active',
+          ...state,
+          occupation: 'Changed',
+        })
+      },
+    )
+
     it('changes the profile of the account and no other customer', async () => {
       const other = await accountWithProfile()
       const unclaimed = await insertLedgerEntry()
@@ -1279,6 +1338,33 @@ describe('Customer profile API', () => {
       )
     })
 
+    it('lets the account take, when it creates its profile again, the customer the staff registered with its email since the deletion', async () => {
+      const owner = await accountWithProfile()
+      await removeFromLedger(owner.profile.id)
+      const registered = await register(owner.email)
+
+      const response = await post(
+        profileRequest({ firstName: 'Again' }),
+        owner.authorization,
+      )
+
+      expect(registered.status).toBe(201)
+      expect(response.status).toBe(201)
+      expect(response.body.data).toMatchObject({
+        id: registered.body.data.id,
+        firstName: 'Again',
+        email: owner.email,
+        membershipTier: 'gold',
+      })
+      expect(response.body.data.id).not.toBe(owner.profile.id)
+      expect(
+        (await liveCustomersWithEmail(owner.email)).map(({ id }) => id),
+      ).toEqual([registered.body.data.id])
+      expect(await linkOf(owner.id)).toMatchObject({
+        customerId: registered.body.data.id,
+      })
+    })
+
     it('says no longer who the customer of the account is', async () => {
       const owner = await accountWithProfile()
       const me = () =>
@@ -1368,21 +1454,7 @@ describe('Customer profile API', () => {
 
         const [profile, entry] = await Promise.all([
           post(profileRequest(), owner.authorization),
-          authorized(request(app).post(CUSTOMERS), asAdmin).send({
-            ...profileRequest(),
-            email: owner.email,
-            membershipTier: 'gold',
-            notes: null,
-            internalNotes: null,
-            tags: [],
-            referredBy: null,
-            referralCode: null,
-            isActive: true,
-            hairType: null,
-            hairThickness: null,
-            scalpCondition: null,
-            customerStatus: 'active',
-          }),
+          register(owner.email),
         ])
 
         expect(['201 / 201', '201 / 409 3002', '409 3003 / 201']).toContain(
@@ -1417,6 +1489,100 @@ describe('Customer profile API', () => {
         )
         expect(link.customerId).not.toBe(entry)
       }
+    })
+
+    /** Waits until as many statements of other connections wait for a lock. */
+    const untilWaiting = async (count: number): Promise<void> => {
+      const client = getTestDbClient()
+      for (let attempt = 0; attempt < 200; attempt += 1) {
+        const [activity] = await client<{ waiting: number }[]>`
+          SELECT count(*)::int AS waiting FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'
+        `
+        if ((activity?.waiting ?? 0) >= count) {
+          return
+        }
+        await new Promise((resolve) => setTimeout(resolve, 10))
+      }
+      throw new Error(`Fewer than ${count} statements waited for a lock`)
+    }
+
+    /**
+     * Holds the row of the customer as another writer does, sends each
+     * request once the one before waits for the row, and lets the row go
+     * once all of them wait: they are let through in the order they were
+     * sent.
+     */
+    const inTurn = async (
+      id: string,
+      sends: (() => Test)[],
+    ): Promise<Response[]> => {
+      const client = getTestDbClient()
+      const held = Promise.withResolvers<void>()
+      const mayCommit = Promise.withResolvers<void>()
+      const holder = client.begin(async (tx) => {
+        await tx`SELECT id FROM customers WHERE id = ${id} FOR UPDATE`
+        held.resolve()
+        await mayCommit.promise
+      })
+      await held.promise
+
+      const pending: Promise<Response>[] = []
+      for (const send of sends) {
+        pending.push(send().then((response) => response))
+        await untilWaiting(pending.length)
+      }
+      mayCommit.resolve()
+      await holder
+      return Promise.all(pending)
+    }
+
+    it('keeps both changes when the customer and the staff change different properties at once', async () => {
+      const owner = await accountWithProfile()
+      const id = owner.profile.id
+
+      const responses = await inTurn(id, [
+        () => patch({ occupation: 'By the customer' }, owner.authorization),
+        () => changeInLedger(id, { notes: 'By the staff' }),
+      ])
+
+      expect(responses.map(statusAndCode)).toEqual(['200', '200'])
+      expect(await storedCustomer(id)).toMatchObject({
+        occupation: 'By the customer',
+        notes: 'By the staff',
+        deletedAt: null,
+      })
+      expect((await get(owner.authorization)).body.data.occupation).toBe(
+        'By the customer',
+      )
+    })
+
+    it('answers a change of the profile with 200 when it goes before a deletion of the customer, and with 404 when it comes after it', async () => {
+      const first = await accountWithProfile()
+      const second = await accountWithProfile()
+
+      const before = await inTurn(first.profile.id, [
+        () => patch({ occupation: 'In time' }, first.authorization),
+        () => removeFromLedger(first.profile.id),
+      ])
+      const after = await inTurn(second.profile.id, [
+        () => removeFromLedger(second.profile.id),
+        () => patch({ occupation: 'Too late' }, second.authorization),
+      ])
+
+      expect(before.map(statusAndCode)).toEqual(['200', '204'])
+      expect(await storedCustomer(first.profile.id)).toMatchObject({
+        occupation: 'In time',
+        deletedAt: expect.any(String),
+      })
+      expect(after.map(statusAndCode)).toEqual(['204', '404 3001'])
+      expect(after[1]?.body.detail).toBe(
+        `Customer profile of user ${second.id} was not found`,
+      )
+      expect(await storedCustomer(second.profile.id)).toMatchObject({
+        occupation: 'Designer',
+        deletedAt: expect.any(String),
+      })
     })
   })
 
@@ -1533,7 +1699,12 @@ describe('Customer profile API', () => {
       [
         'a deleted customer account',
         async () =>
-          (await insertUser(db, { deletedAt: '2026-11-01T00:00:00.000Z' })).id,
+          (
+            await insertUser(db, {
+              status: 'deleted',
+              deletedAt: '2026-11-01T00:00:00.000Z',
+            })
+          ).id,
       ],
     ])(
       'refuses %s as no customer account and writes nothing',

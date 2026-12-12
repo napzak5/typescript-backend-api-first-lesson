@@ -135,7 +135,7 @@ export const getPurchaseOrderCrudListUrl = (params?: PurchaseOrderCrudListParams
 }
 
 /**
- * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
+ * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
  * @summary List purchase orders
  */
 export const purchaseOrderCrudList = async (params?: PurchaseOrderCrudListParams, options?: RequestInit): Promise<purchaseOrderCrudListResponse> => {
@@ -183,7 +183,7 @@ export type PurchaseOrderCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
+ * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
  * @summary List purchase orders
  */
 export function usePurchaseOrderCrudList<TData = Awaited<ReturnType<typeof purchaseOrderCrudList>>, TError = ModelsProblemDetails>(
@@ -197,7 +197,7 @@ export function usePurchaseOrderCrudList<TData = Awaited<ReturnType<typeof purch
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
+ * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
  * @summary List purchase orders
  */
 export function usePurchaseOrderCrudList<TData = Awaited<ReturnType<typeof purchaseOrderCrudList>>, TError = ModelsProblemDetails>(
@@ -211,7 +211,7 @@ export function usePurchaseOrderCrudList<TData = Awaited<ReturnType<typeof purch
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
+ * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
  * @summary List purchase orders
  */
 export function usePurchaseOrderCrudList<TData = Awaited<ReturnType<typeof purchaseOrderCrudList>>, TError = ModelsProblemDetails>(
@@ -219,7 +219,7 @@ export function usePurchaseOrderCrudList<TData = Awaited<ReturnType<typeof purch
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
+ * 発注を、絞り込み条件とページネーションを指定して一覧取得します。発注日時(orderDate)の新しい順、同じ日時ならIDの降順に返します。一覧の発注も、明細を含みます。実行できるのは、管理者と、サロンのオーナー・マネージャー・スタッフです。サロンのメンバーには、所属するサロンの発注だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの発注を返します。endDateがstartDateより前の場合は400を返します。
  * @summary List purchase orders
  */
 export function usePurchaseOrderCrudList<TData = Awaited<ReturnType<typeof purchaseOrderCrudList>>, TError = ModelsProblemDetails>(
@@ -297,7 +297,7 @@ export const getPurchaseOrderCrudCreateUrl = () => {
 }
 
 /**
- * サロンの発注を、ステータス draft で作成します。発注番号、発注日時、明細の商品コード・商品名・単位、金額は、サーバーが決めます。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。明細のinventoryIdが、salonIdのサロンの在庫の行でない場合、同じ在庫の行を2回指定した場合、明細の金額か、発注の合計金額が 2,147,483,647 円を超える場合は400を返し、何も作成しません。サーバーが決めた発注番号がほかの発注の番号と重なった場合は、別の番号で作成し直します。3回続けて重なった場合だけ、500を返します。
+ * サロンの発注を、ステータス draft で作成します。発注番号、発注日時、明細の商品コード・商品名・単位、金額は、サーバーが決めます。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。明細のinventoryIdが、salonIdのサロンの在庫の行でない場合、同じ在庫の行を2回指定した場合、明細の金額か、発注の合計金額が 2,147,483,647 を超える場合は400を返し、何も作成しません。サーバーが決めた発注番号がほかの発注の番号と重なった場合は、別の番号で作成し直します。3回続けて重なった場合だけ、500を返します。
  * @summary Create a purchase order
  */
 export const purchaseOrderCrudCreate = async (modelsPurchaseOrderCreateRequest: ModelsPurchaseOrderCreateRequest, options?: RequestInit): Promise<purchaseOrderCrudCreateResponse> => {
@@ -350,7 +350,7 @@ const {mutation: mutationOptions} = options ?
     export type PurchaseOrderCrudCreateMutationVariables = {data: ModelsPurchaseOrderCreateRequest}
 
     /**
- * サロンの発注を、ステータス draft で作成します。発注番号、発注日時、明細の商品コード・商品名・単位、金額は、サーバーが決めます。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。明細のinventoryIdが、salonIdのサロンの在庫の行でない場合、同じ在庫の行を2回指定した場合、明細の金額か、発注の合計金額が 2,147,483,647 円を超える場合は400を返し、何も作成しません。サーバーが決めた発注番号がほかの発注の番号と重なった場合は、別の番号で作成し直します。3回続けて重なった場合だけ、500を返します。
+ * サロンの発注を、ステータス draft で作成します。発注番号、発注日時、明細の商品コード・商品名・単位、金額は、サーバーが決めます。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。明細のinventoryIdが、salonIdのサロンの在庫の行でない場合、同じ在庫の行を2回指定した場合、明細の金額か、発注の合計金額が 2,147,483,647 を超える場合は400を返し、何も作成しません。サーバーが決めた発注番号がほかの発注の番号と重なった場合は、別の番号で作成し直します。3回続けて重なった場合だけ、500を返します。
  * @summary Create a purchase order
  */
 export const usePurchaseOrderCrudCreate = <TError = ModelsProblemDetails,
@@ -418,7 +418,7 @@ export const getPurchaseOrderCrudListReorderSuggestionsUrl = (params: PurchaseOr
 }
 
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List reorder suggestions
  */
 export const purchaseOrderCrudListReorderSuggestions = async (params: PurchaseOrderCrudListReorderSuggestionsParams, options?: RequestInit): Promise<purchaseOrderCrudListReorderSuggestionsResponse> => {
@@ -466,7 +466,7 @@ export type PurchaseOrderCrudListReorderSuggestionsQueryError = ModelsProblemDet
 
 
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List reorder suggestions
  */
 export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<ReturnType<typeof purchaseOrderCrudListReorderSuggestions>>, TError = ModelsProblemDetails>(
@@ -480,7 +480,7 @@ export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<Retur
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List reorder suggestions
  */
 export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<ReturnType<typeof purchaseOrderCrudListReorderSuggestions>>, TError = ModelsProblemDetails>(
@@ -494,7 +494,7 @@ export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<Retur
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List reorder suggestions
  */
 export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<ReturnType<typeof purchaseOrderCrudListReorderSuggestions>>, TError = ModelsProblemDetails>(
@@ -502,7 +502,7 @@ export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<Retur
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。和が発注点と同じ商品も載ります。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。ページと件数は、同じ時点の値です。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を返します。cursor がサロンの商品を指さない場合は400を返します。
+ * サロンが次に頼むとよい商品と、推奨する発注数量を、商品ごとに一覧取得します。載るのは、取り扱い中(isActive が true)で、サロンに在庫の行があり、在庫数と発注中の数量の和が発注点(reorderPoint、ない場合は minimumStock)以下で、推奨する発注数量が0より大きい商品です。商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に返します。meta.nextCursor は、ページの最後の商品のIDです。cursor の商品が提案に載っていなくても、削除した商品でも、サロンの商品なら、その商品コードの次から返します。提案は記録せず、読むたびに、商品、在庫の行、発注から求めます。提案は商品ごとで、発注の明細は在庫の行ごとなので、提案から発注を作るときは、その商品の在庫の行を選んで、発注の作成に指定します。実行できるのは、発注の一覧と同じ利用者です。サロンのメンバーが、ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List reorder suggestions
  */
 export function usePurchaseOrderCrudListReorderSuggestions<TData = Awaited<ReturnType<typeof purchaseOrderCrudListReorderSuggestions>>, TError = ModelsProblemDetails>(
@@ -1141,7 +1141,7 @@ export const getPurchaseOrderCrudReceiveUrl = (id: ModelsOrderId,) => {
 }
 
 /**
- * 仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。出荷を記録していない ordered の発注も入荷できます。approved までの発注は、まだ仕入先に頼んでいないので、入荷できません。本文の明細ごとに、在庫の行の currentStock と availableStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。届かなかった明細も、そのあとに届くことはないものとして、発注を閉じます。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。
+ * 仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。出荷を記録していない ordered の発注も入荷できます。approved までの発注は、まだ仕入先に頼んでいないので、入荷できません。本文の明細ごとに、在庫の行の currentStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。届かなかった明細も、そのあとに届くことはないものとして、発注を閉じます。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。
  * @summary Receive a purchase order
  */
 export const purchaseOrderCrudReceive = async (id: ModelsOrderId,
@@ -1195,7 +1195,7 @@ const {mutation: mutationOptions} = options ?
     export type PurchaseOrderCrudReceiveMutationVariables = {id: ModelsOrderId;data: ModelsPurchaseOrderReceiveRequest}
 
     /**
- * 仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。出荷を記録していない ordered の発注も入荷できます。approved までの発注は、まだ仕入先に頼んでいないので、入荷できません。本文の明細ごとに、在庫の行の currentStock と availableStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。届かなかった明細も、そのあとに届くことはないものとして、発注を閉じます。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。
+ * 仕入先に発注した(ordered)か、仕入先が出荷した(shipped)発注の入荷を記録します。出荷を記録していない ordered の発注も入荷できます。approved までの発注は、まだ仕入先に頼んでいないので、入荷できません。本文の明細ごとに、在庫の行の currentStock を届いた数量だけ増やし、在庫の移動を1件記録します。発注は delivered になり、actualDelivery は入荷した日時になります。記録する在庫の移動は、transactionType が purchase、unitCost が明細の unitPrice、referenceType が purchase_order、referenceId が発注の ID、reason が null、performedBy が操作したスタッフ(管理者は null)です。入荷した日時、発注と在庫の行の updatedAt、在庫の移動の createdAt は、同じ時刻です。入荷は発注ごとに1回で、本文に書かなかった明細は入荷しません。届かなかった明細も、そのあとに届くことはないものとして、発注を閉じます。実行できるのは、発注の一覧と同じ利用者です。発注が ordered でも shipped でもない場合は409を返します。本文のinventoryIdが発注の明細の在庫の行でない場合(在庫の行を削除した明細は入荷できません)と、数量が明細の発注数量を超える場合は400を、入荷後の在庫数が 99,999,999.99 を超える在庫の行がある場合は409を返します。400と409の場合は、何も記録しません。
  * @summary Receive a purchase order
  */
 export const usePurchaseOrderCrudReceive = <TError = ModelsProblemDetails,

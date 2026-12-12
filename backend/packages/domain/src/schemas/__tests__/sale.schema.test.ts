@@ -769,19 +769,16 @@ describe('saleSearchRequestSchema', () => {
     expect(parseSearch(search)).toEqual({ type: 'success', data: search })
   })
 
-  it.each([
-    'pending',
-    'processing',
-    'completed',
-    'failed',
-    'refunded',
-    'partial_refund',
-  ])('accepts the payment status %s', (paymentStatus) => {
-    expect(parseSearch({ paymentStatus }).type).toBe('success')
-  })
+  it.each(['pending', 'processing', 'completed', 'refunded', 'partial_refund'])(
+    'accepts the payment status %s',
+    (paymentStatus) => {
+      expect(parseSearch({ paymentStatus }).type).toBe('success')
+    },
+  )
 
   it.each([
     ['a status that does not exist', 'paid'],
+    ['a failure, which no sale and no payment has', 'failed'],
     ['a status in capitals', 'PENDING'],
     ['an empty status', ''],
   ])('refuses %s', (_case, paymentStatus) => {

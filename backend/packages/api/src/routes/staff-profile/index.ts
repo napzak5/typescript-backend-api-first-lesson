@@ -1,5 +1,6 @@
 import type { StaffProfileUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { getOwnStaffProfileHandler } from './get-own-staff-profile.handler'
 import { getStaffProfileHandler } from './get-staff-profile.handler'
@@ -31,7 +32,11 @@ export const createStaffProfileRouter = (
 
   router.get('/', listStaffProfilesHandler(dependencies))
   router.get('/me', getOwnStaffProfileHandler(dependencies, authenticated))
-  router.patch('/me', updateOwnStaffProfileHandler(dependencies, authenticated))
+  router.patch(
+    '/me',
+    jsonBody,
+    updateOwnStaffProfileHandler(dependencies, authenticated),
+  )
   router.get('/:id', getStaffProfileHandler(dependencies))
 
   return router

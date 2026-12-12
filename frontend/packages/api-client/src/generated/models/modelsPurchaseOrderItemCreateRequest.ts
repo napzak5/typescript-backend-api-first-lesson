@@ -17,7 +17,7 @@ export interface ModelsPurchaseOrderItemCreateRequest {
      */
   quantity: number;
   /**
-     * 単価(円)。明細の金額(quantity との積を、円未満で四捨五入した額)が 2,147,483,647 円以下になる値を指定する
+     * 単価。明細の金額(quantity との積を、整数に四捨五入した額)が 2,147,483,647 以下になる値を指定する。quantity か unitPrice が、それ自体の型、範囲、小数の桁の規則に合わない場合は、明細の金額を確かめない
      * @minimum 0
      */
   unitPrice: number;

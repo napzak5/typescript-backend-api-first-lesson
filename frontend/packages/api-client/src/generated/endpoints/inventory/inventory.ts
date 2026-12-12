@@ -140,7 +140,7 @@ export const getInventoryCrudListUrl = (params?: InventoryCrudListParams,) => {
 }
 
 /**
- * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品ならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。cursorは、操作者が読める在庫であれば、絞り込み条件に合わない在庫でも指定でき、その位置の続きを返します。
+ * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品コードならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。
  * @summary List inventory
  */
 export const inventoryCrudList = async (params?: InventoryCrudListParams, options?: RequestInit): Promise<inventoryCrudListResponse> => {
@@ -188,7 +188,7 @@ export type InventoryCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品ならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。cursorは、操作者が読める在庫であれば、絞り込み条件に合わない在庫でも指定でき、その位置の続きを返します。
+ * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品コードならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。
  * @summary List inventory
  */
 export function useInventoryCrudList<TData = Awaited<ReturnType<typeof inventoryCrudList>>, TError = ModelsProblemDetails>(
@@ -202,7 +202,7 @@ export function useInventoryCrudList<TData = Awaited<ReturnType<typeof inventory
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品ならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。cursorは、操作者が読める在庫であれば、絞り込み条件に合わない在庫でも指定でき、その位置の続きを返します。
+ * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品コードならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。
  * @summary List inventory
  */
 export function useInventoryCrudList<TData = Awaited<ReturnType<typeof inventoryCrudList>>, TError = ModelsProblemDetails>(
@@ -216,7 +216,7 @@ export function useInventoryCrudList<TData = Awaited<ReturnType<typeof inventory
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品ならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。cursorは、操作者が読める在庫であれば、絞り込み条件に合わない在庫でも指定でき、その位置の続きを返します。
+ * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品コードならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。
  * @summary List inventory
  */
 export function useInventoryCrudList<TData = Awaited<ReturnType<typeof inventoryCrudList>>, TError = ModelsProblemDetails>(
@@ -224,7 +224,7 @@ export function useInventoryCrudList<TData = Awaited<ReturnType<typeof inventory
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品ならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。cursorは、操作者が読める在庫であれば、絞り込み条件に合わない在庫でも指定でき、その位置の続きを返します。
+ * 在庫を、絞り込み条件とページネーションを指定して一覧取得します。商品の商品コード(productCode)の昇順、同じ商品コードならロット番号の昇順(ロット番号のない在庫が先)、同じならIDの昇順に返します。管理者と、サロンのオーナー・マネージャー・スタッフが使えます(顧客のアカウントは403)。サロンのメンバーには、所属するサロンの在庫だけを返し、ほかのサロンのsalonIdを指定した場合は403を返します。管理者には、salonIdを指定しなければ、すべてのサロンの在庫を返します。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。
  * @summary List inventory
  */
 export function useInventoryCrudList<TData = Awaited<ReturnType<typeof inventoryCrudList>>, TError = ModelsProblemDetails>(
@@ -307,7 +307,7 @@ export const getInventoryCrudCreateUrl = () => {
 }
 
 /**
- * 商品の在庫を新規登録します。在庫数は0で登録され、入庫は在庫移動か発注の入荷で記録します。残っている在庫を記録できるように、取り扱いをやめた商品(isActive が false)の在庫も登録できます。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、productIdにsalonIdのサロンの商品ではないIDを指定した場合、lotNumberが商品のロット管理(requiresLotTracking)と合わない場合は400を、同じサロン・商品に、同じロット番号の在庫(ロット番号のない在庫どうしを含む)がすでにある場合は409を返します。
+ * 商品の在庫を新規登録します。在庫数は0で登録され、入庫は在庫移動か発注の入荷で記録します。残っている在庫を記録できるように、取り扱いをやめた商品(isActive が false)の在庫も登録できます。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、productIdにsalonIdのサロンの商品ではないIDを指定した場合や、lotNumberが商品のロット管理(requiresLotTracking)と合わない場合は400を、同じサロン・商品に、同じロット番号の在庫(ロット番号のない在庫どうしを含む)がすでにある場合は409を返します。
  * @summary Create an inventory record
  */
 export const inventoryCrudCreate = async (modelsInventoryCreateRequest: ModelsInventoryCreateRequest, options?: RequestInit): Promise<inventoryCrudCreateResponse> => {
@@ -360,7 +360,7 @@ const {mutation: mutationOptions} = options ?
     export type InventoryCrudCreateMutationVariables = {data: ModelsInventoryCreateRequest}
 
     /**
- * 商品の在庫を新規登録します。在庫数は0で登録され、入庫は在庫移動か発注の入荷で記録します。残っている在庫を記録できるように、取り扱いをやめた商品(isActive が false)の在庫も登録できます。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、productIdにsalonIdのサロンの商品ではないIDを指定した場合、lotNumberが商品のロット管理(requiresLotTracking)と合わない場合は400を、同じサロン・商品に、同じロット番号の在庫(ロット番号のない在庫どうしを含む)がすでにある場合は409を返します。
+ * 商品の在庫を新規登録します。在庫数は0で登録され、入庫は在庫移動か発注の入荷で記録します。残っている在庫を記録できるように、取り扱いをやめた商品(isActive が false)の在庫も登録できます。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、productIdにsalonIdのサロンの商品ではないIDを指定した場合や、lotNumberが商品のロット管理(requiresLotTracking)と合わない場合は400を、同じサロン・商品に、同じロット番号の在庫(ロット番号のない在庫どうしを含む)がすでにある場合は409を返します。
  * @summary Create an inventory record
  */
 export const useInventoryCrudCreate = <TError = ModelsProblemDetails,
@@ -393,6 +393,11 @@ export type inventoryCrudListExpiringResponse403 = {
   status: 403
 }
 
+export type inventoryCrudListExpiringResponse409 = {
+  data: ModelsProblemDetails
+  status: 409
+}
+
 export type inventoryCrudListExpiringResponse429 = {
   data: ModelsProblemDetails
   status: 429
@@ -406,7 +411,7 @@ export type inventoryCrudListExpiringResponse500 = {
 export type inventoryCrudListExpiringResponseSuccess = (inventoryCrudListExpiringResponse200) & {
   headers: Headers;
 };
-export type inventoryCrudListExpiringResponseError = (inventoryCrudListExpiringResponse400 | inventoryCrudListExpiringResponse401 | inventoryCrudListExpiringResponse403 | inventoryCrudListExpiringResponse429 | inventoryCrudListExpiringResponse500) & {
+export type inventoryCrudListExpiringResponseError = (inventoryCrudListExpiringResponse400 | inventoryCrudListExpiringResponse401 | inventoryCrudListExpiringResponse403 | inventoryCrudListExpiringResponse409 | inventoryCrudListExpiringResponse429 | inventoryCrudListExpiringResponse500) & {
   headers: Headers;
 };
 
@@ -428,7 +433,7 @@ export const getInventoryCrudListExpiringUrl = (params: InventoryCrudListExpirin
 }
 
 /**
- * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List expiring inventory
  */
 export const inventoryCrudListExpiring = async (params: InventoryCrudListExpiringParams, options?: RequestInit): Promise<inventoryCrudListExpiringResponse> => {
@@ -476,7 +481,7 @@ export type InventoryCrudListExpiringQueryError = ModelsProblemDetails
 
 
 /**
- * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List expiring inventory
  */
 export function useInventoryCrudListExpiring<TData = Awaited<ReturnType<typeof inventoryCrudListExpiring>>, TError = ModelsProblemDetails>(
@@ -490,7 +495,7 @@ export function useInventoryCrudListExpiring<TData = Awaited<ReturnType<typeof i
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List expiring inventory
  */
 export function useInventoryCrudListExpiring<TData = Awaited<ReturnType<typeof inventoryCrudListExpiring>>, TError = ModelsProblemDetails>(
@@ -504,7 +509,7 @@ export function useInventoryCrudListExpiring<TData = Awaited<ReturnType<typeof i
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List expiring inventory
  */
 export function useInventoryCrudListExpiring<TData = Awaited<ReturnType<typeof inventoryCrudListExpiring>>, TError = ModelsProblemDetails>(
@@ -512,7 +517,7 @@ export function useInventoryCrudListExpiring<TData = Awaited<ReturnType<typeof i
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 早く使うか、捨てる在庫を一覧取得します。在庫数(currentStock)が0より多い在庫のうち、使用期限が、サロンのタイムゾーンでの今日から days 日後まで(今日と days 日後を含む)のものを、期限がすでに過ぎたものも含めて返します。使用期限のない在庫は含みません。取り扱いをやめた商品の在庫も、在庫数が0より多ければ含みます。使用期限の早い順、同じ日ならIDの昇順に返します。cursorは、salonIdのサロンの、使用期限のある在庫であれば、在庫数が0になってこの一覧から外れた在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List expiring inventory
  */
 export function useInventoryCrudListExpiring<TData = Awaited<ReturnType<typeof inventoryCrudListExpiring>>, TError = ModelsProblemDetails>(
@@ -587,7 +592,7 @@ export const getInventoryCrudListLowStockUrl = (params: InventoryCrudListLowStoc
 }
 
 /**
- * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List low-stock inventory
  */
 export const inventoryCrudListLowStock = async (params: InventoryCrudListLowStockParams, options?: RequestInit): Promise<inventoryCrudListLowStockResponse> => {
@@ -635,7 +640,7 @@ export type InventoryCrudListLowStockQueryError = ModelsProblemDetails
 
 
 /**
- * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List low-stock inventory
  */
 export function useInventoryCrudListLowStock<TData = Awaited<ReturnType<typeof inventoryCrudListLowStock>>, TError = ModelsProblemDetails>(
@@ -649,7 +654,7 @@ export function useInventoryCrudListLowStock<TData = Awaited<ReturnType<typeof i
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List low-stock inventory
  */
 export function useInventoryCrudListLowStock<TData = Awaited<ReturnType<typeof inventoryCrudListLowStock>>, TError = ModelsProblemDetails>(
@@ -663,7 +668,7 @@ export function useInventoryCrudListLowStock<TData = Awaited<ReturnType<typeof i
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List low-stock inventory
  */
 export function useInventoryCrudListLowStock<TData = Awaited<ReturnType<typeof inventoryCrudListLowStock>>, TError = ModelsProblemDetails>(
@@ -671,7 +676,7 @@ export function useInventoryCrudListLowStock<TData = Awaited<ReturnType<typeof i
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * 発注を考える商品の在庫を一覧取得します。取り扱い中の商品(isActive が true)のうち、サロンにあるその商品の在庫数(currentStock)の合計が、商品の最低在庫数(minimumStock)以下のものの、すべての在庫を返します。合計が最低在庫数と同じ商品も含みます。thresholdを指定した場合は、最低在庫数の代わりに、その値と比べます。在庫の一覧なので、在庫を1件も登録していない商品は含みません。商品ごとに発注する数量を求めるのは、発注の提案(listReorderSuggestions)です。並びは在庫の一覧と同じです。cursorは、salonIdのサロンの在庫であれば、この一覧に含まれない在庫でも指定できます。前のページを取得したあとに削除された在庫を cursor が指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
  * @summary List low-stock inventory
  */
 export function useInventoryCrudListLowStock<TData = Awaited<ReturnType<typeof inventoryCrudListLowStock>>, TError = ModelsProblemDetails>(
@@ -754,7 +759,7 @@ export const getInventoryCrudRecordMovementUrl = () => {
 }
 
 /**
- * 在庫移動を1件記録し、対象在庫の currentStock と availableStock に quantity を加算します。reservedStock は変わりません。対象在庫の updatedAt も更新します。記録した在庫移動は、変更も削除もできません。誤りは、逆向きの在庫移動で直します。管理者と、在庫のサロンのオーナー・マネージャーはすべての在庫操作区分を、スタッフは purchase・sale・use・return を記録できます。在庫操作区分は本文にあるので、スタッフの adjustment・disposal・transfer には、本文を確かめたあとで403を返します(本文が規則に合わなければ400)。200で記録した在庫移動を返します。在庫移動を1件取得するオペレーションはないため、links は self を持たず、links.inventory が対象在庫を、links.movements がその履歴を指します。inventoryIdの在庫が存在しない場合、quantityの符号が在庫操作区分と合わない場合、adjustment・disposal の reason が null の場合、referenceType と referenceId の一方だけを指定した場合、totalCost が 2147483647 を超える場合は400を、移動後の在庫数が reservedStock を下回る場合(引当がなければ、在庫数が負になる場合)と 99999999.99 を超える場合は409を返し、何も記録しません。
+ * 在庫移動を1件記録し、対象在庫の currentStock に quantity を加算します。対象在庫の updatedAt も更新します。記録した在庫移動は、変更も削除もできません。誤りは、逆向きの在庫移動で直します。管理者と、在庫のサロンのオーナー・マネージャーはすべての在庫操作区分を、スタッフは purchase・sale・use・return を記録できます。在庫操作区分は本文にあるので、スタッフの adjustment・disposal・transfer には、本文を確かめたあとで403を返します(本文が規則に合わなければ400)。200で記録した在庫移動を返します。在庫移動を1件取得するオペレーションはないため、links は self を持たず、links.inventory が対象在庫を、links.movements がその履歴を指します。quantityの符号が在庫操作区分と合わない場合、adjustment・disposal の reason が null の場合、referenceType と referenceId の一方だけを指定した場合、totalCost が 2147483647 を超える場合は400を、移動後の在庫数が負になる場合と 99999999.99 を超える場合は409を返し、何も記録しません。
  * @summary Record a stock movement
  */
 export const inventoryCrudRecordMovement = async (modelsInventoryMovementRequest: ModelsInventoryMovementRequest, options?: RequestInit): Promise<inventoryCrudRecordMovementResponse> => {
@@ -807,7 +812,7 @@ const {mutation: mutationOptions} = options ?
     export type InventoryCrudRecordMovementMutationVariables = {data: ModelsInventoryMovementRequest}
 
     /**
- * 在庫移動を1件記録し、対象在庫の currentStock と availableStock に quantity を加算します。reservedStock は変わりません。対象在庫の updatedAt も更新します。記録した在庫移動は、変更も削除もできません。誤りは、逆向きの在庫移動で直します。管理者と、在庫のサロンのオーナー・マネージャーはすべての在庫操作区分を、スタッフは purchase・sale・use・return を記録できます。在庫操作区分は本文にあるので、スタッフの adjustment・disposal・transfer には、本文を確かめたあとで403を返します(本文が規則に合わなければ400)。200で記録した在庫移動を返します。在庫移動を1件取得するオペレーションはないため、links は self を持たず、links.inventory が対象在庫を、links.movements がその履歴を指します。inventoryIdの在庫が存在しない場合、quantityの符号が在庫操作区分と合わない場合、adjustment・disposal の reason が null の場合、referenceType と referenceId の一方だけを指定した場合、totalCost が 2147483647 を超える場合は400を、移動後の在庫数が reservedStock を下回る場合(引当がなければ、在庫数が負になる場合)と 99999999.99 を超える場合は409を返し、何も記録しません。
+ * 在庫移動を1件記録し、対象在庫の currentStock に quantity を加算します。対象在庫の updatedAt も更新します。記録した在庫移動は、変更も削除もできません。誤りは、逆向きの在庫移動で直します。管理者と、在庫のサロンのオーナー・マネージャーはすべての在庫操作区分を、スタッフは purchase・sale・use・return を記録できます。在庫操作区分は本文にあるので、スタッフの adjustment・disposal・transfer には、本文を確かめたあとで403を返します(本文が規則に合わなければ400)。200で記録した在庫移動を返します。在庫移動を1件取得するオペレーションはないため、links は self を持たず、links.inventory が対象在庫を、links.movements がその履歴を指します。quantityの符号が在庫操作区分と合わない場合、adjustment・disposal の reason が null の場合、referenceType と referenceId の一方だけを指定した場合、totalCost が 2147483647 を超える場合は400を、移動後の在庫数が負になる場合と 99999999.99 を超える場合は409を返し、何も記録しません。
  * @summary Record a stock movement
  */
 export const useInventoryCrudRecordMovement = <TError = ModelsProblemDetails,
@@ -840,11 +845,6 @@ export type inventoryCrudPerformStockCountResponse403 = {
   status: 403
 }
 
-export type inventoryCrudPerformStockCountResponse409 = {
-  data: ModelsProblemDetails
-  status: 409
-}
-
 export type inventoryCrudPerformStockCountResponse413 = {
   data: ModelsProblemDetails
   status: 413
@@ -868,7 +868,7 @@ export type inventoryCrudPerformStockCountResponse500 = {
 export type inventoryCrudPerformStockCountResponseSuccess = (inventoryCrudPerformStockCountResponse200) & {
   headers: Headers;
 };
-export type inventoryCrudPerformStockCountResponseError = (inventoryCrudPerformStockCountResponse400 | inventoryCrudPerformStockCountResponse401 | inventoryCrudPerformStockCountResponse403 | inventoryCrudPerformStockCountResponse409 | inventoryCrudPerformStockCountResponse413 | inventoryCrudPerformStockCountResponse415 | inventoryCrudPerformStockCountResponse429 | inventoryCrudPerformStockCountResponse500) & {
+export type inventoryCrudPerformStockCountResponseError = (inventoryCrudPerformStockCountResponse400 | inventoryCrudPerformStockCountResponse401 | inventoryCrudPerformStockCountResponse403 | inventoryCrudPerformStockCountResponse413 | inventoryCrudPerformStockCountResponse415 | inventoryCrudPerformStockCountResponse429 | inventoryCrudPerformStockCountResponse500) & {
   headers: Headers;
 };
 
@@ -883,7 +883,7 @@ export const getInventoryCrudPerformStockCountUrl = () => {
 }
 
 /**
- * 棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値に、availableStock を数えた値から reservedStock を引いた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻で、履歴(listMovements)では、同じ棚卸の調整が同じ時刻に並びます。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を、数えた値が reservedStock を下回る在庫がある場合は409を返して、どの在庫も更新しません。409の detail は、items の順で最初の、その在庫を示します。
+ * 棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻で、履歴(listMovements)では、同じ棚卸の調整が同じ時刻に並びます。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を返して、どの在庫も更新しません。
  * @summary Perform a stock count
  */
 export const inventoryCrudPerformStockCount = async (modelsInventoryStockCountRequest: ModelsInventoryStockCountRequest, options?: RequestInit): Promise<inventoryCrudPerformStockCountResponse> => {
@@ -936,7 +936,7 @@ const {mutation: mutationOptions} = options ?
     export type InventoryCrudPerformStockCountMutationVariables = {data: ModelsInventoryStockCountRequest}
 
     /**
- * 棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値に、availableStock を数えた値から reservedStock を引いた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻で、履歴(listMovements)では、同じ棚卸の調整が同じ時刻に並びます。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を、数えた値が reservedStock を下回る在庫がある場合は409を返して、どの在庫も更新しません。409の detail は、items の順で最初の、その在庫を示します。
+ * 棚卸で数えた在庫数量を登録し、帳簿の在庫数を数えた値に合わせます。数えるのは items に指定した在庫だけで、指定しなかった在庫は変わりません。差異のある在庫は、差分(数えた値から在庫数を引いた値)を在庫移動(adjustment)として記録して currentStock を数えた値にし、差異のない在庫には在庫移動を記録しません。この在庫移動の unitCost・totalCost・referenceType・referenceId は null です。itemsのすべての在庫の lastCountedAt を棚卸の時刻に、lastCountedBy を操作したスタッフ(管理者はnull)にします。差異のない在庫も同じです。1回の棚卸の lastCountedAt・updatedAt と在庫移動の createdAt は同じ時刻で、履歴(listMovements)では、同じ棚卸の調整が同じ時刻に並びます。棚卸には URL がないため、links は null です。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。すべての在庫を処理するか、どの在庫も処理しません。ほかのサロンのsalonIdを指定した場合は403を、itemsにsalonIdのサロンの在庫ではないIDや重複したIDを指定した場合は400を返して、どの在庫も更新しません。
  * @summary Perform a stock count
  */
 export const useInventoryCrudPerformStockCount = <TError = ModelsProblemDetails,
@@ -969,6 +969,11 @@ export type inventoryCrudGetValueReportResponse403 = {
   status: 403
 }
 
+export type inventoryCrudGetValueReportResponse409 = {
+  data: ModelsProblemDetails
+  status: 409
+}
+
 export type inventoryCrudGetValueReportResponse429 = {
   data: ModelsProblemDetails
   status: 429
@@ -982,7 +987,7 @@ export type inventoryCrudGetValueReportResponse500 = {
 export type inventoryCrudGetValueReportResponseSuccess = (inventoryCrudGetValueReportResponse200) & {
   headers: Headers;
 };
-export type inventoryCrudGetValueReportResponseError = (inventoryCrudGetValueReportResponse400 | inventoryCrudGetValueReportResponse401 | inventoryCrudGetValueReportResponse403 | inventoryCrudGetValueReportResponse429 | inventoryCrudGetValueReportResponse500) & {
+export type inventoryCrudGetValueReportResponseError = (inventoryCrudGetValueReportResponse400 | inventoryCrudGetValueReportResponse401 | inventoryCrudGetValueReportResponse403 | inventoryCrudGetValueReportResponse409 | inventoryCrudGetValueReportResponse429 | inventoryCrudGetValueReportResponse500) & {
   headers: Headers;
 };
 
@@ -1004,7 +1009,7 @@ export const getInventoryCrudGetValueReportUrl = (params: InventoryCrudGetValueR
 }
 
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を返します。評価額の合計が 9,007,199,254,740,991 を超える場合は、レポートの数で正確に表せないため409を返します。
  * @summary Get the inventory value report
  */
 export const inventoryCrudGetValueReport = async (params: InventoryCrudGetValueReportParams, options?: RequestInit): Promise<inventoryCrudGetValueReportResponse> => {
@@ -1052,7 +1057,7 @@ export type InventoryCrudGetValueReportQueryError = ModelsProblemDetails
 
 
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を返します。評価額の合計が 9,007,199,254,740,991 を超える場合は、レポートの数で正確に表せないため409を返します。
  * @summary Get the inventory value report
  */
 export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof inventoryCrudGetValueReport>>, TError = ModelsProblemDetails>(
@@ -1066,7 +1071,7 @@ export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を返します。評価額の合計が 9,007,199,254,740,991 を超える場合は、レポートの数で正確に表せないため409を返します。
  * @summary Get the inventory value report
  */
 export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof inventoryCrudGetValueReport>>, TError = ModelsProblemDetails>(
@@ -1080,7 +1085,7 @@ export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を返します。評価額の合計が 9,007,199,254,740,991 を超える場合は、レポートの数で正確に表せないため409を返します。
  * @summary Get the inventory value report
  */
 export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof inventoryCrudGetValueReport>>, TError = ModelsProblemDetails>(
@@ -1088,7 +1093,7 @@ export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。在庫数量(currentStock)に商品のいまの仕入価格(purchasePrice)を掛けた額をカテゴリごとに合計して円に四捨五入し、在庫のある商品の数を品目数として数えます。仕入れたときの単価(在庫移動の unitCost)は使いません。在庫数量が0の在庫は数えません。取り扱いをやめた商品も、在庫があれば数えます。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの在庫が仕入価格でいくらになるか(在庫評価額)を、商品カテゴリ別に集計して返します。並びは評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)です。links.self は、このリクエストを指します。管理者と、salonIdのサロンのオーナー・マネージャーが使えます(スタッフは403)。ほかのサロンのsalonIdを指定した場合は403を返します。評価額の合計が 9,007,199,254,740,991 を超える場合は、レポートの数で正確に表せないため409を返します。
  * @summary Get the inventory value report
  */
 export function useInventoryCrudGetValueReport<TData = Awaited<ReturnType<typeof inventoryCrudGetValueReport>>, TError = ModelsProblemDetails>(
@@ -1458,7 +1463,7 @@ export const getInventoryCrudDeleteUrl = (id: ModelsInventoryId,) => {
 }
 
 /**
- * 在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、使い切る(use・sale)、捨てる(disposal)、ほかのサロンに移す(transfer)、帳簿を直す(adjustment)などの在庫移動か、0と数える棚卸で、在庫数を0にします。この在庫の在庫移動の記録と、発注の明細は残り、その inventoryId は null になります。発注の途中の在庫も削除できます。削除した在庫の履歴(listMovements)は取得できません。削除した在庫のロット番号は、同じ商品のほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。
+ * 在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、使い切る(use・sale)、捨てる(disposal)、ほかのサロンに移す(transfer)、帳簿を直す(adjustment)などの在庫移動か、0と数える棚卸で、在庫数を0にします。この在庫の在庫移動の記録は残りますが、削除した在庫の履歴(listMovements)は取得できません。発注の途中の在庫も削除できます。そのときも、発注のステータス、金額、updatedAt は変わりません。削除した在庫のロット番号は、同じ商品のほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。
  * @summary Delete an inventory record
  */
 export const inventoryCrudDelete = async (id: ModelsInventoryId, options?: RequestInit): Promise<inventoryCrudDeleteResponse> => {
@@ -1511,7 +1516,7 @@ const {mutation: mutationOptions} = options ?
     export type InventoryCrudDeleteMutationVariables = {id: ModelsInventoryId}
 
     /**
- * 在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、使い切る(use・sale)、捨てる(disposal)、ほかのサロンに移す(transfer)、帳簿を直す(adjustment)などの在庫移動か、0と数える棚卸で、在庫数を0にします。この在庫の在庫移動の記録と、発注の明細は残り、その inventoryId は null になります。発注の途中の在庫も削除できます。削除した在庫の履歴(listMovements)は取得できません。削除した在庫のロット番号は、同じ商品のほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。
+ * 在庫を削除します。削除した在庫は戻せません。在庫が帳簿から消えないように、在庫数(currentStock)が0でない在庫は削除できず、409を返します。先に、使い切る(use・sale)、捨てる(disposal)、ほかのサロンに移す(transfer)、帳簿を直す(adjustment)などの在庫移動か、0と数える棚卸で、在庫数を0にします。この在庫の在庫移動の記録は残りますが、削除した在庫の履歴(listMovements)は取得できません。発注の途中の在庫も削除できます。そのときも、発注のステータス、金額、updatedAt は変わりません。削除した在庫のロット番号は、同じ商品のほかの在庫に使えます。管理者と、在庫のサロンのオーナー・マネージャーが使えます(スタッフは403)。
  * @summary Delete an inventory record
  */
 export const useInventoryCrudDelete = <TError = ModelsProblemDetails,
@@ -1585,7 +1590,7 @@ export const getInventoryCrudListMovementsUrl = (id: ModelsInventoryId,
 }
 
 /**
- * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。startDate と endDate は、操作日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その在庫移動も一致します。ページと件数は、同じ時点の値です。cursorは、その在庫の在庫移動であれば、絞り込み条件に合わないものでも指定でき、その位置の続きを返します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
+ * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
  * @summary List stock movements of an inventory record
  */
 export const inventoryCrudListMovements = async (id: ModelsInventoryId,
@@ -1636,7 +1641,7 @@ export type InventoryCrudListMovementsQueryError = ModelsProblemDetails
 
 
 /**
- * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。startDate と endDate は、操作日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その在庫移動も一致します。ページと件数は、同じ時点の値です。cursorは、その在庫の在庫移動であれば、絞り込み条件に合わないものでも指定でき、その位置の続きを返します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
+ * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
  * @summary List stock movements of an inventory record
  */
 export function useInventoryCrudListMovements<TData = Awaited<ReturnType<typeof inventoryCrudListMovements>>, TError = ModelsProblemDetails>(
@@ -1651,7 +1656,7 @@ export function useInventoryCrudListMovements<TData = Awaited<ReturnType<typeof 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。startDate と endDate は、操作日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その在庫移動も一致します。ページと件数は、同じ時点の値です。cursorは、その在庫の在庫移動であれば、絞り込み条件に合わないものでも指定でき、その位置の続きを返します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
+ * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
  * @summary List stock movements of an inventory record
  */
 export function useInventoryCrudListMovements<TData = Awaited<ReturnType<typeof inventoryCrudListMovements>>, TError = ModelsProblemDetails>(
@@ -1666,7 +1671,7 @@ export function useInventoryCrudListMovements<TData = Awaited<ReturnType<typeof 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。startDate と endDate は、操作日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その在庫移動も一致します。ページと件数は、同じ時点の値です。cursorは、その在庫の在庫移動であれば、絞り込み条件に合わないものでも指定でき、その位置の続きを返します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
+ * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
  * @summary List stock movements of an inventory record
  */
 export function useInventoryCrudListMovements<TData = Awaited<ReturnType<typeof inventoryCrudListMovements>>, TError = ModelsProblemDetails>(
@@ -1675,7 +1680,7 @@ export function useInventoryCrudListMovements<TData = Awaited<ReturnType<typeof 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。startDate と endDate は、操作日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その在庫移動も一致します。ページと件数は、同じ時点の値です。cursorは、その在庫の在庫移動であれば、絞り込み条件に合わないものでも指定でき、その位置の続きを返します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
+ * 在庫の在庫移動の履歴を、新しい順(createdAt の降順、同じなら id の降順)に、絞り込み条件とページネーションを指定して取得します。管理者と、在庫のサロンのオーナー・マネージャー・スタッフが使えます。endDate が startDate より前の場合は400を返します。
  * @summary List stock movements of an inventory record
  */
 export function useInventoryCrudListMovements<TData = Awaited<ReturnType<typeof inventoryCrudListMovements>>, TError = ModelsProblemDetails>(

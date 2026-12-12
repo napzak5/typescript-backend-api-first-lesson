@@ -15,13 +15,13 @@ import {
 } from '@beauty-salon-backend/domain'
 import { Result } from '@beauty-salon-backend/utility'
 import { and, asc, count, desc, eq, exists, isNull, sql } from 'drizzle-orm'
-import type { PgTransactionConfig } from 'drizzle-orm/pg-core'
 import { match } from 'ts-pattern'
 import { attempt } from '../database/attempt'
 import { CLOCK, CLOCK_ONCE, ONE_MOMENT } from '../database/clock'
 import { totalOf } from '../database/count'
 import { describeDatabaseError } from '../database/failure'
 import type { Database, DatabaseExecutor } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { uniqueViolation } from './_shared/unique-violation'
 
 const allergenUniqueViolation = uniqueViolation(
@@ -89,11 +89,6 @@ const allergyOfCustomerShown = (
         .where(customerShown(customerId)),
     ),
   )
-
-const AT_ONE_MOMENT: PgTransactionConfig = {
-  isolationLevel: 'repeatable read',
-  accessMode: 'read only',
-}
 
 export class CustomerAllergyRepository implements ICustomerAllergyRepository {
   constructor(private readonly db: Database) {}

@@ -39,16 +39,12 @@ export type CountFormProps = Pick<
   errors?: FormErrors<LocalizedText> | undefined
 }
 
-/** What the books say of a row: its stock and what of it is reserved, and where it is kept. */
+/** What the books say of a row: its stock, and where it is kept. */
 const booksOf = (
   row: ModelsInventoryResponse,
   product: ModelsProductResponse | undefined,
 ): LocalizedText =>
-  words.books(
-    quantityNameOf(row.currentStock, product),
-    row.reservedStock > 0 ? quantityNameOf(row.reservedStock, product) : null,
-    placeNameOf(row),
-  )
+  words.books(quantityNameOf(row.currentStock, product), placeNameOf(row))
 
 /**
  * A count of the stock: what was counted of each row, named by its product

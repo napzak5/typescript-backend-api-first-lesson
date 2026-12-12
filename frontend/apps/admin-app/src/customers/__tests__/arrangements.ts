@@ -278,7 +278,7 @@ export const finishBookingsOf = (email: string): Promise<unknown> =>
   testApi().query(
     `update bookings set status = 'cancelled', "cancelledAt" = now(), "updatedAt" = now()
      where "customerId" = (select id from customers where email = $1 and "deletedAt" is null)
-       and status in ('draft', 'pending', 'confirmed', 'in_progress')`,
+       and status in ('pending', 'confirmed', 'in_progress')`,
     [email],
   )
 

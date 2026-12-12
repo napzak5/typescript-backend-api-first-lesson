@@ -541,8 +541,6 @@ describe('bookingUpdateRequestSchema', () => {
     ['the service lines', 'services', []],
     ['the booking number', 'bookingNumber', 'BK-0000-0001'],
     ['the total', 'totalAmount', 0],
-    ['the fee of a cancellation', 'cancellationFee', 500],
-    ['the points', 'pointsUsed', 10],
     ['the ID', 'id', BOOKING_ID],
   ])('refuses %s', (_case, property, value) => {
     expect(rulesOfUpdate({ ...noted, [property]: value })).toEqual([
@@ -769,7 +767,7 @@ describe('bookingCancelRequestSchema', () => {
     )
   })
 
-  it.each(['cancelledAt', 'cancelledBy', 'cancellationFee', 'status', 'id'])(
+  it.each(['cancelledAt', 'cancelledBy', 'status', 'id'])(
     "refuses %s: what the system notes is not the request's to state",
     (property) => {
       expect(
@@ -951,7 +949,6 @@ describe('bookingSearchRequestSchema', () => {
   })
 
   it.each([
-    'draft',
     'pending',
     'confirmed',
     'in_progress',
@@ -964,6 +961,7 @@ describe('bookingSearchRequestSchema', () => {
 
   it.each([
     ['a status that does not exist', 'done'],
+    ['a draft, which a booking never is', 'draft'],
     ['a status in capitals', 'PENDING'],
     ['an empty status', ''],
   ])('refuses %s', (_case, status) => {

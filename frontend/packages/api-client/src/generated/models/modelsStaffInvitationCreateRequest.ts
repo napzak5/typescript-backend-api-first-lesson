@@ -9,6 +9,6 @@ import type { ModelsSalonRoleType } from './modelsSalonRoleType';
  * 招待のロールを変えるときは、招待し直す
  */
 export interface ModelsStaffInvitationCreateRequest {
-  /** 招待を受け入れるか、招待に参加したアカウントが持つロール。owner を指定できるのは管理者だけ */
+  /** 招待を受け入れるか、招待に参加したアカウントが持つロール */
   role: ModelsSalonRoleType;
 }

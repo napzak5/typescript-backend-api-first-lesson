@@ -28,7 +28,9 @@ export class ListTreatmentRecordsUseCase {
    * looked at, which is why the query arrives as the caller decoded it. A
    * member of a salon is listed the records of that salon and is refused
    * when the query names another; an administrator is listed those of
-   * every salon, or of the one the query names.
+   * every salon, or of the one the query names. The salon, the customer
+   * and the staff member a query names are filters: one that is not there,
+   * or a salon that was deleted, matches no record, and none is looked up.
    */
   async execute(
     actor: Actor,

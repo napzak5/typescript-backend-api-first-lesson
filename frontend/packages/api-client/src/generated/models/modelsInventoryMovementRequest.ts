@@ -19,19 +19,20 @@ export interface ModelsInventoryMovementRequest {
   /**
      * 操作数量。在庫数の増減量で、入庫は正、出庫は負の値で指定する。0は指定できない。小数第2位まで。
      * purchase は正、sale・use・disposal は負でなければならない。adjustment・return・transfer はどちらの符号でもよい。
-     * サロンの間の移動(transfer)は、移動元のサロンの在庫の負の transfer と、移動先のサロンの在庫の正の transfer の2件を、別々のリクエストで記録する
+     * サロンの間の移動(transfer)は、移動元のサロンの在庫の負の transfer と、移動先のサロンの在庫の正の transfer の2件を、別々のリクエストで記録する。
+     * 運んでいる途中の在庫は、どちらの在庫にも数えない
      * @minimum -99999999.99
      * @maximum 99999999.99
      */
   quantity: number;
   /**
-     * 単価(円)。未設定の場合はnull。totalCost(unitCost と quantity の絶対値の積を四捨五入した値)が 2147483647 以下になる値。超える場合の400は、その quantity で指定できる最大の単価を message で示す
+     * 単価。未設定の場合はnull。totalCost(unitCost と quantity の絶対値の積を四捨五入した値)が 2147483647 以下になる値。超える場合の400は、その quantity で指定できる最大の単価を message で示す。quantity か unitCost が、それ自体の型、範囲、小数の桁の規則に合わない場合は、金額を確かめない。quantity の符号が在庫操作区分と合わない場合は確かめる
      * @minimum 0
      * @nullable
      */
   unitCost: number | null;
   /**
-     * 関連する記録の種別 (例: purchase_order、treatment_record)。referenceId と両方を指定するか、両方を null にする。関連する記録はサロンが書く値で、サーバーは指した記録があるかを確かめない
+     * 関連する記録の種別 (例: purchase_order、treatment_record)。referenceId と両方を指定するか、両方を null にする。関連する記録はサロンが書く値で、サーバーは指した記録があるかを確かめない。サロンの間の移動の2件を結ぶときは、2件目の referenceType に inventory_transaction、referenceId に1件目の在庫移動の ID を書く。サーバーは、2件が対になっているかを確かめない
      * @maxLength 50
      * @nullable
      */

@@ -42,7 +42,7 @@ const storedRowsOf = async (api: TestApi, productCode: string) =>
          join products p on p.id = i."productId"
          join salons s on s.id = i."salonId"
        where s.name = $1 and p."productCode" = $2
-       order by i."lotNumber" nulls first, i.id`,
+       order by i."lotNumber" collate "C" nulls first, i.id`,
       [TOKYO, productCode],
     ),
   )
@@ -50,7 +50,7 @@ const storedRowsOf = async (api: TestApi, productCode: string) =>
 /** Lets another account have used up the stock of a product of the salon in Tokyo meanwhile. */
 const usedUpMeanwhile = (api: TestApi, productCode: string): Promise<unknown> =>
   api.query(
-    `update inventory i set "currentStock" = 0, "availableStock" = 0, "updatedAt" = now()
+    `update inventory i set "currentStock" = 0, "updatedAt" = now()
      from products p, salons s
      where p.id = i."productId" and s.id = i."salonId"
        and s.name = $1 and p."productCode" = $2`,

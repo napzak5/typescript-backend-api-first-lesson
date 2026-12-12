@@ -214,8 +214,8 @@ export const insertReviews = (email: string, count: number) =>
        cross join generate_series(1, $2::int) n
        returning id, "bookingNumber", "salonId", "customerId", "completedAt"
      )
-     insert into reviews ("salonId", "customerId", "bookingId", "overallRating", title, comment, "isVerified", "createdAt")
-     select "salonId", "customerId", id, 4, replace("bookingNumber", 'EARLIER-', 'Earlier visit '), 'As good as ever', true,
+     insert into reviews ("salonId", "customerId", "bookingId", "overallRating", title, comment, "createdAt")
+     select "salonId", "customerId", id, 4, replace("bookingNumber", 'EARLIER-', 'Earlier visit '), 'As good as ever',
             "completedAt" + interval '1 day'
      from visits`,
     [email, count],

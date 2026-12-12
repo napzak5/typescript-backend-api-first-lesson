@@ -27,8 +27,8 @@ export class RescheduleCustomerBookingUseCase {
 
   /**
    * Moves a booking of the signed-in customer to another slot: another
-   * time, another staff member, or both. The booking is a draft, pending
-   * or confirmed, has not begun, and is for one service with the staff
+   * time, another staff member, or both. The booking is pending or
+   * confirmed, has not begun, and is for one service with the staff
    * member in charge; what the salon made more of is the salon's to move.
    * The slot is one the list of available slots would offer for the
    * service at that moment if the booking were not there, for as long as

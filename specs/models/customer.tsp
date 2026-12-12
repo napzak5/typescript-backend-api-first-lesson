@@ -16,7 +16,7 @@ namespace BeautySalon.Models {
   // ============================================================================
 
   @doc("""
-    会員ランク区分 - 顧客の会員ランク。サロンが、顧客の登録と更新で決める値で、システムは、ランクによって割引や特典を付けず、ポイントや利用額でランクを変えない
+    会員ランク区分 - 顧客の会員ランク。サロンが、顧客の登録と更新で決める値で、システムは、ポイントや利用額でランクを変えない
     
     regular: 一般会員 - 基本ランク
     silver: シルバー会員 - 中級ランク
@@ -33,7 +33,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    顧客ステータス区分 - サロンが、顧客の登録と更新で決める、顧客の状態。inactive と blacklisted の顧客は、自分では予約を入れられず、自分の予約の日時も変えられない(自分の予約を読むことと、キャンセルすることはできる)。サロンが予約台帳に入れる予約は、妨げない
+    顧客ステータス区分 - サロンが、顧客の登録と更新で決める、顧客の状態
     
     active: アクティブ - 通常の顧客
     inactive: 休眠中 - 長期間利用のない顧客
@@ -114,7 +114,7 @@ namespace BeautySalon.Models {
     delete: 削除 - 顧客を削除した(一括削除を含む)
     restore: 復元 - 削除した顧客を台帳に戻した
     merge: 統合 - 2人の顧客を1人にまとめた。残した顧客(メイン)の版は統合後の値、統合して削除した顧客(サブ)の版は削除したときの値。紹介元がサブからメインに変わった顧客にも、この版ができる
-    erase: 消去 - データの削除の依頼を実行し、個人を特定できる項目を消した。それまでの版はすべて消し、消去したあとの値のこの版だけを残す
+    erase: 消去 - データの削除の依頼を実行し、個人を特定できる項目を消した。値は、消去したあとのもの
     """)
   enum CustomerVersionOperationType {
     baseline,
@@ -162,7 +162,7 @@ namespace BeautySalon.Models {
     @doc("顧客を一意に識別するID。システム内で重複しない識別子")
     id: CustomerId;
 
-    @doc("この顧客をプロフィールにしているログインアカウントのID。本人がプロフィールを作成したとき(台帳の顧客を引き継いだときを含む)に決まり、顧客の登録と更新では変更できない。どのアカウントのプロフィールでもない顧客はnull")
+    @doc("この顧客をプロフィールにしているログインアカウントのID。本人がプロフィールを作成したとき(台帳の顧客を引き継いだときを含む)と、顧客の統合(merge)でサブのアカウントを受け継いだときに決まり、顧客の登録と更新では変更できない。どのアカウントのプロフィールでもない顧客はnull")
     userId: UserId | null;
 
     @doc("名")
@@ -204,7 +204,7 @@ namespace BeautySalon.Models {
     @doc("生年月日。未登録または非公開の場合はnull")
     birthDate: plainDate | null;
 
-    @doc("顧客の性別。未登録または非公開の場合はnull")
+    @doc("顧客の性別。未登録の場合はnull(回答しない場合は prefer_not_to_say)")
     gender: CustomerGenderType | null;
 
     @doc("職業。未登録の場合はnull")
@@ -228,10 +228,10 @@ namespace BeautySalon.Models {
     @doc("分類用タグ。顧客をグループ化するためのラベル。タグがない場合は空配列")
     tags: string[];
 
-    @doc("紹介元顧客ID。登録や更新の時点の事実として保存するので、紹介元の顧客があとで削除されても値は残る。2人が互いを紹介元にするような循環は確かめない。紹介ではない場合はnull")
+    @doc("紹介元顧客ID。登録や更新の時点の事実として保存するので、紹介元の顧客があとで削除されても値は残る。紹介ではない場合はnull")
     referredBy: CustomerId | null;
 
-    @doc("この顧客が他の顧客を紹介するときに使う紹介コード。削除された顧客を含む、すべての顧客の間で一意。人に配ったあとも出回るので、顧客を削除しても、別の顧客には使えない。未発行の場合はnull")
+    @doc("この顧客が他の顧客を紹介するときに使う紹介コード。削除された顧客を含む、すべての顧客の間で一意。人に配ったあとも出回るので、顧客を削除しても、別の顧客には使えない。データを消去した顧客の紹介コードは消え、別の顧客が使える。未発行の場合はnull")
     referralCode: string | null;
 
     @doc("マーケティング配信を許可するかどうか")
@@ -258,7 +258,7 @@ namespace BeautySalon.Models {
     @doc("キャンセル回数。キャンセル(cancelled)された予約の数。どのサロンの予約も数える")
     cancellationCount: int32;
 
-    @doc("アクティブな顧客かどうか。customerStatus とは独立した値。false の顧客は、customerStatus が inactive・blacklisted の顧客と同じく、自分では予約を入れられない")
+    @doc("アクティブな顧客かどうか。customerStatus とは独立した値")
     isActive: boolean;
 
     @doc("髪質タイプ。髪のクセや形状の分類。未登録の場合はnull")
@@ -304,6 +304,7 @@ namespace BeautySalon.Models {
     lastNameKana: string | null;
 
     @doc("主要連絡先として利用するメールアドレス。小文字にそろえて保存する。削除されていない顧客の間で一意")
+    @format("email")
     @maxLength(255)
     email: string;
 
@@ -338,7 +339,7 @@ namespace BeautySalon.Models {
     @doc("生年月日。今日より後の日付は指定できない。日付はタイムゾーンを持たないため、どのタイムゾーンの今日も指定できるように、UTC の今日の翌日までを受け付ける。未登録の場合はnull")
     birthDate: plainDate | null;
 
-    @doc("顧客の性別。未登録または非公開の場合はnull")
+    @doc("顧客の性別。未登録の場合はnull(回答しない場合は prefer_not_to_say)")
     gender: CustomerGenderType | null;
 
     @doc("職業。未登録の場合はnull")
@@ -416,6 +417,7 @@ namespace BeautySalon.Models {
     lastNameKana?: string | null;
 
     @doc("主要連絡先として利用するメールアドレス。小文字にそろえて保存する。削除されていない顧客の間で一意")
+    @format("email")
     @maxLength(255)
     email?: string;
 
@@ -504,7 +506,7 @@ namespace BeautySalon.Models {
     customerStatus?: CustomerStatusType;
   }
 
-  @doc("顧客一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びと日時の比べ方は list に書く")
+  @doc("顧客一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びは list に書く")
   model CustomerSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -517,21 +519,21 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("顧客名(姓・名とそのカナ表記)、メールアドレスに対する部分一致キーワード(大文字小文字を区別しない)。% と _ は、ただの文字として比べる。数字・空白・-+()だけでできていて数字を含むキーワードは、数字だけを取り出して、電話番号(phoneNumber)の数字の並びとも比べる。090-1234、090 1234 5678、09012345678 は、どれも 090-1234-5678 の顧客に一致する。国際表記(+81-90-…)と国内表記(090-…)の違いは吸収しない")
+    @doc("顧客名(姓・名とそのカナ表記)、メールアドレスに対する部分一致キーワード(大文字小文字を区別しない)。% と _ は、ただの文字として比べる。数字・空白・-+()だけでできていて数字を含むキーワードは、数字だけを取り出して、電話番号(phoneNumber)の数字の並びとも比べる。090-1234、090 1234 5678、09012345678 は、どれも 090-1234-5678 の顧客に一致する。空白だけは指定できない")
     @minLength(1)
     @maxLength(100)
     search?: string;
 
     @query(#{ explode: true })
-    @doc("タグによる絞り込み。指定したタグをすべて持つ顧客に一致する。タグは、大文字と小文字も含めて、全体が同じものだけが一致する")
+    @doc("タグによる絞り込み。指定したタグをすべて持つ顧客に一致する。タグは、大文字と小文字も含めて、全体が同じものだけが一致する。空白だけのタグは指定できない")
     tags?: string[];
 
     @query
-    @doc("登録日時(createdAt)の下限による絞り込み。この日時以降に登録された顧客に一致する。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("登録日時(createdAt)の下限による絞り込み。この日時以降に登録された顧客に一致する")
     registeredFrom?: utcDateTime;
 
     @query
-    @doc("登録日時(createdAt)の上限による絞り込み。この日時以前に登録された顧客に一致する。registeredFromより前の日時は指定できない。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("登録日時(createdAt)の上限による絞り込み。この日時以前に登録された顧客に一致する。registeredFromより前の日時は指定できない")
     registeredTo?: utcDateTime;
 
     @query
@@ -609,7 +611,7 @@ namespace BeautySalon.Models {
     @doc("生年月日。未登録の場合はnull")
     birthDate: plainDate | null;
 
-    @doc("性別。未登録または非公開の場合はnull")
+    @doc("性別。未登録の場合はnull(回答しない場合は prefer_not_to_say)")
     gender: CustomerGenderType | null;
 
     @doc("職業。未登録の場合はnull")
@@ -664,7 +666,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    顧客本人のプロフィールの作成リクエスト - ログインしているアカウントの、台帳の顧客を作る。
+    顧客本人のプロフィールの作成リクエスト - ログインしているアカウントのプロフィールとして、台帳の顧客を作るか、同じメールアドレスの顧客を引き継ぐ(CustomerProfile の create)。
     メールアドレスはアカウントのものを使うので、リクエストには含めない。
     会員ランク、ポイント、スタッフ用の項目は指定できない。項目の規則は、台帳の顧客の登録(CustomerCreateRequest)と同じ
     """)
@@ -718,7 +720,7 @@ namespace BeautySalon.Models {
     @doc("生年月日。今日より後の日付は指定できない(UTC の今日の翌日までを受け付ける)。未登録の場合はnull")
     birthDate: plainDate | null;
 
-    @doc("性別。未登録または非公開の場合はnull")
+    @doc("性別。未登録の場合はnull(回答しない場合は prefer_not_to_say)")
     gender: CustomerGenderType | null;
 
     @doc("職業。未登録の場合はnull")
@@ -792,7 +794,7 @@ namespace BeautySalon.Models {
     @doc("生年月日。今日より後の日付は指定できない(UTC の今日の翌日までを受け付ける)。未登録の場合はnull")
     birthDate?: plainDate | null;
 
-    @doc("性別。未登録または非公開の場合はnull")
+    @doc("性別。未登録の場合はnull(回答しない場合は prefer_not_to_say)")
     gender?: CustomerGenderType | null;
 
     @doc("職業。未登録の場合はnull")
@@ -827,8 +829,8 @@ namespace BeautySalon.Models {
     @doc("避けたいスタイルの一覧。ない場合は空配列。空白だけの要素と、同じ要素の繰り返しは指定できない")
     avoidStyles: string[];
 
-    @doc("参考画像のURL(http または https、500文字まで)の一覧。ない場合は空配列。同じURLの繰り返しは指定できない")
-    inspirationImages: string[];
+    @doc("参考画像のURL(500文字まで)の一覧。ない場合は空配列。同じURLの繰り返しは指定できない")
+    inspirationImages: url[];
   }
 
   @doc("""
@@ -860,7 +862,7 @@ namespace BeautySalon.Models {
     何も設定していない顧客では、指定しなかった項目は空(一覧は空配列、ほかは null)のまま
     """)
   model CustomerPreferencesUpdateRequest {
-    @doc("指名を希望するスタッフのID。削除されていないスタッフを指定する。どのサロンのスタッフも、無効のスタッフや予約を受けないスタッフも指定できる。避けたいスタッフ(avoidStaffIds)は指定できない。nullでクリア")
+    @doc("指名を希望するスタッフのID。削除されていないスタッフを指定する。どのサロンのスタッフも、無効のスタッフや予約を受けないスタッフも指定できる(顧客は特定のサロンに属さず、休職中のスタッフを希望する、避けるという記録も成り立つため)。避けたいスタッフ(avoidStaffIds)は指定できない。nullでクリア")
     preferredStaffId?: StaffId | null;
 
     @doc("希望する時間帯の一覧。指定した一覧で置き換え、送った順のまま保存する。各時間帯は開始が終了より前で、互いに重ならない(終了と開始が同じ時刻で接するのはよい)")
@@ -894,7 +896,7 @@ namespace BeautySalon.Models {
     ids: CustomerId[];
   }
 
-  @doc("顧客一括登録リクエスト - 複数の顧客をまとめて登録する。1件でも登録できない場合は、どの顧客も登録しない")
+  @doc("顧客一括登録リクエスト - 複数の顧客をまとめて登録する")
   model CustomerBulkCreateRequest {
     @doc("登録する顧客の一覧。1件以上100件以下で指定する")
     @minItems(1)
@@ -904,7 +906,7 @@ namespace BeautySalon.Models {
 
   @doc("顧客一括登録の結果 - 登録した顧客の ID 一覧を返す")
   model CustomerBulkCreateResponse {
-    @doc("登録した顧客の ID 一覧。リクエストの items と同じ順序で並ぶ")
+    @doc("登録した顧客の ID 一覧")
     created: CustomerId[];
   }
 
@@ -917,7 +919,7 @@ namespace BeautySalon.Models {
     updates: CustomerUpdateRequest;
   }
 
-  @doc("顧客一括更新リクエスト - 複数の顧客をそれぞれの更新内容で更新する。1件でも更新できない場合は、どの顧客も更新しない")
+  @doc("顧客一括更新リクエスト - 複数の顧客をそれぞれの更新内容で更新する")
   model CustomerBulkUpdateRequest {
     @doc("更新対象と更新内容の一覧。1件以上100件以下で指定する。同じ顧客 ID を複数回指定できない")
     @minItems(1)
@@ -927,11 +929,11 @@ namespace BeautySalon.Models {
 
   @doc("顧客一括更新の結果 - 更新した顧客の ID 一覧を返す")
   model CustomerBulkUpdateResponse {
-    @doc("更新した顧客の ID 一覧。リクエストの items と同じ順序で並ぶ")
+    @doc("更新した顧客の ID 一覧")
     updated: CustomerId[];
   }
 
-  @doc("顧客一括削除リクエスト - 複数の顧客をまとめて削除する。1件でも削除できない場合は、どの顧客も削除しない")
+  @doc("顧客一括削除リクエスト - 複数の顧客をまとめて削除する")
   model CustomerBulkDeleteRequest {
     @doc("削除する顧客の ID 一覧。1件以上100件以下で指定する。同じ ID を複数回指定できない")
     @minItems(1)
@@ -941,7 +943,7 @@ namespace BeautySalon.Models {
 
   @doc("顧客一括削除の結果 - 削除した顧客の ID 一覧を返す")
   model CustomerBulkDeleteResponse {
-    @doc("削除した顧客の ID 一覧。リクエストの ids と同じ順序で並ぶ")
+    @doc("削除した顧客の ID 一覧")
     deleted: CustomerId[];
   }
 
@@ -974,7 +976,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    顧客のデータの削除の依頼 - 受け付けた時刻の14日後に、消去を実行できるようになる。14日は、誤った依頼や本人の撤回に応じるための猶予期間
+    顧客のデータの削除の依頼 - 受け付けた時刻の14日後に、消去を実行できるようになる
     """)
   model CustomerDeletionRequestResponse {
     @doc("依頼の ID")
@@ -1063,7 +1065,6 @@ namespace BeautySalon.Models {
   // ============================================================================
   // Statistics (bookings, booking_services, sales and payment_transactions,
   // counted at every request; no table of their own)
-  // Amounts are integers in the currency of the salon (salons.currency)
   // ============================================================================
 
   @doc("顧客統計の集計条件 - サロンと期間を指定する。期間に入る予約と売上は getStatistics に書く")
@@ -1082,7 +1083,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    顧客統計レスポンス - 顧客の、1つのサロンでの、期間の予約と売上を集計した結果。リクエストのたびに予約台帳と売上台帳から数え、記録しない
+    顧客統計レスポンス - 顧客の、1つのサロンでの、期間の予約と売上を集計した結果
     """)
   model CustomerStatisticsResponse {
     @doc("対象の顧客 ID")
@@ -1103,16 +1104,16 @@ namespace BeautySalon.Models {
     @doc("期間の、取り消していない売上の合計金額(totalAmount)の合計から、その決済取引の返金額(refundAmount)の合計を引いた額")
     totalSpent: int64;
 
-    @doc("totalSpent のうち予約の会計(bookingId のある売上)の額を、その売上の件数で割った額(1円未満を切り捨て)。予約の会計がなければ0")
+    @doc("totalSpent のうち予約の会計(bookingId のある売上)の額を、その売上の件数で割った額(小数を切り捨て)。予約の会計がなければ0")
     averageBookingValue: int64;
 
     @doc("期間の完了(completed)した予約のうち、最後の予約の開始日時。なければnull")
     lastVisit: utcDateTime | null;
 
-    @doc("期間の完了した予約の施術明細のサービスの上位5件。bookingCount の多い順、同じならサービス ID の順。削除したサービスも含む")
+    @doc("期間の完了した予約の施術明細のサービスの上位5件。bookingCount の多い順、同じならサービス ID の順。無効にした、または削除したサービスも含む")
     favoriteServices: CustomerStatisticsServiceResponse[];
 
-    @doc("期間の完了した予約の担当スタッフの上位5人。bookingCount の多い順、同じならスタッフ ID の順。削除したスタッフも含む")
+    @doc("期間の完了した予約の担当スタッフの上位5人。bookingCount の多い順、同じならスタッフ ID の順。無効にした、または削除したスタッフも含む")
     favoriteStaff: CustomerStatisticsStaffResponse[];
 
     @doc("顧客のいまのポイントの残高。サロンと期間によらない")
@@ -1209,7 +1210,7 @@ namespace BeautySalon.Models {
 
   @doc("""
     顧客の版 - 顧客台帳への 1 回の書き込みのあとの、台帳の 30 項目(顧客の登録リクエストの項目)の値。
-    来店回数やポイントなど、予約やポイントが変える値と、アカウントとの紐づけ(userId)は、台帳の項目ではないので含まず、それらが変わっても版はできない。断った書き込みも、版を作らない
+    来店回数やポイントなど、予約やポイントが変える値と、アカウントとの紐づけ(userId)、好み設定、カルテは、台帳の項目ではないので含まず、それらが変わっても版はできない。断った書き込みも、版を作らない
     """)
   model CustomerVersionResponse {
     @doc("版の ID")

@@ -1,5 +1,5 @@
 import type {
-  ModelsPaymentStatusType,
+  ModelsPaymentTransactionStatusType,
   ModelsSaleResponse,
 } from '@beauty-salon-frontend/api-client'
 import { formOf } from '@beauty-salon-frontend/testing/forms'
@@ -18,7 +18,7 @@ import {
 const payment = aPayment()
 
 describe('whyNoRefund', () => {
-  it.each<[ModelsPaymentStatusType, LocalizedText | undefined]>([
+  it.each<[ModelsPaymentTransactionStatusType, LocalizedText | undefined]>([
     ['completed', undefined],
     [
       'refunded',
@@ -32,27 +32,6 @@ describe('whyNoRefund', () => {
       {
         en: 'Part of this payment was refunded. A payment is refunded once, so the rest cannot be refunded.',
         ja: 'この支払いは、一部を返金しました。1 件の支払いの返金は 1 回で、残りは返金できません。',
-      },
-    ],
-    [
-      'pending',
-      {
-        en: 'This payment was not received, so it cannot be refunded.',
-        ja: 'この支払いは、受け取っていないため、返金できません。',
-      },
-    ],
-    [
-      'processing',
-      {
-        en: 'This payment was not received, so it cannot be refunded.',
-        ja: 'この支払いは、受け取っていないため、返金できません。',
-      },
-    ],
-    [
-      'failed',
-      {
-        en: 'This payment was not received, so it cannot be refunded.',
-        ja: 'この支払いは、受け取っていないため、返金できません。',
       },
     ],
   ])('should say whether a payment that is %s is given back', (status, why) => {
@@ -75,7 +54,12 @@ describe('readRefund', () => {
       1000,
       'お釣りの渡し忘れ',
     ],
-    ['a yen', { refundAmount: '1', refundReason: '端数' }, 1, '端数'],
+    [
+      'the least amount',
+      { refundAmount: '1', refundReason: '端数' },
+      1,
+      '端数',
+    ],
   ])('should read %s', (_case, entries, refundAmount, refundReason) => {
     // Act, Assert
     expect(readRefund(formOf(entries), payment, salon.currency)).toEqual({
@@ -90,8 +74,8 @@ describe('readRefund', () => {
       { refundAmount: '', refundReason: '' },
       {
         refundAmount: {
-          en: 'Enter the refund as a whole number of yen, 1 or more.',
-          ja: '返金する金額は、1 以上の円の整数で入力してください。',
+          en: 'Enter the refund as a whole number, 1 or more.',
+          ja: '返金する金額は、1 以上の整数で入力してください。',
         },
         refundReason: {
           en: 'Enter the reason for the refund.',
@@ -104,18 +88,18 @@ describe('readRefund', () => {
       { refundAmount: '0', refundReason: '取り違え' },
       {
         refundAmount: {
-          en: 'Enter the refund as a whole number of yen, 1 or more.',
-          ja: '返金する金額は、1 以上の円の整数で入力してください。',
+          en: 'Enter the refund as a whole number, 1 or more.',
+          ja: '返金する金額は、1 以上の整数で入力してください。',
         },
       },
     ],
     [
-      'what is no whole number of yen',
+      'what is no whole number',
       { refundAmount: '500.5', refundReason: '取り違え' },
       {
         refundAmount: {
-          en: 'Enter the refund as a whole number of yen, 1 or more.',
-          ja: '返金する金額は、1 以上の円の整数で入力してください。',
+          en: 'Enter the refund as a whole number, 1 or more.',
+          ja: '返金する金額は、1 以上の整数で入力してください。',
         },
       },
     ],
@@ -226,8 +210,8 @@ describe('afterRefund', () => {
         message: undefined,
         errors: {
           refundAmount: {
-            en: 'Enter the refund as a whole number of yen, 1 or more.',
-            ja: '返金する金額は、1 以上の円の整数で入力してください。',
+            en: 'Enter the refund as a whole number, 1 or more.',
+            ja: '返金する金額は、1 以上の整数で入力してください。',
           },
         },
       },

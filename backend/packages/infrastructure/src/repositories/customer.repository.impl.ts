@@ -321,42 +321,47 @@ export class CustomerRepository implements ICustomerRepository {
   }: CustomerListCriteria): Promise<Result<CustomerList | null, DomainError>> {
     const filters = matchingFilters(criteria)
 
-    return attempt('Failed to list customers', async () => {
-      // Keyset pagination on (createdAt, id): the page starts after the
-      // customer the cursor names. A deleted customer keeps its row, so it
-      // still says where.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({ createdAt: customers.createdAt, id: customers.id })
-              .from(customers)
-              .where(eq(customers.id, after))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${customers.createdAt}, ${customers.id}) < (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
+    // The page and the total are read in one snapshot, so that they are of
+    // the same moment.
+    return attempt('Failed to list customers', () =>
+      this.db.transaction(async (tx): Promise<CustomerList | null> => {
+        // Keyset pagination on (createdAt, id): the page starts after the
+        // customer the cursor names. A deleted customer keeps its row, so it
+        // still says where.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ createdAt: customers.createdAt, id: customers.id })
+                .from(customers)
+                .where(eq(customers.id, after))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${customers.createdAt}, ${customers.id}) < (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select()
           .from(customers)
           .where(and(filters, afterCursor))
           .orderBy(...newestFirst)
           // One extra row tells whether another page follows.
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(customers).where(filters),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(customers)
+          .where(filters)
 
-      return {
-        customers: page.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          customers: page.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async update(
@@ -626,19 +631,20 @@ export class CustomerRepository implements ICustomerRepository {
       () => writing,
       () =>
         this.db.transaction(async (tx): Promise<CustomerBulkUpdate> => {
-          const [missing] = await holdCustomers(
+          const missing = await holdCustomers(
             tx,
             changes.map(({ id }) => id),
           )
-          if (missing !== undefined) {
-            return { type: 'customerNotFound', id: missing }
-          }
           const missingOfReferrers = await missingReferrers(
             tx,
             changes.map((change) => change.changes.referredBy),
           )
-          if (missingOfReferrers.length > 0) {
-            return { type: 'referrersNotFound', missing: missingOfReferrers }
+          if (missing.length > 0 || missingOfReferrers.length > 0) {
+            return {
+              type: 'namedNotFound',
+              customers: missing,
+              referrers: missingOfReferrers,
+            }
           }
 
           // One at a time, in the order of the request: a refused write
@@ -669,9 +675,9 @@ export class CustomerRepository implements ICustomerRepository {
         async (tx): Promise<CustomerBulkDeletion> => {
           // As for a single delete, the bookings are looked for after the
           // customers are held, in a statement of their own.
-          const [missing] = await holdCustomers(tx, ids)
-          if (missing !== undefined) {
-            return { type: 'customerNotFound', id: missing }
+          const missing = await holdCustomers(tx, ids)
+          if (missing.length > 0) {
+            return { type: 'customersNotFound', missing }
           }
           const referring = await customersOfUnfinishedBookings(tx, ids)
           const [referred] = ids.filter((id) => referring.includes(id))

@@ -205,10 +205,6 @@ export const portalBookingMessages = {
     whenLine: (day: LocalizedText, hours: LocalizedText) =>
       text({ en: `${day.en}, ${hours.en}`, ja: `${day.ja} ${hours.ja}` }),
     /** What comes next, for a state whose word does not say it */
-    draftNote: text({
-      en: 'The salon is getting the details of the booking ready.',
-      ja: 'サロンが、予約の内容を整えています。',
-    }),
     pendingNote: text({
       en: 'The booking is confirmed once the salon has checked it.',
       ja: 'サロンが内容を確認すると、予約が確定します。',

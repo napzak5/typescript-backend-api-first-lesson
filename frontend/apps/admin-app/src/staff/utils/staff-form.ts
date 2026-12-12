@@ -34,7 +34,7 @@ import {
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { adminStaffMessages } from '@beauty-salon-shared/i18n/messages/admin'
 import { match } from 'ts-pattern'
-import { yenOf } from '../../bookings/utils/booking-entry'
+import { wholeAmountOf } from '../../bookings/utils/booking-entry'
 import { numberOf } from '../../treatments/utils/treatment-form'
 import {
   controlOf,
@@ -112,7 +112,7 @@ const readWhole = (values: FormData): FormRead<Whole, Errors> => {
   const alternativePhone = optional('alternativePhone')
   const level = LEVELS.find((one) => one === text('level'))
   const hireDate = optional('hireDate')
-  const baseSalary = yenOf(text('baseSalary'))
+  const baseSalary = wholeAmountOf(text('baseSalary'))
   const commissionRate = optionalNumberUpTo(
     text('commissionRate'),
     2,

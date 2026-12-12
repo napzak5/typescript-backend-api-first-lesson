@@ -2,6 +2,7 @@ import {
   bookings,
   customerPoints,
   customers,
+  paymentMethods,
   sales,
   type salons,
   type staff,
@@ -12,7 +13,7 @@ import {
   type PointMovement,
 } from '@beauty-salon-backend/domain'
 import { PointRepository } from '@beauty-salon-backend/infrastructure'
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, sql } from 'drizzle-orm'
 import type { Express } from 'express'
 import type { Response, Test } from 'supertest'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -33,6 +34,7 @@ import {
   brokenRules,
   connectUnreachableDatabase,
   createTestApp,
+  databaseProblem,
   type ExpectedProblem,
   expectProblem,
   forbidden,
@@ -67,7 +69,7 @@ const INVALID_EXPIRY = 'Invalid point expiry'
 const SALE_IS_VOID =
   'The sale is void; points are not earned on or used for a void sale'
 const BOOKING_IS_CLOSED =
-  'The booking is a draft, cancelled or a no-show; points are not earned on or used for it'
+  'The booking is cancelled or a no-show; points are not earned on or used for it'
 const RECORD_TAKEN =
   'The record has a point transaction of this kind already; a record is earned on once and used for once'
 const BALANCE_SHORT = 'The balance of the customer would fall below 0'
@@ -540,16 +542,19 @@ describe('Points API', () => {
       expect((await balanceOf(customerId)).body.data.balance).toBe(4321)
     })
 
-    it('links the customer under the mount path the request used', async () => {
+    it('links the customer under the mount path and the customer ID the request used', async () => {
+      const written = customerId.toUpperCase()
+
       const response = await authorized(
-        request(app).get(`/API/V1/POINTS/customer/${customerId}/balance?x=1`),
+        request(app).get(`/API/V1/POINTS/customer/${written}/balance?x=1`),
         asAdmin,
       )
 
       expect(response.status).toBe(200)
+      expect(response.body.data.customerId).toBe(customerId)
       expect(response.body.links).toEqual({
-        balance: `/API/V1/POINTS/customer/${customerId}/balance`,
-        transactions: `/API/V1/POINTS/customer/${customerId}/transactions`,
+        balance: `/API/V1/POINTS/customer/${written}/balance`,
+        transactions: `/API/V1/POINTS/customer/${written}/transactions`,
       })
     })
 
@@ -576,12 +581,12 @@ describe('Points API', () => {
       },
     )
 
-    it('refuses an ID that is not a UUID', async () => {
+    it('refuses an ID that is not a UUID, under the name of the parameter', async () => {
       const response = await balanceOf('mine')
 
       expectProblem(response, badRequest)
       expect(response.body.detail).toBe(INVALID_CUSTOMER_ID)
-      expect(brokenRules(response)).toEqual(['id:invalid_format'])
+      expect(brokenRules(response)).toEqual(['customerId:invalid_format'])
     })
 
     it('answers 404 for a customer who is not there, or is deleted', async () => {
@@ -740,6 +745,33 @@ describe('Points API', () => {
       expect(third.body.links).toMatchObject({ next: null })
     })
 
+    it('lists the transactions a response shows at one millisecond in the order they were written, whatever their IDs', async () => {
+      // A merge writes its transfers a microsecond apart: the response
+      // shows them at the same millisecond, the later with the smaller ID.
+      await insertTransaction('2026-11-20T03:00:00.000100Z', idOf(9))
+      await insertTransaction('2026-11-20T03:00:00.000200Z', idOf(1))
+
+      const first = await historyOf(customerId, { limit: '1' })
+      const second = await historyOf(customerId, {
+        limit: '1',
+        cursor: first.body.meta.nextCursor,
+      })
+
+      expect(first.body.data).toEqual([
+        expect.objectContaining({
+          id: idOf(1),
+          createdAt: '2026-11-20T03:00:00.000Z',
+        }),
+      ])
+      expect(second.body.data).toEqual([
+        expect.objectContaining({
+          id: idOf(9),
+          createdAt: '2026-11-20T03:00:00.000Z',
+        }),
+      ])
+      expect(second.body.meta).toMatchObject({ hasMore: false, total: 2 })
+    })
+
     it('lists a page that is exactly full without another one', async () => {
       await insertTransaction('2026-11-20T03:00:00.000Z', idOf(1))
       await insertTransaction('2026-11-20T04:00:00.000Z', idOf(2))
@@ -817,21 +849,22 @@ describe('Points API', () => {
       })
     })
 
-    it('links the pages under the mount path the request used', async () => {
+    it('links the pages under the mount path and the customer ID the request used', async () => {
       await insertTransaction('2026-11-20T03:00:00.000Z', idOf(1))
       await insertTransaction('2026-11-20T04:00:00.000Z', idOf(2))
+      const written = customerId.toUpperCase()
 
       const response = await authorized(
         request(app).get(
-          `/API/V1/POINTS/customer/${customerId}/transactions?limit=1`,
+          `/API/V1/POINTS/customer/${written}/transactions?limit=1`,
         ),
         asAdmin,
       )
 
       expect(response.status).toBe(200)
       expect(response.body.links).toMatchObject({
-        self: `/API/V1/POINTS/customer/${customerId}/transactions?limit=1`,
-        next: `/API/V1/POINTS/customer/${customerId}/transactions?limit=1&cursor=${idOf(2)}`,
+        self: `/API/V1/POINTS/customer/${written}/transactions?limit=1`,
+        next: `/API/V1/POINTS/customer/${written}/transactions?limit=1&cursor=${idOf(2)}`,
       })
     })
 
@@ -861,11 +894,12 @@ describe('Points API', () => {
       },
     )
 
-    it('refuses an ID that is not a UUID before the query', async () => {
+    it('refuses an ID that is not a UUID before the query, under the name of the parameter', async () => {
       const response = await historyOf('mine', { limit: 'many' })
 
       expectProblem(response, badRequest)
       expect(response.body.detail).toBe(INVALID_CUSTOMER_ID)
+      expect(brokenRules(response)).toEqual(['customerId:invalid_format'])
     })
 
     it('refuses a query that breaks a rule', async () => {
@@ -1136,6 +1170,7 @@ describe('Points API', () => {
         [earning({ points: 0 }), ['points:too_small']],
         [earning({ points: 1.5 }), ['points:invalid_type']],
         [earning({ description: '  ' }), ['description:invalid_format']],
+        [earning({ description: '' }), ['description:invalid_format']],
         [
           earning({ referenceType: 'payment' }),
           ['referenceType:invalid_value'],
@@ -1174,8 +1209,10 @@ describe('Points API', () => {
       expect(await storedTransactions()).toEqual([])
     })
 
-    it('refuses an expiry date before yesterday in UTC', async () => {
-      const response = await earn(earning({ expiryDate: daysFromToday(-2) }))
+    it('refuses an expiry date before yesterday in UTC, before the customer is looked for', async () => {
+      const response = await earn(
+        earning({ customerId: UNKNOWN_ID, expiryDate: daysFromToday(-2) }),
+      )
 
       expectProblem(response, badRequest)
       expect(response.body.errors).toEqual([
@@ -1227,7 +1264,7 @@ describe('Points API', () => {
       expect(await storedTransactions()).toEqual([])
     })
 
-    it('refuses a void sale and a booking that is a draft, cancelled or a no-show', async () => {
+    it('refuses a void sale and a booking that is cancelled or a no-show', async () => {
       const saleId = await insertSale(voided)
       const response = await earn(
         earning({ referenceType: 'sale', referenceId: saleId }),
@@ -1235,11 +1272,7 @@ describe('Points API', () => {
 
       expectProblem(response, notAllowed)
       expect(response.body.detail).toBe(SALE_IS_VOID)
-      const closedStatuses: NewBooking['status'][] = [
-        'draft',
-        'cancelled',
-        'no_show',
-      ]
+      const closedStatuses: NewBooking['status'][] = ['cancelled', 'no_show']
       for (const status of closedStatuses) {
         const bookingId = await insertBooking({ status })
         const refused = await earn(
@@ -1388,6 +1421,7 @@ describe('Points API', () => {
     it('refuses a request that breaks a rule of its own', async () => {
       const broken: [Record<string, unknown>, string[]][] = [
         [using({ points: -100 }), ['points:too_small']],
+        [using({ description: '' }), ['description:invalid_format']],
         [using({ expiryDate: null }), ['expiryDate:unrecognized_keys']],
         [using({ referenceType: 'sale' }), ['referenceId:custom']],
       ]
@@ -1416,10 +1450,54 @@ describe('Points API', () => {
       expect(brokenRules(ofAnother)).toEqual(['referenceId:not_found'])
     })
 
-    it('refuses a void sale, a cancelled booking and a record used for already', async () => {
+    it('lets a member of a salon use for the records of their salon only', async () => {
+      await withBalance(1000)
+      const as = await member('staff')()
+      const ofTheirSalon: [string, string][] = [
+        ['sale', await insertSale({ salonId: otherSalonId })],
+        [
+          'booking',
+          await insertBooking({
+            salonId: otherSalonId,
+            staffId: await insertStaff(db, otherSalonId),
+          }),
+        ],
+      ]
+
+      for (const [referenceType, referenceId] of ofTheirSalon) {
+        const response = await use(using({ referenceType, referenceId }), as)
+
+        expectProblem(response, badRequest)
+        expect(response.body.errors).toEqual([
+          issue(
+            'referenceId',
+            'not_found',
+            `Must name a ${referenceType} of the customer`,
+          ),
+        ])
+      }
+      expect(
+        (
+          await use(
+            using({ referenceType: 'sale', referenceId: await insertSale() }),
+            as,
+          )
+        ).status,
+      ).toBe(200)
+      expect((await storedCustomer()).loyaltyPoints).toBe(900)
+    })
+
+    it('refuses a void sale, a booking that is cancelled or a no-show, and a record used for already', async () => {
       await withBalance(1000)
       const saleId = await insertSale()
       await use(using({ referenceType: 'sale', referenceId: saleId }))
+      const onBooking = async (status: NewBooking['status']) =>
+        use(
+          using({
+            referenceType: 'booking',
+            referenceId: await insertBooking({ status }),
+          }),
+        )
 
       const refused = [
         await use(
@@ -1428,12 +1506,8 @@ describe('Points API', () => {
             referenceId: await insertSale(voided),
           }),
         ),
-        await use(
-          using({
-            referenceType: 'booking',
-            referenceId: await insertBooking({ status: 'cancelled' }),
-          }),
-        ),
+        await onBooking('cancelled'),
+        await onBooking('no_show'),
         await use(using({ referenceType: 'sale', referenceId: saleId })),
       ]
 
@@ -1441,9 +1515,11 @@ describe('Points API', () => {
         '409 3003',
         '409 3003',
         '409 3003',
+        '409 3003',
       ])
       expect(refused.map(({ body }) => body.detail)).toEqual([
         SALE_IS_VOID,
+        BOOKING_IS_CLOSED,
         BOOKING_IS_CLOSED,
         RECORD_TAKEN,
       ])
@@ -1493,6 +1569,35 @@ describe('Points API', () => {
         balance: `/API/V1/POINTS/customer/${customerId}/balance`,
         transactions: `/API/V1/POINTS/customer/${customerId}/transactions`,
       })
+    })
+
+    it('refers to a booking that is a no-show, and to a record earned on and used for already', async () => {
+      await withBalance(1000)
+      const saleId = await insertSale()
+      await earn(earning({ referenceType: 'sale', referenceId: saleId }))
+      await use(using({ referenceType: 'sale', referenceId: saleId }))
+      const onBooking = async (status: NewBooking['status']) =>
+        adjust(
+          adjusting({
+            points: 10,
+            referenceType: 'booking',
+            referenceId: await insertBooking({ status }),
+          }),
+        )
+
+      const responses = [
+        await onBooking('no_show'),
+        await adjust(
+          adjusting({
+            points: -120,
+            referenceType: 'sale',
+            referenceId: saleId,
+          }),
+        ),
+      ]
+
+      expect(responses.map(statusAndCode)).toEqual(['200', '200'])
+      expect((await storedCustomer()).loyaltyPoints).toBe(910)
     })
 
     it('refers to a void sale, a cancelled booking and a record adjusted for already', async () => {
@@ -1555,6 +1660,7 @@ describe('Points API', () => {
     it('refuses no points, and a request that breaks another rule', async () => {
       const broken: [Record<string, unknown>, string[]][] = [
         [adjusting({ points: 0 }), ['points:custom']],
+        [adjusting({ description: '' }), ['description:invalid_format']],
         [adjusting({ points: MAX_INTEGER + 1 }), ['points:too_big']],
         [
           adjusting({ expiryDate: '2099-12-31' }),
@@ -1695,19 +1801,20 @@ describe('Points API', () => {
       })
     })
 
-    it('links the customer under the mount path the request used', async () => {
+    it('links the customer under the mount path and the customer ID the request used', async () => {
+      const written = customerId.toUpperCase()
+
       const response = await authorized(
-        request(app).get(
-          `/API/V1/POINTS/customer/${customerId}/expiring?days=7`,
-        ),
+        request(app).get(`/API/V1/POINTS/customer/${written}/expiring?days=7`),
         asAdmin,
       )
 
       expect(response.status).toBe(200)
+      expect(response.body.data.customerId).toBe(customerId)
       expect(response.body.links).toEqual({
-        self: `/API/V1/POINTS/customer/${customerId}/expiring?days=7`,
-        balance: `/API/V1/POINTS/customer/${customerId}/balance`,
-        transactions: `/API/V1/POINTS/customer/${customerId}/transactions`,
+        self: `/API/V1/POINTS/customer/${written}/expiring?days=7`,
+        balance: `/API/V1/POINTS/customer/${written}/balance`,
+        transactions: `/API/V1/POINTS/customer/${written}/transactions`,
       })
     })
 
@@ -1740,12 +1847,12 @@ describe('Points API', () => {
       },
     )
 
-    it('refuses an ID that is not a UUID before the query', async () => {
+    it('refuses an ID that is not a UUID before the query, under the name of the parameter', async () => {
       const response = await expiringPointsOf('mine', { days: 'many' })
 
       expectProblem(response, badRequest)
       expect(response.body.detail).toBe(INVALID_CUSTOMER_ID)
-      expect(brokenRules(response)).toEqual(['id:invalid_format'])
+      expect(brokenRules(response)).toEqual(['customerId:invalid_format'])
     })
 
     it('refuses a query that breaks a rule, before the customer is looked for', async () => {
@@ -1971,6 +2078,35 @@ describe('Points API', () => {
       expect((await storedCustomer()).loyaltyPoints).toBe(50)
     })
 
+    it('keeps the expiries written before a failure, and expires the other customers on the next run', async () => {
+      // Every customer is expired on their own, in the order of their IDs:
+      // the database refuses the expiry of the second one.
+      const [first, second] = [customerId, await insertCustomer(db)].toSorted()
+      await writeLedger([['earned', 100, daysFromToday(-10)]], first)
+      await writeLedger([['earned', 40, daysFromToday(-10)]], second)
+      await db.execute(
+        sql`create function refuse() returns trigger language plpgsql
+            as $$ begin raise exception 'refused by the test'; end $$`,
+      )
+      await db.execute(
+        sql.raw(`create trigger refuse before insert on customer_points
+                 for each row when (new."customerId" = '${second}')
+                 execute function refuse()`),
+      )
+
+      const failed = await expirePoints(everyCustomer)
+      const afterFailure = [await typesOf(first), await typesOf(second)]
+      await db.execute(sql`drop trigger refuse on customer_points`)
+      const again = await expirePoints(everyCustomer)
+
+      expectProblem(failed, databaseProblem)
+      expect(afterFailure).toEqual([['earned', 'expired'], ['earned']])
+      expect(again.body.data).toEqual({ processedCount: 1, totalPoints: 40 })
+      expect(await typesOf(first)).toEqual(['earned', 'expired'])
+      expect(await typesOf(second)).toEqual(['earned', 'expired'])
+      expect((await storedCustomer(second)).loyaltyPoints).toBe(0)
+    })
+
     it.each(notExpirers)(
       'refuses %s, whatever the request',
       async (_, signInAs) => {
@@ -2152,6 +2288,36 @@ describe('Points API', () => {
       ).toBeGreaterThanOrEqual(Math.floor(released))
     })
 
+    it('makes an expiry wait for the deletion of its customer, and answer as for a customer who is not there', async () => {
+      await writeLedger([['earned', 100, daysFromToday(-10)]])
+
+      const { pending, answeredWhileHeld } = await db.transaction(
+        async (tx: Transaction) => {
+          await tx
+            .update(customers)
+            .set({ deletedAt: '2026-11-01T00:00:00.000Z' })
+            .where(eq(customers.id, customerId))
+          const underWay = expirePoints({
+            customerId,
+            processBefore: null,
+          }).then((response) => response)
+
+          return {
+            pending: underWay,
+            answeredWhileHeld: await answersWithin(underWay, 300),
+          }
+        },
+      )
+      const response = await pending
+
+      expect(answeredWhileHeld).toBe(false)
+      expectProblem(response, badRequest)
+      expect(response.body.errors).toEqual([
+        issue('customerId', 'not_found', 'Must name a customer'),
+      ])
+      expect(await storedTransactions()).toHaveLength(1)
+    })
+
     it('lets an expiry past a row that refers to the customer while it is written', async () => {
       await writeLedger([['earned', 100, daysFromToday(-10)]])
 
@@ -2229,6 +2395,48 @@ describe('Points API', () => {
         '409 3003': 4,
       })
       expect((await storedCustomer()).loyaltyPoints).toBe(120)
+    })
+
+    it('uses for a record once when it is asked for at the same time', async () => {
+      await withBalance(1000)
+      const saleId = await insertSale()
+
+      const responses = await Promise.all(
+        Array.from({ length: 5 }, () =>
+          use(using({ referenceType: 'sale', referenceId: saleId })),
+        ),
+      )
+
+      expect(tally(responses.map(statusAndCode))).toEqual({
+        '200': 1,
+        '409 3003': 4,
+      })
+      expect((await storedCustomer()).loyaltyPoints).toBe(900)
+    })
+
+    it('makes a movement wait for the deletion of its customer, and answer as for a customer who is not there', async () => {
+      const { pending, answeredWhileHeld } = await db.transaction(
+        async (tx: Transaction) => {
+          await tx
+            .update(customers)
+            .set({ deletedAt: '2026-11-01T00:00:00.000Z' })
+            .where(eq(customers.id, customerId))
+          const underWay = earn(earning()).then((response) => response)
+
+          return {
+            pending: underWay,
+            answeredWhileHeld: await answersWithin(underWay, 300),
+          }
+        },
+      )
+      const response = await pending
+
+      expect(answeredWhileHeld).toBe(false)
+      expectProblem(response, badRequest)
+      expect(response.body.errors).toEqual([
+        issue('customerId', 'not_found', 'Must name a customer'),
+      ])
+      expect(await storedTransactions()).toEqual([])
     })
 
     it('makes a movement wait for a change of the customer, and meet the balance it left', async () => {
@@ -2322,6 +2530,96 @@ describe('Points API', () => {
       expect(answeredWhileHeld).toBe(false)
       expectProblem(response, notAllowed)
       expect(response.body.detail).toBe(BOOKING_IS_CLOSED)
+    })
+  })
+
+  describe('the points a sale records', () => {
+    const SALES = '/api/v1/sales'
+
+    /** A way of paying with points at the salon, written directly; returns its ID. */
+    const insertPointMethod = async (): Promise<string> => {
+      const [method] = await db
+        .insert(paymentMethods)
+        .values({ salonId, method: 'point', displayName: 'ポイント' })
+        .returning({ id: paymentMethods.id })
+      if (method === undefined) {
+        throw new Error('No payment method was inserted')
+      }
+      return method.id
+    }
+
+    it('moves no balance when a sale states points used and earned, has them changed and is paid with points', async () => {
+      await withBalance(1000)
+      const pointMethodId = await insertPointMethod()
+
+      const entered = await authorized(request(app).post(SALES), asAdmin).send({
+        salonId,
+        customerId,
+        staffId: null,
+        bookingId: null,
+        saleTime: at('03:40'),
+        pointsUsed: 300,
+        pointsEarned: 60,
+        notes: null,
+        details: [
+          {
+            itemType: 'fee',
+            itemId: null,
+            itemName: '指名料',
+            quantity: 1,
+            unitPrice: 6000,
+            discountAmount: 0,
+            taxAmount: 600,
+            totalAmount: 6600,
+            staffId: null,
+            commissionRate: null,
+            commissionAmount: null,
+            notes: null,
+            sortOrder: 0,
+          },
+        ],
+      })
+      const saleId = entered.body.data.id
+      const corrected = await authorized(
+        request(app).patch(`${SALES}/${saleId}`),
+        asAdmin,
+      ).send({ pointsUsed: 500, pointsEarned: 66 })
+      const paid = await authorized(
+        request(app).post(`${SALES}/${saleId}/process`),
+        asAdmin,
+      ).send({
+        paymentMethodId: pointMethodId,
+        amount: 6600,
+        cardLastFour: null,
+        cardBrand: null,
+      })
+
+      expect([entered, corrected, paid].map(statusAndCode)).toEqual([
+        '201',
+        '200',
+        '200',
+      ])
+      expect(entered.body.data).toMatchObject({
+        customerId,
+        pointsUsed: 300,
+        pointsEarned: 60,
+      })
+      expect(corrected.body.data).toMatchObject({
+        pointsUsed: 500,
+        pointsEarned: 66,
+      })
+      expect(paid.body.data).toMatchObject({
+        paymentMethodId: pointMethodId,
+        amount: 6600,
+        status: 'completed',
+      })
+      expect((await balanceOf(customerId)).body.data.balance).toBe(1000)
+      expect((await storedCustomer()).loyaltyPoints).toBe(1000)
+      expect(
+        (await storedTransactions()).map(
+          ({ transactionType, points }) => `${transactionType} ${points}`,
+        ),
+      ).toEqual(['adjusted 1000'])
     })
   })
 

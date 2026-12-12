@@ -8,6 +8,7 @@ import type { CustomerKey, SeededCustomers } from './customers'
 import type { SalonKey, SeededSalons } from './salons'
 import type { SeededService, SeededServices, ServiceNames } from './services'
 import type { SeededStaff, StaffCodes } from './staff'
+import type { SeededUsers } from './users'
 
 type BookingStatus = (typeof schema.bookingStatus.enumValues)[number]
 
@@ -306,6 +307,7 @@ const DAYS_BOOKED_AHEAD = 14
 export interface BookingSeedData {
   readonly salons: SeededSalons
   readonly customers: SeededCustomers
+  readonly users: SeededUsers
   readonly staff: SeededStaff
   readonly services: SeededServices
 }
@@ -337,6 +339,14 @@ type History = {
 }
 
 const CANCELLATION_REASON = 'Customer illness'
+
+/** The account of each customer of the seed: a customer cancels a booking as that user. */
+const ACCOUNT_OF: Readonly<Record<CustomerKey, keyof SeededUsers>> = {
+  first: 'customer1',
+  second: 'customer2',
+  third: 'customer3',
+  vip: 'vipCustomer',
+}
 
 /**
  * The statuses a booking of the seed went through, from its creation to
@@ -485,16 +495,11 @@ const planOf = <S extends SalonKey>(
       taxAmount: 0,
       totalAmount: subtotal - discountAmount,
       depositAmount: seeded.depositAmount,
-      pointsUsed: null,
-      pointsEarned: null,
       customerRequest: seeded.customerRequest,
       internalNotes: null,
-      reminderSent: completed,
-      reminderSentAt: completed ? dayBefore.toISOString() : null,
       cancelledAt: cancelled ? dayBefore.toISOString() : null,
-      cancelledBy: null,
+      cancelledBy: cancelled ? data.users[ACCOUNT_OF[seeded.customer]] : null,
       cancellationReason: cancelled ? CANCELLATION_REASON : null,
-      cancellationFee: cancelled ? 0 : null,
       completedAt: completed ? end.toISOString() : null,
       actualStartTime: completed ? start.toISOString() : null,
       actualEndTime: completed ? end.toISOString() : null,
@@ -599,7 +604,6 @@ export async function seedBookings(
         toStatus,
         changedBy: null,
         reason,
-        metadata: null,
         createdAt: at.toISOString(),
       })),
     ),

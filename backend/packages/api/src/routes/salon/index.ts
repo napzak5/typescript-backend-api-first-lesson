@@ -1,5 +1,6 @@
 import type { SalonUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { createSalonHandler } from './create-salon.handler'
 import { deleteSalonHandler } from './delete-salon.handler'
@@ -25,9 +26,13 @@ export const createSalonRouter = (
   const router = Router()
 
   router.get('/', listSalonsHandler(dependencies))
-  router.post('/', createSalonHandler(dependencies, authenticated))
+  router.post('/', jsonBody, createSalonHandler(dependencies, authenticated))
   router.get('/:id', getSalonHandler(dependencies))
-  router.patch('/:id', updateSalonHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updateSalonHandler(dependencies, authenticated),
+  )
   router.delete('/:id', deleteSalonHandler(dependencies, authenticated))
 
   return router

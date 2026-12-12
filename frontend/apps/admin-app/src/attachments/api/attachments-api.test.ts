@@ -152,7 +152,7 @@ describe('readAttachment', () => {
       'notFound',
     ],
     ['an ID that is none', () => problem(400), 'notFound'],
-    ['an account of no salon', () => problem(403), 'failed'],
+    ['an account of no salon', () => problem(403), 'forbidden'],
     ...UNREAD,
   ])('should read no file after %s', async (_, given, type) => {
     // Arrange

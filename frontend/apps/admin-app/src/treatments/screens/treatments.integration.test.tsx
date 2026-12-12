@@ -19,6 +19,7 @@ import {
   OWNER,
   SAKURA,
   STYLIST,
+  THERAPIST,
   TOKYO,
   VIP,
   YUKI,
@@ -600,6 +601,23 @@ describe('the treatment records, against the API', () => {
     expect(screen.queryByRole('table', { name: '使った商材の一覧' })).toBeNull()
   })
 
+  it('should tell a member of another salon that its treatment records are not theirs to see, without the conditions', async () => {
+    // Act
+    await openAs(treatmentsHrefOf(await salonIdOf(TOKYO)), THERAPIST)
+
+    // Assert
+    expect(
+      await screen.findByText(
+        'このサロンの施術記録は、見られません。施術記録を見られるのは、そのサロンのスタッフと、管理者です。',
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: '自分のサロンの予約へ' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('button', { name: '探す' })).toBeNull()
+    expect(await findAccessibilityViolations(document.body)).toEqual([])
+  })
+
   it('should say that the booking was removed meanwhile', async () => {
     // Arrange
     const user = userEvent.setup()
@@ -868,6 +886,21 @@ describe('the treatment records on a page in English', () => {
     ])
     expect(
       screen.getByRole('link', { name: 'Edit the treatment record' }),
+    ).toBeVisible()
+  })
+
+  it('should tell a member of another salon in English that its treatment records are not theirs to see', async () => {
+    // Act
+    await openAs(treatmentsHrefOf(await salonIdOf(TOKYO)), THERAPIST, 'en')
+
+    // Assert
+    expect(
+      await screen.findByText(
+        'You cannot see the treatment records of this salon. Only the staff of the salon and the administrators can.',
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Go to the bookings of your salon' }),
     ).toBeVisible()
   })
 

@@ -180,7 +180,10 @@ describe('the purchase orders, a new one and the suggestions, when something fai
         'Tokyo Beauty Supply',
       )
       await user.type(ofRow('Professional Shampoo 500ml', '数量'), '10')
-      await user.type(screen.getByRole('textbox', { name: '税額（円）' }), '0')
+      await user.type(
+        screen.getByRole('textbox', { name: '税額（日本円）' }),
+        '0',
+      )
       await refuse('insert', 'purchase_orders')
 
       // Act

@@ -16,6 +16,17 @@ import { App } from '../App'
 export const REST_UNREAD =
   '続きを読み込めませんでした。通信の状態を確かめて、もう一度お試しください。'
 
+/**
+ * What the screens of the customers and the charts say in place of what
+ * they read to an account that belongs to no salon any more, as the start
+ * of the application says it
+ */
+export const NO_SALON = {
+  title: 'どのサロンにも属していません',
+  description:
+    'このアカウントは、いま、どのサロンのスタッフにもなっていません。サロンから招待のメールを受け取り、そのリンクから参加すると、サロンの画面を使えるようになります。',
+}
+
 /** The application at an address. */
 export const renderAt = (path: string, options?: ApplicationAt): RenderResult =>
   renderApplicationAt(<App />, path, options)

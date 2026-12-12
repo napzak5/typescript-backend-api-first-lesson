@@ -57,7 +57,7 @@ describe('lockOf', () => {
     ['a lock that lasts beyond now', aLockedUser(), 'locked'],
     [
       'a lock that lasts beyond now on an account of another state',
-      aLockedUser({ status: 'suspended' }),
+      aLockedUser({ status: 'unverified' }),
       'locked',
     ],
     [

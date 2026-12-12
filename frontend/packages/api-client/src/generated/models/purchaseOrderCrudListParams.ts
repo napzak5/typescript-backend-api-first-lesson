@@ -39,8 +39,8 @@ export type PurchaseOrderCrudListParams = {
    * @maxLength 255
    */
   supplier?: ModelsPurchaseOrderSearchRequestSupplierParameter;
-  /** 発注日時(orderDate)の範囲の始まり。この日時以降(この日時を含む)の発注に一致する。発注日時は、レスポンスと同じミリ秒までの値で比べるので、レスポンスの orderDate を指定すると、その発注も一致する */
+  /** 発注日時(orderDate)の範囲の始まり。この日時以降(この日時を含む)の発注に一致する */
   startDate?: ModelsPurchaseOrderSearchRequestStartDateParameter;
-  /** 発注日時(orderDate)の範囲の終わり。この日時以前(この日時を含む)の発注に一致する。比べ方は startDate と同じ。startDate より前の日時は指定できない */
+  /** 発注日時(orderDate)の範囲の終わり。この日時以前(この日時を含む)の発注に一致する。startDate より前の日時は指定できない */
   endDate?: ModelsPurchaseOrderSearchRequestEndDateParameter;
 };

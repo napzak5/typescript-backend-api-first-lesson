@@ -134,6 +134,16 @@ const violations: [string, Record<string, unknown>, string[]][] = [
     ['firstNameKana:invalid_format'],
   ],
   [
+    'an empty reading of the first name',
+    { firstNameKana: '' },
+    ['firstNameKana:invalid_format'],
+  ],
+  [
+    'an empty reading of the last name',
+    { lastNameKana: '' },
+    ['lastNameKana:invalid_format'],
+  ],
+  [
     'a reading of the last name of 101 characters',
     { lastNameKana: 'ア'.repeat(101) },
     ['lastNameKana:too_big'],
@@ -175,6 +185,7 @@ const violations: [string, Record<string, unknown>, string[]][] = [
     ['alternativePhone:custom'],
   ],
   ['a blank staff code', { staffCode: ' ' }, ['staffCode:invalid_format']],
+  ['an empty staff code', { staffCode: '' }, ['staffCode:invalid_format']],
   [
     'a staff code of 51 characters',
     { staffCode: 'S'.repeat(51) },
@@ -183,6 +194,7 @@ const violations: [string, Record<string, unknown>, string[]][] = [
   ['a level that does not exist', { level: 'chief' }, ['level:invalid_value']],
   ['a level in upper case', { level: 'SENIOR' }, ['level:invalid_value']],
   ['a blank position', { position: ' ' }, ['position:invalid_format']],
+  ['an empty position', { position: '' }, ['position:invalid_format']],
   [
     'a position of 101 characters',
     { position: 'p'.repeat(101) },
@@ -197,6 +209,11 @@ const violations: [string, Record<string, unknown>, string[]][] = [
     'a blank specialty',
     { specialties: ['cut', ' '] },
     ['specialties.1:invalid_format'],
+  ],
+  [
+    'an empty specialty',
+    { specialties: [''] },
+    ['specialties.0:invalid_format'],
   ],
   [
     'a specialty that is not text',
@@ -219,6 +236,7 @@ const violations: [string, Record<string, unknown>, string[]][] = [
     ['certifications.1:custom'],
   ],
   ['a blank biography', { bio: '\n' }, ['bio:invalid_format']],
+  ['an empty biography', { bio: '' }, ['bio:invalid_format']],
   [
     'an image URL that is not http',
     { imageUrl: 'ftp://aoyama.example.com/a.jpg' },
@@ -262,6 +280,11 @@ const violations: [string, Record<string, unknown>, string[]][] = [
   [
     'a blank employment type',
     { employmentType: ' ' },
+    ['employmentType:invalid_format'],
+  ],
+  [
+    'an empty employment type',
+    { employmentType: '' },
     ['employmentType:invalid_format'],
   ],
   [

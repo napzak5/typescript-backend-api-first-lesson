@@ -38,7 +38,11 @@ export const createShareLinkHandler = (
 
     match(result)
       .with({ type: 'success' }, ({ data }) => {
-        const links = shareLinkLinks(req.baseUrl, data.shareLink)
+        // The attachment as the path names it; the link is the server's.
+        const links = shareLinkLinks(req.baseUrl, {
+          id: data.shareLink.id,
+          attachmentId: req.params.attachmentId,
+        })
         res
           .status(201)
           .location(links.self)

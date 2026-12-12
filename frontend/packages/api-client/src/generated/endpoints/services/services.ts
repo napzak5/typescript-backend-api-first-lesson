@@ -135,7 +135,7 @@ export const getServiceCategoryCrudListUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します。削除したカテゴリーは残らないので、どこから続けるかが分からず、空のページを返すと、一覧の終わりと区別できないからです。最初のページから読み直します。
+ * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します(削除したカテゴリーは残らないので、どこから続けるかが分かりません)。
  * @summary List service categories
  */
 export const serviceCategoryCrudList = async (salonId: ModelsSalonId,
@@ -186,7 +186,7 @@ export type ServiceCategoryCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します。削除したカテゴリーは残らないので、どこから続けるかが分からず、空のページを返すと、一覧の終わりと区別できないからです。最初のページから読み直します。
+ * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します(削除したカテゴリーは残らないので、どこから続けるかが分かりません)。
  * @summary List service categories
  */
 export function useServiceCategoryCrudList<TData = Awaited<ReturnType<typeof serviceCategoryCrudList>>, TError = ModelsProblemDetails>(
@@ -201,7 +201,7 @@ export function useServiceCategoryCrudList<TData = Awaited<ReturnType<typeof ser
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します。削除したカテゴリーは残らないので、どこから続けるかが分からず、空のページを返すと、一覧の終わりと区別できないからです。最初のページから読み直します。
+ * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します(削除したカテゴリーは残らないので、どこから続けるかが分かりません)。
  * @summary List service categories
  */
 export function useServiceCategoryCrudList<TData = Awaited<ReturnType<typeof serviceCategoryCrudList>>, TError = ModelsProblemDetails>(
@@ -216,7 +216,7 @@ export function useServiceCategoryCrudList<TData = Awaited<ReturnType<typeof ser
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します。削除したカテゴリーは残らないので、どこから続けるかが分からず、空のページを返すと、一覧の終わりと区別できないからです。最初のページから読み直します。
+ * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します(削除したカテゴリーは残らないので、どこから続けるかが分かりません)。
  * @summary List service categories
  */
 export function useServiceCategoryCrudList<TData = Awaited<ReturnType<typeof serviceCategoryCrudList>>, TError = ModelsProblemDetails>(
@@ -225,7 +225,7 @@ export function useServiceCategoryCrudList<TData = Awaited<ReturnType<typeof ser
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します。削除したカテゴリーは残らないので、どこから続けるかが分からず、空のページを返すと、一覧の終わりと区別できないからです。最初のページから読み直します。
+ * サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します(削除したカテゴリーは残らないので、どこから続けるかが分かりません)。
  * @summary List service categories
  */
 export function useServiceCategoryCrudList<TData = Awaited<ReturnType<typeof serviceCategoryCrudList>>, TError = ModelsProblemDetails>(
@@ -835,7 +835,7 @@ export const getServiceCrudListUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。メニューは、サロンと同じ公開の情報で、予約の前に見られるように、認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。前のページの最後のサービスが削除されても、次のページを読めます。
+ * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。
  * @summary List salon services
  */
 export const serviceCrudList = async (salonId: ModelsSalonId,
@@ -886,7 +886,7 @@ export type ServiceCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。メニューは、サロンと同じ公開の情報で、予約の前に見られるように、認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。前のページの最後のサービスが削除されても、次のページを読めます。
+ * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。
  * @summary List salon services
  */
 export function useServiceCrudList<TData = Awaited<ReturnType<typeof serviceCrudList>>, TError = ModelsProblemDetails>(
@@ -901,7 +901,7 @@ export function useServiceCrudList<TData = Awaited<ReturnType<typeof serviceCrud
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。メニューは、サロンと同じ公開の情報で、予約の前に見られるように、認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。前のページの最後のサービスが削除されても、次のページを読めます。
+ * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。
  * @summary List salon services
  */
 export function useServiceCrudList<TData = Awaited<ReturnType<typeof serviceCrudList>>, TError = ModelsProblemDetails>(
@@ -916,7 +916,7 @@ export function useServiceCrudList<TData = Awaited<ReturnType<typeof serviceCrud
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。メニューは、サロンと同じ公開の情報で、予約の前に見られるように、認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。前のページの最後のサービスが削除されても、次のページを読めます。
+ * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。
  * @summary List salon services
  */
 export function useServiceCrudList<TData = Awaited<ReturnType<typeof serviceCrudList>>, TError = ModelsProblemDetails>(
@@ -925,7 +925,7 @@ export function useServiceCrudList<TData = Awaited<ReturnType<typeof serviceCrud
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。メニューは、サロンと同じ公開の情報で、予約の前に見られるように、認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。前のページの最後のサービスが削除されても、次のページを読めます。
+ * サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。
  * @summary List salon services
  */
 export function useServiceCrudList<TData = Awaited<ReturnType<typeof serviceCrudList>>, TError = ModelsProblemDetails>(
@@ -1009,7 +1009,7 @@ export const getServiceCrudCreateUrl = (salonId: ModelsSalonId,) => {
 }
 
 /**
- * パスのサロンのメニューに、サービスを、そのオプションと一緒に作成します。メニューはサロンを預かる人が決めるので、実行できるのは admin と、パスのサロンの owner / manager です。それ以外のユーザー(パスのサロンの staff、ほかのサロンのメンバー、顧客)には403を返します。discountPrice が price を超える場合、isPackage と packageServiceIds の組み合わせが合わない場合、categoryId がパスのサロンのカテゴリーを指していない場合、packageServiceIds にパスのサロンの、削除されていない、パッケージではないサービス以外を指定した場合は400を返します。
+ * パスのサロンのメニューに、サービスを、そのオプションと一緒に作成します。実行できるのは admin と、パスのサロンの owner / manager です。それ以外のユーザー(パスのサロンの staff、ほかのサロンのメンバー、顧客)には403を返します。discountPrice が price を超える場合、isPackage と packageServiceIds の組み合わせが合わない場合、categoryId がパスのサロンのカテゴリーを指していない場合、packageServiceIds にパスのサロンの、削除されていない、パッケージではないサービス以外を指定した場合は400を返します。
  * @summary Create service
  */
 export const serviceCrudCreate = async (salonId: ModelsSalonId,
@@ -1063,7 +1063,7 @@ const {mutation: mutationOptions} = options ?
     export type ServiceCrudCreateMutationVariables = {salonId: ModelsSalonId;data: ModelsServiceCreateRequest}
 
     /**
- * パスのサロンのメニューに、サービスを、そのオプションと一緒に作成します。メニューはサロンを預かる人が決めるので、実行できるのは admin と、パスのサロンの owner / manager です。それ以外のユーザー(パスのサロンの staff、ほかのサロンのメンバー、顧客)には403を返します。discountPrice が price を超える場合、isPackage と packageServiceIds の組み合わせが合わない場合、categoryId がパスのサロンのカテゴリーを指していない場合、packageServiceIds にパスのサロンの、削除されていない、パッケージではないサービス以外を指定した場合は400を返します。
+ * パスのサロンのメニューに、サービスを、そのオプションと一緒に作成します。実行できるのは admin と、パスのサロンの owner / manager です。それ以外のユーザー(パスのサロンの staff、ほかのサロンのメンバー、顧客)には403を返します。discountPrice が price を超える場合、isPackage と packageServiceIds の組み合わせが合わない場合、categoryId がパスのサロンのカテゴリーを指していない場合、packageServiceIds にパスのサロンの、削除されていない、パッケージではないサービス以外を指定した場合は400を返します。
  * @summary Create service
  */
 export const useServiceCrudCreate = <TError = ModelsProblemDetails,
@@ -1139,7 +1139,7 @@ export const getServiceCrudBulkUpdateUrl = (salonId: ModelsSalonId,) => {
 }
 
 /**
- * serviceIds のすべてのサービスに、同じ updates を適用します。すべてに適用するか、どれにも適用しないかのどちらかです。実行できるのは、サービスの作成と同じ利用者です。serviceIds のサービスは更新の対象なので、1件でもパスのサロンにない場合(存在しない、ほかのサロンのもの、削除されている)は、400ではなく404を返します。この404は、serviceIds の順で最初に見つからなかったサービスを示します。規則はサービスの更新と同じで、サービスごとに、更新後の値の組み合わせで確かめ、1件でも合わなければ400を返します。links.list が、サロンのサービスの一覧を指します。
+ * serviceIds のすべてのサービスに、同じ updates を適用します。すべてに適用するか、どれにも適用しないかのどちらかです。実行できるのは、サービスの作成と同じ利用者です。serviceIds のサービスは更新の対象なので、1件でもパスのサロンにない場合(存在しない、ほかのサロンのもの、削除されている)は、400ではなく404を返します。この404は、serviceIds の順で最初に見つからなかったサービスを示します。規則はサービスの更新と同じで、サービスごとに確かめ、1件でも合わなければ400を返します。links.list が、サロンのサービスの一覧を指します。
  * @summary Bulk update services
  */
 export const serviceCrudBulkUpdate = async (salonId: ModelsSalonId,
@@ -1193,7 +1193,7 @@ const {mutation: mutationOptions} = options ?
     export type ServiceCrudBulkUpdateMutationVariables = {salonId: ModelsSalonId;data: ModelsServiceBulkUpdateRequest}
 
     /**
- * serviceIds のすべてのサービスに、同じ updates を適用します。すべてに適用するか、どれにも適用しないかのどちらかです。実行できるのは、サービスの作成と同じ利用者です。serviceIds のサービスは更新の対象なので、1件でもパスのサロンにない場合(存在しない、ほかのサロンのもの、削除されている)は、400ではなく404を返します。この404は、serviceIds の順で最初に見つからなかったサービスを示します。規則はサービスの更新と同じで、サービスごとに、更新後の値の組み合わせで確かめ、1件でも合わなければ400を返します。links.list が、サロンのサービスの一覧を指します。
+ * serviceIds のすべてのサービスに、同じ updates を適用します。すべてに適用するか、どれにも適用しないかのどちらかです。実行できるのは、サービスの作成と同じ利用者です。serviceIds のサービスは更新の対象なので、1件でもパスのサロンにない場合(存在しない、ほかのサロンのもの、削除されている)は、400ではなく404を返します。この404は、serviceIds の順で最初に見つからなかったサービスを示します。規則はサービスの更新と同じで、サービスごとに確かめ、1件でも合わなければ400を返します。links.list が、サロンのサービスの一覧を指します。
  * @summary Bulk update services
  */
 export const useServiceCrudBulkUpdate = <TError = ModelsProblemDetails,
@@ -1552,7 +1552,7 @@ export const getServiceCrudDeleteUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * サービスをメニューから削除します。実行できるのは、サービスの作成と同じ利用者です。サービスがパスのサロンのものでない場合と、すでに削除されている場合は404を返します。パッケージに含まれているサービスは削除できず、409を返します。パッケージが、削除されたサービスを指さないためです。先に、パッケージの構成サービスから外すか、パッケージを削除します。終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)の施術明細にあるサービスも削除できず、409を返します。来店が、そのサービスを当てにしているからです。先に、予約を完了、キャンセル、または削除するか、その明細を予約から削除します。終わった予約(completed・cancelled・no_show)の明細は、削除を妨げません。パッケージは、構成サービスがあっても削除でき、構成サービスは残ります。すでにある予約の明細は、削除しても変わりません。
+ * サービスをメニューから削除します。実行できるのは、サービスの作成と同じ利用者です。サービスがパスのサロンのものでない場合と、すでに削除されている場合は404を返します。パッケージに含まれているサービスは削除できず、409を返します。パッケージが、削除されたサービスを指さないためです。先に、パッケージの構成サービスから外すか、パッケージを削除します。終わっていない予約(ステータスが pending・confirmed・in_progress の予約)の施術明細にあるサービスも削除できず、409を返します。来店が、そのサービスを当てにしているからです。先に、予約を完了、キャンセル、または削除するか、その明細を予約から削除します。終わった予約(completed・cancelled・no_show)の明細は、削除を妨げません。パッケージは、構成サービスがあっても削除でき、構成サービスは残ります。すでにある予約の明細は、削除しても変わりません。
  * @summary Delete service
  */
 export const serviceCrudDelete = async (salonId: ModelsSalonId,
@@ -1606,7 +1606,7 @@ const {mutation: mutationOptions} = options ?
     export type ServiceCrudDeleteMutationVariables = {salonId: ModelsSalonId;id: ModelsServiceId}
 
     /**
- * サービスをメニューから削除します。実行できるのは、サービスの作成と同じ利用者です。サービスがパスのサロンのものでない場合と、すでに削除されている場合は404を返します。パッケージに含まれているサービスは削除できず、409を返します。パッケージが、削除されたサービスを指さないためです。先に、パッケージの構成サービスから外すか、パッケージを削除します。終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)の施術明細にあるサービスも削除できず、409を返します。来店が、そのサービスを当てにしているからです。先に、予約を完了、キャンセル、または削除するか、その明細を予約から削除します。終わった予約(completed・cancelled・no_show)の明細は、削除を妨げません。パッケージは、構成サービスがあっても削除でき、構成サービスは残ります。すでにある予約の明細は、削除しても変わりません。
+ * サービスをメニューから削除します。実行できるのは、サービスの作成と同じ利用者です。サービスがパスのサロンのものでない場合と、すでに削除されている場合は404を返します。パッケージに含まれているサービスは削除できず、409を返します。パッケージが、削除されたサービスを指さないためです。先に、パッケージの構成サービスから外すか、パッケージを削除します。終わっていない予約(ステータスが pending・confirmed・in_progress の予約)の施術明細にあるサービスも削除できず、409を返します。来店が、そのサービスを当てにしているからです。先に、予約を完了、キャンセル、または削除するか、その明細を予約から削除します。終わった予約(completed・cancelled・no_show)の明細は、削除を妨げません。パッケージは、構成サービスがあっても削除でき、構成サービスは残ります。すでにある予約の明細は、削除しても変わりません。
  * @summary Delete service
  */
 export const useServiceCrudDelete = <TError = ModelsProblemDetails,

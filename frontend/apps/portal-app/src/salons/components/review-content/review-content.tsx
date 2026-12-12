@@ -1,12 +1,6 @@
 import type { ModelsReviewResponse } from '@beauty-salon-frontend/api-client'
 import { webAddressOf } from '@beauty-salon-frontend/fields'
-import {
-  Badge,
-  Note,
-  Rating,
-  useSay,
-  WrittenText,
-} from '@beauty-salon-frontend/ui'
+import { Note, Rating, useSay, WrittenText } from '@beauty-salon-frontend/ui'
 import { portalSalonMessages } from '@beauty-salon-shared/i18n/messages/portal'
 import { reviewMessages } from '@beauty-salon-shared/i18n/messages/ui'
 import { dayOf, detailRatingsOf } from '../../utils/salon-format'
@@ -40,11 +34,6 @@ export const ReviewContent = ({ review, timezone }: ReviewContentProps) => {
         <time className={styles['date']} dateTime={review.createdAt}>
           {say(dayOf(review.createdAt, timezone))}
         </time>
-        {review.isVerified && (
-          <Badge className={styles['verified']} tone='success'>
-            {say(reviewMessages.verified)}
-          </Badge>
-        )}
       </p>
       {review.title !== null && (
         <p className={styles['title']}>{review.title}</p>

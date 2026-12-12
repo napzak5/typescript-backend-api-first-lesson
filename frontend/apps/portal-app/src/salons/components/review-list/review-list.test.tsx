@@ -106,7 +106,7 @@ describe('ReviewList', () => {
 
     // Assert
     expect(saidIn(listed()[0])).toEqual([
-      '5.02026年11月10日来店確認済み',
+      '5.02026年11月10日',
       '思ったとおりの色になりました',
       '写真を見せて相談したら、髪の状態に合わせた染め方を提案してくれました。色もちもよいです。',
       'サービス 5・スタッフ 5・雰囲気 4・清潔さ 5・価格 4',
@@ -120,14 +120,14 @@ describe('ReviewList', () => {
     // Act
     await stories.Complete.run()
 
-    // Assert: no title, no detail, nobody found it helpful, no answer, not verified
+    // Assert: no title, no detail, nobody found it helpful, no answer
     expect(saidIn(listed()[1])).toEqual([
       '3.02026年10月28日',
       '仕上がりには満足ですが、予約の時間から 20 分待ちました。',
     ])
     // No text
     expect(saidIn(listed()[2])).toEqual([
-      '4.02026年10月2日来店確認済み',
+      '4.02026年10月2日',
       'また行きます',
       '1 人が「参考になった」と答えています',
     ])

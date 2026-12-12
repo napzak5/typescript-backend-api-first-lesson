@@ -104,6 +104,11 @@ export const readMerge = async (
       readChart(customerId),
       readChart(otherId),
     ])
+  if (other.type === 'forbidden') {
+    // Read behind the customer of the address, whose read tells an account
+    // that belongs to no salon so: a 403 here is a salon it left meanwhile
+    return FAILED
+  }
   if (other.type !== 'found') {
     return other
   }

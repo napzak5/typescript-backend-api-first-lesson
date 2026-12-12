@@ -1,5 +1,6 @@
 import type { CustomerDeletionRequestUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { cancelCustomerDeletionRequestHandler } from './cancel-customer-deletion-request.handler'
 import { executeCustomerDeletionRequestsHandler } from './execute-customer-deletion-requests.handler'
@@ -32,6 +33,7 @@ export const createCustomerDeletionRequestRouter = (
   )
   router.post(
     '/:id/deletion-request',
+    jsonBody,
     requestCustomerDeletionHandler(dependencies, authenticated),
   )
   router.get(

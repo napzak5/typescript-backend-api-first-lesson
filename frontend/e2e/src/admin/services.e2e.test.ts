@@ -10,6 +10,7 @@ import {
   part,
   pressWithTheKeyboard,
   typeInto,
+  writeInto,
 } from '../support/screen'
 import { enterCredentials, heading } from '../support/sign-in'
 
@@ -120,9 +121,7 @@ test.describe('the services of the menu, in a browser', () => {
       name: '料金',
       exact: true,
     })
-    await price.focus()
-    await price.press('ControlOrMeta+a')
-    await price.pressSequentially('14000')
+    await writeInto(price, '14000')
     await pressWithTheKeyboard(
       page.getByRole('button', { name: '変更を保存する' }),
     )

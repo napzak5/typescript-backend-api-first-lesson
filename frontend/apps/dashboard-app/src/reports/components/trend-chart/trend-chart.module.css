@@ -84,11 +84,7 @@
   border-radius: 0;
 }
 
-.part:hover .column {
-  background: var(--color-accent-hover);
-}
-
-/* The part and its amount, above the plot, on a pointer over the part */
+/* The part and its amount, above the plot, on a pointer over the part (below) */
 .tip {
   position: absolute;
   inset-block-end: 100%;
@@ -110,8 +106,18 @@
   inset-inline-end: 0;
 }
 
-.part:hover .tip {
-  display: block;
+/*
+ * A screen that is touched has no pointer to rest over a part: a tap would
+ * leave the tip standing. The table below the chart holds every amount.
+ */
+@media (hover: hover) {
+  .part:hover .column {
+    background: var(--color-accent-hover);
+  }
+
+  .part:hover .tip {
+    display: block;
+  }
 }
 
 .labels {

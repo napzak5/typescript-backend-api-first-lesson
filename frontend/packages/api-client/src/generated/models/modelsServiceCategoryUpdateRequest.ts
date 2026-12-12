@@ -5,7 +5,7 @@
 import type { ModelsServiceCategoryType } from './modelsServiceCategoryType';
 
 /**
- * サービスカテゴリー部分更新リクエスト - カテゴリーを持つサロンは変更できない
+ * サービスカテゴリー部分更新リクエスト
  */
 export interface ModelsServiceCategoryUpdateRequest {
   /**
@@ -32,7 +32,7 @@ export interface ModelsServiceCategoryUpdateRequest {
      */
   displayOrder?: number;
   /**
-     * アイコン画像の URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。nullでクリア
+     * アイコン画像の URL。nullでクリア
      * @maxLength 500
      * @nullable
      */

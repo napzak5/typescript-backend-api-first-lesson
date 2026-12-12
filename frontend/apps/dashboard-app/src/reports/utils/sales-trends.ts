@@ -142,7 +142,7 @@ const SHORT_FROM = 10_000
 
 /**
  * An amount on the axis of a chart: in full below 10,000 (「￥2,500」),
- * short from it on (「￥2.5万」), where the yen are counted in 万.
+ * short from it on (「￥2.5万」: Japanese counts in 万).
  */
 export const axisAmountOf = (
   amount: number,

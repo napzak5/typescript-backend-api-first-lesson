@@ -6,8 +6,10 @@ import {
 import { PointReadMapper } from '../../mappers/read/point.mapper'
 import { PointWriteMapper } from '../../mappers/write/point.mapper'
 import type { Actor } from '../../models/auth'
-import { parseCustomerId } from '../../models/customer'
-import type { ApiPointExpiringResponse } from '../../models/point'
+import {
+  type ApiPointExpiringResponse,
+  parsePointCustomerId,
+} from '../../models/point'
 import { pointExpiringSearchRequestSchema } from '../../schemas/point.schema'
 import { type DomainError, DomainErrors, parseWith } from '../../shared'
 import { pointReachOf } from './_shared/authorization'
@@ -38,7 +40,7 @@ export class GetExpiringPointsUseCase {
       return Result.error(DomainErrors.forbidden())
     }
 
-    const id = parseCustomerId(customerId)
+    const id = parsePointCustomerId(customerId)
     if (id.type === 'error') {
       return id
     }

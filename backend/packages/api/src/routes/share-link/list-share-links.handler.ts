@@ -43,7 +43,7 @@ export const listShareLinksHandler = (
           data: page.data,
           meta: page.meta,
           links: pageLinks(
-            `${req.baseUrl}/${req.params.attachmentId.toLowerCase()}/share-links`,
+            `${req.baseUrl}/${req.params.attachmentId}/share-links`,
             req.originalUrl,
             page.meta,
           ),

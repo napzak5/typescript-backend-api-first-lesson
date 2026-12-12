@@ -245,7 +245,7 @@ namespace BeautySalon.Models {
     @doc("dateの曜日。dateと一致している必要がある")
     dayOfWeek: DayOfWeekType;
 
-    @doc("日付。1900-01-01 から 2999-12-31 まで")
+    @doc("日付")
     date: plainDate;
 
     @doc("開店時刻。HH:mm:ss形式で返す（指定時はHH:mmも可）。終日休業の場合はnull。時刻がある日は、isHolidayがtrueでも、その時刻のあいだ営業する")
@@ -298,8 +298,8 @@ namespace BeautySalon.Models {
     @doc("休憩時間や中断時間帯の一覧。休憩がない場合はnull")
     breakSlots: TimeSlot[] | null;
 
-    @doc("当該曜日を休業扱いとする場合のフラグ。既定値はfalse。")
-    isClosed: boolean = false;
+    @doc("当該曜日を休業扱いとする場合のフラグ")
+    isClosed: boolean;
 
     @doc("季節営業などの適用期間。通年有効の場合はnull")
     effectivePeriod: DateRange | null;

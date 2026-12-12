@@ -153,7 +153,7 @@ export const getBookingCrudListUrl = (params?: BookingCrudListParams,) => {
 }
 
 /**
- * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。customerId や staffId に、存在しないIDや、ほかのサロンのスタッフのIDを指定しても、エラーにはせず、一致する予約がないだけです。cursor は、利用者に見える予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。削除した予約を指す cursor には400を返します(削除した予約は残らないので、どこから続けるかが分かりません)。
  * @summary List bookings
  */
 export const bookingCrudList = async (params?: BookingCrudListParams, options?: RequestInit): Promise<bookingCrudListResponse> => {
@@ -201,7 +201,7 @@ export type BookingCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。customerId や staffId に、存在しないIDや、ほかのサロンのスタッフのIDを指定しても、エラーにはせず、一致する予約がないだけです。cursor は、利用者に見える予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。削除した予約を指す cursor には400を返します(削除した予約は残らないので、どこから続けるかが分かりません)。
  * @summary List bookings
  */
 export function useBookingCrudList<TData = Awaited<ReturnType<typeof bookingCrudList>>, TError = ModelsProblemDetails>(
@@ -215,7 +215,7 @@ export function useBookingCrudList<TData = Awaited<ReturnType<typeof bookingCrud
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。customerId や staffId に、存在しないIDや、ほかのサロンのスタッフのIDを指定しても、エラーにはせず、一致する予約がないだけです。cursor は、利用者に見える予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。削除した予約を指す cursor には400を返します(削除した予約は残らないので、どこから続けるかが分かりません)。
  * @summary List bookings
  */
 export function useBookingCrudList<TData = Awaited<ReturnType<typeof bookingCrudList>>, TError = ModelsProblemDetails>(
@@ -229,7 +229,7 @@ export function useBookingCrudList<TData = Awaited<ReturnType<typeof bookingCrud
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。customerId や staffId に、存在しないIDや、ほかのサロンのスタッフのIDを指定しても、エラーにはせず、一致する予約がないだけです。cursor は、利用者に見える予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。削除した予約を指す cursor には400を返します(削除した予約は残らないので、どこから続けるかが分かりません)。
  * @summary List bookings
  */
 export function useBookingCrudList<TData = Awaited<ReturnType<typeof bookingCrudList>>, TError = ModelsProblemDetails>(
@@ -237,7 +237,7 @@ export function useBookingCrudList<TData = Awaited<ReturnType<typeof bookingCrud
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。customerId や staffId に、存在しないIDや、ほかのサロンのスタッフのIDを指定しても、エラーにはせず、一致する予約がないだけです。cursor は、利用者に見える予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * サロン・顧客・スタッフ・ステータス・来店日の条件で、予約を施術明細とともに一覧取得します。開始日時(startTime)の早い順、同じ開始日時はIDの昇順に返します。実行できるのは admin と、サロンの owner / manager / staff です。レスポンスはサロン内のメモ(internalNotes)を含むので、顧客のアカウントには、自分の予約についても403を返します(顧客は /api/v1/customers/me/bookings を使います)。サロンのメンバーには自分のサロンの予約だけを返し、salonId にほかのサロンを指定した場合は403を返します。削除した予約を指す cursor には400を返します(削除した予約は残らないので、どこから続けるかが分かりません)。
  * @summary List bookings
  */
 export function useBookingCrudList<TData = Awaited<ReturnType<typeof bookingCrudList>>, TError = ModelsProblemDetails>(
@@ -454,7 +454,7 @@ export const getBookingServiceCrudCreateUrl = (bookingId: ModelsBookingId,) => {
 }
 
 /**
- * 終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)に施術明細を追加し、予約の日時と金額を、すべての明細から算出し直します。実行できるのは、予約の取得と同じ利用者です。施術の途中(in_progress)でも追加できます。明細の時間と金額、料金が消費税を含むかどうかは、追加の時点のサービスの写しです。明細は、いまの最後の明細の次に並びます。予約の作成と同じく、営業時間、勤務スケジュール、過去の日時かどうかは確かめません。completed・cancelled・no_show の予約、すでに20件の明細がある予約、追加後の明細が最も早い明細の開始から24時間以内に収まらない場合は409を返します(本文だけでは分からない誤りなので、予約の作成と違い、400ではありません)。serviceId や staffId が予約のサロンのものではない(削除済みを含む)場合は400を返し、両方が見つからなければ両方を挙げます。明細のスタッフが同時に受けられる数(maxConcurrentBookings)を超えてほかの予約と重なる場合、サロンのタイムゾーンが名前として読めない場合、算出し直した金額が 2,147,483,647 を超える場合は409を返します。重なりは予約の作成と同じ規則で、追加する明細のスタッフについて確かめ、この予約自身のほかの明細は数えません。links.self は明細を、links.booking は予約を指します。どちらも、リクエストのパスに書いたとおりのパスです。
+ * 終わっていない予約(ステータスが pending・confirmed・in_progress の予約)に施術明細を追加し、予約の日時と金額を、すべての明細から算出し直します。実行できるのは、予約の取得と同じ利用者です。施術の途中(in_progress)でも追加できます。明細の時間と金額、料金が消費税を含むかどうかは、追加の時点のサービスの写しです。明細は、いまの最後の明細の次に並びます。予約の作成と同じく、営業時間、勤務スケジュール、過去の日時かどうかは確かめません。completed・cancelled・no_show の予約、すでに20件の明細がある予約、追加後の明細が最も早い明細の開始から24時間以内に収まらない場合は409を返します(本文だけでは分からない誤りなので、予約の作成と違い、400ではありません)。serviceId や staffId が予約のサロンのものではない(削除済みを含む)場合は400を返し、両方が見つからなければ両方を挙げます。明細のスタッフが同時に受けられる数(maxConcurrentBookings)を超えてほかの予約と重なる場合、サロンのタイムゾーンが名前として読めない場合、算出し直した金額が 2,147,483,647 を超える場合は409を返します。重なりは予約の作成と同じ規則で、追加する明細のスタッフについて確かめ、この予約自身のほかの明細は数えません。links.self は明細を、links.booking は予約を指します。
  * @summary Add booking service
  */
 export const bookingServiceCrudCreate = async (bookingId: ModelsBookingId,
@@ -508,7 +508,7 @@ const {mutation: mutationOptions} = options ?
     export type BookingServiceCrudCreateMutationVariables = {bookingId: ModelsBookingId;data: ModelsBookingServiceCreateRequest}
 
     /**
- * 終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)に施術明細を追加し、予約の日時と金額を、すべての明細から算出し直します。実行できるのは、予約の取得と同じ利用者です。施術の途中(in_progress)でも追加できます。明細の時間と金額、料金が消費税を含むかどうかは、追加の時点のサービスの写しです。明細は、いまの最後の明細の次に並びます。予約の作成と同じく、営業時間、勤務スケジュール、過去の日時かどうかは確かめません。completed・cancelled・no_show の予約、すでに20件の明細がある予約、追加後の明細が最も早い明細の開始から24時間以内に収まらない場合は409を返します(本文だけでは分からない誤りなので、予約の作成と違い、400ではありません)。serviceId や staffId が予約のサロンのものではない(削除済みを含む)場合は400を返し、両方が見つからなければ両方を挙げます。明細のスタッフが同時に受けられる数(maxConcurrentBookings)を超えてほかの予約と重なる場合、サロンのタイムゾーンが名前として読めない場合、算出し直した金額が 2,147,483,647 を超える場合は409を返します。重なりは予約の作成と同じ規則で、追加する明細のスタッフについて確かめ、この予約自身のほかの明細は数えません。links.self は明細を、links.booking は予約を指します。どちらも、リクエストのパスに書いたとおりのパスです。
+ * 終わっていない予約(ステータスが pending・confirmed・in_progress の予約)に施術明細を追加し、予約の日時と金額を、すべての明細から算出し直します。実行できるのは、予約の取得と同じ利用者です。施術の途中(in_progress)でも追加できます。明細の時間と金額、料金が消費税を含むかどうかは、追加の時点のサービスの写しです。明細は、いまの最後の明細の次に並びます。予約の作成と同じく、営業時間、勤務スケジュール、過去の日時かどうかは確かめません。completed・cancelled・no_show の予約、すでに20件の明細がある予約、追加後の明細が最も早い明細の開始から24時間以内に収まらない場合は409を返します(本文だけでは分からない誤りなので、予約の作成と違い、400ではありません)。serviceId や staffId が予約のサロンのものではない(削除済みを含む)場合は400を返し、両方が見つからなければ両方を挙げます。明細のスタッフが同時に受けられる数(maxConcurrentBookings)を超えてほかの予約と重なる場合、サロンのタイムゾーンが名前として読めない場合、算出し直した金額が 2,147,483,647 を超える場合は409を返します。重なりは予約の作成と同じ規則で、追加する明細のスタッフについて確かめ、この予約自身のほかの明細は数えません。links.self は明細を、links.booking は予約を指します。
  * @summary Add booking service
  */
 export const useBookingServiceCrudCreate = <TError = ModelsProblemDetails,
@@ -745,7 +745,7 @@ export const getBookingServiceCrudDeleteUrl = (bookingId: ModelsBookingId,
 }
 
 /**
- * 終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)から施術明細を削除し、予約の日時と金額を、残る明細から算出し直します。実行できるのは、予約の取得と同じ利用者です。予約の削除と違い、予約の記録も顧客の来店回数も変えないので、サロンの staff も実行できます。削除した明細が占有していたスタッフの時間は、空きます。残る明細の sortOrder は変わりません。明細を更新するオペレーションはなく、明細の担当スタッフや開始日時を変えるには、新しい明細を追加してから古い明細を削除します。その予約のものではない明細には404を返します。completed・cancelled・no_show の予約、予約に残る最後の明細(明細のない予約は作れません。行われない予約はキャンセルします)、サロンのタイムゾーンが名前として読めない場合、算出し直した金額が 2,147,483,647 を超える場合は409を返します(残る明細の消費税は、削除の時点のサロンの税率で算出し直すので、税率が上がったあとは、明細を削除しても金額が上限を超えることがあります)。
+ * 終わっていない予約(ステータスが pending・confirmed・in_progress の予約)から施術明細を削除し、予約の日時と金額を、残る明細から算出し直します。実行できるのは、予約の取得と同じ利用者です。予約の削除と違い、予約の記録も顧客の来店回数も変えないので、サロンの staff も実行できます。削除した明細が占有していたスタッフの時間は、空きます。残る明細の sortOrder は変わりません。明細を更新するオペレーションはなく、明細の担当スタッフや開始日時を変えるには、新しい明細を追加してから古い明細を削除します。その予約のものではない明細には404を返します。completed・cancelled・no_show の予約、予約に残る最後の明細(明細のない予約は作れません。行われない予約はキャンセルします)、サロンのタイムゾーンが名前として読めない場合、算出し直した金額が 2,147,483,647 を超える場合は409を返します(残る明細の消費税は、削除の時点のサロンの税率で算出し直すので、税率が上がったあとは、明細を削除しても金額が上限を超えることがあります)。
  * @summary Remove booking service
  */
 export const bookingServiceCrudDelete = async (bookingId: ModelsBookingId,
@@ -799,7 +799,7 @@ const {mutation: mutationOptions} = options ?
     export type BookingServiceCrudDeleteMutationVariables = {bookingId: ModelsBookingId;id: ModelsBookingServiceId}
 
     /**
- * 終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)から施術明細を削除し、予約の日時と金額を、残る明細から算出し直します。実行できるのは、予約の取得と同じ利用者です。予約の削除と違い、予約の記録も顧客の来店回数も変えないので、サロンの staff も実行できます。削除した明細が占有していたスタッフの時間は、空きます。残る明細の sortOrder は変わりません。明細を更新するオペレーションはなく、明細の担当スタッフや開始日時を変えるには、新しい明細を追加してから古い明細を削除します。その予約のものではない明細には404を返します。completed・cancelled・no_show の予約、予約に残る最後の明細(明細のない予約は作れません。行われない予約はキャンセルします)、サロンのタイムゾーンが名前として読めない場合、算出し直した金額が 2,147,483,647 を超える場合は409を返します(残る明細の消費税は、削除の時点のサロンの税率で算出し直すので、税率が上がったあとは、明細を削除しても金額が上限を超えることがあります)。
+ * 終わっていない予約(ステータスが pending・confirmed・in_progress の予約)から施術明細を削除し、予約の日時と金額を、残る明細から算出し直します。実行できるのは、予約の取得と同じ利用者です。予約の削除と違い、予約の記録も顧客の来店回数も変えないので、サロンの staff も実行できます。削除した明細が占有していたスタッフの時間は、空きます。残る明細の sortOrder は変わりません。明細を更新するオペレーションはなく、明細の担当スタッフや開始日時を変えるには、新しい明細を追加してから古い明細を削除します。その予約のものではない明細には404を返します。completed・cancelled・no_show の予約、予約に残る最後の明細(明細のない予約は作れません。行われない予約はキャンセルします)、サロンのタイムゾーンが名前として読めない場合、算出し直した金額が 2,147,483,647 を超える場合は409を返します(残る明細の消費税は、削除の時点のサロンの税率で算出し直すので、税率が上がったあとは、明細を削除しても金額が上限を超えることがあります)。
  * @summary Remove booking service
  */
 export const useBookingServiceCrudDelete = <TError = ModelsProblemDetails,
@@ -1291,7 +1291,7 @@ export const getBookingCrudCancelUrl = (id: ModelsBookingId,) => {
 }
 
 /**
- * draft・pending・confirmed の予約をキャンセル(cancelled)し、理由を記録します。実行できるのは、予約の取得と同じ利用者です。開始日時の前でも後でもキャンセルできます(来店しないと連絡があった予約は、開始日時を過ぎていてもキャンセルです)。キャンセル日時(cancelledAt)とキャンセルした利用者(cancelledBy)はシステムが記録します。キャンセル料(cancellationFee)は、料金を決める規則が未定義のため、常に0です。キャンセルした予約は、スタッフの時間を占有しません。顧客のキャンセル回数(cancellationCount)を、顧客の予約から数え直します。施術を始めた予約(in_progress)を含め、それ以外のステータスの予約には409を返します。links は、取得と同じです。
+ * pending・confirmed の予約をキャンセル(cancelled)し、理由を記録します。実行できるのは、予約の取得と同じ利用者です。開始日時の前でも後でもキャンセルできます(来店しないと連絡があった予約は、開始日時を過ぎていてもキャンセルです)。キャンセル日時(cancelledAt)とキャンセルした利用者(cancelledBy)はシステムが記録します。キャンセルした予約は、スタッフの時間を占有しません。顧客のキャンセル回数(cancellationCount)を、顧客の予約から数え直します。施術を始めた予約(in_progress)を含め、それ以外のステータスの予約には409を返します。links は、取得と同じです。
  * @summary Cancel booking
  */
 export const bookingCrudCancel = async (id: ModelsBookingId,
@@ -1345,7 +1345,7 @@ const {mutation: mutationOptions} = options ?
     export type BookingCrudCancelMutationVariables = {id: ModelsBookingId;data: ModelsBookingCancelRequest}
 
     /**
- * draft・pending・confirmed の予約をキャンセル(cancelled)し、理由を記録します。実行できるのは、予約の取得と同じ利用者です。開始日時の前でも後でもキャンセルできます(来店しないと連絡があった予約は、開始日時を過ぎていてもキャンセルです)。キャンセル日時(cancelledAt)とキャンセルした利用者(cancelledBy)はシステムが記録します。キャンセル料(cancellationFee)は、料金を決める規則が未定義のため、常に0です。キャンセルした予約は、スタッフの時間を占有しません。顧客のキャンセル回数(cancellationCount)を、顧客の予約から数え直します。施術を始めた予約(in_progress)を含め、それ以外のステータスの予約には409を返します。links は、取得と同じです。
+ * pending・confirmed の予約をキャンセル(cancelled)し、理由を記録します。実行できるのは、予約の取得と同じ利用者です。開始日時の前でも後でもキャンセルできます(来店しないと連絡があった予約は、開始日時を過ぎていてもキャンセルです)。キャンセル日時(cancelledAt)とキャンセルした利用者(cancelledBy)はシステムが記録します。キャンセルした予約は、スタッフの時間を占有しません。顧客のキャンセル回数(cancellationCount)を、顧客の予約から数え直します。施術を始めた予約(in_progress)を含め、それ以外のステータスの予約には409を返します。links は、取得と同じです。
  * @summary Cancel booking
  */
 export const useBookingCrudCancel = <TError = ModelsProblemDetails,
@@ -1551,7 +1551,7 @@ export const getBookingCrudConfirmUrl = (id: ModelsBookingId,) => {
 }
 
 /**
- * draft または pending の予約を確定(confirmed)します。実行できるのは、予約の取得と同じ利用者です。予約は作成の時点からスタッフの時間を占有しているので、確定で変わるのはステータスだけです。それ以外のステータスの予約には409を返します。links は、取得と同じです。
+ * pending の予約を確定(confirmed)します。実行できるのは、予約の取得と同じ利用者です。予約は作成の時点からスタッフの時間を占有しているので、確定で変わるのはステータスだけです。それ以外のステータスの予約には409を返します。links は、取得と同じです。
  * @summary Confirm booking
  */
 export const bookingCrudConfirm = async (id: ModelsBookingId, options?: RequestInit): Promise<bookingCrudConfirmResponse> => {
@@ -1604,7 +1604,7 @@ const {mutation: mutationOptions} = options ?
     export type BookingCrudConfirmMutationVariables = {id: ModelsBookingId}
 
     /**
- * draft または pending の予約を確定(confirmed)します。実行できるのは、予約の取得と同じ利用者です。予約は作成の時点からスタッフの時間を占有しているので、確定で変わるのはステータスだけです。それ以外のステータスの予約には409を返します。links は、取得と同じです。
+ * pending の予約を確定(confirmed)します。実行できるのは、予約の取得と同じ利用者です。予約は作成の時点からスタッフの時間を占有しているので、確定で変わるのはステータスだけです。それ以外のステータスの予約には409を返します。links は、取得と同じです。
  * @summary Confirm booking
  */
 export const useBookingCrudConfirm = <TError = ModelsProblemDetails,
@@ -1809,7 +1809,7 @@ export const getBookingCrudRescheduleUrl = (id: ModelsBookingId,) => {
 }
 
 /**
- * draft・pending・confirmed の予約の開始日時と担当スタッフを変更します。実行できるのは、予約の取得と同じ利用者です。予約の終了日時と、すべての施術明細の日時を、同じ時間だけ前か後ろにずらします。明細の順序、間隔、施術時間は変わりません。変更前の担当スタッフが担当していた施術明細は、新しい担当スタッフに付け替えます。ほかのスタッフが担当する明細と、担当を決めていない明細の担当は変わりません(明細ごとに担当を変えるには、新しい明細を追加して、古い明細を削除します)。所要時間・金額・ステータスは変わりません。来店日(bookingDate)は、新しい開始日時をサロンのタイムゾーンで表した日付にします。作成と同じく、営業時間、勤務スケジュール、過去の日時かどうかは確かめません。いまと同じ日時と担当スタッフへの変更も200で、updatedAt だけが変わります。施術を始めた予約と閉じた予約(in_progress・completed・cancelled・no_show)には409を返します。staffId が予約のサロンのスタッフではない(削除済みを含む)場合は400を返します。削除されたスタッフがいまの担当スタッフである場合も同じで、ほかのスタッフに替えます。施術明細を担当したままのスタッフは、削除されていても確かめません。変更後の施術明細を担当するスタッフが、同時に受けられる数(maxConcurrentBookings)を超えてほかの予約と重なる場合と、サロンのタイムゾーンが名前として読めない場合は409を返します。重なりは作成と同じ規則で確かめ、この予約自身の変更前の施術明細は数えません。links は、取得と同じです。
+ * pending・confirmed の予約の開始日時と担当スタッフを変更します。実行できるのは、予約の取得と同じ利用者です。予約の終了日時と、すべての施術明細の日時を、同じ時間だけ前か後ろにずらします。明細の順序、間隔、施術時間は変わりません。変更前の担当スタッフが担当していた施術明細は、新しい担当スタッフに付け替えます。ほかのスタッフが担当する明細と、担当を決めていない明細の担当は変わりません(明細ごとに担当を変えるには、新しい明細を追加して、古い明細を削除します)。所要時間・金額・ステータスは変わりません。来店日(bookingDate)は、新しい開始日時をサロンのタイムゾーンで表した日付にします。作成と同じく、営業時間、勤務スケジュール、過去の日時かどうかは確かめません。いまと同じ日時と担当スタッフへの変更も200で、updatedAt だけが変わります。施術を始めた予約と閉じた予約(in_progress・completed・cancelled・no_show)には409を返します。staffId が予約のサロンのスタッフではない(削除済みを含む)場合は400を返します。変更後の施術明細を担当するスタッフが、同時に受けられる数(maxConcurrentBookings)を超えてほかの予約と重なる場合と、サロンのタイムゾーンが名前として読めない場合は409を返します。重なりは作成と同じ規則で確かめ、この予約自身の変更前の施術明細は数えません。links は、取得と同じです。
  * @summary Reschedule booking
  */
 export const bookingCrudReschedule = async (id: ModelsBookingId,
@@ -1863,7 +1863,7 @@ const {mutation: mutationOptions} = options ?
     export type BookingCrudRescheduleMutationVariables = {id: ModelsBookingId;data: ModelsBookingRescheduleRequest}
 
     /**
- * draft・pending・confirmed の予約の開始日時と担当スタッフを変更します。実行できるのは、予約の取得と同じ利用者です。予約の終了日時と、すべての施術明細の日時を、同じ時間だけ前か後ろにずらします。明細の順序、間隔、施術時間は変わりません。変更前の担当スタッフが担当していた施術明細は、新しい担当スタッフに付け替えます。ほかのスタッフが担当する明細と、担当を決めていない明細の担当は変わりません(明細ごとに担当を変えるには、新しい明細を追加して、古い明細を削除します)。所要時間・金額・ステータスは変わりません。来店日(bookingDate)は、新しい開始日時をサロンのタイムゾーンで表した日付にします。作成と同じく、営業時間、勤務スケジュール、過去の日時かどうかは確かめません。いまと同じ日時と担当スタッフへの変更も200で、updatedAt だけが変わります。施術を始めた予約と閉じた予約(in_progress・completed・cancelled・no_show)には409を返します。staffId が予約のサロンのスタッフではない(削除済みを含む)場合は400を返します。削除されたスタッフがいまの担当スタッフである場合も同じで、ほかのスタッフに替えます。施術明細を担当したままのスタッフは、削除されていても確かめません。変更後の施術明細を担当するスタッフが、同時に受けられる数(maxConcurrentBookings)を超えてほかの予約と重なる場合と、サロンのタイムゾーンが名前として読めない場合は409を返します。重なりは作成と同じ規則で確かめ、この予約自身の変更前の施術明細は数えません。links は、取得と同じです。
+ * pending・confirmed の予約の開始日時と担当スタッフを変更します。実行できるのは、予約の取得と同じ利用者です。予約の終了日時と、すべての施術明細の日時を、同じ時間だけ前か後ろにずらします。明細の順序、間隔、施術時間は変わりません。変更前の担当スタッフが担当していた施術明細は、新しい担当スタッフに付け替えます。ほかのスタッフが担当する明細と、担当を決めていない明細の担当は変わりません(明細ごとに担当を変えるには、新しい明細を追加して、古い明細を削除します)。所要時間・金額・ステータスは変わりません。来店日(bookingDate)は、新しい開始日時をサロンのタイムゾーンで表した日付にします。作成と同じく、営業時間、勤務スケジュール、過去の日時かどうかは確かめません。いまと同じ日時と担当スタッフへの変更も200で、updatedAt だけが変わります。施術を始めた予約と閉じた予約(in_progress・completed・cancelled・no_show)には409を返します。staffId が予約のサロンのスタッフではない(削除済みを含む)場合は400を返します。変更後の施術明細を担当するスタッフが、同時に受けられる数(maxConcurrentBookings)を超えてほかの予約と重なる場合と、サロンのタイムゾーンが名前として読めない場合は409を返します。重なりは作成と同じ規則で確かめ、この予約自身の変更前の施術明細は数えません。links は、取得と同じです。
  * @summary Reschedule booking
  */
 export const useBookingCrudReschedule = <TError = ModelsProblemDetails,
@@ -2060,7 +2060,7 @@ export const getCustomerBookingsListUrl = (params?: CustomerBookingsListParams,)
 }
 
 /**
- * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。cursor は、自分の予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。サロンが予約台帳から削除した予約を指す cursor には、予約台帳の一覧と同じく、400を返します。
  * @summary List the signed-in customer's bookings
  */
 export const customerBookingsList = async (params?: CustomerBookingsListParams, options?: RequestInit): Promise<customerBookingsListResponse> => {
@@ -2108,7 +2108,7 @@ export type CustomerBookingsListQueryError = ModelsProblemDetails
 
 
 /**
- * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。cursor は、自分の予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。サロンが予約台帳から削除した予約を指す cursor には、予約台帳の一覧と同じく、400を返します。
  * @summary List the signed-in customer's bookings
  */
 export function useCustomerBookingsList<TData = Awaited<ReturnType<typeof customerBookingsList>>, TError = ModelsProblemDetails>(
@@ -2122,7 +2122,7 @@ export function useCustomerBookingsList<TData = Awaited<ReturnType<typeof custom
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。cursor は、自分の予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。サロンが予約台帳から削除した予約を指す cursor には、予約台帳の一覧と同じく、400を返します。
  * @summary List the signed-in customer's bookings
  */
 export function useCustomerBookingsList<TData = Awaited<ReturnType<typeof customerBookingsList>>, TError = ModelsProblemDetails>(
@@ -2136,7 +2136,7 @@ export function useCustomerBookingsList<TData = Awaited<ReturnType<typeof custom
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。cursor は、自分の予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。サロンが予約台帳から削除した予約を指す cursor には、予約台帳の一覧と同じく、400を返します。
  * @summary List the signed-in customer's bookings
  */
 export function useCustomerBookingsList<TData = Awaited<ReturnType<typeof customerBookingsList>>, TError = ModelsProblemDetails>(
@@ -2144,7 +2144,7 @@ export function useCustomerBookingsList<TData = Awaited<ReturnType<typeof custom
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。cursor は、自分の予約のIDであれば、絞り込みに一致しない予約でもよく、その予約の次から返します。
+ * ログインしている顧客の予約を、施術明細とともに一覧取得します。並びは、予約台帳の一覧と同じです(開始日時の早い順、同じ開始日時はIDの昇順)。実行できるのは、ロールが customer の利用者だけです。admin とサロンのメンバーには403を返します(予約台帳を使います)。プロフィール(自分の顧客レコード)をまだ作っていないアカウントには、クエリや本文、IDを確かめる前に404を返します。顧客レコードが削除されたアカウントにも404を返します。返すのは自分の予約だけで、どのステータスの予約も、どのサロンの予約も、サロンが予約台帳に入れた予約も含みます。サロン内のメモは、レスポンスに含みません。サロンが予約台帳から削除した予約を指す cursor には、予約台帳の一覧と同じく、400を返します。
  * @summary List the signed-in customer's bookings
  */
 export function useCustomerBookingsList<TData = Awaited<ReturnType<typeof customerBookingsList>>, TError = ModelsProblemDetails>(
@@ -2232,7 +2232,7 @@ export const getCustomerBookingsCreateUrl = () => {
 }
 
 /**
- * 空き枠を1つ指定して、予約を入れます。実行できるのは、自分の予約の一覧と同じ利用者です。予約は、アカウントの顧客のものになります。空き枠の一覧がサービスを1つしか受け取らないので、1つの予約にサービスは1つです(複数のメニューを1回で受けるには、サロンがパッケージのサービス(isPackage)を用意します)。施術明細は1件で、その担当は staffId のスタッフです(入れたあとで、サロンは予約台帳から明細を足せます)。作成した予約のステータスは pending で、サロンが予約台帳で確定します。受付経路(source)は online で、内金とサロン内のメモは null です。システムが決めるほかの値は、予約台帳の作成と同じです。入れられるのは、空き枠の一覧(GET /api/v1/salons/{salonId}/available-slots)が、その時点で返す枠だけです。staffId と startTime が、そのサービスの、その日(サロンのタイムゾーンでの startTime の日付)の空き枠でない場合は409を返します(サロンの営業時間、スタッフの勤務、サロン・サービス・スタッフの受付の設定、現在より後であること、スタッフの占有を、空き枠の一覧と同じ規則で確かめます。施術時間は、サービスの duration です)。空き枠でない理由は、区別して返しません。顧客レコードが予約を受け付けられない状態(isActive が false、customerStatus が inactive か blacklisted)の場合と、自分のほかの予約(cancelled と no_show を除く。どのサロンの予約も、サロンが予約台帳に入れた予約も含む)と時間が重なる場合も409を返します。受け付けられない状態は、サロンが顧客について記録したもので、本人には見せていないので、その理由は返しません。salonId・serviceId・staffId が存在しない(削除済みを含む)場合や、サービス・スタッフが salonId のサロンのものではない場合は400を返します(サロンがなければ salonId だけを、あれば、サービスとスタッフをまとめて挙げます)。サロンのタイムゾーンを名前として読めない場合は409を返します。links.self は入れた予約を、links.list は自分の予約の一覧(/api/v1/customers/me/bookings)を指します。
+ * 空き枠を1つ指定して、予約を入れます。実行できるのは、自分の予約の一覧と同じ利用者です。予約は、アカウントの顧客のものになります。空き枠の一覧がサービスを1つしか受け取らないので、1つの予約にサービスは1つです(複数のメニューを1回で受けるには、サロンがパッケージのサービス(isPackage)を用意します)。施術明細は1件で、その担当は staffId のスタッフです(入れたあとで、サロンは予約台帳から明細を足せます)。作成した予約のステータスは pending で、サロンが予約台帳で確定します。受付経路(source)は online で、内金とサロン内のメモは null です。システムが決めるほかの値は、予約台帳の作成と同じです。入れられるのは、空き枠の一覧(GET /api/v1/salons/{salonId}/available-slots)が、その時点で返す枠だけです。staffId と startTime が、そのサービスの、その日(サロンのタイムゾーンでの startTime の日付)の空き枠でない場合は409を返します(サロンの営業時間、スタッフの勤務、サロン・サービス・スタッフの受付の設定、現在より後であること、スタッフの占有を、空き枠の一覧と同じ規則で確かめます。施術時間は、サービスの duration です)。空き枠でない理由は、区別して返しません。顧客レコードが予約を受け付けられない状態(isActive が false、customerStatus が inactive か blacklisted)の場合と、自分のほかの予約(cancelled と no_show を除く。どのサロンの予約も、サロンが予約台帳に入れた予約も含む)と時間が重なる場合も409を返します。受け付けられない状態は、サロンが顧客について記録したもので、本人には見せていないので、その理由は返しません。salonId・serviceId・staffId が存在しない(削除済みを含む)場合や、サービス・スタッフが salonId のサロンのものではない場合は400を返します(サロンがなければ salonId だけを、あれば、サービスとスタッフをまとめて挙げます)。小計(subtotal)か請求金額(totalAmount)が 2,147,483,647 を超える場合も400を返します(serviceId)。サロンのタイムゾーンを名前として読めない場合は409を返します。links.self は入れた予約を、links.list は自分の予約の一覧(/api/v1/customers/me/bookings)を指します。
  * @summary Book an available slot as the signed-in customer
  */
 export const customerBookingsCreate = async (modelsCustomerBookingCreateRequest: ModelsCustomerBookingCreateRequest, options?: RequestInit): Promise<customerBookingsCreateResponse> => {
@@ -2285,7 +2285,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerBookingsCreateMutationVariables = {data: ModelsCustomerBookingCreateRequest}
 
     /**
- * 空き枠を1つ指定して、予約を入れます。実行できるのは、自分の予約の一覧と同じ利用者です。予約は、アカウントの顧客のものになります。空き枠の一覧がサービスを1つしか受け取らないので、1つの予約にサービスは1つです(複数のメニューを1回で受けるには、サロンがパッケージのサービス(isPackage)を用意します)。施術明細は1件で、その担当は staffId のスタッフです(入れたあとで、サロンは予約台帳から明細を足せます)。作成した予約のステータスは pending で、サロンが予約台帳で確定します。受付経路(source)は online で、内金とサロン内のメモは null です。システムが決めるほかの値は、予約台帳の作成と同じです。入れられるのは、空き枠の一覧(GET /api/v1/salons/{salonId}/available-slots)が、その時点で返す枠だけです。staffId と startTime が、そのサービスの、その日(サロンのタイムゾーンでの startTime の日付)の空き枠でない場合は409を返します(サロンの営業時間、スタッフの勤務、サロン・サービス・スタッフの受付の設定、現在より後であること、スタッフの占有を、空き枠の一覧と同じ規則で確かめます。施術時間は、サービスの duration です)。空き枠でない理由は、区別して返しません。顧客レコードが予約を受け付けられない状態(isActive が false、customerStatus が inactive か blacklisted)の場合と、自分のほかの予約(cancelled と no_show を除く。どのサロンの予約も、サロンが予約台帳に入れた予約も含む)と時間が重なる場合も409を返します。受け付けられない状態は、サロンが顧客について記録したもので、本人には見せていないので、その理由は返しません。salonId・serviceId・staffId が存在しない(削除済みを含む)場合や、サービス・スタッフが salonId のサロンのものではない場合は400を返します(サロンがなければ salonId だけを、あれば、サービスとスタッフをまとめて挙げます)。サロンのタイムゾーンを名前として読めない場合は409を返します。links.self は入れた予約を、links.list は自分の予約の一覧(/api/v1/customers/me/bookings)を指します。
+ * 空き枠を1つ指定して、予約を入れます。実行できるのは、自分の予約の一覧と同じ利用者です。予約は、アカウントの顧客のものになります。空き枠の一覧がサービスを1つしか受け取らないので、1つの予約にサービスは1つです(複数のメニューを1回で受けるには、サロンがパッケージのサービス(isPackage)を用意します)。施術明細は1件で、その担当は staffId のスタッフです(入れたあとで、サロンは予約台帳から明細を足せます)。作成した予約のステータスは pending で、サロンが予約台帳で確定します。受付経路(source)は online で、内金とサロン内のメモは null です。システムが決めるほかの値は、予約台帳の作成と同じです。入れられるのは、空き枠の一覧(GET /api/v1/salons/{salonId}/available-slots)が、その時点で返す枠だけです。staffId と startTime が、そのサービスの、その日(サロンのタイムゾーンでの startTime の日付)の空き枠でない場合は409を返します(サロンの営業時間、スタッフの勤務、サロン・サービス・スタッフの受付の設定、現在より後であること、スタッフの占有を、空き枠の一覧と同じ規則で確かめます。施術時間は、サービスの duration です)。空き枠でない理由は、区別して返しません。顧客レコードが予約を受け付けられない状態(isActive が false、customerStatus が inactive か blacklisted)の場合と、自分のほかの予約(cancelled と no_show を除く。どのサロンの予約も、サロンが予約台帳に入れた予約も含む)と時間が重なる場合も409を返します。受け付けられない状態は、サロンが顧客について記録したもので、本人には見せていないので、その理由は返しません。salonId・serviceId・staffId が存在しない(削除済みを含む)場合や、サービス・スタッフが salonId のサロンのものではない場合は400を返します(サロンがなければ salonId だけを、あれば、サービスとスタッフをまとめて挙げます)。小計(subtotal)か請求金額(totalAmount)が 2,147,483,647 を超える場合も400を返します(serviceId)。サロンのタイムゾーンを名前として読めない場合は409を返します。links.self は入れた予約を、links.list は自分の予約の一覧(/api/v1/customers/me/bookings)を指します。
  * @summary Book an available slot as the signed-in customer
  */
 export const useCustomerBookingsCreate = <TError = ModelsProblemDetails,
@@ -2523,7 +2523,7 @@ export const getCustomerBookingsCancelUrl = (id: ModelsBookingId,) => {
 }
 
 /**
- * ログインしている顧客の、draft・pending・confirmed の予約をキャンセル(cancelled)します。実行できるのは、自分の予約の取得と同じ利用者です。キャンセルできるのは、予約の開始日時より前だけです。開始日時になった予約と、それ以外のステータスの予約には409を返します(来店しなかった予約は、サロンが、キャンセルか無断キャンセルとして記録します)。何時間前までという締め切りはありません。記録する値は、予約台帳のキャンセルと同じで、キャンセルした利用者は顧客本人です。キャンセル料は、料金を決める規則が未定義のため、常に0です。キャンセルした予約は、スタッフの時間を占有せず、その時間は空き枠に戻ります。顧客のキャンセル回数(cancellationCount)を、顧客の予約から数え直します。links は、取得と同じです。
+ * ログインしている顧客の、pending・confirmed の予約をキャンセル(cancelled)します。実行できるのは、自分の予約の取得と同じ利用者です。キャンセルできるのは、予約の開始日時より前だけです。開始日時になった予約と、それ以外のステータスの予約には409を返します(来店しなかった予約は、サロンが、キャンセルか無断キャンセルとして記録します)。何時間前までという締め切りはありません。記録する値は、予約台帳のキャンセルと同じで、キャンセルした利用者は顧客本人です。キャンセルした予約は、スタッフの時間を占有せず、その時間は空き枠に戻ります。顧客のキャンセル回数(cancellationCount)を、顧客の予約から数え直します。links は、取得と同じです。
  * @summary Cancel one of the signed-in customer's bookings
  */
 export const customerBookingsCancel = async (id: ModelsBookingId,
@@ -2577,7 +2577,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerBookingsCancelMutationVariables = {id: ModelsBookingId;data: ModelsBookingCancelRequest}
 
     /**
- * ログインしている顧客の、draft・pending・confirmed の予約をキャンセル(cancelled)します。実行できるのは、自分の予約の取得と同じ利用者です。キャンセルできるのは、予約の開始日時より前だけです。開始日時になった予約と、それ以外のステータスの予約には409を返します(来店しなかった予約は、サロンが、キャンセルか無断キャンセルとして記録します)。何時間前までという締め切りはありません。記録する値は、予約台帳のキャンセルと同じで、キャンセルした利用者は顧客本人です。キャンセル料は、料金を決める規則が未定義のため、常に0です。キャンセルした予約は、スタッフの時間を占有せず、その時間は空き枠に戻ります。顧客のキャンセル回数(cancellationCount)を、顧客の予約から数え直します。links は、取得と同じです。
+ * ログインしている顧客の、pending・confirmed の予約をキャンセル(cancelled)します。実行できるのは、自分の予約の取得と同じ利用者です。キャンセルできるのは、予約の開始日時より前だけです。開始日時になった予約と、それ以外のステータスの予約には409を返します(来店しなかった予約は、サロンが、キャンセルか無断キャンセルとして記録します)。何時間前までという締め切りはありません。記録する値は、予約台帳のキャンセルと同じで、キャンセルした利用者は顧客本人です。キャンセルした予約は、スタッフの時間を占有せず、その時間は空き枠に戻ります。顧客のキャンセル回数(cancellationCount)を、顧客の予約から数え直します。links は、取得と同じです。
  * @summary Cancel one of the signed-in customer's bookings
  */
 export const useCustomerBookingsCancel = <TError = ModelsProblemDetails,
@@ -2658,7 +2658,7 @@ export const getCustomerBookingsRescheduleUrl = (id: ModelsBookingId,) => {
 }
 
 /**
- * ログインしている顧客の、draft・pending・confirmed の予約の開始日時と担当スタッフを変更します。実行できるのは、自分の予約の取得と同じ利用者です。変更できるのは、予約の開始日時より前で、施術明細が1件、その担当が予約の担当スタッフである予約だけです(サロンが施術明細を足した予約と、明細の担当がほかのスタッフか決まっていない予約は、サロンが予約台帳で変更します)。移せる先は、予約のサービスの空き枠だけです。空き枠は、予約を入れるときと同じ規則で、その時点の受付の設定と、予約の施術時間(予約を入れたときのサービスの写し)について確かめます。この予約自身は、ないものとして数えます(スタッフを占有せず、サービスの1日の上限にも数えません。10:00 からの1時間の予約を、10:30 からに移せます)。予約を入れたあとで、サービスがオンラインの受付を止めた、スタッフが予約を受けなくなった、などの場合は、顧客はその予約を自分では移せません(キャンセルはできます)。staffId と startTime が空き枠でない場合、顧客レコードが予約を受け付けられない状態の場合、自分のほかの予約(cancelled と no_show を除く)と時間が重なる場合、開始日時になった予約、それ以外のステータスの予約、施術明細が上の形でない予約には409を返します。staffId が予約のサロンのスタッフではない(削除済みを含む)場合は400を、サロンのタイムゾーンを名前として読めない場合は409を返します。所要時間と金額は変わりません。サービスは変更できません。confirmed の予約は、サロンが確定したのが変更前の日時と担当なので、サロンがもう一度確定するまで pending に戻ります(サロンは、予約台帳の一覧を status=pending で読んで見つけ、確定し直します)。draft と pending の予約は、ステータスが変わりません。担当も開始日時もいまと同じリクエストは、何も変更せずに、いまの予約を返します(updatedAt は変わらず、confirmed の予約は confirmed のままです)。送り直したリクエストが、サロンが確定し直した予約を、もう一度 pending に戻さないためです。links は、取得と同じです。
+ * ログインしている顧客の、pending・confirmed の予約の開始日時と担当スタッフを変更します。実行できるのは、自分の予約の取得と同じ利用者です。変更できるのは、予約の開始日時より前で、施術明細が1件、その担当が予約の担当スタッフである予約だけです(サロンが施術明細を足した予約と、明細の担当がほかのスタッフか決まっていない予約は、サロンが予約台帳で変更します)。移せる先は、予約のサービスの空き枠だけです。空き枠は、予約を入れるときと同じ規則で、その時点の受付の設定と、予約の施術時間(予約を入れたときのサービスの写し)について確かめます。この予約自身は、ないものとして数えます(スタッフを占有せず、サービスの1日の上限にも数えません。10:00 からの1時間の予約を、10:30 からに移せます)。予約を入れたあとで、サービスがオンラインの受付を止めた、スタッフが予約を受けなくなった、などの場合は、顧客はその予約を自分では移せません(キャンセルはできます)。staffId と startTime が空き枠でない場合、顧客レコードが予約を受け付けられない状態の場合、自分のほかの予約(cancelled と no_show を除く)と時間が重なる場合、開始日時になった予約、それ以外のステータスの予約、施術明細が上の形でない予約には409を返します。受け付けられない状態の理由は、予約を入れるときと同じく返しません。staffId が予約のサロンのスタッフではない(削除済みを含む)場合は400を、サロンのタイムゾーンを名前として読めない場合は409を返します。所要時間と金額は変わりません。サービスは変更できません。confirmed の予約は、サロンが確定したのが変更前の日時と担当なので、サロンがもう一度確定するまで pending に戻ります(サロンは、予約台帳の一覧を status=pending で読んで見つけ、確定し直します)。pending の予約は、ステータスが変わりません。担当も開始日時もいまと同じリクエストは、何も変更せずに、いまの予約を返します(updatedAt は変わらず、confirmed の予約は confirmed のままです)。送り直したリクエストが、サロンが確定し直した予約を、もう一度 pending に戻さないためです。links は、取得と同じです。
  * @summary Reschedule one of the signed-in customer's bookings
  */
 export const customerBookingsReschedule = async (id: ModelsBookingId,
@@ -2712,7 +2712,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerBookingsRescheduleMutationVariables = {id: ModelsBookingId;data: ModelsBookingRescheduleRequest}
 
     /**
- * ログインしている顧客の、draft・pending・confirmed の予約の開始日時と担当スタッフを変更します。実行できるのは、自分の予約の取得と同じ利用者です。変更できるのは、予約の開始日時より前で、施術明細が1件、その担当が予約の担当スタッフである予約だけです(サロンが施術明細を足した予約と、明細の担当がほかのスタッフか決まっていない予約は、サロンが予約台帳で変更します)。移せる先は、予約のサービスの空き枠だけです。空き枠は、予約を入れるときと同じ規則で、その時点の受付の設定と、予約の施術時間(予約を入れたときのサービスの写し)について確かめます。この予約自身は、ないものとして数えます(スタッフを占有せず、サービスの1日の上限にも数えません。10:00 からの1時間の予約を、10:30 からに移せます)。予約を入れたあとで、サービスがオンラインの受付を止めた、スタッフが予約を受けなくなった、などの場合は、顧客はその予約を自分では移せません(キャンセルはできます)。staffId と startTime が空き枠でない場合、顧客レコードが予約を受け付けられない状態の場合、自分のほかの予約(cancelled と no_show を除く)と時間が重なる場合、開始日時になった予約、それ以外のステータスの予約、施術明細が上の形でない予約には409を返します。staffId が予約のサロンのスタッフではない(削除済みを含む)場合は400を、サロンのタイムゾーンを名前として読めない場合は409を返します。所要時間と金額は変わりません。サービスは変更できません。confirmed の予約は、サロンが確定したのが変更前の日時と担当なので、サロンがもう一度確定するまで pending に戻ります(サロンは、予約台帳の一覧を status=pending で読んで見つけ、確定し直します)。draft と pending の予約は、ステータスが変わりません。担当も開始日時もいまと同じリクエストは、何も変更せずに、いまの予約を返します(updatedAt は変わらず、confirmed の予約は confirmed のままです)。送り直したリクエストが、サロンが確定し直した予約を、もう一度 pending に戻さないためです。links は、取得と同じです。
+ * ログインしている顧客の、pending・confirmed の予約の開始日時と担当スタッフを変更します。実行できるのは、自分の予約の取得と同じ利用者です。変更できるのは、予約の開始日時より前で、施術明細が1件、その担当が予約の担当スタッフである予約だけです(サロンが施術明細を足した予約と、明細の担当がほかのスタッフか決まっていない予約は、サロンが予約台帳で変更します)。移せる先は、予約のサービスの空き枠だけです。空き枠は、予約を入れるときと同じ規則で、その時点の受付の設定と、予約の施術時間(予約を入れたときのサービスの写し)について確かめます。この予約自身は、ないものとして数えます(スタッフを占有せず、サービスの1日の上限にも数えません。10:00 からの1時間の予約を、10:30 からに移せます)。予約を入れたあとで、サービスがオンラインの受付を止めた、スタッフが予約を受けなくなった、などの場合は、顧客はその予約を自分では移せません(キャンセルはできます)。staffId と startTime が空き枠でない場合、顧客レコードが予約を受け付けられない状態の場合、自分のほかの予約(cancelled と no_show を除く)と時間が重なる場合、開始日時になった予約、それ以外のステータスの予約、施術明細が上の形でない予約には409を返します。受け付けられない状態の理由は、予約を入れるときと同じく返しません。staffId が予約のサロンのスタッフではない(削除済みを含む)場合は400を、サロンのタイムゾーンを名前として読めない場合は409を返します。所要時間と金額は変わりません。サービスは変更できません。confirmed の予約は、サロンが確定したのが変更前の日時と担当なので、サロンがもう一度確定するまで pending に戻ります(サロンは、予約台帳の一覧を status=pending で読んで見つけ、確定し直します)。pending の予約は、ステータスが変わりません。担当も開始日時もいまと同じリクエストは、何も変更せずに、いまの予約を返します(updatedAt は変わらず、confirmed の予約は confirmed のままです)。送り直したリクエストが、サロンが確定し直した予約を、もう一度 pending に戻さないためです。links は、取得と同じです。
  * @summary Reschedule one of the signed-in customer's bookings
  */
 export const useCustomerBookingsReschedule = <TError = ModelsProblemDetails,
@@ -2740,11 +2740,6 @@ export type availableSlotCrudListResponse401 = {
   status: 401
 }
 
-export type availableSlotCrudListResponse403 = {
-  data: ModelsProblemDetails
-  status: 403
-}
-
 export type availableSlotCrudListResponse404 = {
   data: ModelsProblemDetails
   status: 404
@@ -2768,7 +2763,7 @@ export type availableSlotCrudListResponse500 = {
 export type availableSlotCrudListResponseSuccess = (availableSlotCrudListResponse200) & {
   headers: Headers;
 };
-export type availableSlotCrudListResponseError = (availableSlotCrudListResponse400 | availableSlotCrudListResponse401 | availableSlotCrudListResponse403 | availableSlotCrudListResponse404 | availableSlotCrudListResponse409 | availableSlotCrudListResponse429 | availableSlotCrudListResponse500) & {
+export type availableSlotCrudListResponseError = (availableSlotCrudListResponse400 | availableSlotCrudListResponse401 | availableSlotCrudListResponse404 | availableSlotCrudListResponse409 | availableSlotCrudListResponse429 | availableSlotCrudListResponse500) & {
   headers: Headers;
 };
 
@@ -2791,7 +2786,7 @@ export const getAvailableSlotCrudListUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(営業日カレンダーにその日付の設定があればその時刻、なければ曜日別の営業時間から休憩を除いたもの)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId や staffId がサロンのものではない(削除済みを含む)場合は400を返し、両方が見つからなければ両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
+ * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(サロンの要件の「営業時間」)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId と staffId の両方がサロンのものではない場合は、400で両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
  * @summary List available slots
  */
 export const availableSlotCrudList = async (salonId: ModelsSalonId,
@@ -2842,7 +2837,7 @@ export type AvailableSlotCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(営業日カレンダーにその日付の設定があればその時刻、なければ曜日別の営業時間から休憩を除いたもの)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId や staffId がサロンのものではない(削除済みを含む)場合は400を返し、両方が見つからなければ両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
+ * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(サロンの要件の「営業時間」)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId と staffId の両方がサロンのものではない場合は、400で両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
  * @summary List available slots
  */
 export function useAvailableSlotCrudList<TData = Awaited<ReturnType<typeof availableSlotCrudList>>, TError = ModelsProblemDetails>(
@@ -2857,7 +2852,7 @@ export function useAvailableSlotCrudList<TData = Awaited<ReturnType<typeof avail
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(営業日カレンダーにその日付の設定があればその時刻、なければ曜日別の営業時間から休憩を除いたもの)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId や staffId がサロンのものではない(削除済みを含む)場合は400を返し、両方が見つからなければ両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
+ * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(サロンの要件の「営業時間」)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId と staffId の両方がサロンのものではない場合は、400で両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
  * @summary List available slots
  */
 export function useAvailableSlotCrudList<TData = Awaited<ReturnType<typeof availableSlotCrudList>>, TError = ModelsProblemDetails>(
@@ -2872,7 +2867,7 @@ export function useAvailableSlotCrudList<TData = Awaited<ReturnType<typeof avail
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(営業日カレンダーにその日付の設定があればその時刻、なければ曜日別の営業時間から休憩を除いたもの)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId や staffId がサロンのものではない(削除済みを含む)場合は400を返し、両方が見つからなければ両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
+ * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(サロンの要件の「営業時間」)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId と staffId の両方がサロンのものではない場合は、400で両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
  * @summary List available slots
  */
 export function useAvailableSlotCrudList<TData = Awaited<ReturnType<typeof availableSlotCrudList>>, TError = ModelsProblemDetails>(
@@ -2881,7 +2876,7 @@ export function useAvailableSlotCrudList<TData = Awaited<ReturnType<typeof avail
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(営業日カレンダーにその日付の設定があればその時刻、なければ曜日別の営業時間から休憩を除いたもの)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId や staffId がサロンのものではない(削除済みを含む)場合は400を返し、両方が見つからなければ両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
+ * 指定日に、顧客がサービスを予約できる枠(1人のスタッフがそのサービスを始められる開始日時)を、営業時間、スタッフの勤務スケジュール、すでにある予約から算出して返します。枠があるかどうかだけを返し、どの予約のことも返さないので、サインインしている利用者なら誰でも実行できます。枠は、サロンの営業時間帯(サロンの要件の「営業時間」)と、スタッフの勤務時間帯(休憩を除く)の重なりの中に、時間帯の始まりから30分ごとに作ります。施術の全体が時間帯に収まり、スタッフが占有されておらず(予約台帳と同じ規則。前後の空け時間と同時に受けられる数を含む)、現在より後に始まる枠だけを返します。施術時間は duration、指定がなければサービスの duration です。次の場合は、その枠を返しません(エラーにはしません)。サロンが予約受付中でない(isActive が false)。サービスが予約できない(isActive が false、serviceStatus が active 以外、allowOnlineBooking が false、availability がその日の曜日に合わない、bookingRequirements に advance_booking_required があり当日である、その日の明細が maxBookingsPerDay に達している)。スタッフが予約を受けない(isActive または canReceiveBookings が false、level が requiredStaffLevel に満たない、その日に勤務しない)。曜日と当日は、サロンのタイムゾーンでの日付で決めます。並びは startTime の昇順、同じ日時は staffId の昇順です。何も書かず、枠を押さえることもしないので、答えはその時点のものです。serviceId と staffId の両方がサロンのものではない場合は、400で両方を挙げます。サロンのタイムゾーンを名前として読めない場合は、営業時間の時刻を日時に直せないので、409を返します。
  * @summary List available slots
  */
 export function useAvailableSlotCrudList<TData = Awaited<ReturnType<typeof availableSlotCrudList>>, TError = ModelsProblemDetails>(

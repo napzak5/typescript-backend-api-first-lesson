@@ -36,19 +36,6 @@ describe('refusalOfReceipt', () => {
     expect(receiptOf([])).toEqual({ type: 'notPaidInFull' })
   })
 
-  it.each<[DbPaymentTransaction['status']]>([
-    ['pending'],
-    ['processing'],
-    ['failed'],
-  ])(
-    'counts nothing of a payment that is %s: the salon did not receive it',
-    (status) => {
-      expect(receiptOf([paid(12650, { status })])).toEqual({
-        type: 'notPaidInFull',
-      })
-    },
-  )
-
   it.each<[DbPaymentTransaction['status'], number]>([
     ['refunded', 12650],
     ['partial_refund', 2000],

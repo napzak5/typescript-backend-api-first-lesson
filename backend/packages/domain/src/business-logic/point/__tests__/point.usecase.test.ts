@@ -150,7 +150,7 @@ describe('GetPointBalanceUseCase', () => {
     const dependencies = pointDependencies()
     const result = await get(dependencies, actors.admin, 'mine')
 
-    expect(rulesOf(result)).toEqual(['id:invalid_format'])
+    expect(rulesOf(result)).toEqual(['customerId:invalid_format'])
     expect(validationMessageOf(result)).toBe('Invalid customer ID')
     repositoryWasNotCalled(dependencies)
   })
@@ -309,7 +309,7 @@ describe('ListPointTransactionsUseCase', () => {
       Result.error(DomainErrors.validation(MADE_UP_HEADLINE, [])),
     )
 
-    expect(rulesOf(result)).toEqual(['id:invalid_format'])
+    expect(rulesOf(result)).toEqual(['customerId:invalid_format'])
     repositoryWasNotCalled(dependencies)
   })
 
@@ -738,7 +738,7 @@ describe('GetExpiringPointsUseCase', () => {
       Result.error(DomainErrors.validation(MADE_UP_HEADLINE, [])),
     )
 
-    expect(rulesOf(result)).toEqual(['id:invalid_format'])
+    expect(rulesOf(result)).toEqual(['customerId:invalid_format'])
     repositoryWasNotCalled(dependencies)
   })
 

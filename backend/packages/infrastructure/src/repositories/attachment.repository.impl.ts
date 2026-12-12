@@ -29,6 +29,7 @@ import { attempt } from '../database/attempt'
 import { CLOCK } from '../database/clock'
 import { totalOf } from '../database/count'
 import type { Database } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { rowWritten } from '../database/written'
 
 /**
@@ -125,45 +126,61 @@ export class AttachmentRepository implements IAttachmentRepository {
       salonId === null ? undefined : eq(attachments.salonId, salonId),
     )
 
-    return attempt('Failed to list attachments', async () => {
-      // Keyset pagination on (uploadedAt, id), downwards: the page starts
-      // after the attachment the cursor names, which has to be one the
-      // list holds.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({
-                uploadedAt: attachments.uploadedAt,
-                id: attachments.id,
-              })
-              .from(attachments)
-              .where(and(eq(attachments.id, after), filters))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${attachments.uploadedAt}, ${attachments.id}) < (${cursor.uploadedAt}::timestamptz, ${cursor.id}::uuid)`
+    // The cursor, the page and the count are read at one moment, so that
+    // the total is that of the list the page is of.
+    return attempt('Failed to list attachments', () =>
+      this.db.transaction(async (tx) => {
+        // Keyset pagination on (uploadedAt, id), downwards: the page starts
+        // after the attachment the cursor names, which has to be one that
+        // was uploaded within the reach of the reader. The salon of the
+        // request selects among the attachments, as a filter does, and so
+        // the cursor may name one of another salon: it is a place in the
+        // order. One that was deleted since the page before was read keeps
+        // its place, the moment of its upload; one that was never uploaded
+        // has none.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({
+                  uploadedAt: attachments.uploadedAt,
+                  id: attachments.id,
+                })
+                .from(attachments)
+                .where(
+                  and(
+                    eq(attachments.id, after),
+                    eq(attachments.status, 'uploaded'),
+                    within(reach),
+                  ),
+                )
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${attachments.uploadedAt}, ${attachments.id}) < (${cursor.uploadedAt}::timestamptz, ${cursor.id}::uuid)`
 
-      const [found, counted] = await Promise.all([
-        this.db
+        const found = await tx
           .select()
           .from(attachments)
           .where(and(filters, afterCursor))
           .orderBy(desc(attachments.uploadedAt), desc(attachments.id))
           // One extra attachment tells whether another page follows.
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(attachments).where(filters),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(attachments)
+          .where(filters)
 
-      return {
-        attachments: found.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: found.length > limit,
-      }
-    })
+        return {
+          attachments: found.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: found.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   // The write is one conditional statement, as that of `markDeleted` is: no

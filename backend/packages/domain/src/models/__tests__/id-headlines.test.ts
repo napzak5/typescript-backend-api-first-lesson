@@ -42,6 +42,7 @@ import { parseInventoryId } from '../inventory'
 import { parseChartCustomerId, parseMedicalChartId } from '../medical-chart'
 import { parsePaymentId } from '../payment'
 import { parsePaymentMethodId } from '../payment-method'
+import { parsePointCustomerId } from '../point'
 import { parseProductId } from '../product'
 import { parsePurchaseOrderId } from '../purchase-order'
 import { parseReviewId } from '../review'
@@ -130,6 +131,11 @@ const PARSERS: [string, () => Result<unknown, DomainError>, LocalizedText][] = [
     'parsePaymentMethodId',
     () => parsePaymentMethodId('latest'),
     paymentMethodMessages.invalidPaymentMethodId,
+  ],
+  [
+    'parsePointCustomerId',
+    () => parsePointCustomerId('latest'),
+    customerMessages.invalidCustomerId,
   ],
   [
     'parseProductId',

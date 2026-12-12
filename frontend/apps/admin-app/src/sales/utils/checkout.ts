@@ -42,7 +42,7 @@ export const whyNoCheckout = ({
     // The visit took place: it is billed
     .with(P.union('in_progress', 'completed'), () => undefined)
     .with(P.union('cancelled', 'no_show'), () => why.cancelled)
-    .with(P.union('draft', 'pending', 'confirmed'), () => why.notBegun)
+    .with(P.union('pending', 'confirmed'), () => why.notBegun)
     .exhaustive()
 
 /** The sale of a booking that is not void: a booking is billed once. */
@@ -110,8 +110,8 @@ export type TaxShare = { line: BillLine; tax: number }
 /**
  * The tax of each line. The API adds the tax once to the sum of the lines
  * whose price does not include it; a sale keeps the tax of each line. So
- * the tax is shared among those lines by what they cost, a yen's fraction
- * dropped, and the yen that are left go one each to the first lines that
+ * the tax is shared among those lines by what they cost, the fraction of a
+ * share dropped, and what is left goes one each to the first lines that
  * cost something. The shares come to the tax of the bill.
  */
 export const taxSharesOf = (

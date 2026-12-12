@@ -78,7 +78,6 @@ const AMOUNTS_TOO_BIG = 'The amounts of a booking must not exceed 2147483647'
 type Status = (typeof bookings.status.enumValues)[number]
 
 const STATUSES: Status[] = [
-  'draft',
   'pending',
   'confirmed',
   'in_progress',
@@ -88,11 +87,11 @@ const STATUSES: Status[] = [
 ]
 
 /** The lines of a booking change until the booking is finished. */
-const UNFINISHED: Status[] = ['draft', 'pending', 'confirmed', 'in_progress']
+const UNFINISHED: Status[] = ['pending', 'confirmed', 'in_progress']
 const FINISHED: Status[] = ['completed', 'cancelled', 'no_show']
 
 const settled = (status: Status): string =>
-  `The services of a booking that is ${status} cannot be changed; its status has to be draft or pending or confirmed or in_progress`
+  `The services of a booking that is ${status} cannot be changed; its status has to be pending or confirmed or in_progress`
 
 const occupied = (staffId: string): string =>
   `Other bookings occupy staff member ${staffId} at a time of this booking`
@@ -1176,7 +1175,6 @@ describe('Booking service lines API', () => {
       })
 
       it.each<[Status, string]>([
-        ['draft', '409 3003'],
         ['pending', '409 3003'],
         ['confirmed', '409 3003'],
         ['in_progress', '409 3003'],
@@ -2104,7 +2102,7 @@ describe('Booking service lines API', () => {
       ])
     })
 
-    it('answers a body it cannot read before it looks at the token or the account, as every route does', async () => {
+    it('answers a body it cannot read before it looks at the token or the account, as every route that takes a body does, and reads none where a line is removed', async () => {
       const { id, color } = await visit()
       const before = await everythingOf(id)
       const notJson = (call: Test, authorization: string | null): Test =>
@@ -2114,18 +2112,19 @@ describe('Booking service lines API', () => {
 
       const responses = [
         await notJson(request(app).post(linesOf(id)), null),
-        await notJson(request(app).delete(`${linesOf(id)}/${color}`), null),
         await notJson(request(app).post(linesOf(id)), asAdmin),
         await authorized(request(app).post(linesOf(id)), null)
           .set('Content-Type', 'text/plain')
           .send('a cut, please'),
+        // The removal of a line defines no body: what is sent is not read
+        await notJson(request(app).delete(`${linesOf(id)}/${color}`), null),
       ]
 
       expect(responses.map(statusAndCode)).toEqual([
         '400 2002',
         '400 2002',
-        '400 2002',
         '415 2002',
+        '401 1001',
       ])
       expect(await everythingOf(id)).toEqual(before)
     })

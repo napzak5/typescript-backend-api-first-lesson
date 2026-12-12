@@ -29,7 +29,7 @@ import {
   brokenRules,
   saidOfBrokenRules,
 } from '../../../__tests__/fixtures/fixtures'
-import type { ClientInfo, DbUser } from '../../../models/auth'
+import type { ClientWithAddress, DbUser } from '../../../models/auth'
 import type {
   IUserRepository,
   SuccessfulLogin,
@@ -141,7 +141,7 @@ const lockRunOut: Partial<DbUser> = {
   lockedUntil: secondsFromNow(-1),
 }
 
-const client: ClientInfo = {
+const client: ClientWithAddress = {
   ipAddress: '203.0.113.7',
   userAgent: 'SalonApp/1.0',
 }
@@ -554,8 +554,6 @@ describe('LoginUseCase for an account with two-factor authentication', () => {
       ],
     ),
     ['an unverified account', { status: 'unverified' }, PASSWORD, 0],
-    ['an inactive account', { status: 'inactive' }, PASSWORD, 0],
-    ['a suspended account', { status: 'suspended' }, PASSWORD, 0],
     ['an account with the status deleted', { status: 'deleted' }, PASSWORD, 0],
   ]
 

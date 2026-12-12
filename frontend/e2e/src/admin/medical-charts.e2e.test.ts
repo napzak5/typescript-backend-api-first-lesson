@@ -5,7 +5,7 @@ import { ADMIN } from '../support/applications'
 import { salonId } from '../support/bookings'
 import { expectSoundPage } from '../support/checks'
 import { expect, type TestApi, test } from '../support/fixtures'
-import { pressWithTheKeyboard, typeInto } from '../support/screen'
+import { part, pressWithTheKeyboard, typeInto } from '../support/screen'
 import { enterCredentials, heading } from '../support/sign-in'
 
 /*
@@ -79,9 +79,9 @@ test.describe('the charts of the customers, in a browser', () => {
       page.getByText(`${KENJI.name} 様のカルテを作りました。`),
     ).toBeVisible()
     await expect(
-      page
-        .getByRole('region', { name: '過去の施術', exact: true })
-        .getByRole('rowheader', { name: '2026年10月1日（木）' }),
+      part(page, '過去の施術', { exact: true }).getByRole('rowheader', {
+        name: '2026年10月1日（木）',
+      }),
     ).toBeVisible()
     expect(await storedChart(api, kenji)).toEqual({
       previousTreatments: [
@@ -105,9 +105,9 @@ test.describe('the charts of the customers, in a browser', () => {
     await expect(
       page.getByText(`${KENJI.name} 様のカルテを直しました。`),
     ).toBeVisible()
-    await expect(
-      page.getByRole('region', { name: '過去の施術', exact: true }),
-    ).toContainText('記録はありません')
+    await expect(part(page, '過去の施術', { exact: true })).toContainText(
+      '記録はありません',
+    )
     expect(await storedChart(api, kenji)).toEqual({
       previousTreatments: [],
       medicalConditions: '肩こりがひどい',
@@ -149,9 +149,7 @@ test.describe('the charts of the customers, on a screen as narrow as a phone', (
 
     // Act
     await expect(
-      page
-        .getByRole('region', { name: '過去の施術', exact: true })
-        .getByRole('table'),
+      part(page, '過去の施術', { exact: true }).getByRole('table'),
     ).toBeVisible()
 
     // Assert

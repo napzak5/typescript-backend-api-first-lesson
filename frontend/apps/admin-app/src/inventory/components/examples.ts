@@ -25,8 +25,6 @@ const aStockRow = (
 ): ModelsInventoryResponse => ({
   salonId: salon.id,
   currentStock: 0,
-  availableStock: 0,
-  reservedStock: 0,
   lotNumber: null,
   expiryDate: null,
   location: null,
@@ -44,7 +42,6 @@ export const colourLot: ModelsInventoryResponse = aStockRow({
   id: '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b',
   productId: colour.id,
   currentStock: 12,
-  availableStock: 12,
   lotNumber: 'LOT-2026-041',
   expiryDate: '2027-03-31',
   location: 'バックヤード',
@@ -58,7 +55,6 @@ export const expiredColour: ModelsInventoryResponse = aStockRow({
   id: '6f7a8b9c-0d1e-4f2a-9b3c-4d5e6f7a8b9c',
   productId: colour.id,
   currentStock: 2.5,
-  availableStock: 2.5,
   lotNumber: 'LOT-2025-112',
   expiryDate: '2025-12-31',
   location: 'バックヤード',
@@ -70,8 +66,6 @@ export const shampooRow: ModelsInventoryResponse = aStockRow({
   id: '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d',
   productId: shampoo.id,
   currentStock: 8,
-  availableStock: 6,
-  reservedStock: 2,
   location: '店頭の棚',
   notes: '箱を開けたものから使う。\n店頭の見本は数えない。',
 })

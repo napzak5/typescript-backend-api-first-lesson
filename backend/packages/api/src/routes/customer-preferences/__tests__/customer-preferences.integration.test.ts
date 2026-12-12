@@ -1920,6 +1920,63 @@ describe('Customer preferences API', () => {
       ])
     })
 
+    /** Waits until `count` statements of other connections wait for a lock. */
+    const untilWaiting = async (
+      client: ReturnType<typeof getTestDbClient>,
+      count: number,
+    ): Promise<void> => {
+      for (let attempt = 0; attempt < 200; attempt += 1) {
+        const [activity] = await client<{ waiting: number }[]>`
+          SELECT count(*)::int AS waiting FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'
+        `
+        if ((activity?.waiting ?? 0) >= count) {
+          return
+        }
+        await pause(10)
+      }
+      throw new Error(`Fewer than ${count} statements waited for a lock`)
+    }
+
+    it('creates one row when the first change of the staff and the first of the customer arrive together, and keeps both', async () => {
+      const self = await accountWithProfile()
+      const client = getTestDbClient()
+      const held = Promise.withResolvers<void>()
+      const mayGoOn = Promise.withResolvers<void>()
+      // The customer is held as another writer holds it: both changes are
+      // under way before either is written.
+      const holder = client.begin(async (tx) => {
+        await tx`SELECT id FROM customers WHERE id = ${self.customerId} FOR UPDATE`
+        held.resolve()
+        await mayGoOn.promise
+      })
+      await held.promise
+
+      const pending = [
+        change(self.customerId, {
+          communicationStyle: '静かに過ごしたい',
+        }).then((response) => response),
+        changeOwn(
+          { specialRequests: 'ドリンクは不要です' },
+          self.authorization,
+        ).then((response) => response),
+      ]
+      await untilWaiting(client, 2).finally(() => mayGoOn.resolve())
+      await holder
+      const responses = await Promise.all(pending)
+
+      expect(responses.map(statusAndCode)).toEqual(['200', '200'])
+      const both = {
+        ...EMPTY,
+        communicationStyle: '静かに過ごしたい',
+        specialRequests: 'ドリンクは不要です',
+      }
+      expect(await storedRows()).toEqual([
+        expect.objectContaining({ ...both, customerId: self.customerId }),
+      ])
+      expect((await readOwn(self.authorization)).body.data).toEqual(both)
+    })
+
     it('accepts one of two changes that prefer and avoid the same staff member, whichever is first', async () => {
       const one = await staffMember()
       const customerIds = [

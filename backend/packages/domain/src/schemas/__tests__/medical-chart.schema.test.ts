@@ -73,6 +73,15 @@ describe('medicalChartCreateRequestSchema', () => {
     )
   })
 
+  it('takes a name both among the preferred and among the avoided products', () => {
+    const request = medicalChartCreateRequest({
+      preferredProducts: ['Aveda', 'Oribe'],
+      avoidProducts: ['Oribe'],
+    })
+
+    expect(medicalChartCreateRequestSchema.parse(request)).toEqual(request)
+  })
+
   it.each<[string, Record<string, unknown>, string[]]>([
     ['no customer', { customerId: undefined }, ['customerId:invalid_type']],
     [
@@ -180,6 +189,10 @@ describe('medicalChartUpdateRequestSchema', () => {
   it.each<[string, Record<string, unknown>]>([
     ['one item', { notes: null }],
     ['an empty list', { avoidProducts: [] }],
+    [
+      'a name both among the preferred and among the avoided products',
+      { preferredProducts: ['Oribe'], avoidProducts: ['Oribe'] },
+    ],
     [
       'every item but the customer',
       {

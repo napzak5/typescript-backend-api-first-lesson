@@ -5,7 +5,6 @@
 import type { ModelsReviewSearchRequestBookingIdParameter } from './modelsReviewSearchRequestBookingIdParameter';
 import type { ModelsReviewSearchRequestCursorParameter } from './modelsReviewSearchRequestCursorParameter';
 import type { ModelsReviewSearchRequestCustomerIdParameter } from './modelsReviewSearchRequestCustomerIdParameter';
-import type { ModelsReviewSearchRequestIsVerifiedParameter } from './modelsReviewSearchRequestIsVerifiedParameter';
 import type { ModelsReviewSearchRequestLimitParameter } from './modelsReviewSearchRequestLimitParameter';
 import type { ModelsReviewSearchRequestMaxRatingParameter } from './modelsReviewSearchRequestMaxRatingParameter';
 import type { ModelsReviewSearchRequestMinRatingParameter } from './modelsReviewSearchRequestMinRatingParameter';
@@ -30,8 +29,6 @@ export type ReviewCrudListParams = {
   customerId?: ModelsReviewSearchRequestCustomerIdParameter;
   /** 予約の ID。 */
   bookingId?: ModelsReviewSearchRequestBookingIdParameter;
-  /** 実来店確認済みかどうかによる絞り込み */
-  isVerified?: ModelsReviewSearchRequestIsVerifiedParameter;
   /**
    * 全体満足度評価(overallRating)の下限による絞り込み。指定値以上のレビューに一致する。maxRating より大きい値は指定できない
    * @minimum 1

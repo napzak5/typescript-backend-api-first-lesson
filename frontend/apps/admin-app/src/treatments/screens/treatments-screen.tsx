@@ -1,5 +1,6 @@
 import {
   cursorAfter,
+  FAILED,
   firstCursor,
   listingOf,
   unreadMessageOf,
@@ -9,7 +10,10 @@ import type {
   ModelsServiceResponse,
   ModelsStaffProfileResponse,
 } from '@beauty-salon-frontend/api-client'
-import { WithSalon } from '@beauty-salon-frontend/salon-screens'
+import {
+  OtherSalonNotice,
+  WithSalon,
+} from '@beauty-salon-frontend/salon-screens'
 import {
   ButtonLink,
   EmptyState,
@@ -101,6 +105,7 @@ const TreatmentList = ({ salon, staff, services }: TreatmentListProps) => {
     // Records are written at every visit: the list is read whenever it is shown
     staleTime: 0,
   })
+  const pages = read.data?.pages ?? []
 
   const filter = (values: FormData): void => {
     const filled = readTreatmentConditions(values)
@@ -121,6 +126,10 @@ const TreatmentList = ({ salon, staff, services }: TreatmentListProps) => {
   const { customer: _customer, ...withoutCustomer } = conditions
   const withoutCustomerQuery = treatmentQueryOf(withoutCustomer).toString()
 
+  if (pages[0]?.type === 'forbidden') {
+    return <OtherSalonNotice what={names.recordsOfTheSalon} />
+  }
+
   return (
     <>
       <TreatmentFilter
@@ -132,7 +141,15 @@ const TreatmentList = ({ salon, staff, services }: TreatmentListProps) => {
         clearHref={narrowed ? '?' : undefined}
         onSubmit={filter}
       />
-      {match(read.data === undefined ? undefined : listingOf(read.data.pages))
+      {match(
+        read.data === undefined
+          ? undefined
+          : listingOf(
+              // A page after the first is refused only when the account left
+              // its salon meanwhile: it ends the list there
+              pages.map((page) => (page.type === 'forbidden' ? FAILED : page)),
+            ),
+      )
         .with(undefined, () => <LoadingIndicator label={say(LIST.loading)} />)
         .with({ type: 'unread' }, ({ reason }) => (
           <UnreadNotice

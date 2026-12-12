@@ -160,11 +160,6 @@ export const ReviewRecord = ({
           <time className={styles['date']} dateTime={review.createdAt}>
             {say(reviewDayNameOf(review.createdAt, timezone))}
           </time>
-          {review.isVerified && (
-            <Badge className={styles['verified']} tone='success'>
-              {say(reviewMessages.verified)}
-            </Badge>
-          )}
         </p>
         {review.title !== null && (
           <p className={styles['title']}>{review.title}</p>

@@ -9,8 +9,8 @@
 export const TOP_STAFF = 5
 
 /**
- * An amount divided by a count, with the fraction of a yen dropped; 0 when
- * there is nothing to divide by.
+ * An amount divided by a count, a whole amount with the fraction dropped; 0
+ * when there is nothing to divide by.
  */
 export const averageOf = (amount: number, count: number): number =>
   count === 0 ? 0 : Math.floor(amount / count)

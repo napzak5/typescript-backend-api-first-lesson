@@ -28,13 +28,6 @@ const TOTAL = 12650
 
 const sale = { id: SALE_ID, totalAmount: TOTAL }
 
-/** The statuses of a payment whose money was never received. */
-const NOT_RECEIVED: DbPaymentTransaction['status'][] = [
-  'pending',
-  'processing',
-  'failed',
-]
-
 /** The kinds of payment method that are no card. */
 const NOT_CARDS: DbPaymentMethod['method'][] = [
   'cash',
@@ -63,12 +56,6 @@ const refunded = (amount: number): MoneyOfPayment => ({
   amount,
   refundAmount: amount,
 })
-
-/** A payment in a status in which no money was received. */
-const notReceived = (
-  status: DbPaymentTransaction['status'],
-  amount: number,
-): MoneyOfPayment => ({ status, amount, refundAmount: null })
 
 /** A card terminal that is in use and has no limits. */
 const card = (
@@ -173,39 +160,6 @@ describe('paymentStatusOf', () => {
     expect(paymentStatusOf(TOTAL, payments)).toBe(status)
   })
 
-  it.each(NOT_RECEIVED)(
-    'does not count a payment that is %s: nothing was received with it',
-    (status) => {
-      expect(paymentStatusOf(TOTAL, [notReceived(status, TOTAL)])).toBe(
-        'pending',
-      )
-      expect(
-        paymentStatusOf(TOTAL, [notReceived(status, TOTAL), completed(5000)]),
-      ).toBe('processing')
-      expect(
-        paymentStatusOf(TOTAL, [notReceived(status, 1), completed(TOTAL - 1)]),
-      ).toBe('processing')
-    },
-  )
-
-  it('does not count what a payment that was never received says of a refund', () => {
-    expect(
-      paymentStatusOf(TOTAL, [
-        { status: 'failed', amount: TOTAL, refundAmount: TOTAL },
-        completed(TOTAL),
-      ]),
-    ).toBe('completed')
-  })
-
-  it('never tells a sale that it failed', () => {
-    expect(
-      paymentStatusOf(TOTAL, [
-        notReceived('failed', TOTAL),
-        notReceived('failed', TOTAL),
-      ]),
-    ).toBe('pending')
-  })
-
   it('leaves a sale that charges nothing pending', () => {
     expect(paymentStatusOf(0, [])).toBe('pending')
   })
@@ -222,10 +176,6 @@ describe('refusalOfPayment', () => {
     ['nothing', []],
     ['a part of the total', [completed(5000)]],
     ['all but one yen', [completed(5000), completed(7649)]],
-    [
-      'only payments that were never received',
-      NOT_RECEIVED.map((status) => notReceived(status, TOTAL)),
-    ],
   ])('lets a sale that received %s take a payment', (_case, payments) => {
     expect(refusalOfPayment(open, payments)).toBeNull()
   })
@@ -520,18 +470,6 @@ describe('planPayment', () => {
       ])
     })
 
-    it.each(NOT_RECEIVED)(
-      'does not count a payment that is %s against what is left',
-      (status) => {
-        expect(
-          plan(payment(), card(), [notReceived(status, TOTAL)]),
-        ).toMatchObject({
-          type: 'planned',
-          write: { paymentStatus: 'completed' },
-        })
-      },
-    )
-
     it('does not count a refund as something that is left to pay again', () => {
       const planned = plan(payment({ amount: 7651 }), card(), [
         partlyRefunded(5000, 5000 - 1),
@@ -671,13 +609,6 @@ describe('planRefund', () => {
         [],
         'refunded',
       ],
-      [
-        'the only payment that was received is given back, next to one that failed',
-        completed(TOTAL),
-        TOTAL,
-        [notReceived('failed', TOTAL)],
-        'refunded',
-      ],
     ])('is told a sale of which %s', (_case, of, amount, others, status) => {
       expect(
         planOf(of, refund({ refundAmount: amount }), others),
@@ -685,17 +616,14 @@ describe('planRefund', () => {
     })
   })
 
-  it.each<[DbPaymentTransaction['status']]>([
-    ['pending'],
-    ['processing'],
-    ['failed'],
-    ['refunded'],
-    ['partial_refund'],
-  ])('refuses the refund of a payment that is %s', (status) => {
-    expect(planOf({ status, amount: TOTAL, refundAmount: null })).toEqual({
-      type: 'notCompleted',
-    })
-  })
+  it.each<[DbPaymentTransaction['status']]>([['refunded'], ['partial_refund']])(
+    'refuses the refund of a payment that is %s',
+    (status) => {
+      expect(planOf({ status, amount: TOTAL, refundAmount: null })).toEqual({
+        type: 'notCompleted',
+      })
+    },
+  )
 
   it('refuses a second refund of a payment a part of which was given back', () => {
     expect(

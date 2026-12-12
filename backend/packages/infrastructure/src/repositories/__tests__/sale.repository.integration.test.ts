@@ -887,7 +887,7 @@ describe('SaleRepository.update', () => {
     const updated = await databases.whileHeld(
       (held) => held`select id from sales where id = ${saleId} for update`,
       async (held) => {
-        await held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status, "processedAt") values (${saleId}, ${cash.id}, 'TX-REPO-HELD', 3000, 'completed', '2026-12-07T02:00:00Z')`
+        await held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status) values (${saleId}, ${cash.id}, 'TX-REPO-HELD', 3000, 'completed')`
         await held`update sales set "paymentStatus" = 'processing' where id = ${saleId}`
       },
       () => repository().update(saleId, EVERY_SALON, { details: [lineOf()] }),
@@ -964,10 +964,9 @@ describe('SaleRepository.voidSale', () => {
       parties.salonId,
     )
     const payment = await insertPayment(databases.database(), saleId, cash.id, {
-      status: 'failed',
-      processedAt: null,
-      failedAt: '2026-12-07T02:00:00Z',
-      errorMessage: 'カードの期限切れ',
+      status: 'refunded',
+      refundAmount: 6600,
+      refundedAt: '2026-12-07T03:00:00Z',
     })
     await insertPayment(
       databases.database(),
@@ -1070,7 +1069,7 @@ describe('SaleRepository.voidSale', () => {
     const voided = await databases.whileHeld(
       (held) => held`select id from sales where id = ${saleId} for update`,
       (held) =>
-        held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status, "processedAt") values (${saleId}, ${cash.id}, 'TX-REPO-HELD', 6600, 'completed', '2026-12-07T02:00:00Z')`,
+        held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status) values (${saleId}, ${cash.id}, 'TX-REPO-HELD', 6600, 'completed')`,
       () => repository().voidSale(saleId, EVERY_SALON, { voidReason: null }),
     )
 
@@ -1337,6 +1336,31 @@ describe('SaleRepository.list', () => {
     expect(idsOf(all)).toEqual([first?.id, second?.id, third?.id])
     expect(idsOf(page)).toEqual([first?.id])
     expect(idsOf(next)).toEqual([second?.id])
+  })
+
+  it('should read the page and the count at one moment: a sale written while the list waits is in neither', async () => {
+    // Arrange
+    const ledger = await storedLedger()
+
+    // Act
+    const listed = await databases.whileHeld(
+      (held) => held`lock table sales in access exclusive mode`,
+      (held) =>
+        held`insert into sales ("saleNumber", "salonId", "saleDate", "saleTime", subtotal, "taxAmount", "totalAmount") values ('SL-TEST-MEAN', ${ledger.salonId}, '2026-12-09', '2026-12-09T02:00:00Z', 6000, 600, 6600)`,
+      () => repository().list(criteriaOf()),
+    )
+
+    // Assert
+    expect(idsOf(listed)).toEqual([
+      ledger.latest,
+      ledger.billed,
+      ledger.earliest,
+    ])
+    expect(listed).toMatchObject({ type: 'success', data: { total: 3 } })
+    expect(await repository().list(criteriaOf())).toMatchObject({
+      type: 'success',
+      data: { total: 4 },
+    })
   })
 
   it.each<[string, (ledger: Ledger) => string]>([

@@ -1,5 +1,4 @@
 import {
-  cursorAfter,
   FAILED,
   firstCursor,
   listingOf,
@@ -15,6 +14,7 @@ import {
   WithSalon,
 } from '@beauty-salon-frontend/salon-screens'
 import {
+  Alert,
   ButtonLink,
   EmptyState,
   type FormErrors,
@@ -40,7 +40,11 @@ import {
   stockValueHrefOf,
 } from '../../navigation'
 import { productsKeyOf, readProducts } from '../../products/api/products-api'
-import { readStockPage, stockKeyOf } from '../api/inventory-api'
+import {
+  cursorAfterRows,
+  readStockPage,
+  stockKeyOf,
+} from '../api/inventory-api'
 import { StockFilter } from '../components/stock-filter/stock-filter'
 import { StockTable } from '../components/stock-table/stock-table'
 import { viewItemsOf } from '../utils/stock-format'
@@ -107,7 +111,7 @@ const StockLedger = ({ salon }: StockLedgerProps) => {
     queryKey: [...stockKeyOf(salon.id), 'page', asked],
     queryFn: ({ pageParam }) => readStockPage(salon.id, view, pageParam),
     initialPageParam: firstCursor(),
-    getNextPageParam: cursorAfter,
+    getNextPageParam: cursorAfterRows,
     // Stock is moved by others all day: it is read whenever it is shown
     staleTime: 0,
   })
@@ -117,6 +121,7 @@ const StockLedger = ({ salon }: StockLedgerProps) => {
     staleTime: 0,
   })
   const pages = read.data?.pages ?? []
+  const [first] = pages
 
   const show = (shown: StockView): void => {
     const next = stockQueryOf(shown)
@@ -172,7 +177,7 @@ const StockLedger = ({ salon }: StockLedgerProps) => {
       }
     : { actions: alerts, otherActions: undefined }
 
-  if (pages[0]?.type === 'forbidden') {
+  if (first?.type === 'forbidden') {
     return (
       <>
         <PageHeader title={say(titles.inventory)} description={salon.name} />
@@ -198,13 +203,24 @@ const StockLedger = ({ salon }: StockLedgerProps) => {
       {match(
         read.data === undefined
           ? undefined
-          : listingOf(
-              // A page after the first is refused only when the account was
-              // moved to another salon meanwhile: it ends the rows there
-              pages.map((page) => (page.type === 'forbidden' ? FAILED : page)),
-            ),
+          : first?.type === 'timeZoneUnknown'
+            ? first
+            : listingOf(
+                // A page after the first is refused only when the account was
+                // moved to another salon meanwhile, or the time zone of the
+                // salon changed: it ends the rows there
+                pages.map((page) =>
+                  page.type === 'forbidden' || page.type === 'timeZoneUnknown'
+                    ? FAILED
+                    : page,
+                ),
+              ),
       )
         .with(undefined, () => <LoadingIndicator label={say(stock.loading)} />)
+        // The rows that expire soon, of a salon whose time zone the API does not know
+        .with({ type: 'timeZoneUnknown' }, () => (
+          <Alert tone='warning'>{say(stock.expiring.timeZoneUnknown)}</Alert>
+        ))
         .with({ type: 'unread' }, ({ reason }) => (
           <UnreadNotice
             message={say(unreadMessageOf(names.inventory, reason))}

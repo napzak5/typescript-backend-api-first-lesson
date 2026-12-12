@@ -71,8 +71,8 @@ export const paidMeanwhileBy = async (
          returning id
        )
        insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber",
-                                         amount, status, "processedAt")
-       select sold.id, method.id, 'PT-TEST-0901', 5000, 'completed', now()
+                                         amount, status)
+       select sold.id, method.id, 'PT-TEST-0901', 5000, 'completed'
        from sold cross join method
        returning id::text`,
     [salon, displayName],

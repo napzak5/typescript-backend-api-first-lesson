@@ -6,10 +6,10 @@ import type { ModelsPaymentMethodType } from './modelsPaymentMethodType';
 
 /**
  * 支払い方法新規登録リクエスト - 支払い方法を持つサロンはパスの salonId で指定する。
- * 文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
+ * 文字列は、空白だけの文字列(全角の空白を含む)を指定できない
  */
 export interface ModelsPaymentMethodCreateRequest {
-  /** 支払い方法区分。登録のあとは変えられない */
+  /** 支払い方法区分 */
   method: ModelsPaymentMethodType;
   /**
      * 表示名。レジや画面に出す名前

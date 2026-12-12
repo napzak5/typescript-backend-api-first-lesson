@@ -207,8 +207,8 @@ export const dashboardReportMessages = {
     noteWithPerService: followed(
       CATEGORY_NOTE,
       text({
-        en: 'Per service is the sales divided by the number of services (rounded down to a whole amount).',
-        ja: '1 件あたりは、売上を施術の数で割った額です（1 円未満は切り捨て）。',
+        en: 'Per service is the sales divided by the number of services (rounded down to a whole number).',
+        ja: '1 件あたりは、売上を施術の数で割った額です（小数は切り捨て）。',
       }),
     ),
   },
@@ -241,8 +241,8 @@ export const dashboardReportMessages = {
     note: followed(
       SALES_INCLUDE,
       text({
-        en: 'The average per checkout is the sales divided by the number of checkouts (rounded down to a whole amount).',
-        ja: '客単価は、売上を会計の件数で割った額です（1 円未満は切り捨て）。',
+        en: 'The average per checkout is the sales divided by the number of checkouts (rounded down to a whole number).',
+        ja: '客単価は、売上を会計の件数で割った額です（小数は切り捨て）。',
       }),
       TREND_PARTS,
     ),

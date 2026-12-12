@@ -5,8 +5,7 @@
 import type { ModelsSalesDetail } from './modelsSalesDetail';
 
 /**
- * 売上部分更新リクエスト - サロンは変更できない。項目をまたぐ規則(顧客を記録しない売上はポイントを持たない、予約の顧客は売上の顧客と同じ)は、
- * 指定しなかった項目をいまの値として、更新後の売上で確かめる
+ * 売上部分更新リクエスト
  */
 export interface ModelsSaleUpdateRequest {
   /**
@@ -20,11 +19,11 @@ export interface ModelsSaleUpdateRequest {
      */
   staffId?: string | null;
   /**
-     * 売上のもとになった予約の ID。売上のサロンの、更新後の売上の顧客の予約で、ほかの取り消していない売上がないものを指定する。nullでクリア
+     * 売上のもとになった予約の ID。売上のサロンの、更新後の売上の顧客の予約を指定する。nullでクリア
      * @nullable
      */
   bookingId?: string | null;
-  /** 会計日時。指定すると、売上日(saleDate)も、サロンのいまのタイムゾーンで決め直す。UTC の日付で 1900-01-01 から 2999-12-31 まで */
+  /** 会計日時。指定すると、売上日(saleDate)も、サロンのいまのタイムゾーンで決め直す */
   saleTime?: string;
   /**
      * この会計で利用したポイント数。更新後の売上が顧客を記録しない場合は指定できない。nullでクリア
@@ -44,7 +43,7 @@ export interface ModelsSaleUpdateRequest {
      */
   notes?: string | null;
   /**
-     * 売上明細の一覧。指定した場合は、明細の全体を置き換える(1件だけを直す場合も、残す明細を含めて全体を指定する)。支払い状態が pending の売上にだけ指定できる
+     * 売上明細の一覧。1件だけを直す場合も、残す明細を含めて全体を指定する
      * @minItems 1
      * @maxItems 100
      */

@@ -1,9 +1,11 @@
 import {
   cursorAfter,
+  FAILED,
   firstCursor,
   listingOf,
   unreadMessageOf,
 } from '@beauty-salon-frontend/answers'
+import { NoSalonNotice } from '@beauty-salon-frontend/session'
 import {
   EmptyState,
   LoadingIndicator,
@@ -37,7 +39,9 @@ type FoundCustomersProps = {
 
 /**
  * The customers of the ledger that have the keyword, each chosen by their
- * name: the referrer of a customer, the customer to merge one with.
+ * name: the referrer of a customer, the customer to merge one with. An
+ * account the API refuses belongs to no salon any more, and is told so in
+ * place of the customers.
  */
 export const FoundCustomers = ({ keyword, choose }: FoundCustomersProps) => {
   const say = useSay()
@@ -49,9 +53,20 @@ export const FoundCustomers = ({ keyword, choose }: FoundCustomersProps) => {
     // Customers are registered at every salon of the platform
     staleTime: 0,
   })
+  const pages = found.data?.pages ?? []
+
+  if (pages[0]?.type === 'forbidden') {
+    return <NoSalonNotice />
+  }
 
   return match(
-    found.data === undefined ? undefined : listingOf(found.data.pages),
+    found.data === undefined
+      ? undefined
+      : listingOf(
+          // A page after the first is refused only when the account left
+          // its salon meanwhile: it ends the list there
+          pages.map((page) => (page.type === 'forbidden' ? FAILED : page)),
+        ),
   )
     .with(undefined, () => <LoadingIndicator label={say(choices.searching)} />)
     .with({ type: 'unread' }, ({ reason }) => (

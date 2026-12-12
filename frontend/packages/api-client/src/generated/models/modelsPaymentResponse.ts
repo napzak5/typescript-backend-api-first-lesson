@@ -4,12 +4,11 @@
  */
 import type { ModelsPaymentId } from './modelsPaymentId';
 import type { ModelsPaymentMethodId } from './modelsPaymentMethodId';
-import type { ModelsPaymentStatusType } from './modelsPaymentStatusType';
+import type { ModelsPaymentTransactionStatusType } from './modelsPaymentTransactionStatusType';
 import type { ModelsSaleId } from './modelsSaleId';
 
 /**
- * 決済取引レスポンス - 売上に対して受け取った1回の支払いを表す。
- * 決済代行会社とは接続していないので、レジが受け取った結果の記録で、通らなかった決済は記録しない
+ * 決済取引レスポンス - 売上に対して受け取った1回の支払いを表す
  */
 export interface ModelsPaymentResponse {
   /** 決済取引 ID */
@@ -18,17 +17,12 @@ export interface ModelsPaymentResponse {
   saleId: ModelsSaleId;
   /** 使用した支払い方法の ID */
   paymentMethodId: ModelsPaymentMethodId;
-  /** 取引番号。システムが PT-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての決済取引の間で一意。連番ではなく、番号は乱数で決めるので、番号から決済取引の件数や、記録した順は分からない。すでにある番号と重なったときは、別の番号で記録し直し、3回続けて重なった場合だけ500を返す */
+  /** 取引番号。システムが PT-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての決済取引の間で一意。連番ではなく、番号は乱数で決めるので、番号から決済取引の件数や、記録した順は分からない */
   transactionNumber: string;
   /** 支払金額。売上に充てた金額で、お釣りは含まない */
   amount: number;
-  /** 決済の状態。completed は受け取った、refunded は全額を返金した、partial_refund は一部を返金した状態。API が記録する決済取引は、この3つのどれか */
-  status: ModelsPaymentStatusType;
-  /**
-     * 決済代行会社の取引 ID。決済代行会社とは接続していないので、API が記録した決済取引ではnull
-     * @nullable
-     */
-  processorTransactionId: string | null;
+  /** 決済の状態 */
+  status: ModelsPaymentTransactionStatusType;
   /**
      * カード番号の下4桁。記録していない場合と、カード以外の支払いの場合はnull
      * @nullable
@@ -39,26 +33,6 @@ export interface ModelsPaymentResponse {
      * @nullable
      */
   cardBrand: string | null;
-  /**
-     * 決済が失敗したときのエラーコード。失敗していない場合はnull
-     * @nullable
-     */
-  errorCode: string | null;
-  /**
-     * 決済が失敗したときのエラーメッセージ。失敗していない場合はnull
-     * @nullable
-     */
-  errorMessage: string | null;
-  /**
-     * 支払いを受け取ったものとして記録した日時。createdAt と同じ時刻で、返金しても変わらない。受け取っていない決済取引の場合はnull
-     * @nullable
-     */
-  processedAt: string | null;
-  /**
-     * 決済が失敗した日時。失敗していない場合はnull
-     * @nullable
-     */
-  failedAt: string | null;
   /**
      * 返金した日時。返金していない場合はnull
      * @nullable
@@ -74,7 +48,7 @@ export interface ModelsPaymentResponse {
      * @nullable
      */
   refundReason: string | null;
-  /** レコード作成日時 */
+  /** 支払いを受け取ったものとして記録した日時。返金しても変わらない */
   createdAt: string;
   /** レコード最終更新日時 */
   updatedAt: string;

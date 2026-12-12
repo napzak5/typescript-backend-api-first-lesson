@@ -16,6 +16,6 @@ export interface ModelsSalesByStaffResponse {
   totalSales: number;
   /** 担当した、itemType が service の明細の数量(quantity)の合計 */
   serviceCount: number;
-  /** 担当した service の明細の合計金額の合計を serviceCount で割った額(1円未満を切り捨て)。service の明細がなければ0 */
+  /** 担当した service の明細の合計金額の合計を serviceCount で割った額(小数を切り捨て)。service の明細がなければ0 */
   averageServiceValue: number;
 }

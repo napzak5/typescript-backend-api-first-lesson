@@ -139,7 +139,12 @@ export interface ITreatmentRecordRepository {
     id: TreatmentRecordId,
   ): Promise<Result<TreatmentRecordWithDetails | null, DomainError>>
 
-  /** The latest records first, by their creation, then by their IDs downwards. */
+  /**
+   * The latest records first, by their creation, then by their IDs
+   * downwards. A salon, a customer or a staff member that the criteria
+   * name and that is not there matches no record: it is a filter, and
+   * nothing is looked up.
+   */
   list(
     criteria: TreatmentRecordListCriteria,
   ): Promise<Result<TreatmentRecordListing, DomainError>>

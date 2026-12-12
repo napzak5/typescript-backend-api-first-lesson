@@ -37,7 +37,7 @@ export const adminTreatmentMessages = {
     photos: text({ en: 'Add treatment photos', ja: '施術写真を足す' }),
     statistics: TREATMENT_WORDS.statistics,
   },
-  /** What a screen could not read, and a customer who left the ledger, as a sentence names them */
+  /** What a screen could not read, what is not the account's to see, and a customer who left the ledger, as a sentence names them */
   names: {
     record: text({ en: 'the treatment record', ja: '施術記録' }),
     records: text({ en: 'the treatment records', ja: '施術記録' }),
@@ -47,6 +47,12 @@ export const adminTreatmentMessages = {
     }),
     statistics: text({
       en: 'the treatment statistics',
+      ja: '施術の統計',
+    }),
+    /** What a member of another salon may not see: 「このサロンの施術記録は、見られません」 */
+    recordsOfTheSalon: text({ en: 'treatment records', ja: '施術記録' }),
+    statisticsOfTheSalon: text({
+      en: 'treatment statistics',
       ja: '施術の統計',
     }),
     removedCustomer: text({

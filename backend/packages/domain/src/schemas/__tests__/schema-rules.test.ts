@@ -23,6 +23,8 @@ import {
   timeOfDay,
   timeSlot,
   timeZoneName,
+  webAddress,
+  webAddressUpTo,
   withSeconds,
 } from '../rules'
 
@@ -77,6 +79,80 @@ describe('nonBlankText', () => {
     expect(rulesBrokenBy(nonBlankText.max(3), '    ')).toEqual([
       ':invalid_format',
       ':too_big',
+    ])
+  })
+})
+
+describe('webAddress', () => {
+  it.each([
+    ['https', 'https://example.com/photos/1.jpg'],
+    ['http', 'http://example.com'],
+    ['a query and a fragment', 'https://example.com/a?b=c#d'],
+    ['a port', 'https://example.com:8443/a'],
+  ])('takes an address of the web with %s, as it is written', (_kind, url) => {
+    expect(webAddress.parse(url)).toBe(url)
+  })
+
+  it.each([
+    ['another scheme', 'ftp://example.com/a'],
+    ['no scheme', 'example.com/a'],
+    ['an IP address as its host', 'http://127.0.0.1/a'],
+    ['a host that is no domain name', 'http://localhost/a'],
+    ['nothing', ''],
+    ['a blank before it', ' https://example.com'],
+    ['a blank after it', 'https://example.com '],
+    ['a line break after it', 'https://example.com\n'],
+    ['a tab before it', '\thttps://example.com'],
+    ['a tab in its host', 'https://exa\tmple.com/a.png'],
+    ['a line break in its path', 'https://example.com/a\nb.png'],
+    ['a carriage return in its path', 'https://example.com/a\rb.png'],
+  ])('refuses %s as no URL', (_kind, url) => {
+    expect(rulesBrokenBy(webAddress, url)).toEqual([':invalid_format'])
+  })
+
+  it('says of an address with a blank around it what it says of any text that is no URL, in every language', () => {
+    const padded = parseWith(
+      webAddress,
+      ' https://example.com',
+      MADE_UP_HEADLINE,
+    )
+    const none = parseWith(webAddress, 'example', MADE_UP_HEADLINE)
+
+    expect(padded).toEqual(none)
+    expect(padded).toMatchObject({
+      type: 'error',
+      error: { issues: [{ message: { en: 'Invalid URL', ja: '無効なURL' } }] },
+    })
+  })
+
+  it('takes an address of any length', () => {
+    const url = `https://example.com/${'a'.repeat(2_000)}`
+
+    expect(webAddress.parse(url)).toBe(url)
+  })
+})
+
+describe('webAddressUpTo', () => {
+  const url = (length: number): string =>
+    `https://example.com/${'a'.repeat(length - 'https://example.com/'.length)}`
+
+  it('takes an address of as many characters as it allows', () => {
+    expect(webAddressUpTo(500).parse(url(500))).toBe(url(500))
+  })
+
+  it('refuses a longer one as too long', () => {
+    expect(rulesBrokenBy(webAddressUpTo(500), url(501))).toEqual([':too_big'])
+  })
+
+  it('refuses an address with a blank around it as no URL, and says nothing of its length', () => {
+    expect(rulesBrokenBy(webAddressUpTo(500), ` ${url(500)}`)).toEqual([
+      ':invalid_format',
+    ])
+  })
+
+  it('refuses an address with a line break in it as no URL, and does not count it without the line break', () => {
+    expect(rulesBrokenBy(webAddressUpTo(500), `${url(500)}\nb`)).toEqual([
+      ':invalid_format',
     ])
   })
 })

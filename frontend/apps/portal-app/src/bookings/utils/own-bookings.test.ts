@@ -102,7 +102,6 @@ describe('isChangeable', () => {
   const BEFORE = new Date('2026-11-24T01:29:59.999Z')
 
   it.each<[ModelsBookingStatusType, boolean]>([
-    ['draft', true],
     ['pending', true],
     ['confirmed', true],
     ['in_progress', false],

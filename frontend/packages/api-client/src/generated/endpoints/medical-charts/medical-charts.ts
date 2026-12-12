@@ -136,7 +136,7 @@ export const getMedicalChartCrudListUrl = (params?: MedicalChartCrudListParams,)
 }
 
 /**
- * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。ページと件数は、同じ時点の値です。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
+ * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
  * @summary List medical charts
  */
 export const medicalChartCrudList = async (params?: MedicalChartCrudListParams, options?: RequestInit): Promise<medicalChartCrudListResponse> => {
@@ -184,7 +184,7 @@ export type MedicalChartCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。ページと件数は、同じ時点の値です。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
+ * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
  * @summary List medical charts
  */
 export function useMedicalChartCrudList<TData = Awaited<ReturnType<typeof medicalChartCrudList>>, TError = ModelsProblemDetails>(
@@ -198,7 +198,7 @@ export function useMedicalChartCrudList<TData = Awaited<ReturnType<typeof medica
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。ページと件数は、同じ時点の値です。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
+ * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
  * @summary List medical charts
  */
 export function useMedicalChartCrudList<TData = Awaited<ReturnType<typeof medicalChartCrudList>>, TError = ModelsProblemDetails>(
@@ -212,7 +212,7 @@ export function useMedicalChartCrudList<TData = Awaited<ReturnType<typeof medica
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。ページと件数は、同じ時点の値です。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
+ * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
  * @summary List medical charts
  */
 export function useMedicalChartCrudList<TData = Awaited<ReturnType<typeof medicalChartCrudList>>, TError = ModelsProblemDetails>(
@@ -220,7 +220,7 @@ export function useMedicalChartCrudList<TData = Awaited<ReturnType<typeof medica
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。ページと件数は、同じ時点の値です。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
+ * 絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。
  * @summary List medical charts
  */
 export function useMedicalChartCrudList<TData = Awaited<ReturnType<typeof medicalChartCrudList>>, TError = ModelsProblemDetails>(
@@ -587,7 +587,7 @@ export const getMedicalChartCrudListAllergiesUrl = (customerId: ModelsCustomerId
 }
 
 /**
- * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。ページと件数は、同じ時点の値です。顧客が存在しないか削除されている場合は404を返します。
+ * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。削除したアレルギーは残らないので、それを指す cursor には400を返します。顧客が存在しないか削除されている場合は404を返します。
  * @summary List the allergies of a customer
  */
 export const medicalChartCrudListAllergies = async (customerId: ModelsCustomerId,
@@ -638,7 +638,7 @@ export type MedicalChartCrudListAllergiesQueryError = ModelsProblemDetails
 
 
 /**
- * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。ページと件数は、同じ時点の値です。顧客が存在しないか削除されている場合は404を返します。
+ * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。削除したアレルギーは残らないので、それを指す cursor には400を返します。顧客が存在しないか削除されている場合は404を返します。
  * @summary List the allergies of a customer
  */
 export function useMedicalChartCrudListAllergies<TData = Awaited<ReturnType<typeof medicalChartCrudListAllergies>>, TError = ModelsProblemDetails>(
@@ -653,7 +653,7 @@ export function useMedicalChartCrudListAllergies<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。ページと件数は、同じ時点の値です。顧客が存在しないか削除されている場合は404を返します。
+ * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。削除したアレルギーは残らないので、それを指す cursor には400を返します。顧客が存在しないか削除されている場合は404を返します。
  * @summary List the allergies of a customer
  */
 export function useMedicalChartCrudListAllergies<TData = Awaited<ReturnType<typeof medicalChartCrudListAllergies>>, TError = ModelsProblemDetails>(
@@ -668,7 +668,7 @@ export function useMedicalChartCrudListAllergies<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。ページと件数は、同じ時点の値です。顧客が存在しないか削除されている場合は404を返します。
+ * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。削除したアレルギーは残らないので、それを指す cursor には400を返します。顧客が存在しないか削除されている場合は404を返します。
  * @summary List the allergies of a customer
  */
 export function useMedicalChartCrudListAllergies<TData = Awaited<ReturnType<typeof medicalChartCrudListAllergies>>, TError = ModelsProblemDetails>(
@@ -677,7 +677,7 @@ export function useMedicalChartCrudListAllergies<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。ページと件数は、同じ時点の値です。顧客が存在しないか削除されている場合は404を返します。
+ * 施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。削除したアレルギーは残らないので、それを指す cursor には400を返します。顧客が存在しないか削除されている場合は404を返します。
  * @summary List the allergies of a customer
  */
 export function useMedicalChartCrudListAllergies<TData = Awaited<ReturnType<typeof medicalChartCrudListAllergies>>, TError = ModelsProblemDetails>(

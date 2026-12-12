@@ -4,16 +4,13 @@
  */
 
 /**
- * サービス提供可能性タイプ区分 - サービスが提供される時期や条件
+ * サービス提供可能性タイプ区分 - サービスが提供される時期や条件。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)が使う。使い方は AvailableSlotCrud の list に書く
  *
  * always: 常時提供 - いつでも利用可能なサービス
  * weekdays_only: 平日のみ - 平日に限り提供するサービス
  * weekends_only: 週末のみ - 土曜日・日曜日に限り提供するサービス
  * by_appointment_only: 予約制 - 事前予約がある場合のみ提供するサービス
  * seasonal: 季節限定 - 特定の季節のみ提供
- *
- * 空き枠は、weekdays_only のサービスを月曜日〜金曜日だけ、weekends_only のサービスを土曜日・日曜日だけに返す(サロンのタイムゾーンでの曜日)。
- * ほかの値は、どの日も同じに扱う(空き枠からの予約は事前の予約であり、季節はサロンが serviceStatus で切り替える)
  */
 export type ModelsServiceAvailabilityType = typeof ModelsServiceAvailabilityType[keyof typeof ModelsServiceAvailabilityType];
 

@@ -1,4 +1,7 @@
-import { OrderStatusTypeSchema } from '@beauty-salon-backend/generated'
+import {
+  OrderStatusTypeSchema,
+  PurchaseOrderUpdateStatusTypeSchema,
+} from '@beauty-salon-backend/generated'
 import { asOneString, type LocalizedText } from '@beauty-salon-shared/i18n'
 import {
   purchaseOrderMessages,
@@ -49,7 +52,7 @@ const MAX_QUANTITY = 99_999_999.99
 /** A quantity of an item: more than none, to the hundredth. */
 const quantity = z.number().gt(0).max(MAX_QUANTITY).multipleOf(0.01)
 
-/** Yen, as an `integer` column holds them. */
+/** A whole amount, as an `integer` column holds it. */
 const amount = z.number().int().min(0).max(MAX_INTEGER)
 
 const purchaseOrderItemCreateRequestSchema = z.strictObject({
@@ -181,9 +184,15 @@ export type PurchaseOrderCreateRequest = z.infer<
   typeof purchaseOrderCreateRequestSchema
 >
 
+/**
+ * An update writes an open status: a delivered order is the receipt's to
+ * write and a cancelled one the cancellation's, so the request does not
+ * name them at all. Which of the open statuses an order takes is decided on
+ * the order (`refusalOfUpdate`).
+ */
 export const purchaseOrderUpdateRequestSchema = z
   .strictObject({
-    status: OrderStatusTypeSchema,
+    status: PurchaseOrderUpdateStatusTypeSchema,
     expectedDelivery: momentOfRequest.nullable(),
     deliveryNotes: nonBlankText.nullable(),
     notes: nonBlankText.nullable(),

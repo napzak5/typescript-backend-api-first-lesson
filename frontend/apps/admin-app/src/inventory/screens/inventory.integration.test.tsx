@@ -172,8 +172,6 @@ describe('the stock screens', () => {
     ])
     expect(terms('在庫')).toEqual([
       ['在庫数', '20 tube'],
-      ['引き当てた数', '0 tube'],
-      ['使える数', '20 tube'],
       ['最後の棚卸し', '棚卸ししていません'],
     ])
     expect(
@@ -956,8 +954,6 @@ describe('the stock screens on a page in English', () => {
     ])
     expect(terms('Stock')).toEqual([
       ['In stock', '20 tube'],
-      ['Reserved', '0 tube'],
-      ['Available', '20 tube'],
       ['Last counted', 'Not counted yet'],
     ])
   })

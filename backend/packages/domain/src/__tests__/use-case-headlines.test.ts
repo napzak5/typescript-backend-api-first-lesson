@@ -404,7 +404,7 @@ const USE_CASES: Asked[] = [
       new LoginUseCase(authDependencies()).execute(
         NO_REQUEST,
         {
-          ipAddress: null,
+          ipAddress: '203.0.113.7',
           userAgent: null,
         },
         'ja',

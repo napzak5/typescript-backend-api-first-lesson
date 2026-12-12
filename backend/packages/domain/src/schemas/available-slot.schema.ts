@@ -20,15 +20,25 @@ import { calendarDate } from './rules'
 /** A treatment takes no longer than a day, in minutes. */
 const MAX_DURATION = 1440
 
+/**
+ * The cursor of a page of slots is a position, `<startTime>_<staffId>`,
+ * not an ID: a string that is not in that form breaks its format, as an
+ * ID that is no UUID breaks the format of the cursor of every other list.
+ */
+const slotCursor = z.string().check((context) => {
+  if (slotPositionOf(context.value) === null) {
+    context.issues.push({
+      code: 'invalid_format',
+      format: 'slot_position',
+      input: context.value,
+      message: asOneString(availableSlotMessages.cursorOfAPage),
+    })
+  }
+})
+
 export const availableSlotSearchRequestSchema = z.strictObject({
   limit: z.number().int().min(1).max(100).exactOptional(),
-  cursor: z
-    .string()
-    .refine(
-      (cursor) => slotPositionOf(cursor) !== null,
-      asOneString(availableSlotMessages.cursorOfAPage),
-    )
-    .exactOptional(),
+  cursor: slotCursor.exactOptional(),
   staffId: staffIdSchema.exactOptional(),
   serviceId: serviceIdSchema,
   date: calendarDate,

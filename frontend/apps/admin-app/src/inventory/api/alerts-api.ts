@@ -19,7 +19,11 @@ import {
 } from '@beauty-salon-frontend/api-client'
 import { match, P } from 'ts-pattern'
 import type { AlertConditions } from '../utils/alert-search'
-import { stockKeyOf } from './inventory-api'
+import {
+  stockKeyOf,
+  TIME_ZONE_UNKNOWN,
+  type TimeZoneUnknown,
+} from './inventory-api'
 
 /*
  * The alerts of the stock of a salon, which the API works out from the
@@ -52,6 +56,7 @@ export type AlertPage =
   | Page<ModelsInventoryAlertResponse>
   /** The account reads no alerts of the salon */
   | Forbidden
+  | TimeZoneUnknown
   | Unread
 
 /** A page of the alerts of a salon that meet the conditions, in the order of the codes of their products. */
@@ -72,6 +77,7 @@ export const readAlertPage = async (
   return match(answer)
     .returnType<AlertPage>()
     .with({ status: 200 }, ({ data }) => pageOf(data.data, data.meta))
+    .with({ status: 409 }, () => TIME_ZONE_UNKNOWN)
     .with({ status: 403 }, () => FORBIDDEN)
     .with({ status: 400 }, () => FAILED)
     .with(P.union(...UNANSWERED_PARTS), unreadOf)
@@ -82,6 +88,7 @@ export type AlertSummaryRead =
   | { type: 'found'; summary: ModelsInventoryAlertSummaryResponse }
   /** The account reads no alerts of the salon */
   | Forbidden
+  | TimeZoneUnknown
   | Unread
 
 /** How many alerts a salon has, by severity, and how many of them nobody acknowledged. */
@@ -99,6 +106,7 @@ export const readAlertSummary = async (
       type: 'found',
       summary: data.data,
     }))
+    .with({ status: 409 }, () => TIME_ZONE_UNKNOWN)
     .with({ status: 403 }, () => FORBIDDEN)
     .with({ status: 400 }, () => FAILED)
     .with(P.union(...UNANSWERED_PARTS), unreadOf)
@@ -109,7 +117,12 @@ export type AlertAcknowledgement =
   | { type: 'acknowledged'; alert: ModelsInventoryAlertResponse }
   /** The alert is no longer there: the stock or the product changed meanwhile */
   | { type: 'gone' }
-  /** Somebody else acknowledged the alert meanwhile */
+  /**
+   * Somebody else acknowledged the alert meanwhile. The API answers the
+   * same where it does not know the time zone of the salon any more: the
+   * alerts, which the screen reads again before it says anything, then
+   * answer that as well, and the screen says it in their place
+   */
   | { type: 'acknowledgedAlready' }
   /** The account acknowledges no alerts of the salon */
   | Forbidden

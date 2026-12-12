@@ -5,7 +5,12 @@ import { ADMIN } from '../support/applications'
 import { HIROSHI, LADIES_CUT, salonId } from '../support/bookings'
 import { expectSoundPage } from '../support/checks'
 import { expect, type TestApi, test } from '../support/fixtures'
-import { pressWithTheKeyboard, typeInto } from '../support/screen'
+import {
+  part,
+  pressWithTheKeyboard,
+  typeInto,
+  writeInto,
+} from '../support/screen'
 import { enterCredentials, heading } from '../support/sign-in'
 
 /*
@@ -114,12 +119,12 @@ test.describe('the treatment records, in a browser', () => {
     const lot = await lotOfTheMask(api)
     await page.goto(`${ADMIN.origin}/salons/${salon}/bookings/${bookingId}`)
     await enterCredentials(page, OWNER, api.seedPassword)
-    const part = page.getByRole('region', { name: '施術記録', exact: true })
-    await expect(part).toContainText('まだ施術記録を書いていません。')
+    const record = part(page, '施術記録', { exact: true })
+    await expect(record).toContainText('まだ施術記録を書いていません。')
 
     // Act: the form, from the booking
     await pressWithTheKeyboard(
-      part.getByRole('link', { name: '施術記録を書く' }),
+      record.getByRole('link', { name: '施術記録を書く' }),
     )
     await expect(heading(page, '施術記録を書く')).toBeFocused()
     await expect(page.getByRole('combobox', { name: '担当' })).toHaveValue(/.+/)
@@ -163,9 +168,7 @@ test.describe('the treatment records, in a browser', () => {
     )
     await expect(heading(page, '施術記録を直す')).toBeFocused()
     const time = page.getByRole('textbox', { name: '施術時間（分）' })
-    await time.focus()
-    await time.press('ControlOrMeta+a')
-    await page.keyboard.type('65')
+    await writeInto(time, '65')
     await pressWithTheKeyboard(
       page.getByRole('button', { name: '1 件目の商材を外す' }),
     )

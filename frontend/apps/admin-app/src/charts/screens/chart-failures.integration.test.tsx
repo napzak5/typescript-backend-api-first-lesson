@@ -2,6 +2,7 @@ import {
   refuse,
   salonIdOf,
   unreadable,
+  whenAskedFor,
 } from '@beauty-salon-frontend/testing/api'
 import { heading, readAgain } from '@beauty-salon-frontend/testing/screens'
 import {
@@ -15,9 +16,10 @@ import {
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { openAs, REST_UNREAD } from '../../__tests__/screens'
+import { NO_SALON, openAs, REST_UNREAD } from '../../__tests__/screens'
 import {
   arrangeCrowd,
+  customerIdOf,
   staffRemovedMeanwhile,
 } from '../../customers/__tests__/arrangements'
 import { chartSearchHrefOf } from '../../navigation'
@@ -64,10 +66,13 @@ const chartsListed = (): HTMLElement[] =>
   )
 
 /** Opens the search of the charts of the salon in Tokyo, and waits for its form. */
-const openSearch = async (): Promise<void> => {
-  await openAs(chartSearchHrefOf(await salonIdOf(TOKYO)), OWNER)
+const openSearch = async (account = OWNER): Promise<void> => {
+  await openAs(chartSearchHrefOf(await salonIdOf(TOKYO)), account)
   await heading('カルテを探す')
 }
+
+/** The member of the staff the stylist of the seed data is */
+const STYLIST_NAME = 'Hiroshi Tanaka'
 
 describe('the charts and the allergies, when something fails, against the API', () => {
   beforeEach(() => {
@@ -386,5 +391,61 @@ describe('the charts and the allergies, when something fails, against the API', 
       screen.getByText('カルテは、お客様の台帳から作ります。'),
     ).toBeVisible()
     expect(screen.queryByRole('table', { name: 'カルテ' })).toBeNull()
+  })
+
+  it('should tell an account that belongs to no salon any more so in place of the charts, with nothing to read again', async () => {
+    // Arrange
+    whenAskedFor('GET /medical-charts', () =>
+      staffRemovedMeanwhile(STYLIST_NAME),
+    )
+
+    // Act
+    await openSearch(STYLIST)
+
+    // Assert
+    expect(await screen.findByText(NO_SALON.title)).toBeVisible()
+    expect(screen.getByText(NO_SALON.description)).toBeVisible()
+    expect(screen.queryByRole('table', { name: 'カルテ' })).toBeNull()
+    expect(screen.queryByRole('searchbox')).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'もう一度読み込む' }),
+    ).toBeNull()
+  })
+
+  it('should end the charts where the account left its salon meanwhile', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    await arrangeCrowd(25, 'カルテのある人')
+    await chartsOfTagged('カルテのある人')
+    await openSearch(STYLIST)
+    await screen.findByRole('table', { name: 'カルテ' })
+    await staffRemovedMeanwhile(STYLIST_NAME)
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'さらに表示' }))
+
+    // Assert
+    expect(await screen.findByText(REST_UNREAD)).toBeVisible()
+    expect(chartsListed()).toHaveLength(20)
+  })
+
+  it('should tell an account that belongs to no salon any more so in place of the chart, under the heading of the page', async () => {
+    // Arrange
+    const yuki = await customerIdOf(YUKI.email)
+    whenAskedFor(`GET /customers/${yuki}`, () =>
+      staffRemovedMeanwhile(STYLIST_NAME),
+    )
+
+    // Act
+    await openChartOf(YUKI.email, '', STYLIST)
+
+    // Assert
+    expect(await screen.findByText(NO_SALON.title)).toBeVisible()
+    expect(screen.getByText(NO_SALON.description)).toBeVisible()
+    expect(await heading('カルテ')).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'アレルギー' })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'もう一度読み込む' }),
+    ).toBeNull()
   })
 })

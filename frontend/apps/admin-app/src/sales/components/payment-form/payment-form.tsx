@@ -12,6 +12,7 @@ import {
   useSay,
 } from '@beauty-salon-frontend/ui'
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
+import { currencyNameOf } from '@beauty-salon-shared/i18n/formats'
 import { adminSaleMessages } from '@beauty-salon-shared/i18n/messages/admin'
 import { useState } from 'react'
 import { methodLabelOf, takesCard } from '../../utils/payments'
@@ -82,7 +83,12 @@ export const PaymentForm = ({
         autoComplete='off'
         required
         defaultValue={String(owed)}
-        description={say(texts.amountDescription(amountOf(owed, currency)))}
+        description={say(
+          texts.amountDescription(
+            currencyNameOf(currency),
+            amountOf(owed, currency),
+          ),
+        )}
         error={said.errors['amount']}
       />
       {method !== undefined && takesCard(method) && (

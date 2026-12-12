@@ -1006,6 +1006,11 @@ describe('Service API', () => {
         ['imageUrl:invalid_format'],
       ],
       [
+        'an image URL whose host is no domain name',
+        { imageUrl: 'http://localhost/cut.jpg' },
+        ['imageUrl:invalid_format'],
+      ],
+      [
         'an image URL of 501 characters',
         { imageUrl: urlOfLength(501) },
         ['imageUrl:too_big'],
@@ -1828,8 +1833,19 @@ describe('Service API', () => {
       expect(response.body.meta.total).toBe(2)
     })
 
+    it('returns an empty page for a category of the salon that has no services', async () => {
+      await createMenu()
+      const categoryId = await createCategory()
+
+      const response = await list(`categoryId=${categoryId}`)
+
+      expect(response.status).toBe(200)
+      expect(response.body.data).toEqual([])
+      expect(response.body.meta).toMatchObject({ total: 0, hasMore: false })
+    })
+
     it.each<[string, () => Promise<string>]>([
-      ['a category that does not exist', async () => UNKNOWN_ID],
+      ['a category that never existed', async () => UNKNOWN_ID],
       [
         'a category of another salon',
         async () => {
@@ -1839,8 +1855,17 @@ describe('Service API', () => {
           return categoryId
         },
       ],
+      [
+        'a category of the salon that was deleted since',
+        async () => {
+          const categoryId = await createCategory()
+          await createService({ categoryId })
+          expect((await deleteCategory(categoryId)).status).toBe(204)
+          return categoryId
+        },
+      ],
     ])(
-      'returns an empty page for %s, not an error',
+      'returns an empty page for a filter that names %s, not an error',
       async (_case, categoryIdOf) => {
         await createMenu()
         const categoryId = await categoryIdOf()
@@ -1849,9 +1874,24 @@ describe('Service API', () => {
 
         expect(response.status).toBe(200)
         expect(response.body.data).toEqual([])
-        expect(response.body.meta).toMatchObject({ total: 0, hasMore: false })
+        expect(response.body.meta).toMatchObject({
+          total: 0,
+          hasMore: false,
+          nextCursor: null,
+        })
       },
     )
+
+    it('refuses a cursor that names nothing, whatever the category of the filter', async () => {
+      await createMenu()
+
+      const response = await list(
+        `cursor=${UNKNOWN_ID}&categoryId=${UNKNOWN_ID}`,
+      )
+
+      expectProblem(response, badRequest)
+      expect(brokenRules(response)).toEqual(['cursor:not_found'])
+    })
 
     it('walks through the pages with the link of the page before, returning every service once and in order where sort orders repeat', async () => {
       const { menu } = await createMenu()

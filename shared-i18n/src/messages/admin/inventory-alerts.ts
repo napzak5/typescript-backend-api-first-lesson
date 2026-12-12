@@ -98,6 +98,15 @@ export const inventoryAlertMessages = {
       en: 'Products whose stock is at their minimum or below, or above their maximum, and stock rows whose expiry date is near or past appear here.',
       ja: '在庫数が最低在庫数以下か最大在庫数より多くなった商品と、使用期限が近いか過ぎた在庫の行が、ここに出ます。',
     }),
+    /**
+     * The API does not know the time zone of the salon: it has no today to
+     * count the days of the expiry from. No screen changes the time zone of
+     * a salon that is there, so the sentence names who can
+     */
+    timeZoneUnknown: text({
+      en: 'The time zone of the salon is not valid, so which stock has expired or expires soon cannot be told, and the alerts cannot be shown. The time zone cannot be corrected on the settings screen: tell the team that runs the site.',
+      ja: 'サロンのタイムゾーンが正しくないため、どの在庫の使用期限が過ぎたか、近いかがわからず、アラートを出せません。タイムゾーンは、設定の画面では直せないので、運営に知らせてください。',
+    }),
     toInventory: INVENTORY_WORDS.toInventory,
   },
   /** The columns of the list */

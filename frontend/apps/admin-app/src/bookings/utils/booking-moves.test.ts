@@ -72,7 +72,6 @@ const withLines = (
 
 describe('the rules of a booking that is changed', () => {
   it.each<[ModelsBookingStatusType, boolean, boolean]>([
-    ['draft', true, true],
     ['pending', true, true],
     ['confirmed', true, true],
     ['in_progress', false, true],
@@ -104,8 +103,8 @@ describe('the rules of a booking that is changed', () => {
     // Act, Assert
     expect(whyUnmovable(withLines(1))).toBeUndefined()
     expect(whyUnmovable(withLines(1, 'in_progress'))).toEqual({
-      en: 'This booking is in the status “In progress”, so its date, time and staff cannot be changed. They can be changed for bookings in these statuses: Draft, Awaiting confirmation, Confirmed.',
-      ja: 'この予約は施術中のため、日時と担当を変えられません。日時と担当を変えられるのは、下書き、確定待ち、確定の予約です。',
+      en: 'This booking is in the status “In progress”, so its date, time and staff cannot be changed. They can be changed for bookings in these statuses: Awaiting confirmation, Confirmed.',
+      ja: 'この予約は施術中のため、日時と担当を変えられません。日時と担当を変えられるのは、確定待ち、確定の予約です。',
     })
   })
 
@@ -113,8 +112,8 @@ describe('the rules of a booking that is changed', () => {
     // Act, Assert
     expect(whyNoLineAdded(withLines(1, 'in_progress'))).toBeUndefined()
     expect(whyNoLineAdded(withLines(1, 'completed'))).toEqual({
-      en: 'This booking is in the status “Completed”, so no line can be added to it. The lines can be changed for bookings in these statuses: Draft, Awaiting confirmation, Confirmed, In progress.',
-      ja: 'この予約は完了のため、施術明細を足せません。施術明細を変えられるのは、下書き、確定待ち、確定、施術中の予約です。',
+      en: 'This booking is in the status “Completed”, so no line can be added to it. The lines can be changed for bookings in these statuses: Awaiting confirmation, Confirmed, In progress.',
+      ja: 'この予約は完了のため、施術明細を足せません。施術明細を変えられるのは、確定待ち、確定、施術中の予約です。',
     })
     expect(whyNoLineAdded(withLines(20))).toEqual({
       en: 'A booking has up to 20 lines. No more can be added to this one.',

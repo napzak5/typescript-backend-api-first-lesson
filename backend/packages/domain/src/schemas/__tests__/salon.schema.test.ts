@@ -304,6 +304,11 @@ describe('salonCreateRequestSchema', () => {
         ['businessHours.0.operatingSlots:custom'],
       ],
       [
+        'a day that does not say whether it is closed, which has no default',
+        { isClosed: undefined },
+        ['businessHours.0.isClosed:invalid_type'],
+      ],
+      [
         'a day with a time zone of its own',
         { timezone: 'Asia/Tokyo' },
         ['businessHours.0.timezone:unrecognized_keys'],
@@ -332,6 +337,39 @@ describe('salonCreateRequestSchema', () => {
           },
         },
         ['businessHours.0.effectivePeriod.endDate:custom'],
+      ],
+      [
+        'a period whose moments are not in UTC',
+        {
+          effectivePeriod: {
+            startDate: '2026-11-01T09:00:00+09:00',
+            endDate: '2026-12-01T00:00',
+          },
+        },
+        [
+          'businessHours.0.effectivePeriod.startDate:invalid_format',
+          'businessHours.0.effectivePeriod.endDate:invalid_format',
+        ],
+      ],
+      [
+        'a period that starts on a day before the first a request may name',
+        {
+          effectivePeriod: {
+            startDate: '1899-12-31T00:00:00Z',
+            endDate: '2026-12-01T00:00:00Z',
+          },
+        },
+        ['businessHours.0.effectivePeriod.startDate:too_small'],
+      ],
+      [
+        'a period that ends on a day after the last a request may name',
+        {
+          effectivePeriod: {
+            startDate: '2026-11-01T00:00:00Z',
+            endDate: '3000-01-01T00:00:00Z',
+          },
+        },
+        ['businessHours.0.effectivePeriod.endDate:too_big'],
       ],
     ])('rejects %s', (_case, change, expected) => {
       const rules = rulesBrokenBy(salonCreateRequestSchema, {
@@ -366,6 +404,39 @@ describe('salonCreateRequestSchema', () => {
       expect(rules).toEqual([])
     })
 
+    it('gives the moments of a period back in UTC to the millisecond, as every moment of a request', () => {
+      const result = parseWith(
+        salonCreateRequestSchema,
+        {
+          ...salonCreateRequest(),
+          businessHours: [
+            {
+              ...businessDay(),
+              effectivePeriod: {
+                startDate: '2026-11-01T00:00:00Z',
+                endDate: '2026-12-01T00:00:00.250999Z',
+              },
+            },
+          ],
+        },
+        MADE_UP_HEADLINE,
+      )
+
+      expect(result).toMatchObject({
+        type: 'success',
+        data: {
+          businessHours: [
+            {
+              effectivePeriod: {
+                startDate: '2026-11-01T00:00:00.000Z',
+                endDate: '2026-12-01T00:00:00.250Z',
+              },
+            },
+          ],
+        },
+      })
+    })
+
     it('rejects two entries for the same day of the week', () => {
       const rules = rulesBrokenBy(salonCreateRequestSchema, {
         ...salonCreateRequest(),
@@ -390,6 +461,26 @@ describe('storedBusinessHoursSchema', () => {
     expect(
       rulesBrokenBy(storedBusinessHoursSchema, { dayOfWeek: 'monday' }),
     ).toContain('operatingSlots:invalid_type')
+  })
+
+  it('takes the moments of a period as a request leaves them, to the millisecond, and no other spelling', () => {
+    const withPeriod = (startDate: string) => ({
+      ...businessDay(),
+      effectivePeriod: { startDate, endDate: '2026-12-01T00:00:00.000Z' },
+    })
+
+    expect(
+      rulesBrokenBy(
+        storedBusinessHoursSchema,
+        withPeriod('2026-11-01T00:00:00.000Z'),
+      ),
+    ).toEqual([])
+    expect(
+      rulesBrokenBy(
+        storedBusinessHoursSchema,
+        withPeriod('2026-11-01T00:00:00Z'),
+      ),
+    ).toEqual(['effectivePeriod.startDate:invalid_format'])
   })
 
   it('does not know a time zone of a day: the hours are in the time zone of the salon', () => {

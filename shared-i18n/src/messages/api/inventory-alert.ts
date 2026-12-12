@@ -30,6 +30,10 @@ export const inventoryAlertMessages = {
     en: 'Must name a product or a stock row of the salon',
     ja: 'このサロンの商品か在庫の行を指定してください',
   }),
+  timeZoneUnknown: text({
+    en: 'The time zone of the salon is not one that is known, so which of its stock has expired or expires soon cannot be told; correct the time zone of the salon first',
+    ja: 'サロンのタイムゾーンが、知られているものではないので、どの在庫の使用期限が過ぎたか、近いかがわかりません。先に、サロンのタイムゾーンを直してください',
+  }),
   /** `key` is the key of the alert. */
   alreadyAcknowledged: (key: string) =>
     text({

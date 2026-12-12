@@ -158,7 +158,6 @@ describe('Review response API', () => {
         bookingId: booking.id,
         staffId,
         overallRating: 2,
-        isVerified: true,
         createdAt: hourAgo,
         updatedAt: hourAgo,
         ...overrides,

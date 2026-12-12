@@ -1,5 +1,6 @@
 import type { InventoryUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { createInventoryHandler } from './create-inventory.handler'
 import { deleteInventoryHandler } from './delete-inventory.handler'
@@ -41,7 +42,11 @@ export const createInventoryRouter = (
   const router = Router()
 
   router.get('/', listInventoryHandler(dependencies, authenticated))
-  router.post('/', createInventoryHandler(dependencies, authenticated))
+  router.post(
+    '/',
+    jsonBody,
+    createInventoryHandler(dependencies, authenticated),
+  )
   router.get(
     '/low-stock',
     listLowStockInventoryHandler(dependencies, authenticated),
@@ -52,10 +57,12 @@ export const createInventoryRouter = (
   )
   router.post(
     '/movement',
+    jsonBody,
     recordInventoryMovementHandler(dependencies, authenticated),
   )
   router.post(
     '/stock-count',
+    jsonBody,
     performStockCountHandler(dependencies, authenticated),
   )
   router.get(
@@ -63,7 +70,11 @@ export const createInventoryRouter = (
     getInventoryValueReportHandler(dependencies, authenticated),
   )
   router.get('/:id', getInventoryHandler(dependencies, authenticated))
-  router.patch('/:id', updateInventoryHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updateInventoryHandler(dependencies, authenticated),
+  )
   router.delete('/:id', deleteInventoryHandler(dependencies, authenticated))
   router.get(
     '/:id/movements',

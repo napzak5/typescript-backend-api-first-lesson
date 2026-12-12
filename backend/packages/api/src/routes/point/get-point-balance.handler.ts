@@ -34,7 +34,8 @@ export const getPointBalanceHandler = (
         res.json({
           data,
           meta: responseMeta(req),
-          links: customerPointsLinks(req.baseUrl, data.customerId),
+          // The customer of the path, as the client wrote it.
+          links: customerPointsLinks(req.baseUrl, req.params.customerId),
         })
       })
       .with({ type: 'error' }, ({ error }) => sendProblem(req, res, error))

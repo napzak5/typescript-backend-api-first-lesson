@@ -257,7 +257,7 @@ describe('Sales reports API', () => {
    * - 21st: two massages, a service without a category, by nobody
    *   (6,000 yen less 1,000 with 500 of tax), not paid;
    * - 21st: a service line that names no service, by Aoi (2,200 yen),
-   *   refunded in full in cash, with a payment that was never received.
+   *   refunded in full in cash.
    *
    * And those the reports leave out: a void sale, sales of the days just
    * before and after November, and a sale of another salon. Returns the
@@ -323,7 +323,6 @@ describe('Sales reports API', () => {
       { saleDate: '2026-11-21', saleTime: '2026-11-21T03:40:00Z' },
     )
     await insertPayment(custom, { amount: 2200, status: 'refunded' })
-    await insertPayment(custom, { amount: 2200, status: 'failed' })
 
     const left = [
       { ...voided },
@@ -706,6 +705,23 @@ describe('Sales reports API', () => {
       expect(response.body.data).toEqual([
         { category: 'cut', amount: 17600, count: 2, percentage: 69.6 },
         { category: 'other', amount: 7700, count: 3, percentage: 30.4 },
+      ])
+    })
+
+    it('counts the lines of a deleted service under the category of the service', async () => {
+      await insertNovember()
+      const deleted = await authorized(
+        request(app).delete(`/api/v1/salons/${salonId}/services/${colorId}`),
+        asAdmin,
+      )
+
+      const response = await report('/by-category', november())
+
+      expect(deleted.status).toBe(204)
+      expect(response.body.data).toEqual([
+        { category: 'color', amount: 11000, count: 1, percentage: 43.5 },
+        { category: 'other', amount: 7700, count: 3, percentage: 30.4 },
+        { category: 'cut', amount: 6600, count: 1, percentage: 26.1 },
       ])
     })
 

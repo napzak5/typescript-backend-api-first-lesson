@@ -69,8 +69,8 @@ const arrangePaidSale = async (
          from sold cross join picked
        ), paid as (
          insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber",
-                                           amount, status, "processedAt")
-         select sold.id, payment_methods.id, $5, picked.price, 'completed', now()
+                                           amount, status)
+         select sold.id, payment_methods.id, $5, picked.price, 'completed'
          from sold
          cross join picked
          join payment_methods on payment_methods."salonId" = picked."salonId"

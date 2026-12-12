@@ -33,11 +33,6 @@ describe('ledgerConditionsIn', () => {
       'from=yesterday&to=2026-13-01&paymentStatus=paid',
       { from: TODAY, to: TODAY },
     ],
-    [
-      'a state the API does not write',
-      'paymentStatus=failed',
-      { from: TODAY, to: TODAY },
-    ],
   ])('should read %s', (_case, query, conditions) => {
     // Act, Assert
     expect(ledgerConditionsIn(new URLSearchParams(query), TODAY)).toEqual(

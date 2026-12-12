@@ -8,6 +8,6 @@ import type { ModelsSalonRoleType } from './modelsSalonRoleType';
  * スタッフのアカウントの更新リクエスト - 変えられるのはロールだけ
  */
 export interface ModelsStaffAccountUpdateRequest {
-  /** 新しいロール。owner を指定できるのは管理者だけ */
+  /** 新しいロール */
   role?: ModelsSalonRoleType;
 }

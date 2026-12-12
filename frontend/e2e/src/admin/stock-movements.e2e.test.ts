@@ -56,9 +56,7 @@ const soldMeanwhile = (api: TestApi): Promise<unknown> =>
   api.query(
     `with sold as (
        update inventory i
-       set "currentStock" = i."currentStock" - 1,
-           "availableStock" = i."availableStock" - 1,
-           "updatedAt" = now()
+       set "currentStock" = i."currentStock" - 1, "updatedAt" = now()
        from products p, salons s
        where p.id = i."productId" and s.id = i."salonId"
          and s.name = $1 and p."productCode" = 'COLOR001'
@@ -101,7 +99,7 @@ test.describe('the movements of the stock, in a browser', () => {
     const purchase = page.getByRole('radio', { name: '仕入れ' })
     await chooseWithTheKeyboard(purchase)
     await writeInto(page.getByRole('textbox', { name: /^数量/ }), '12')
-    await writeInto(page.getByRole('textbox', { name: '単価（円）' }), '1,250')
+    await writeInto(page.getByRole('textbox', { name: '単価' }), '1,250')
     await expectSoundPage(page)
     await pressWithTheKeyboard(page.getByRole('button', { name: '記録する' }))
 

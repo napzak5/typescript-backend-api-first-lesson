@@ -275,7 +275,9 @@ const SaleDetails = ({ salon, sale, methods }: SaleDetailsProps) => {
       ),
     )
     .with(
-      [{ type: P.union(...UNREAD_TYPES) }, P._],
+      // The customer is read behind the sale, whose read tells an account
+      // that belongs to no salon so: a 403 here is a salon it left meanwhile
+      [{ type: P.union(...UNREAD_TYPES, 'forbidden') }, P._],
       [P._, { type: P.union(...UNREAD_TYPES) }],
       (reads) => (
         <UnreadNotice

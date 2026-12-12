@@ -43,14 +43,14 @@ export type BookingAction =
   | { type: 'noShow' }
 
 /** The statuses in which a booking can still be cancelled, whoever cancels it. */
-const CANCELLABLE: readonly BookingStatus[] = ['draft', 'pending', 'confirmed']
+const CANCELLABLE: readonly BookingStatus[] = ['pending', 'confirmed']
 
 /** The statuses from which an action leads on, and the one it leads to. */
 const TRANSITIONS: Record<
   BookingAction['type'],
   { from: readonly BookingStatus[]; to: BookingStatus }
 > = {
-  confirm: { from: ['draft', 'pending'], to: 'confirmed' },
+  confirm: { from: ['pending'], to: 'confirmed' },
   cancel: { from: CANCELLABLE, to: 'cancelled' },
   cancelAsCustomer: { from: CANCELLABLE, to: 'cancelled' },
   start: { from: ['confirmed'], to: 'in_progress' },
@@ -120,8 +120,6 @@ const cancelled = (
     cancelledAt: at.toISOString(),
     cancelledBy: changedBy,
     cancellationReason,
-    // Nothing defines what a cancellation costs.
-    cancellationFee: 0,
   },
 })
 
@@ -234,7 +232,6 @@ export const planStatusChange = (
             () => null,
           )
           .exhaustive(),
-        metadata: null,
       },
       countsCustomer: isCounted(to),
     },

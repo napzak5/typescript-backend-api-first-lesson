@@ -13,7 +13,6 @@ import {
 type Status = DbBooking['status']
 
 const STATUSES: Status[] = [
-  'draft',
   'pending',
   'confirmed',
   'in_progress',
@@ -45,10 +44,10 @@ const noTimes = { actualStartTime: null, actualEndTime: null }
 
 /** An action of each kind, the statuses it leads on from and the one it leads to. */
 const ACTIONS: [BookingAction, Status[], Status][] = [
-  [{ type: 'confirm' }, ['draft', 'pending'], 'confirmed'],
+  [{ type: 'confirm' }, ['pending'], 'confirmed'],
   [
     { type: 'cancel', cancellationReason: null },
-    ['draft', 'pending', 'confirmed'],
+    ['pending', 'confirmed'],
     'cancelled',
   ],
   [{ type: 'start' }, ['confirmed'], 'in_progress'],
@@ -102,7 +101,7 @@ describe('isCounted', () => {
     },
   )
 
-  it.each<Status>(['draft', 'pending', 'confirmed', 'in_progress'])(
+  it.each<Status>(['pending', 'confirmed', 'in_progress'])(
     'does not count a booking that is %s',
     (status) => {
       expect(isCounted(status)).toBe(false)
@@ -112,12 +111,7 @@ describe('isCounted', () => {
 
 describe('UNFINISHED_STATUSES', () => {
   it('names the statuses of a booking that is not finished', () => {
-    expect(UNFINISHED_STATUSES).toEqual([
-      'draft',
-      'pending',
-      'confirmed',
-      'in_progress',
-    ])
+    expect(UNFINISHED_STATUSES).toEqual(['pending', 'confirmed', 'in_progress'])
   })
 
   it.each(STATUSES)(
@@ -149,7 +143,6 @@ describe('planStatusChange', () => {
         toStatus: to,
         changedBy: BY,
         reason: null,
-        metadata: null,
       })
     },
   )
@@ -167,8 +160,8 @@ describe('planStatusChange', () => {
   )
 
   it('covers every action and every status', () => {
-    expect(TAKEN).toHaveLength(10)
-    expect(REFUSED).toHaveLength(25)
+    expect(TAKEN).toHaveLength(8)
+    expect(REFUSED).toHaveLength(22)
   })
 
   describe('confirm', () => {
@@ -185,7 +178,7 @@ describe('planStatusChange', () => {
   })
 
   describe('cancel', () => {
-    it('notes when, by whom and why, with a fee of 0, and counts the customer again', () => {
+    it('notes when, by whom and why, and counts the customer again', () => {
       const write = writeOf({
         type: 'cancel',
         cancellationReason: 'お客様のご都合',
@@ -197,7 +190,6 @@ describe('planStatusChange', () => {
           cancelledAt: '2026-11-20T03:04:05.678Z',
           cancelledBy: BY,
           cancellationReason: 'お客様のご都合',
-          cancellationFee: 0,
         },
         servicesCompletedAt: null,
         statusChange: {
@@ -205,7 +197,6 @@ describe('planStatusChange', () => {
           toStatus: 'cancelled',
           changedBy: BY,
           reason: 'お客様のご都合',
-          metadata: null,
         },
         countsCustomer: true,
       })
@@ -468,7 +459,7 @@ describe('planStatusChange', () => {
       type: 'cancelAsCustomer',
       cancellationReason,
     })
-    const CANCELLABLE: Status[] = ['draft', 'pending', 'confirmed']
+    const CANCELLABLE: Status[] = ['pending', 'confirmed']
 
     it.each(CANCELLABLE)(
       'leads a booking that is %s to cancelled before it begins',
@@ -509,7 +500,6 @@ describe('planStatusChange', () => {
           cancelledAt: '2026-11-19T12:00:00.000Z',
           cancelledBy: BY,
           cancellationReason: '都合が悪くなった',
-          cancellationFee: 0,
         },
         servicesCompletedAt: null,
         statusChange: {
@@ -517,7 +507,6 @@ describe('planStatusChange', () => {
           toStatus: 'cancelled',
           changedBy: BY,
           reason: '都合が悪くなった',
-          metadata: null,
         },
         countsCustomer: true,
       })

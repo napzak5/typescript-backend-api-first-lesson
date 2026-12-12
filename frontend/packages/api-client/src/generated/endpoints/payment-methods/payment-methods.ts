@@ -135,7 +135,7 @@ export const getPaymentMethodCrudListUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursor の支払い方法が、前のページを取得したあとに削除されていた場合は400を返します。
  * @summary List payment methods
  */
 export const paymentMethodCrudList = async (salonId: ModelsSalonId,
@@ -186,7 +186,7 @@ export type PaymentMethodCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursor の支払い方法が、前のページを取得したあとに削除されていた場合は400を返します。
  * @summary List payment methods
  */
 export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof paymentMethodCrudList>>, TError = ModelsProblemDetails>(
@@ -201,7 +201,7 @@ export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof payme
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursor の支払い方法が、前のページを取得したあとに削除されていた場合は400を返します。
  * @summary List payment methods
  */
 export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof paymentMethodCrudList>>, TError = ModelsProblemDetails>(
@@ -216,7 +216,7 @@ export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof payme
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursor の支払い方法が、前のページを取得したあとに削除されていた場合は400を返します。
  * @summary List payment methods
  */
 export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof paymentMethodCrudList>>, TError = ModelsProblemDetails>(
@@ -225,7 +225,7 @@ export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof payme
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursor の支払い方法が、前のページを取得したあとに削除されていた場合は400を返します。
  * @summary List payment methods
  */
 export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof paymentMethodCrudList>>, TError = ModelsProblemDetails>(

@@ -15,7 +15,7 @@ namespace BeautySalon.Operations {
   @tag("Treatments")
   namespace TreatmentOperations {
     interface TreatmentRecordCrud {
-      @doc("絞り込み条件とページネーションを指定して施術記録を一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。どの施術記録も、使用商材と施術写真を含みます。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。startDate と endDate は、作成日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その施術記録も一致します。ページと件数は、同じ時点の値です。削除されたサロンの施術記録は含みません。実行できるのは admin と、サロンの owner / manager / staff です。admin にはすべてのサロンの施術記録を、サロンのメンバーには所属するサロンの施術記録だけを返します。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。顧客は、自分の施術の記録も一覧できません。endDate が startDate より前の場合は400を返します。")
+      @doc("絞り込み条件とページネーションを指定して施術記録を一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。どの施術記録も、使用商材と施術写真を含みます。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。削除されたサロンの施術記録は含みません。削除した施術記録は残らないので、それを指す cursor には400を返します。実行できるのは admin と、サロンの owner / manager / staff です。admin にはすべてのサロンの施術記録を、サロンのメンバーには所属するサロンの施術記録だけを返します。サロンのメンバーが、所属するサロンでない salonId を指定した場合は403を返します。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。顧客は、自分の施術の記録も一覧できません。endDate が startDate より前の場合は400を返します。")
       @summary("List treatment records")
       @get
       list(...TreatmentRecordSearchRequest):
@@ -40,7 +40,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("IDを指定して施術記録を1件取得します。使用商材と施術写真を含み、どれも同じ時点の値です。実行できるのは、施術記録の一覧と同じ利用者です。削除されたサロンの施術記録は404を返します。")
+      @doc("IDを指定して施術記録を1件取得します。使用商材と施術写真を含みます。実行できるのは、施術記録の一覧と同じ利用者です。削除されたサロンの施術記録は404を返します。")
       @summary("Get a treatment record")
       @get
       get(@path id: TreatmentRecordId):
@@ -112,7 +112,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | CommonErrors;
 
-      @doc("サロンの施術記録を集計した統計を取得します。統計は保存せず、リクエストのたびに、salonId のサロンの予約の施術記録のうち、作成日時が期間内のものを数えます。startDate と endDate は、施術記録の一覧と同じ比べ方で、両端を含み、指定しない側は限りません。どの値も、同じ時点の施術記録から数えます。期間に施術記録がない場合は、totalTreatments は0、2つの一覧は空配列、averageProcessingTime は null です。実行できるのは、施術記録の一覧と同じ利用者です。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。salonId のサロンが存在しない場合と削除されている場合、endDate が startDate より前の場合は400を返します。links.self は、リクエストのパスとクエリを、指定したとおりに返します。")
+      @doc("サロンの施術記録を集計した統計を取得します。統計は保存せず、リクエストのたびに、salonId のサロンの予約の施術記録のうち、作成日時が期間内のものを数えます。startDate と endDate は、施術記録の一覧と同じ比べ方で、両端を含み、指定しない側は限りません。期間に施術記録がない場合は、totalTreatments は0、2つの一覧は空配列、averageProcessingTime は null です。実行できるのは、施術記録の一覧と同じ利用者です。サロンのメンバーが、所属するサロンでない salonId を指定した場合は、そのサロンが存在するかによらず403を返します。admin が指定した salonId のサロンが存在しない場合と削除されている場合、endDate が startDate より前の場合は400を返します。links.self は、リクエストのパスとクエリを、指定したとおりに返します。")
       @summary("Get treatment statistics")
       @route("/statistics")
       @get
@@ -130,7 +130,7 @@ namespace BeautySalon.Operations {
   @tag("Medical Charts")
   namespace MedicalChartOperations {
     interface MedicalChartCrud {
-      @doc("絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。ページと件数は、同じ時点の値です。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。")
+      @doc("絞り込み条件とページネーションを指定してカルテを一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。削除された顧客のカルテは含みません。実行できるのは、顧客台帳と同じく admin とサロンのスタッフ(owner / manager / staff。所属サロンは問いません)です。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。")
       @summary("List medical charts")
       @get
       list(...MedicalChartSearchRequest):
@@ -184,7 +184,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。ページと件数は、同じ時点の値です。顧客が存在しないか削除されている場合は404を返します。")
+      @doc("施術時の注意喚起のため、顧客のアレルギー情報を一覧取得します。実行できるのは、カルテの一覧と同じ利用者です。顧客のカルテがなくても取得できます。施術の前に重いものから確かめられるように、重篤度の重い順(life_threatening、severe、moderate、mild)、同じ重篤度は記録した順(作成日時、同時刻はIDの順)に返します。削除したアレルギーは残らないので、それを指す cursor には400を返します。顧客が存在しないか削除されている場合は404を返します。")
       @summary("List the allergies of a customer")
       @route("/customer/{customerId}/allergies")
       @get

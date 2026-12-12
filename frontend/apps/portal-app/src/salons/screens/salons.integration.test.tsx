@@ -1,6 +1,10 @@
 import { applications } from '@beauty-salon-frontend/brand'
 import { languageStore } from '@beauty-salon-frontend/io'
-import { findAccessibilityViolations } from '@beauty-salon-frontend/testing'
+import {
+  findAccessibilityViolations,
+  refuseStorage,
+} from '@beauty-salon-frontend/testing'
+import { asked } from '@beauty-salon-frontend/testing/answers'
 import {
   giveBack,
   salonIdOf,
@@ -122,8 +126,8 @@ const reviewEarlierVisits = async (): Promise<void> => {
        cross join generate_series(1, 12) n
        returning id, "salonId", "customerId", "completedAt"
      )
-     insert into reviews ("salonId", "customerId", "bookingId", "overallRating", title, comment, "isVerified", "createdAt")
-     select "salonId", "customerId", id, 4, 'An earlier visit', 'As good as ever', true, "completedAt" + interval '1 day'
+     insert into reviews ("salonId", "customerId", "bookingId", "overallRating", title, comment, "createdAt")
+     select "salonId", "customerId", id, 4, 'An earlier visit', 'As good as ever', "completedAt" + interval '1 day'
      from visits`,
     [await salonIdOf(TOKYO)],
   )
@@ -812,7 +816,6 @@ describe('the screens of the salons, against the API', () => {
         'Satisfied with the result',
         'Excellent service!',
       ])
-      expect(within(reviews).getAllByText('来店確認済み')).toHaveLength(3)
       expect(within(reviews).getByText(/^サロンからの返信/)).toBeVisible()
       expect(within(reviews).queryByRole('button')).toBeNull()
     })
@@ -1259,7 +1262,6 @@ describe('the screens of the salons on a page in English, against the API', () =
     expect(
       await within(reviews).findByRole('combobox', { name: 'Sort by' }),
     ).toHaveValue('recent')
-    expect(within(reviews).getAllByText('Verified visit')).toHaveLength(3)
     expect(
       within(reviews).getByRole('link', { name: 'Sign in' }).parentElement,
     ).toHaveTextContent(
@@ -1289,5 +1291,92 @@ describe('the screens of the salons on a page in English, against the API', () =
       'Could not load the ratings. Check your connection and try again.',
       'Could not load the reviews. Check your connection and try again.',
     ])
+  })
+})
+
+describe('the screens of the salons in a browser that keeps nothing for the site, against the API', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_MODE', 'production')
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
+  it('should search for the salons and open the page of one, as nobody needs to sign in for them', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    refuseStorage()
+    renderAt('/')
+    await results()
+    await user.type(keyword(), 'osaka')
+    await user.click(send())
+    await screen.findByText('1 件のサロンが見つかりました')
+
+    // Act
+    await user.click(within(await results()).getByRole('link', { name: OSAKA }))
+
+    // Assert
+    expect(await heading(OSAKA)).toHaveFocus()
+    expect(address()).toBe(await salonPathOf(OSAKA))
+    expect(
+      await within(await part('スタッフ')).findAllByRole('heading', {
+        level: 3,
+      }),
+    ).not.toHaveLength(0)
+  })
+})
+
+describe('the page of a salon when another language is chosen, against the API', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_MODE', 'production')
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+    localStorage.clear()
+  })
+
+  it('should say what it read anew in the language chosen, and ask the API for nothing', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    renderAt(await salonPathOf(TOKYO))
+    await within(await part('メニュー')).findByRole('list', {
+      name: 'Hair Cut',
+    })
+    await within(await part('スタッフ')).findByRole('heading', {
+      level: 3,
+      name: 'Mika Suzuki',
+    })
+    await within(await part('レビュー')).findByRole('list', {
+      name: 'レビュー',
+    })
+    await waitFor(() =>
+      expect(screen.queryAllByText(/を読み込んでいます$/)).toEqual([]),
+    )
+    const fetched = vi.spyOn(globalThis, 'fetch')
+
+    // Act
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: '言語' }),
+      'en',
+    )
+
+    // Assert
+    expect(
+      within(await part('Menu')).getByRole('list', { name: 'Hair Cut' }),
+    ).toBeVisible()
+    expect(
+      within(await part('Staff')).getByRole('heading', {
+        level: 3,
+        name: 'Mika Suzuki',
+      }),
+    ).toBeVisible()
+    expect(
+      within(await part('Reviews')).getByRole('list', { name: 'Reviews' }),
+    ).toBeVisible()
+    expect(asked(fetched)).toEqual([])
   })
 })

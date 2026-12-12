@@ -1,13 +1,17 @@
 import {
   bookingServices,
   bookings,
+  customerDeletionRequests,
   customers,
+  reviews,
+  sales,
   salons,
   services,
   staff,
+  treatmentRecords,
   users,
 } from '@beauty-salon-backend/database'
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, sql } from 'drizzle-orm'
 import type { Express } from 'express'
 import type { Response, Test } from 'supertest'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -37,7 +41,7 @@ const BOOKINGS = '/api/v1/bookings'
 type Status = (typeof bookings.status.enumValues)[number]
 
 /** The statuses of a booking that is not finished: an action leads on from them. */
-const UNFINISHED: Status[] = ['draft', 'pending', 'confirmed', 'in_progress']
+const UNFINISHED: Status[] = ['pending', 'confirmed', 'in_progress']
 const FINISHED: Status[] = ['completed', 'cancelled', 'no_show']
 
 /** What a booking refers to, by what the refusal of a delete calls it. */
@@ -912,11 +916,27 @@ describe('Deleting what bookings refer to', () => {
       expectProblem(response, notFound)
       expect(await isDeleted('service')).toBe(false)
     })
+
+    it('leaves the bookings that have it, and their lines, as they were', async () => {
+      await bookingIn('completed')
+      await insertBooking({
+        booking: inStatus('cancelled'),
+        lines: [{}, { serviceId: await insertService(ours.salonId) }],
+      })
+      const before = await everything()
+
+      const response = await remove('service')
+
+      expect(response.status).toBe(204)
+      const after = await everything()
+      expect(after.lines).toEqual(before.lines)
+      expect(after.bookings).toEqual(before.bookings)
+    })
   })
 
   describe('a salon', () => {
     it('is not deleted by its owner either, while one of its bookings is not finished', async () => {
-      await bookingIn('draft')
+      await bookingIn('pending')
       const { authorization } = await member('owner')
 
       const response = await remove('salon', ours, authorization)
@@ -924,6 +944,459 @@ describe('Deleting what bookings refer to', () => {
       expectProblem(response, notAllowed)
       expect(response.body.detail).toBe(refusalOf('salon'))
       expect(await isDeleted('salon')).toBe(false)
+    })
+  })
+
+  /** Enters a booking of the cut with a request of the customer through the API, at a time of the day (UTC); as the admin. */
+  const enteredAt = async (time: string): Promise<string> => {
+    const entry = entryOf()
+    const response = await authorized(
+      request(app).post(BOOKINGS),
+      asAdmin,
+    ).send({
+      ...entry,
+      customerRequest: '窓ぎわの席で',
+      services: entry.services.map((line) => ({
+        ...line,
+        startTime: at(time),
+      })),
+    })
+    if (response.status !== 201) {
+      throw new Error(
+        `Expected 201, got ${response.status}: ${JSON.stringify(response.body)}`,
+      )
+    }
+    return response.body.data.id
+  }
+
+  /** Reads a booking of the ledger; as the admin unless said otherwise. */
+  const readBooking = (id: string, as: string = asAdmin) =>
+    authorized(request(app).get(`${BOOKINGS}/${id}`), as)
+
+  /** Lists the bookings of the ledger; as the admin. */
+  const listBookings = (query: Record<string, string> = {}) =>
+    authorized(request(app).get(BOOKINGS).query(query), asAdmin)
+
+  const idsOf = (response: Response): string[] =>
+    response.body.data.map(({ id }: { id: string }) => id)
+
+  /** What the customer of the test has counted of their bookings. */
+  const countsOfCustomer = async () => {
+    const [row] = await db
+      .select({
+        visitCount: customers.visitCount,
+        cancellationCount: customers.cancellationCount,
+        noShowCount: customers.noShowCount,
+      })
+      .from(customers)
+      .where(eq(customers.id, ours.customerId))
+    return row
+  }
+
+  // The erasure of the data of a customer is the one exception to "an
+  // unfinished booking never names what is deleted": it does not wait for
+  // the bookings to finish, and leaves them to the ledger.
+  describe('the booking of a customer whose data was erased before the visit', () => {
+    /** Takes a request to erase the data of the customer of the test, lets its grace period pass, and carries it out, through the API. */
+    const erase = async (): Promise<void> => {
+      const taken = await authorized(
+        request(app).post(
+          `/api/v1/customers/${ours.customerId}/deletion-request`,
+        ),
+        asAdmin,
+      ).send({ reason: '本人から電話で依頼' })
+      expect(taken.status).toBe(202)
+      await db
+        .update(customerDeletionRequests)
+        .set({
+          requestedAt: sql`now() - interval '337 hours'`,
+          scheduledAt: sql`now() - interval '1 hour'`,
+        })
+        .where(eq(customerDeletionRequests.id, taken.body.data.id))
+      const executed = await authorized(
+        request(app).post('/api/v1/customers/deletion-requests/execute'),
+        asAdmin,
+      )
+      expect(idsOf(executed)).toEqual([taken.body.data.id])
+    }
+
+    it('stays in the ledger without what named the customer, and is read and listed by the customer it names', async () => {
+      const id = await enteredAt('01:00')
+      const account = await insertUser(db, { customerId: ours.customerId })
+      const { authorization: asTheCustomer } = await signIn(app, account.email)
+
+      await erase()
+      const read = await readBooking(id)
+      const listed = await listBookings({ customerId: ours.customerId })
+      const ownList = await authorized(
+        request(app).get('/api/v1/customers/me/bookings'),
+        asTheCustomer,
+      )
+      const entry = await enter()
+
+      expect(await isDeleted('customer')).toBe(true)
+      expect(read.status).toBe(200)
+      expect(read.body.data).toMatchObject({
+        customerId: ours.customerId,
+        status: 'pending',
+        customerRequest: null,
+      })
+      expect(idsOf(listed)).toEqual([id])
+      expect(statusAndCode(ownList)).toBe('401 1004')
+      expect(statusAndCode(entry)).toBe('400 2001')
+      expect(entry.body.errors).toEqual([
+        {
+          field: 'customerId',
+          rule: 'not_found',
+          message: 'Must name a customer',
+        },
+      ])
+    })
+
+    it('is taken through every status by the ledger, which counts the customer it names', async () => {
+      const visited = await enteredAt('01:00')
+      const cancelled = await enteredAt('03:00')
+      const missed = await enteredAt('05:00')
+      await erase()
+
+      const responses = [
+        await act(visited, 'confirm'),
+        await authorized(
+          request(app).post(`${BOOKINGS}/${visited}/start`),
+          asAdmin,
+        ),
+        await act(visited, 'complete', {
+          actualStartTime: null,
+          actualEndTime: null,
+        }),
+        await act(cancelled, 'cancel', { cancellationReason: null }),
+        await authorized(
+          request(app).post(`${BOOKINGS}/${missed}/no-show`),
+          asAdmin,
+        ),
+      ]
+
+      expect(responses.map(statusAndCode)).toEqual([
+        '200',
+        '200',
+        '200',
+        '200',
+        '200',
+      ])
+      expect(responses.map(({ body }) => body.data.status as string)).toEqual([
+        'confirmed',
+        'in_progress',
+        'completed',
+        'cancelled',
+        'no_show',
+      ])
+      expect(await countsOfCustomer()).toEqual({
+        visitCount: 1,
+        cancellationCount: 1,
+        noShowCount: 1,
+      })
+    })
+
+    it('is moved, noted, given lines and deleted by the ledger', async () => {
+      const id = await enteredAt('01:00')
+      const other = await staffOf(ours.salonId)
+      await erase()
+
+      const moved = await moveTo(id, other)
+      const noted = await authorized(
+        request(app).patch(`${BOOKINGS}/${id}`),
+        asAdmin,
+      ).send({ internalNotes: '本人と連絡がつかない' })
+      const added = await authorized(
+        request(app).post(`${BOOKINGS}/${id}/services`),
+        asAdmin,
+      ).send({
+        serviceId: ours.serviceId,
+        staffId: null,
+        startTime: at('04:00'),
+        notes: null,
+      })
+      const removed = await authorized(
+        request(app).delete(`${BOOKINGS}/${id}/services/${added.body.data.id}`),
+        asAdmin,
+      )
+      const deleted = await authorized(
+        request(app).delete(`${BOOKINGS}/${id}`),
+        asAdmin,
+      )
+
+      expect(
+        [moved, noted, added, removed, deleted].map(statusAndCode),
+      ).toEqual(['200', '200', '201', '204', '204'])
+      expect(await db.$count(bookings, eq(bookings.id, id))).toBe(0)
+    })
+
+    it('keeps the time of its staff member from other bookings', async () => {
+      const id = await enteredAt('01:00')
+      await erase()
+
+      const another = await enter({
+        ...ours,
+        customerId: await insertCustomer(db),
+      })
+      const check = await authorized(
+        request(app).post(
+          `/api/v1/salons/${ours.salonId}/available-slots/check`,
+        ),
+        asAdmin,
+      ).send({
+        staffId: ours.staffId,
+        serviceId: ours.serviceId,
+        startTime: at('01:00'),
+      })
+
+      expectProblem(another, notAllowed)
+      expect(check.body.data).toEqual({ isAvailable: false, conflicts: [id] })
+    })
+  })
+
+  // A salon is deleted once every booking of it is finished. Its bookings
+  // stay, the record of the visits the sales point at.
+  describe('the bookings of a deleted salon', () => {
+    /** Two finished bookings of the salon of the test, then the salon deleted through the API. */
+    const finishedThenDeleted = async () => {
+      const visited = await enteredAt('01:00')
+      await act(visited, 'confirm')
+      await act(visited, 'complete', {
+        actualStartTime: null,
+        actualEndTime: null,
+      })
+      const cancelled = await enteredAt('03:00')
+      await act(cancelled, 'cancel', { cancellationReason: null })
+      expect((await remove('salon')).status).toBe(204)
+      return { visited, cancelled }
+    }
+
+    it('are read and listed by the administrator, and listed by the salon they are of', async () => {
+      const elsewhere = await entered(await referred())
+      const { visited, cancelled } = await finishedThenDeleted()
+
+      const read = await readBooking(visited)
+      const line = await authorized(
+        request(app).get(
+          `${BOOKINGS}/${visited}/services/${read.body.data.services[0].id}`,
+        ),
+        asAdmin,
+      )
+      const all = await listBookings()
+      const ofTheSalon = await listBookings({ salonId: ours.salonId })
+      const afterOne = await listBookings({
+        salonId: ours.salonId,
+        cursor: visited,
+      })
+
+      expect(read.status).toBe(200)
+      expect(read.body.data).toMatchObject({
+        salonId: ours.salonId,
+        status: 'completed',
+      })
+      expect(line.status).toBe(200)
+      expect(idsOf(all).toSorted()).toEqual(
+        [visited, cancelled, elsewhere].toSorted(),
+      )
+      expect(idsOf(ofTheSalon)).toEqual([visited, cancelled])
+      expect(ofTheSalon.body.meta.total).toBe(2)
+      expect(idsOf(afterOne)).toEqual([cancelled])
+    })
+
+    it('are read and listed by their customer', async () => {
+      const account = await insertUser(db, { customerId: ours.customerId })
+      const { authorization } = await signIn(app, account.email)
+      const { visited, cancelled } = await finishedThenDeleted()
+
+      const own = await authorized(
+        request(app).get(`/api/v1/customers/me/bookings/${visited}`),
+        authorization,
+      )
+      const ownList = await authorized(
+        request(app).get('/api/v1/customers/me/bookings'),
+        authorization,
+      )
+
+      expect(own.status).toBe(200)
+      expect(idsOf(ownList)).toEqual([visited, cancelled])
+    })
+
+    it('are refused to the members of the salon, which they are members of no more', async () => {
+      const { authorization } = await member('owner')
+      const { visited } = await finishedThenDeleted()
+
+      const responses = [
+        await readBooking(visited, authorization),
+        await authorized(request(app).get(BOOKINGS), authorization),
+      ]
+
+      for (const response of responses) {
+        expectProblem(response, forbidden)
+      }
+    })
+
+    it('take no status, no move and no change of their lines, which their status does not allow', async () => {
+      const { visited, cancelled } = await finishedThenDeleted()
+      const [line] = await db
+        .select({ id: bookingServices.id })
+        .from(bookingServices)
+        .where(eq(bookingServices.bookingId, visited))
+      if (line === undefined) {
+        throw new Error('The booking has no line')
+      }
+      const before = await everything()
+
+      const responses = [
+        await act(cancelled, 'confirm'),
+        await act(visited, 'cancel', { cancellationReason: null }),
+        await authorized(
+          request(app).post(`${BOOKINGS}/${visited}/start`),
+          asAdmin,
+        ),
+        await act(cancelled, 'complete', {
+          actualStartTime: null,
+          actualEndTime: null,
+        }),
+        await authorized(
+          request(app).post(`${BOOKINGS}/${cancelled}/no-show`),
+          asAdmin,
+        ),
+        await moveTo(visited, ours.staffId),
+        await authorized(
+          request(app).post(`${BOOKINGS}/${visited}/services`),
+          asAdmin,
+        ).send({
+          serviceId: ours.serviceId,
+          staffId: null,
+          startTime: at('01:00'),
+          notes: null,
+        }),
+        await authorized(
+          request(app).delete(`${BOOKINGS}/${visited}/services/${line.id}`),
+          asAdmin,
+        ),
+      ]
+
+      expect(responses.map(statusAndCode)).toEqual(
+        responses.map(() => '409 3003'),
+      )
+      expect(responses.map(({ body }) => body.detail)).toEqual([
+        'A booking that is cancelled cannot be confirmed; its status has to be pending',
+        'A booking that is completed cannot be cancelled; its status has to be pending or confirmed',
+        'A booking that is completed cannot be started; its status has to be confirmed',
+        'A booking that is cancelled cannot be completed; its status has to be confirmed or in_progress',
+        'A booking that is cancelled cannot be noted as one the customer did not come to; its status has to be pending or confirmed',
+        'A booking that is completed cannot be rescheduled; its status has to be pending or confirmed',
+        'The services of a booking that is completed cannot be changed; its status has to be pending or confirmed or in_progress',
+        'The services of a booking that is completed cannot be changed; its status has to be pending or confirmed or in_progress',
+      ])
+      expect(await everything()).toEqual(before)
+    })
+
+    it('are not deleted while a sale, a treatment record or a review refers to them, which stay with the salon deleted', async () => {
+      const completedAt = async (time: string): Promise<string> => {
+        const id = await enteredAt(time)
+        await act(id, 'confirm')
+        await act(id, 'complete', {
+          actualStartTime: null,
+          actualEndTime: null,
+        })
+        return id
+      }
+      const sold = await completedAt('01:00')
+      const recorded = await completedAt('03:00')
+      const reviewed = await completedAt('05:00')
+      const alone = await completedAt('07:00')
+      await db.insert(sales).values({
+        saleNumber: 'SL-0000-0001',
+        salonId: ours.salonId,
+        customerId: ours.customerId,
+        bookingId: sold,
+        saleDate: '2026-11-20',
+        saleTime: at('02:00'),
+        subtotal: 6000,
+        taxAmount: 600,
+        totalAmount: 6600,
+      })
+      const [record] = await db
+        .insert(treatmentRecords)
+        .values({
+          bookingId: recorded,
+          customerId: ours.customerId,
+          staffId: ours.staffId,
+          services: [ours.serviceId],
+        })
+        .returning({ id: treatmentRecords.id })
+      const [review] = await db
+        .insert(reviews)
+        .values({
+          salonId: ours.salonId,
+          customerId: ours.customerId,
+          bookingId: reviewed,
+          overallRating: 5,
+        })
+        .returning({ id: reviews.id })
+      if (record === undefined || review === undefined) {
+        throw new Error('No treatment record or review was inserted')
+      }
+      expect((await remove('salon')).status).toBe(204)
+
+      const removals = [
+        await authorized(
+          request(app).delete(`/api/v1/treatments/${record.id}`),
+          asAdmin,
+        ),
+        await authorized(
+          request(app).delete(`/api/v1/reviews/${review.id}`),
+          asAdmin,
+        ),
+      ]
+      const deletions = []
+      for (const id of [sold, recorded, reviewed, alone]) {
+        deletions.push(
+          await authorized(request(app).delete(`${BOOKINGS}/${id}`), asAdmin),
+        )
+      }
+
+      expect(removals.map(statusAndCode)).toEqual(['404 3001', '404 3001'])
+      expect(deletions.map(statusAndCode)).toEqual([
+        '409 3003',
+        '409 3003',
+        '409 3003',
+        '204',
+      ])
+      expect(deletions.slice(0, 3).map(({ body }) => body.detail)).toEqual([
+        'The booking cannot be deleted: a sale refers to it',
+        'The booking cannot be deleted: a treatment record refers to it',
+        'The booking cannot be deleted: a review refers to it',
+      ])
+      expect(
+        (await db.select({ id: bookings.id }).from(bookings))
+          .map(({ id }) => id)
+          .toSorted(),
+      ).toEqual([sold, recorded, reviewed].toSorted())
+    })
+
+    it('are noted and deleted by the administrator, as the bookings of a salon that is there', async () => {
+      const { visited, cancelled } = await finishedThenDeleted()
+
+      const noted = await authorized(
+        request(app).patch(`${BOOKINGS}/${visited}`),
+        asAdmin,
+      ).send({ internalNotes: 'サロンの閉店後に確認' })
+      const deleted = await authorized(
+        request(app).delete(`${BOOKINGS}/${cancelled}`),
+        asAdmin,
+      )
+
+      expect([noted, deleted].map(statusAndCode)).toEqual(['200', '204'])
+      expect(noted.body.data.internalNotes).toBe('サロンの閉店後に確認')
+      expect(await countsOfCustomer()).toEqual({
+        visitCount: 1,
+        cancellationCount: 0,
+        noShowCount: 0,
+      })
     })
   })
 })

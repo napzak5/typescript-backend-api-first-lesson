@@ -36,7 +36,7 @@ export const requestCustomerDeletionHandler = (
         res.status(202).json({
           data,
           meta: responseMeta(req),
-          links: customerDeletionRequestLinks(req.baseUrl, data.customerId),
+          links: customerDeletionRequestLinks(req.baseUrl, req.params.id),
         })
       })
       .with({ type: 'error' }, ({ error }) => sendProblem(req, res, error))

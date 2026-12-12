@@ -52,7 +52,7 @@ describe('CategorySales', () => {
     // Assert
     expect(
       screen.getByText(
-        /商品の売上は入りません。1 件あたりは、売上を施術の数で割った額です（1 円未満は切り捨て）。$/,
+        /商品の売上は入りません。1 件あたりは、売上を施術の数で割った額です（小数は切り捨て）。$/,
       ),
     ).toBeInTheDocument()
     expect(barOf('カット', '100.0%')).toHaveStyle({ inlineSize: '100%' })
@@ -87,7 +87,7 @@ describe('CategorySales on a page in English', () => {
     ])
     expect(
       screen.getByText(
-        /Products are not included\. Per service is the sales divided by the number of services \(rounded down to a whole amount\)\.$/,
+        /Products are not included\. Per service is the sales divided by the number of services \(rounded down to a whole number\)\.$/,
       ),
     ).toBeInTheDocument()
   })

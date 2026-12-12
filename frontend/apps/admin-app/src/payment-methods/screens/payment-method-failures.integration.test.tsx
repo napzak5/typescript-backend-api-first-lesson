@@ -302,8 +302,8 @@ describe('the payment methods of a salon, when a request fails or something chan
         'update payment_methods set "maximumAmount" = 1500 where id = $1',
         [id],
       )
-      await user.clear(text('1 回の金額の下限（円）'))
-      await user.type(text('1 回の金額の下限（円）'), '2000')
+      await user.clear(text('1 回の金額の下限'))
+      await user.type(text('1 回の金額の下限'), '2000')
 
       // Act
       await user.click(screen.getByRole('button', { name: '変更を保存する' }))
@@ -314,10 +314,7 @@ describe('the payment methods of a salon, when a request fails or something chan
           '下限は、上限と同じか、上限より小さい金額にしてください。',
         ),
       ).toBeVisible()
-      expect(text('1 回の金額の下限（円）')).toHaveAttribute(
-        'aria-invalid',
-        'true',
-      )
+      expect(text('1 回の金額の下限')).toHaveAttribute('aria-invalid', 'true')
       expect(
         (await storedMethodsOf(TOKYO)).find(
           ({ displayName }) => displayName === 'Credit Card',

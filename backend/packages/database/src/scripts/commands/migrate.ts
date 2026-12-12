@@ -1,6 +1,7 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { match } from 'ts-pattern'
+import { z } from 'zod'
 import { type Command, type CommandContext, withDatabase } from '../command'
 import { migrate, readBaseline, readMigrationFiles } from '../migrations'
 
@@ -25,9 +26,30 @@ const executeFile = async (
   return 0
 }
 
+/** What PostgreSQL adds to the message of an error, where it adds it. */
+const explanationSchema = z.object({
+  detail: z.string().optional(),
+  hint: z.string().optional(),
+})
+
+/**
+ * Why a migration failed, line by line: the message, and the detail and the
+ * hint the database gave, which say what to correct.
+ */
+const linesOf = (error: Error): string[] => {
+  const { detail, hint } = explanationSchema.parse(error)
+  return [
+    error.message,
+    ...(detail === undefined ? [] : [`DETAIL: ${detail}`]),
+    ...(hint === undefined ? [] : [`HINT: ${hint}`]),
+  ].flatMap((text) => text.split('\n'))
+}
+
 /**
  * Brings the database up to date: the baseline on an empty database,
- * otherwise the migrations that have not been applied yet.
+ * otherwise the migrations that have not been applied yet. A migration that
+ * fails stops the run, which says which one it was and which were applied
+ * before it.
  */
 const applyPendingMigrations = async (
   context: CommandContext,
@@ -44,24 +66,45 @@ const applyPendingMigrations = async (
     }),
   )
 
-  match(outcome)
+  const sayApplied = (applied: string[]): void => {
+    for (const name of applied) {
+      context.say(`  ✅ Applied: ${name}`)
+    }
+  }
+
+  return match(outcome)
     .with({ type: 'initialized' }, ({ recorded }) => {
       context.say('🆕 Empty database: created the schema from sql/setup.sql')
       context.say(
         `✅ Recorded ${recorded.length} migrations as already applied`,
       )
+      return 0
     })
     .with({ type: 'migrated', applied: [] }, () => {
       context.say('✅ Database is up to date, nothing to apply')
+      return 0
     })
     .with({ type: 'migrated' }, ({ applied }) => {
-      for (const name of applied) {
-        context.say(`  ✅ Applied: ${name}`)
-      }
+      sayApplied(applied)
       context.say(`✅ Applied ${applied.length} migrations`)
+      return 0
+    })
+    .with({ type: 'failed' }, ({ applied, failed, error }) => {
+      sayApplied(applied)
+      context.complain(
+        `❌ Failed: ${failed}. It was rolled back, and no migration after it was tried:`,
+      )
+      for (const line of linesOf(error)) {
+        context.complain(`   ${line}`)
+      }
+      context.complain(
+        applied.length === 0
+          ? '❌ No migration was applied before it'
+          : `❌ Applied ${applied.length} migrations before it: ${applied.join(', ')}`,
+      )
+      return 1
     })
     .exhaustive()
-  return 0
 }
 
 /** `pnpm db:migrate`: brings the database up to date, or executes one SQL file. */

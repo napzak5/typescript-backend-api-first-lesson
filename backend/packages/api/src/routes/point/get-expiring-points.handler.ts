@@ -44,7 +44,8 @@ export const getExpiringPointsHandler = (
           meta: responseMeta(req),
           links: {
             self: req.originalUrl,
-            ...customerPointsLinks(req.baseUrl, data.customerId),
+            // The customer of the path, as the client wrote it.
+            ...customerPointsLinks(req.baseUrl, req.params.customerId),
           },
         })
       })

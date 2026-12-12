@@ -30,7 +30,6 @@ import {
   brokenRules,
   connectUnreachableDatabase,
   createTestApp,
-  databaseProblem,
   type ExpectedProblem,
   expectProblem,
   forbidden,
@@ -57,6 +56,8 @@ const INVALID_REPORT = 'Invalid inventory value report'
 const INVALID_ID = 'Invalid inventory ID'
 const NO_SUCH_ROW = 'Must name a stock row of the salon'
 const NO_SUCH_SALON = 'Must name a salon'
+const VALUE_BEYOND_NUMBER =
+  'The value of the stock of the salon is above 9007199254740991, more than a number of the report holds exactly'
 const COUNT_REASON = '棚卸しの差異'
 
 /** The properties of an InventoryTransactionResponse. */
@@ -150,12 +151,9 @@ describe('Inventory stock count and value report API', () => {
     return row.id
   }
 
-  /** Stock figures that keep the rule of the table: nothing reserved. */
-  const stock = (
-    amount: string,
-  ): { currentStock: string; availableStock: string } => ({
+  /** The stock of a row. */
+  const stock = (amount: string): { currentStock: string } => ({
     currentStock: amount,
-    availableStock: amount,
   })
 
   /**
@@ -215,13 +213,9 @@ describe('Inventory stock count and value report API', () => {
     return row
   }
 
-  /** The stock figures of a row, as `current/available/reserved`. */
-  const figuresOf = async (id: string): Promise<string> => {
-    const row = await stored(id)
-    return row === undefined
-      ? 'none'
-      : `${row.currentStock}/${row.availableStock}/${row.reservedStock}`
-  }
+  /** The stock of a row. */
+  const figuresOf = async (id: string): Promise<string> =>
+    (await stored(id))?.currentStock ?? 'none'
 
   /** Every movement, in the order they were written. */
   const movements = () =>
@@ -403,7 +397,7 @@ describe('Inventory stock count and value report API', () => {
         await figuresOf(short),
         await figuresOf(even),
         await figuresOf(over),
-      ]).toEqual(['7.00/7.00/0.00', '10.00/10.00/0.00', '4.00/4.00/0.00'])
+      ]).toEqual(['7.00', '10.00', '4.00'])
     })
 
     it('writes the adjustments as it answers them', async () => {
@@ -514,7 +508,7 @@ describe('Inventory stock count and value report API', () => {
       expect(response.body.data).toEqual({ adjustments: [], discrepancies: [] })
       expect(await movements()).toEqual([])
       expect((await stored(id))?.lastCountedAt).toEqual(expect.any(String))
-      expect(await figuresOf(id)).toBe('3.50/3.50/0.00')
+      expect(await figuresOf(id)).toBe('3.50')
     })
 
     it('counts a row again, from the stock the count before left', async () => {
@@ -533,44 +527,6 @@ describe('Inventory stock count and value report API', () => {
           [balanceBefore, balanceAfter].join('→'),
         ),
       ).toEqual(['10.00→6.00', '6.00→6.50'])
-    })
-
-    it('keeps what is reserved, and takes the stock down to it', async () => {
-      const id = await insertStock({
-        currentStock: '10',
-        reservedStock: '4',
-        availableStock: '6',
-      })
-
-      const response = await count(
-        countOf([{ inventoryId: id, countedQuantity: 4 }]),
-      )
-
-      expect(response.status).toBe(200)
-      expect(await figuresOf(id)).toBe('4.00/0.00/4.00')
-    })
-
-    it('refuses a count below what is reserved of any row, and writes nothing of the count', async () => {
-      const fine = await insertStock()
-      const reserved = await insertStock({
-        currentStock: '10',
-        reservedStock: '4',
-        availableStock: '6',
-      })
-      const before = await everything()
-
-      const response = await count(
-        countOf([
-          { inventoryId: fine, countedQuantity: 8 },
-          { inventoryId: reserved, countedQuantity: 3.99 },
-        ]),
-      )
-
-      expectProblem(response, notAllowed)
-      expect(response.body.detail).toBe(
-        `What was counted of stock row ${reserved} is below its reserved stock`,
-      )
-      expect(await everything()).toEqual(before)
     })
 
     it('takes the most stock a row holds, and nothing', async () => {
@@ -595,8 +551,8 @@ describe('Inventory stock count and value report API', () => {
         { inventoryId: empty, expected: 10, counted: 0, difference: -10 },
       ])
       expect([await figuresOf(full), await figuresOf(empty)]).toEqual([
-        '99999999.99/99999999.99/0.00',
-        '0.00/0.00/0.00',
+        '99999999.99',
+        '0.00',
       ])
     })
 
@@ -752,10 +708,10 @@ describe('Inventory stock count and value report API', () => {
           'a row with a property of no count',
           (id) => ({
             salonId,
-            items: [{ inventoryId: id, countedQuantity: 1, reservedStock: 0 }],
+            items: [{ inventoryId: id, countedQuantity: 1, location: 'A' }],
             reason: null,
           }),
-          ['items.0.reservedStock:unrecognized_keys'],
+          ['items.0.location:unrecognized_keys'],
         ],
         ['a list for a body', (id) => [id], [':invalid_type']],
       ])('refuses %s, and writes nothing', async (_case, bodyOf, broken) => {
@@ -948,7 +904,34 @@ describe('Inventory stock count and value report API', () => {
       })
     })
 
-    it('reports a value up to what a number holds exactly, and fails beyond it', async () => {
+    it('values the stock at the purchase price of the product, not at the unit cost of its movements', async () => {
+      const shampoo = await insertProduct({
+        category: 'ヘアケア',
+        purchasePrice: 1000,
+      })
+      const id = await insertStock({ productId: shampoo, ...stock('2') })
+      await db.insert(inventoryTransactions).values({
+        salonId,
+        productId: shampoo,
+        inventoryId: id,
+        transactionType: 'purchase',
+        quantity: '2',
+        unitCost: 700,
+        totalCost: 1400,
+        balanceBefore: '0',
+        balanceAfter: '2',
+      })
+
+      const response = await valueReport()
+
+      expect(response.body.data).toEqual({
+        totalValue: 2000,
+        totalItems: 1,
+        categories: [{ category: 'ヘアケア', value: 2000, itemCount: 1 }],
+      })
+    })
+
+    it('reports a value up to what a number holds exactly, and refuses one beyond it as a conflict', async () => {
       const large = await insertProduct({
         category: 'A',
         purchasePrice: 90_000_000,
@@ -966,7 +949,8 @@ describe('Inventory stock count and value report API', () => {
       const beyond = await valueReport()
 
       expect(exact.body.data.totalValue).toBe(8_999_999_999_100_000)
-      expectProblem(beyond, databaseProblem)
+      expectProblem(beyond, notAllowed)
+      expect(beyond.body.detail).toBe(VALUE_BEYOND_NUMBER)
     })
 
     it.each<[string, (salon: string) => Record<string, unknown>, string[]]>([
@@ -1033,7 +1017,7 @@ describe('Inventory stock count and value report API', () => {
       ]
 
       expect(responses.map(statusAndCode)).toEqual(['200', '200'])
-      expect(await figuresOf(id)).toBe('9.00/9.00/0.00')
+      expect(await figuresOf(id)).toBe('9.00')
     })
 
     it.each(outsiders)(
@@ -1223,8 +1207,8 @@ describe('Inventory stock count and value report API', () => {
         { inventoryId: free, expected: 10, counted: 3, difference: -7 },
       ])
       expect([await figuresOf(free), await figuresOf(held)]).toEqual([
-        '3.00/3.00/0.00',
-        '5.00/5.00/0.00',
+        '3.00',
+        '5.00',
       ])
     })
 
@@ -1255,7 +1239,7 @@ describe('Inventory stock count and value report API', () => {
       expectRefused(response, INVALID_COUNT, [
         issue('items.1.inventoryId', 'not_found', NO_SUCH_ROW),
       ])
-      expect(await figuresOf(free)).toBe('10.00/10.00/0.00')
+      expect(await figuresOf(free)).toBe('10.00')
       expect(await movements()).toEqual([])
     })
 
@@ -1433,20 +1417,8 @@ describe('Inventory stock count and value report API', () => {
       })
     })
 
-    it('says which rows of the count are not of the salon, and which row the count would take below what is reserved', async () => {
+    it('says which rows of the count are not of the salon', async () => {
       const ours = await insertStock()
-      const reserved = (): Promise<string> =>
-        insertStock({
-          currentStock: '5',
-          reservedStock: '5',
-          availableStock: '0',
-        })
-      const [lower, higher] = (
-        await Promise.all([reserved(), reserved()])
-      ).toSorted()
-      if (lower === undefined || higher === undefined) {
-        throw new Error('No rows were inserted')
-      }
       const otherSalon = await insertSalon(db)
       const theirs = await insertStock({
         salonId: otherSalon,
@@ -1464,17 +1436,6 @@ describe('Inventory stock count and value report API', () => {
           ),
         ),
       ).toEqual({ type: 'rowsNotFound', indexes: [0, 2] })
-      expect(
-        dataOf(
-          await repository().performStockCount(
-            criteria([
-              { inventoryId: ours, countedQuantity: '1.00' },
-              { inventoryId: higher, countedQuantity: '4.99' },
-              { inventoryId: lower, countedQuantity: '4.99' },
-            ]),
-          ),
-        ),
-      ).toEqual({ type: 'belowReserved', inventoryId: higher })
     })
 
     it('returns the value of each category as text of whole yen', async () => {

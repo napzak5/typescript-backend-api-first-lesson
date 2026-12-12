@@ -121,7 +121,6 @@ describe('PaymentRepository.record', () => {
       },
     })
     const [payment] = await paymentsOf(sale.saleId)
-    expect(payment?.processedAt).toBe(payment?.createdAt)
     expect(payment?.updatedAt).toBe(payment?.createdAt)
     expect(await paymentStatusOf(sale.saleId)).toBe('processing')
     expect(await paymentStatusOf(other.saleId)).toBe('pending')
@@ -288,7 +287,7 @@ describe('PaymentRepository.record', () => {
     const recorded = await databases.whileHeld(
       (held) => held`select id from sales where id = ${sale.saleId} for update`,
       (held) =>
-        held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status, "processedAt") values (${sale.saleId}, ${sale.cashId}, 'TX-REPO-HELD', 6600, 'completed', '2026-12-07T02:00:00Z')`,
+        held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status) values (${sale.saleId}, ${sale.cashId}, 'TX-REPO-HELD', 6600, 'completed')`,
       () =>
         repository().record(
           sale.saleId,
@@ -441,7 +440,7 @@ describe('PaymentRepository.refund', () => {
       (held) =>
         held`select id from sales where id = ${payment.saleId} for update`,
       (held) =>
-        held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status, "processedAt") values (${payment.saleId}, ${payment.cashId}, 'TX-REPO-HELD', 3300, 'completed', '2026-12-07T02:00:00Z')`,
+        held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status) values (${payment.saleId}, ${payment.cashId}, 'TX-REPO-HELD', 3300, 'completed')`,
       () => repository().refund(payment.paymentId, EVERY_SALON, refundOf(3300)),
     )
 
@@ -477,7 +476,6 @@ describe('PaymentRepository.refund', () => {
   })
 
   it.each<[string, Partial<typeof paymentTransactions.$inferInsert>]>([
-    ['is pending', { status: 'pending', processedAt: null }],
     [
       'was refunded',
       {

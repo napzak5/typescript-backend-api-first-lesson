@@ -13,7 +13,7 @@ export const percentOfMost = (value: number, largest: number): number =>
 
 /**
  * The sales of one service of a kind: its sales over the number of its
- * services, without the part of a yen, as the API cuts its averages. 0
+ * services, without the fraction, as the API cuts its averages. 0
  * when none was sold.
  */
 export const perServiceOf = (amount: number, count: number): number =>

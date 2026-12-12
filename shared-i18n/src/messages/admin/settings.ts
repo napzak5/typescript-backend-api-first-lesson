@@ -104,8 +104,8 @@ export const adminSettingsMessages = {
     /** A booking of the salon is not finished: the salon stays */
     bookingsUnfinished: (name: string) =>
       text({
-        en: `The salon “${name}” has bookings that are not finished (draft, awaiting confirmation, confirmed, in progress), so it cannot be removed. In the booking ledger, complete them, cancel them or mark them as no-shows, then try again.`,
-        ja: `${salonCalled(name).ja}には、終わっていない予約（下書き、確定待ち、確定、施術中）があるため、削除できません。予約台帳で、予約を完了するか、キャンセルするか、無断キャンセルにしてから、もう一度お試しください。`,
+        en: `The salon “${name}” has bookings that are not finished (awaiting confirmation, confirmed, in progress), so it cannot be removed. In the booking ledger, complete them, cancel them or mark them as no-shows, then try again.`,
+        ja: `${salonCalled(name).ja}には、終わっていない予約（確定待ち、確定、施術中）があるため、削除できません。予約台帳で、予約を完了するか、キャンセルするか、無断キャンセルにしてから、もう一度お試しください。`,
       }),
     /** The account does not remove the salon */
     forbidden: text({

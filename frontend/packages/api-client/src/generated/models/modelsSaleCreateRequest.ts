@@ -22,11 +22,11 @@ export interface ModelsSaleCreateRequest {
      */
   staffId: string | null;
   /**
-     * 売上のもとになる予約の ID。salonId のサロンの、customerId の顧客の予約を指定する(顧客を記録しない売上には指定できない)。1件の予約に対して、取り消していない売上は1件まで。予約のない来店の場合はnull
+     * 売上のもとになる予約の ID。salonId のサロンの、customerId の顧客の予約を指定する(顧客を記録しない売上には指定できない)。予約のない来店の場合はnull
      * @nullable
      */
   bookingId: string | null;
-  /** 会計日時。UTC の日付で 1900-01-01 から 2999-12-31 まで */
+  /** 会計日時 */
   saleTime: string;
   /**
      * この会計で利用したポイント数。記録しない場合はnull。ポイントは顧客のものなので、customerId がnullの場合はnull

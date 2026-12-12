@@ -16,7 +16,7 @@ export interface ModelsReviewResponse {
   id: ModelsReviewId;
   /** レビュー対象のサロンID */
   salonId: ModelsSalonId;
-  /** レビューを投稿した顧客ID。顧客が削除されても、そのまま残る */
+  /** レビューを投稿した顧客ID。顧客が削除されても、そのまま残る。ただし、顧客の統合(merge)で削除した顧客(サブ)のレビューは、残す顧客(メイン)のIDになり、顧客のデータの消去では、レビューごと消える */
   customerId: ModelsCustomerId;
   /** 紐づく来店予約ID。1件の予約につきレビューは1件 */
   bookingId: ModelsBookingId;
@@ -64,8 +64,6 @@ export interface ModelsReviewResponse {
   comment: string | null;
   /** レビューに添付された画像のURLの一覧。添付がない場合は空配列 */
   imageUrls: string[];
-  /** 実来店が確認済みかを表す検証フラグ。システムが設定する。完了した予約のレビューだけを受け付けるので、APIで投稿したレビューはtrue */
-  isVerified: boolean;
   /** レビューを「参考になった」と評価した顧客の数。1人の顧客は1回だけ数える。誰が評価したかは返さない */
   helpfulCount: number;
   /** 未処理(pending)の通報の件数。運営が却下した通報は数えない。誰が通報したかは返さない */
@@ -82,6 +80,6 @@ export interface ModelsReviewResponse {
   ownerRespondedAt: string | null;
   /** レコード作成日時（レビュー投稿日時） */
   createdAt: string;
-  /** 顧客がレビューを投稿または修正した日時。参考になった、通報、通報の却下、サロンからの返信は、レビューの内容を変えないので、この日時を変えない */
+  /** 顧客がレビューを投稿または修正した日時。顧客の統合(merge)でレビューが残す顧客(メイン)のものになると、その日時になる。参考になった、通報、通報の却下、サロンからの返信は、レビューの内容を変えないので、この日時を変えない */
   updatedAt: string;
 }

@@ -294,6 +294,7 @@ describe('StaffInvitationRepository.issue', () => {
     await storedUser({
       role: 'staff',
       staffId: member.staffId,
+      status: 'deleted',
       deletedAt: DELETED_AT,
     })
 
@@ -417,7 +418,7 @@ describe('StaffInvitationRepository.findUsable', () => {
     ['the address has no account', async () => undefined],
     [
       'only a deleted account had the address',
-      () => storedUser({ deletedAt: DELETED_AT }),
+      () => storedUser({ status: 'deleted', deletedAt: DELETED_AT }),
     ],
     [
       'the account of the address never confirmed it',
@@ -764,7 +765,8 @@ describe('StaffInvitationRepository.join', () => {
   it.each<[string, () => Promise<UserId>]>([
     [
       'a deleted account',
-      () => storedUser({ role: 'staff', deletedAt: DELETED_AT }),
+      () =>
+        storedUser({ role: 'staff', status: 'deleted', deletedAt: DELETED_AT }),
     ],
     ['the account of a customer', () => storedUser()],
     [

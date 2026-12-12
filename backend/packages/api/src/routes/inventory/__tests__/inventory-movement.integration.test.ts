@@ -2,6 +2,7 @@ import {
   inventory,
   inventoryTransactions,
   products,
+  salons,
 } from '@beauty-salon-backend/database'
 import {
   type DbNewInventoryMovement,
@@ -59,8 +60,7 @@ const INVALID_TOKEN_CHALLENGE =
 const INVALID = 'Invalid stock movement'
 const INVALID_SEARCH = 'Invalid stock movement search'
 const INVALID_ID = 'Invalid inventory ID'
-const BELOW_RESERVED =
-  'The stock of the row would fall below its reserved stock'
+const BELOW_ZERO = 'The stock of the row would fall below 0'
 const OVER_LIMIT = 'The stock of the row would go above 99999999.99'
 const NO_SUCH_ROW = 'Must name a stock row'
 const NO_SUCH_CURSOR = 'Must name a stock movement of the stock row'
@@ -160,12 +160,9 @@ describe('Inventory movements API', () => {
     return row.id
   }
 
-  /** Stock figures that keep the rule of the table: nothing reserved. */
-  const stock = (
-    amount: string,
-  ): { currentStock: string; availableStock: string } => ({
+  /** The stock of a row. */
+  const stock = (amount: string): { currentStock: string } => ({
     currentStock: amount,
-    availableStock: amount,
   })
 
   /**
@@ -270,13 +267,9 @@ describe('Inventory movements API', () => {
     return row
   }
 
-  /** The stock figures of a row, as `current/available/reserved`. */
-  const figuresOf = async (id: string): Promise<string> => {
-    const row = await stored(id)
-    return row === undefined
-      ? 'none'
-      : `${row.currentStock}/${row.availableStock}/${row.reservedStock}`
-  }
+  /** The stock of a row. */
+  const figuresOf = async (id: string): Promise<string> =>
+    (await stored(id))?.currentStock ?? 'none'
 
   /** Every movement, in the order they were written. */
   const movements = () =>
@@ -450,7 +443,7 @@ describe('Inventory movements API', () => {
         inventory: `${PATH}/${id}`,
         movements: `${PATH}/${id}/movements`,
       })
-      expect(await figuresOf(id)).toBe('13.00/13.00/0.00')
+      expect(await figuresOf(id)).toBe('13.00')
       const row = await stored(id)
       expectBetween(row?.updatedAt, before, after)
     })
@@ -476,23 +469,6 @@ describe('Inventory movements API', () => {
       )
     })
 
-    it('takes stock out of what is available, and leaves what is reserved', async () => {
-      const id = await insertStock({
-        currentStock: '10',
-        availableStock: '6',
-        reservedStock: '4',
-      })
-
-      const response = await move(ofKind(id, 'sale', -6))
-
-      expect(response.body.data).toMatchObject({
-        quantity: -6,
-        balanceBefore: 10,
-        balanceAfter: 4,
-      })
-      expect(await figuresOf(id)).toBe('4.00/0.00/4.00')
-    })
-
     it('writes the staff member who records it', async () => {
       const id = await insertStock()
       const { email, staffId } = await insertMember(db, 'staff', salonId)
@@ -505,7 +481,7 @@ describe('Inventory movements API', () => {
         quantity: -0.25,
         balanceAfter: 9.75,
       })
-      expect(await figuresOf(id)).toBe('9.75/9.75/0.00')
+      expect(await figuresOf(id)).toBe('9.75')
     })
 
     it.each<[string, number, string | null, string]>([
@@ -536,7 +512,7 @@ describe('Inventory movements API', () => {
           unitCost: null,
           totalCost: null,
         })
-        expect(await figuresOf(id)).toBe(`${current}/${current}/0.00`)
+        expect(await figuresOf(id)).toBe(current)
       },
     )
 
@@ -560,43 +536,26 @@ describe('Inventory movements API', () => {
       },
     )
 
-    it('takes the stock to what is reserved, and to the most a row holds', async () => {
-      const reserved = await insertStock({
-        currentStock: '5',
-        availableStock: '3',
-        reservedStock: '2',
-      })
+    it('takes the stock to nothing, and to the most a row holds', async () => {
+      const emptied = await insertStock(stock('3'))
       const full = await insertStock({
         productId: await insertProduct(),
         ...stock('99999999.00'),
       })
 
       const responses = [
-        await move(ofKind(reserved, 'sale', -3)),
+        await move(ofKind(emptied, 'sale', -3)),
         await move(ofKind(full, 'purchase', 0.99)),
       ]
 
       expect(responses.map(statusAndCode)).toEqual(['200', '200'])
-      expect(await figuresOf(reserved)).toBe('2.00/0.00/2.00')
-      expect(await figuresOf(full)).toBe('99999999.99/99999999.99/0.00')
+      expect(await figuresOf(emptied)).toBe('0.00')
+      expect(await figuresOf(full)).toBe('99999999.99')
     })
 
     it.each<[string, Partial<NewStock>, string, number, string]>([
-      [
-        'below what is reserved',
-        { currentStock: '5', availableStock: '3', reservedStock: '2' },
-        'sale',
-        -3.01,
-        BELOW_RESERVED,
-      ],
-      ['below none', stock('2'), 'use', -2.01, BELOW_RESERVED],
-      [
-        'below none by an adjustment',
-        stock('0'),
-        'adjustment',
-        -1,
-        BELOW_RESERVED,
-      ],
+      ['below none', stock('2'), 'use', -2.01, BELOW_ZERO],
+      ['below none by an adjustment', stock('0'), 'adjustment', -1, BELOW_ZERO],
       [
         'above the most a row holds',
         stock('99999999.99'),
@@ -1248,7 +1207,7 @@ describe('Inventory movements API', () => {
           '200',
         ])
         expect(responses[4]?.body.data).toHaveLength(4)
-        expect(await figuresOf(id)).toBe('11.00/11.00/0.00')
+        expect(await figuresOf(id)).toBe('11.00')
       },
     )
 
@@ -1265,7 +1224,7 @@ describe('Inventory movements API', () => {
         ]
 
         expect(responses.map(statusAndCode)).toEqual(['200', '200', '200'])
-        expect(await figuresOf(id)).toBe('6.00/6.00/0.00')
+        expect(await figuresOf(id)).toBe('6.00')
       },
     )
 
@@ -1391,6 +1350,32 @@ describe('Inventory movements API', () => {
     )
   })
 
+  describe('the stock of a salon that is deleted', () => {
+    it('refuses an administrator a movement of one of its rows, as of a row that is not there, and its history', async () => {
+      const deleted = await insertSalon(db)
+      const id = await insertStock({
+        salonId: deleted,
+        productId: await insertProduct(false, deleted),
+      })
+      await move(purchase(id))
+      await db
+        .update(salons)
+        .set({ deletedAt: '2026-11-01T00:00:00.000Z' })
+        .where(eq(salons.id, deleted))
+      const before = await movements()
+
+      const moved = await move(purchase(id))
+      const listed = await history(id)
+
+      expectRefused(moved, INVALID, [
+        issue('inventoryId', 'not_found', NO_SUCH_ROW),
+      ])
+      expectProblem(listed, notFound)
+      expect(await movements()).toEqual(before)
+      expect(await figuresOf(id)).toBe('13.00')
+    })
+  })
+
   describe('requests at the same moment', () => {
     /** Holds a stock row as a movement, a change or a delete of it does. */
     const holdRow = (tx: Transaction, id: string) =>
@@ -1427,7 +1412,7 @@ describe('Inventory movements API', () => {
         '409 3003',
         '409 3003',
       ])
-      expect(await figuresOf(id)).toBe('0.00/0.00/0.00')
+      expect(await figuresOf(id)).toBe('0.00')
       const written = await movements()
       expect(
         written.map(({ balanceBefore, balanceAfter }) =>
@@ -1463,8 +1448,8 @@ describe('Inventory movements API', () => {
 
       expect(answeredWhileHeld).toBe(false)
       expectProblem(response, notAllowed)
-      expect(response.body.detail).toBe(BELOW_RESERVED)
-      expect(await figuresOf(id)).toBe('1.00/1.00/0.00')
+      expect(response.body.detail).toBe(BELOW_ZERO)
+      expect(await figuresOf(id)).toBe('1.00')
     })
 
     it('makes a movement wait for a delete of the row, and answers that the row is not there', async () => {
@@ -1505,6 +1490,27 @@ describe('Inventory movements API', () => {
       expect(Date.parse(response.body.data.createdAt)).toBeGreaterThanOrEqual(
         Math.floor(released),
       )
+    })
+
+    it('records a movement of another row of the product while a row is held', async () => {
+      const lotted = await insertProduct(true)
+      const held = await insertStock({ productId: lotted, lotNumber: 'A' })
+      const other = await insertStock({ productId: lotted, lotNumber: 'B' })
+
+      const { answered, pending } = await db.transaction(async (tx) => {
+        await holdRow(tx, held)
+        const underWay = move(purchase(other)).then((response) => response)
+        return {
+          pending: underWay,
+          answered: await answersWithin(underWay, 2_000),
+        }
+      })
+      const response = await pending
+
+      expect(answered).toBe(true)
+      expect(response.status).toBe(200)
+      expect(await figuresOf(other)).toBe('13.00')
+      expect(await figuresOf(held)).toBe('10.00')
     })
 
     it('reads the history of a row while it is held', async () => {
@@ -1616,7 +1622,7 @@ describe('Inventory movements API', () => {
             newMovement({ transactionType: 'sale', quantity: '-1.01' }),
           ),
         ),
-      ).toEqual({ type: 'belowReserved' })
+      ).toEqual({ type: 'belowZero' })
       expect(
         dataOf(
           await repository().recordMovement(

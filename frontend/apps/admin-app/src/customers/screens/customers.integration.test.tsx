@@ -36,7 +36,12 @@ import type { Locale } from '@beauty-salon-shared/i18n'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { openAs, REST_UNREAD, renderAt } from '../../__tests__/screens'
+import {
+  NO_SALON,
+  openAs,
+  REST_UNREAD,
+  renderAt,
+} from '../../__tests__/screens'
 import { arrange } from '../../bookings/__tests__/arrangements'
 import {
   arrangeCustomers,
@@ -47,6 +52,7 @@ import {
   registeredDaysAgo,
   registeredMeanwhile,
   removeMeanwhile,
+  staffRemovedMeanwhile,
   storedCustomerCount,
   storedCustomerOf,
   writeNoteMeanwhile,
@@ -134,6 +140,9 @@ const unread = (what: string): string =>
 /** Lets a row of the customers be one the API cannot answer with; what it returns gives the row back. */
 const unreadableCustomer = async (email: string) =>
   unreadable('customers', 'createdAt', await customerIdOf(email))
+
+/** The member of the staff the stylist of the seed data is */
+const STYLIST_NAME = 'Hiroshi Tanaka'
 
 /** The customers of the seed data, in alphabetical order */
 const EVERYONE = [YUKI.name, KENJI.name, SAKURA.name, VIP.name].toSorted()
@@ -415,6 +424,42 @@ describe('the ledger of the customers, against the API', () => {
       await waitFor(() => expect(rowsOf('条件に合うお客様')).toHaveLength(21))
       expect(screen.queryByRole('alert')).toBeNull()
     })
+
+    it('should tell an account that belongs to no salon any more so in place of the ledger, with nothing to read again', async () => {
+      // Arrange
+      whenAskedFor('GET /customers', () => staffRemovedMeanwhile(STYLIST_NAME))
+
+      // Act
+      await openAt((salon) => `/salons/${salon}/customers`)
+
+      // Assert
+      expect(await screen.findByText(NO_SALON.title)).toBeVisible()
+      expect(screen.getByText(NO_SALON.description)).toBeVisible()
+      expect(await heading('顧客台帳')).toBeVisible()
+      expect(screen.queryByRole('table')).toBeNull()
+      expect(
+        screen.queryByRole('link', { name: 'お客様を登録する' }),
+      ).toBeNull()
+      expect(
+        screen.queryByRole('button', { name: 'もう一度読み込む' }),
+      ).toBeNull()
+    })
+
+    it('should end the list where the account left its salon meanwhile', async () => {
+      // Arrange
+      const user = userEvent.setup()
+      await arrangeCustomers(21, 'walk-in')
+      await openAt((salon) => `/salons/${salon}/customers?tags=walk-in`)
+      await theLedger('条件に合うお客様')
+      await staffRemovedMeanwhile(STYLIST_NAME)
+
+      // Act
+      await user.click(screen.getByRole('button', { name: 'さらに表示' }))
+
+      // Assert
+      expect(await screen.findByRole('alert')).toHaveTextContent(REST_UNREAD)
+      expect(rowsOf('条件に合うお客様')).toHaveLength(20)
+    })
   })
 
   describe('registering a customer', () => {
@@ -625,6 +670,71 @@ describe('the ledger of the customers, against the API', () => {
       expect(within(referrerDialog()).queryByRole('alert')).toBeNull()
     })
 
+    it('should tell an account that belongs to no salon any more so in the dialog in place of the customers, with nothing to read again', async () => {
+      // Arrange
+      const user = userEvent.setup()
+      await openAt((salon) => `/salons/${salon}/customers/new`)
+      await heading('お客様を登録する')
+      await user.click(screen.getByRole('button', { name: '紹介元を選ぶ' }))
+      whenAskedFor('GET /customers', () => staffRemovedMeanwhile(STYLIST_NAME))
+
+      // Act
+      await user.type(
+        within(referrerDialog()).getByRole('searchbox', {
+          name: 'キーワード',
+        }),
+        'ヤマモト{Enter}',
+      )
+
+      // Assert
+      expect(
+        await within(referrerDialog()).findByText(NO_SALON.title),
+      ).toBeVisible()
+      expect(
+        within(referrerDialog()).getByText(NO_SALON.description),
+      ).toBeVisible()
+      expect(
+        within(referrerDialog()).queryByRole('button', { name: KENJI.name }),
+      ).toBeNull()
+      expect(
+        within(referrerDialog()).queryByRole('button', {
+          name: 'もう一度読み込む',
+        }),
+      ).toBeNull()
+    })
+
+    it('should end the customers found in the dialog where the account left its salon meanwhile', async () => {
+      // Arrange
+      const user = userEvent.setup()
+      await arrangeCustomers(21, 'walk-in')
+      await openAt((salon) => `/salons/${salon}/customers/new`)
+      await heading('お客様を登録する')
+      await user.click(screen.getByRole('button', { name: '紹介元を選ぶ' }))
+      await user.type(
+        within(referrerDialog()).getByRole('searchbox', {
+          name: 'キーワード',
+        }),
+        'walk-in{Enter}',
+      )
+      await within(referrerDialog()).findByRole('button', {
+        name: 'Walk In 01',
+      })
+      await staffRemovedMeanwhile(STYLIST_NAME)
+
+      // Act
+      await user.click(
+        within(referrerDialog()).getByRole('button', { name: 'さらに表示' }),
+      )
+
+      // Assert
+      expect(
+        await within(referrerDialog()).findByRole('alert'),
+      ).toHaveTextContent(REST_UNREAD)
+      expect(
+        within(referrerDialog()).getAllByRole('button', { name: /^Walk In / }),
+      ).toHaveLength(20)
+    })
+
     it('should say what is missing at each control, and send nothing', async () => {
       // Arrange
       const user = userEvent.setup()
@@ -833,6 +943,26 @@ describe('the ledger of the customers, against the API', () => {
       expect(describedIn('台帳')).toMatchObject({
         電話番号: '+81-70-1111-2222',
       })
+    })
+
+    it('should tell an account that belongs to no salon any more so in place of the customer, under the heading of the page', async () => {
+      // Arrange
+      const sakura = await customerIdOf(SAKURA.email)
+      whenAskedFor(`GET /customers/${sakura}`, () =>
+        staffRemovedMeanwhile(STYLIST_NAME),
+      )
+
+      // Act
+      await openAt((salon) => `/salons/${salon}/customers/${sakura}`)
+
+      // Assert
+      expect(await screen.findByText(NO_SALON.title)).toBeVisible()
+      expect(screen.getByText(NO_SALON.description)).toBeVisible()
+      expect(await heading('お客様の台帳')).toBeVisible()
+      expect(screen.queryByRole('region', { name: '台帳' })).toBeNull()
+      expect(
+        screen.queryByRole('button', { name: 'もう一度読み込む' }),
+      ).toBeNull()
     })
 
     it('should say in their parts that the preferences and the use of the salon could not be read, and show them when asked again', async () => {

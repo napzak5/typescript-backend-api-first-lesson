@@ -88,7 +88,6 @@ describe('isClosed', () => {
   })
 
   const statuses: [DbBooking['status'], boolean][] = [
-    ['draft', true],
     ['pending', false],
     ['confirmed', false],
     ['in_progress', false],

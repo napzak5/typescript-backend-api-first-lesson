@@ -173,7 +173,7 @@ describe('ListSessionsUseCase', () => {
       id: NEWEST_SESSION_ID,
       tokenHash: 'sha256(phone-access)',
       refreshTokenHash: 'sha256(phone-refresh)',
-      ipAddress: null,
+      ipAddress: '198.51.100.23',
       userAgent: null,
       expiresAt: '2026-11-14 09:05:00+00',
       refreshExpiresAt: '2026-11-14 16:50:00+00',
@@ -215,7 +215,7 @@ describe('ListSessionsUseCase', () => {
         {
           id: NEWEST_SESSION_ID,
           userId: USER_ID,
-          ipAddress: null,
+          ipAddress: '198.51.100.23',
           userAgent: null,
           expiresAt: '2026-11-14T09:05:00.000Z',
           refreshExpiresAt: '2026-11-14T16:50:00.000Z',

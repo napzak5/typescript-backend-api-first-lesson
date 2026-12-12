@@ -34,7 +34,6 @@ const convertedServiceColumnsSchema = z.object({
 const convertedBookingColumnsSchema = z.object({
   startTime: timestampSchema,
   endTime: timestampSchema,
-  reminderSentAt: timestampSchema.nullable(),
   cancelledAt: timestampSchema.nullable(),
   completedAt: timestampSchema.nullable(),
   actualStartTime: timestampSchema.nullable(),
@@ -46,7 +45,6 @@ const convertedBookingColumnsSchema = z.object({
     ApiBookingResponse,
     | 'startTime'
     | 'endTime'
-    | 'reminderSentAt'
     | 'cancelledAt'
     | 'completedAt'
     | 'actualStartTime'
@@ -123,16 +121,11 @@ const toApiBooking = ({
           taxAmount: booking.taxAmount,
           totalAmount: booking.totalAmount,
           depositAmount: booking.depositAmount,
-          pointsUsed: booking.pointsUsed,
-          pointsEarned: booking.pointsEarned,
           customerRequest: booking.customerRequest,
           internalNotes: booking.internalNotes,
-          reminderSent: booking.reminderSent,
-          reminderSentAt: converted.reminderSentAt,
           cancelledAt: converted.cancelledAt,
           cancelledBy: booking.cancelledBy,
           cancellationReason: booking.cancellationReason,
-          cancellationFee: booking.cancellationFee,
           completedAt: converted.completedAt,
           actualStartTime: converted.actualStartTime,
           actualEndTime: converted.actualEndTime,

@@ -75,14 +75,13 @@ export type DbInventoryTransaction = DeepRequired<
 
 /**
  * Columns of `inventory` that a request never writes: the database assigns
- * `id` and the timestamps, the stock figures change only through stock
- * movements and stock counts, and only a stock count writes the last count.
+ * `id` and the timestamps, the stock changes only through stock movements,
+ * stock counts and deliveries, and only a stock count writes the last
+ * count.
  */
 type InventoryManagedColumn =
   | 'id'
   | 'currentStock'
-  | 'availableStock'
-  | 'reservedStock'
   | 'lastCountedAt'
   | 'lastCountedBy'
   | 'createdAt'

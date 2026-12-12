@@ -51,11 +51,11 @@ export const phone: ModelsSessionResponse = {
   current: false,
 }
 
-/** A session of which the API kept neither the address nor the browser. */
+/** A session whose browser sent no User-Agent: the API kept its address alone. */
 export const unrecorded: ModelsSessionResponse = {
   id: '0193a5b2-8a10-7c2e-b1d4-5e6f7a8b9c03',
   userId: account.id,
-  ipAddress: null,
+  ipAddress: '192.0.2.61',
   userAgent: null,
   expiresAt: '2026-11-20T01:00:00.000Z',
   refreshExpiresAt: '2026-11-20T07:30:00.000Z',

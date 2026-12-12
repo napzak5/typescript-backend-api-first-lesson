@@ -35,7 +35,6 @@ describe('ReviewRecord', () => {
       'datetime',
       answeredReview.createdAt,
     )
-    expect(screen.getByText('来店確認済み')).toBeVisible()
     expect(screen.getByText('仕上がりに大満足')).toBeVisible()
     expect(screen.getByText(/カウンセリングが丁寧で/).textContent).toBe(
       answeredReview.comment,
@@ -74,7 +73,6 @@ describe('ReviewRecord', () => {
     await stories.Reported.run()
 
     // Assert
-    expect(screen.getByText('来店確認済み')).toBeVisible()
     expect(details()).toEqual([
       ['サービスの評価', '4'],
       ['スタッフの評価', '評価なし'],
@@ -149,7 +147,6 @@ describe('ReviewRecord on a page in English', () => {
     expect(screen.getByRole('heading', { name: 'Review' })).toBeVisible()
     expect(screen.getByRole('img', { name: '5.0 out of 5' })).toBeVisible()
     expect(screen.getByText('Wed, November 18, 2026')).toBeVisible()
-    expect(screen.getByText('Verified visit')).toBeVisible()
     expect(details()).toEqual([
       ['Service rating', '5'],
       ['Staff rating', '5'],

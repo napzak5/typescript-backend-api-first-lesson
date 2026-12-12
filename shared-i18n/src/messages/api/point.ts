@@ -41,8 +41,8 @@ export const pointMessages = {
     ja: 'この売上は取り消されています。取り消された売上では、ポイントの付与も利用もできません',
   }),
   bookingNotHeld: text({
-    en: 'The booking is a draft, cancelled or a no-show; points are not earned on or used for it',
-    ja: 'この予約は、下書き、キャンセル、無断キャンセルのどれかです。この予約では、ポイントの付与も利用もできません',
+    en: 'The booking is cancelled or a no-show; points are not earned on or used for it',
+    ja: 'この予約は、キャンセルか無断キャンセルです。この予約では、ポイントの付与も利用もできません',
   }),
   recordHasTransaction: text({
     en: 'The record has a point transaction of this kind already; a record is earned on once and used for once',

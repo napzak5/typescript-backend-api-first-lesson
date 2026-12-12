@@ -58,9 +58,6 @@ export const SessionList = ({
   timeZone,
 }: SessionListProps) => {
   const say = useSay()
-  /** What the API kept of a session, or that it kept nothing: the User-Agent and the address, as they are */
-  const recorded = (value: string | null): string =>
-    value ?? say(devices.notRecorded)
 
   return (
     <PagedList
@@ -88,12 +85,9 @@ export const SessionList = ({
             items={[
               {
                 term: say(devices.browser),
-                description: recorded(session.userAgent),
+                description: session.userAgent ?? say(devices.notRecorded),
               },
-              {
-                term: say(devices.ipAddress),
-                description: recorded(session.ipAddress),
-              },
+              { term: say(devices.ipAddress), description: session.ipAddress },
               {
                 term: say(devices.lastUsed),
                 description: say(momentOf(session.lastActivityAt, timeZone)),

@@ -16,9 +16,10 @@ import { notFound } from '../../booking/_shared/plan'
  *
  * No payment processor is connected: a payment is the record of money the
  * till took, so it is written as completed, and a payment that did not go
- * through is not written at all. What a sale has received and given back
- * is counted from its payments every time; the payment status of the sale
- * is that count, written next to them.
+ * through is not written at all; the table keeps no other
+ * (`payment_transactions_status_received`). What a sale has received and
+ * given back is counted from its payments every time; the payment status
+ * of the sale is that count, written next to them.
  */
 
 /** What a payment says of the money of its sale. */
@@ -28,29 +29,18 @@ export type MoneyOfPayment = Pick<
 >
 
 /**
- * The statuses of a payment whose money the salon received, whatever it
- * gave back of it since.
+ * What a sale received with its payments, and what it gave back of that.
+ * Every payment is money received, whatever was given back of it since.
  */
-const RECEIVED: readonly DbPaymentTransaction['status'][] = [
-  'completed',
-  'partial_refund',
-  'refunded',
-]
-
-/** What a sale received with its payments, and what it gave back of that. */
 export const moneyOf = (
   payments: readonly MoneyOfPayment[],
-): { received: number; returned: number } => {
-  const received = payments.filter(({ status }) => RECEIVED.includes(status))
-
-  return {
-    received: received.reduce((sum, { amount }) => sum + amount, 0),
-    returned: received.reduce(
-      (sum, { refundAmount }) => sum + (refundAmount ?? 0),
-      0,
-    ),
-  }
-}
+): { received: number; returned: number } => ({
+  received: payments.reduce((sum, { amount }) => sum + amount, 0),
+  returned: payments.reduce(
+    (sum, { refundAmount }) => sum + (refundAmount ?? 0),
+    0,
+  ),
+})
 
 /**
  * The payment status of a sale that charges `totalAmount` and has these

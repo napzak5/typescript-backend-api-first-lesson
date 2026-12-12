@@ -28,7 +28,6 @@ import {
   brokenRules,
   connectUnreachableDatabase,
   createTestApp,
-  databaseProblem,
   type ExpectedProblem,
   expectProblem,
   forbidden,
@@ -53,6 +52,8 @@ const INVALID_SEARCH = 'Invalid inventory alert search'
 const INVALID_SUMMARY = 'Invalid inventory alert summary request'
 const INVALID_ACKNOWLEDGEMENT = 'Invalid inventory alert acknowledgement'
 const TOKYO = 'Asia/Tokyo'
+const TIME_ZONE_UNKNOWN =
+  'The time zone of the salon is not one that is known, so which of its stock has expired or expires soon cannot be told; correct the time zone of the salon first'
 
 /** The properties of an InventoryAlertResponse. */
 const ALERT_PROPERTIES = [
@@ -189,12 +190,9 @@ describe('Inventory alert API', () => {
     return row.id
   }
 
-  /** Stock figures that keep the rule of the table: nothing reserved. */
-  const stock = (
-    amount: string,
-  ): { currentStock: string; availableStock: string } => ({
+  /** What a stock row holds. */
+  const stock = (amount: string): { currentStock: string } => ({
     currentStock: amount,
-    availableStock: amount,
   })
 
   /**
@@ -742,6 +740,35 @@ describe('Inventory alert API', () => {
       expect(next.body.meta).toMatchObject({ total: 1, hasMore: false })
     })
 
+    it('goes on from the place of a product deleted since the page before, and refuses a stock row deleted since', async () => {
+      const gone = await insertProduct({ productCode: 'A-0' })
+      await db
+        .update(products)
+        .set({ productCode: 'Z-1' })
+        .where(eq(products.id, productId))
+      await insertStock()
+      const deletedRow = await insertStock({
+        expiryDate: daysAfter(today, -1),
+      })
+      await db
+        .update(products)
+        .set({ deletedAt: '2026-11-01T00:00:00.000Z' })
+        .where(eq(products.id, gone))
+      await db.delete(inventory).where(eq(inventory.id, deletedRow))
+
+      const afterProduct = await list({ salonId, cursor: gone })
+      const afterRow = await list({ salonId, cursor: deletedRow })
+
+      expect(keysOf(afterProduct)).toEqual([`low_stock:${productId}`])
+      expectRefused(afterRow, INVALID_SEARCH, [
+        issue(
+          'cursor',
+          'not_found',
+          'Must name a product or a stock row of the salon',
+        ),
+      ])
+    })
+
     it('goes on after a stock row named as the cursor', async () => {
       const expired = await insertStock({ expiryDate: daysAfter(today, -2) })
       const expiring = await insertStock({ expiryDate: daysAfter(today, 2) })
@@ -850,12 +877,15 @@ describe('Inventory alert API', () => {
       )
     })
 
-    it('fails on a salon whose time zone the runtime does not know', async () => {
+    it('answers 409 for a salon whose time zone the runtime does not know', async () => {
       const unknownZone = await insertSalon(db, {
         timezone: 'Mars/Olympus_Mons',
       })
 
-      expectProblem(await list({ salonId: unknownZone }), databaseProblem)
+      const response = await list({ salonId: unknownZone })
+
+      expectProblem(response, notAllowed)
+      expect(response.body.detail).toBe(TIME_ZONE_UNKNOWN)
     })
   })
 
@@ -951,18 +981,29 @@ describe('Inventory alert API', () => {
       expect(brokenRules(response)).toEqual(rules)
     })
 
-    it('tells an administrator of a salon that is not there', async () => {
-      expectRefused(await summary({ salonId: UNKNOWN_ID }), INVALID_SUMMARY, [
-        issue('salonId', 'not_found', 'Must name a salon'),
-      ])
+    it.each([
+      ['that is not there', async () => UNKNOWN_ID],
+      [
+        'that is deleted',
+        () => insertSalon(db, { deletedAt: '2026-11-01T00:00:00.000Z' }),
+      ],
+    ])('tells an administrator of a salon %s', async (_case, salonOf) => {
+      expectRefused(
+        await summary({ salonId: await salonOf() }),
+        INVALID_SUMMARY,
+        [issue('salonId', 'not_found', 'Must name a salon')],
+      )
     })
 
-    it('fails on a salon whose time zone the runtime does not know', async () => {
+    it('answers 409 for a salon whose time zone the runtime does not know', async () => {
       const unknownZone = await insertSalon(db, {
         timezone: 'Mars/Olympus_Mons',
       })
 
-      expectProblem(await summary({ salonId: unknownZone }), databaseProblem)
+      const response = await summary({ salonId: unknownZone })
+
+      expectProblem(response, notAllowed)
+      expect(response.body.detail).toBe(TIME_ZONE_UNKNOWN)
     })
   })
 
@@ -1170,6 +1211,57 @@ describe('Inventory alert API', () => {
           threshold: 4,
           acknowledgement: null,
         })
+      })
+
+      it.each<[string, 'low_stock' | 'overstock', string, object]>([
+        [
+          'a low stock, once the maximum changed',
+          'low_stock',
+          '3',
+          { maximumStock: 30 },
+        ],
+        [
+          'too much stock, once the minimum changed',
+          'overstock',
+          '25',
+          { minimumStock: 4 },
+        ],
+      ])(
+        'still holds for %s, which it is not compared with',
+        async (_case, alert, amount, change) => {
+          await insertStock(stock(amount))
+          await acknowledged(ofProduct(alert))
+
+          const changed = await request(app)
+            .patch(`/api/v1/salons/${salonId}/products/${productId}`)
+            .set('Authorization', asAdmin)
+            .send(change)
+          expect(changed.status).toBe(200)
+
+          expect(
+            (await listed(`${alert}:${productId}`)).acknowledgement,
+          ).not.toBeNull()
+        },
+      )
+
+      it('holds again once the minimum is changed back to what it was compared with', async () => {
+        await insertStock()
+        await acknowledged(ofProduct('low_stock'))
+        const minimum = (minimumStock: number) =>
+          request(app)
+            .patch(`/api/v1/salons/${salonId}/products/${productId}`)
+            .set('Authorization', asAdmin)
+            .send({ minimumStock })
+
+        expect((await minimum(4)).status).toBe(200)
+        expect(
+          (await listed(`low_stock:${productId}`)).acknowledgement,
+        ).toBeNull()
+        expect((await minimum(5)).status).toBe(200)
+
+        expect(
+          (await listed(`low_stock:${productId}`)).acknowledgement,
+        ).toMatchObject({ threshold: 5 })
       })
 
       it('still holds once a product that was not carried for a while is carried again', async () => {
@@ -1445,17 +1537,35 @@ describe('Inventory alert API', () => {
       expect(response.body.data.salonId).toBe(otherSalon)
     })
 
-    it('fails on a salon whose time zone the runtime does not know', async () => {
+    it('does not find the alerts of a salon that was removed, not even for an administrator', async () => {
+      const removedSalon = await insertSalon(db)
+      const product = await insertProduct({ salonId: removedSalon })
+      await insertStock({ salonId: removedSalon, productId: product })
+      const removed = await request(app)
+        .delete(`/api/v1/salons/${removedSalon}`)
+        .set('Authorization', asAdmin)
+      expect(removed.status).toBe(204)
+
+      const response = await acknowledge(ofProduct('low_stock', product))
+
+      expectProblem(response, notFound)
+      expect(response.body.detail).toBe(
+        `InventoryAlert low_stock:${product} was not found`,
+      )
+      expect(await storedAcknowledgements()).toEqual([])
+    })
+
+    it('answers 409 for a salon whose time zone the runtime does not know, and records nothing', async () => {
       const unknownZone = await insertSalon(db, {
         timezone: 'Mars/Olympus_Mons',
       })
       const product = await insertProduct({ salonId: unknownZone })
       await insertStock({ salonId: unknownZone, productId: product })
 
-      expectProblem(
-        await acknowledge(ofProduct('low_stock', product)),
-        databaseProblem,
-      )
+      const response = await acknowledge(ofProduct('low_stock', product))
+
+      expectProblem(response, notAllowed)
+      expect(response.body.detail).toBe(TIME_ZONE_UNKNOWN)
       expect(await storedAcknowledgements()).toEqual([])
     })
   })

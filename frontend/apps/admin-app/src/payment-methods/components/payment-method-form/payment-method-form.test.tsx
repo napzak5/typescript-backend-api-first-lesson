@@ -51,7 +51,7 @@ describe('PaymentMethodForm', () => {
           'QR コード決済',
         )
         await userEvent.type(text(/表示名/), 'PayPay')
-        await userEvent.type(text('1 回の金額の上限（円）'), '１０,０００')
+        await userEvent.type(text('1 回の金額の上限'), '１０,０００')
         await userEvent.type(text('手数料率（%）'), '1.98')
       },
       '足す',
@@ -103,8 +103,8 @@ describe('PaymentMethodForm', () => {
       screen.getByText(/^種類: クレジットカード。種類は変えられません。/),
     ).toBeVisible()
     expect(text(/表示名/)).toHaveValue('クレジットカード（端末 1）')
-    expect(text('1 回の金額の下限（円）')).toHaveValue('1000')
-    expect(text('1 回の金額の上限（円）')).toHaveValue('')
+    expect(text('1 回の金額の下限')).toHaveValue('1000')
+    expect(text('1 回の金額の上限')).toHaveValue('')
     expect(text('手数料率（%）')).toHaveValue('3.24')
     expect(text('決済代行会社')).toHaveValue('決済代行の例')
     expect(
@@ -129,7 +129,7 @@ describe('PaymentMethodForm', () => {
     ).toHaveAccessibleDescription(
       expect.stringContaining('種類を選んでください。'),
     )
-    expect(text('1 回の金額の上限（円）')).toHaveAccessibleDescription(
+    expect(text('1 回の金額の上限')).toHaveAccessibleDescription(
       expect.stringContaining('下限と同じか、下限より大きい金額'),
     )
   })
@@ -188,8 +188,8 @@ describe('PaymentMethodForm on a page in English', () => {
     for (const control of [
       text(/^Display name/),
       text('Description'),
-      text('Smallest amount at a time (yen)'),
-      text('Largest amount at a time (yen)'),
+      text('Smallest amount at a time'),
+      text('Largest amount at a time'),
       text('Fee rate (%)'),
       text('Payment processor'),
       text(/^Sort order/),
@@ -229,7 +229,7 @@ describe('PaymentMethodForm on a page in English', () => {
     expect(
       screen.getByRole('combobox', { name: /Type/ }),
     ).toHaveAccessibleDescription(expect.stringContaining('Choose a type.'))
-    expect(text('Largest amount at a time (yen)')).toHaveAccessibleDescription(
+    expect(text('Largest amount at a time')).toHaveAccessibleDescription(
       expect.stringContaining(
         'Make the largest amount the same as the smallest amount or larger.',
       ),

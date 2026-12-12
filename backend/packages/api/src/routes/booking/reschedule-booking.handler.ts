@@ -14,9 +14,9 @@ import {
 } from './_shared'
 
 /**
- * POST /api/v1/bookings/:id/reschedule - move a booking that is a draft,
- * pending or confirmed to another time and staff member (administrators and
- * the members of the booking's salon)
+ * POST /api/v1/bookings/:id/reschedule - move a booking that is pending or
+ * confirmed to another time and staff member (administrators and the
+ * members of the booking's salon)
  */
 export const rescheduleBookingHandler = (
   dependencies: BookingUseCaseDependencies,

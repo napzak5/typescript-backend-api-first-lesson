@@ -8,7 +8,7 @@
  *
  * sale: 売上 - referenceId は売上の ID
  * booking: 予約 - referenceId は予約の ID
- * customer: 顧客 - 移行(transferred)の取引だけが持つ。referenceId は、ポイントを移した相手の顧客の ID
+ * customer: 顧客 - 移行(transferred)の取引だけが持つ。referenceId は、ポイントを移したもとの、統合して削除した顧客の ID
  */
 export type ModelsPointReferenceType = typeof ModelsPointReferenceType[keyof typeof ModelsPointReferenceType];
 

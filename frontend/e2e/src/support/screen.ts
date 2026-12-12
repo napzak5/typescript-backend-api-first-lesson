@@ -6,9 +6,15 @@ import type { Locator, Page } from '@playwright/test'
  * to the control first, as the Tab key would, and the key is pressed there.
  */
 
-/** A part of a page: the region of its heading. */
-export const part = (page: Page, name: string | RegExp): Locator =>
-  page.getByRole('region', { name })
+/**
+ * A part of a page: the region of its heading. A name that is part of
+ * another name is asked for whole (`{ exact: true }`).
+ */
+export const part = (
+  page: Page,
+  name: string | RegExp,
+  { exact = false }: { exact?: boolean } = {},
+): Locator => page.getByRole('region', { name, exact })
 
 /** Presses a link or a button as somebody does who works with the keyboard alone. */
 export const pressWithTheKeyboard = async (control: Locator): Promise<void> => {

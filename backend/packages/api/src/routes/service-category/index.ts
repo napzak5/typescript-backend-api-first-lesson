@@ -1,5 +1,6 @@
 import type { ServiceCategoryUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { createServiceCategoryHandler } from './create-service-category.handler'
 import { deleteServiceCategoryHandler } from './delete-service-category.handler'
@@ -27,10 +28,15 @@ export const createServiceCategoryRouter = (
   const router = Router({ mergeParams: true })
 
   router.get('/', listServiceCategoriesHandler(dependencies))
-  router.post('/', createServiceCategoryHandler(dependencies, authenticated))
+  router.post(
+    '/',
+    jsonBody,
+    createServiceCategoryHandler(dependencies, authenticated),
+  )
   router.get('/:id', getServiceCategoryHandler(dependencies))
   router.patch(
     '/:id',
+    jsonBody,
     updateServiceCategoryHandler(dependencies, authenticated),
   )
   router.delete(

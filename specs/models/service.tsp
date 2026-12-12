@@ -6,7 +6,7 @@ using BeautySalon.Models;
 
 namespace BeautySalon.Models {
   @doc("""
-    価格戦略タイプ区分 - サービスの価格設定方法を定義
+    価格戦略タイプ区分 - サービスの価格設定方法を、画面に示すための値。どの値でも、予約と売上の明細の料金は、サービスの price と discountPrice で決まる
     
     fixed: 固定価格 - 常に同じ価格で提供
     variable: 変動価格 - 髪の長さや量など施術内容に応じて価格が変わる
@@ -38,16 +38,13 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    サービス提供可能性タイプ区分 - サービスが提供される時期や条件
+    サービス提供可能性タイプ区分 - サービスが提供される時期や条件。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)が使う。使い方は AvailableSlotCrud の list に書く
     
     always: 常時提供 - いつでも利用可能なサービス
     weekdays_only: 平日のみ - 平日に限り提供するサービス
     weekends_only: 週末のみ - 土曜日・日曜日に限り提供するサービス
     by_appointment_only: 予約制 - 事前予約がある場合のみ提供するサービス
     seasonal: 季節限定 - 特定の季節のみ提供
-    
-    空き枠は、weekdays_only のサービスを月曜日〜金曜日だけ、weekends_only のサービスを土曜日・日曜日だけに返す(サロンのタイムゾーンでの曜日)。
-    ほかの値は、どの日も同じに扱う(空き枠からの予約は事前の予約であり、季節はサロンが serviceStatus で切り替える)
     """)
   enum ServiceAvailabilityType {
     always,
@@ -58,15 +55,12 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    予約要件タイプ区分 - サービス予約時に必要な条件や制約
+    予約要件タイプ区分 - サービス予約時に必要な条件や制約。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)が使う。使い方は AvailableSlotCrud の list に書く
     
     consultation_required: 事前カウンセリング必須 - 施術前の相談・カウンセリングが必要
     patch_test_required: パッチテスト必須 - アレルギー確認のための事前テストが必要
     advance_booking_required: 事前予約必須 - 当日予約を受け付けず、事前の予約が必要
     deposit_required: デポジット必須 - 予約時に予約金の支払いが必要
-    
-    空き枠は、advance_booking_required のあるサービスに、当日(サロンのタイムゾーンでの今日)の枠を返さない。
-    ほかの値は、サーバーでは確かめられない条件で、空き枠には影響しない
     """)
   enum BookingRequirementType {
     consultation_required,
@@ -92,7 +86,7 @@ namespace BeautySalon.Models {
 
   @doc("""
     サービスオプション - サービスに追加できるオプション 1 件。サービスのレスポンスと、作成・更新リクエストの options の要素。
-    オプションだけを扱うオペレーションはなく、1 件ごとの ID も持たないので、更新は一覧全体を置き換える
+    画面に示すための値で、予約と売上はオプションを受け取らない。予約の明細の施術時間と料金は、サービスの duration、price、discountPrice で決まる
     """)
   model ServiceOption {
     @doc("オプション名。空白だけの文字列は指定できない")
@@ -170,10 +164,10 @@ namespace BeautySalon.Models {
     @doc("サービス画像の URL 一覧。画像がない場合は空配列")
     imageUrls: string[];
 
-    @doc("必要なスタッフレベル。全スタッフが対応可能な場合はnull")
+    @doc("必要なスタッフレベル。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。全スタッフが対応可能な場合はnull")
     requiredStaffLevel: StaffLevelType | null;
 
-    @doc("1 日あたりの提供上限。日次制限がない場合はnull")
+    @doc("1 日あたりの提供上限。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。日次制限がない場合はnull")
     maxBookingsPerDay: int32 | null;
 
     @doc("施術前にカウンセリングが必要かどうか。画面に示すための値で、予約の受け付けは変えない")
@@ -252,17 +246,17 @@ namespace BeautySalon.Models {
     @doc("採用している価格戦略")
     pricingStrategy: PricingStrategyType;
 
-    @doc("画像 URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。画像が登録されていない場合はnull")
+    @doc("画像 URL。画像が登録されていない場合はnull")
     @maxLength(500)
-    imageUrl: string | null;
+    imageUrl: url | null;
 
     @doc("サービス画像の URL 一覧。それぞれ、imageUrl と同じ形の URL に限る。画像がない場合は空配列")
-    imageUrls: string[];
+    imageUrls: url[];
 
-    @doc("必要なスタッフレベル。全スタッフが対応可能な場合はnull")
+    @doc("必要なスタッフレベル。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。全スタッフが対応可能な場合はnull")
     requiredStaffLevel: StaffLevelType | null;
 
-    @doc("1 日あたりの提供上限。日次制限がない場合はnull")
+    @doc("1 日あたりの提供上限。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。日次制限がない場合はnull")
     @minValue(1)
     maxBookingsPerDay: int32 | null;
 
@@ -302,7 +296,7 @@ namespace BeautySalon.Models {
     options: ServiceOption[];
   }
 
-  @doc("サービス部分更新リクエスト - 一覧のプロパティは、指定した一覧全体で置き換える。サービスを持つサロンは変更できない")
+  @doc("サービス部分更新リクエスト - 一覧のプロパティは、指定した一覧全体で置き換える")
   model ServiceUpdateRequest {
     @doc("所属するカテゴリーの ID。パスのサロンのカテゴリーを指定する。nullでクリア（未分類になる）")
     categoryId?: CategoryId | null;
@@ -338,17 +332,17 @@ namespace BeautySalon.Models {
     @doc("採用している価格戦略")
     pricingStrategy?: PricingStrategyType;
 
-    @doc("画像 URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。nullでクリア")
+    @doc("画像 URL。nullでクリア")
     @maxLength(500)
-    imageUrl?: string | null;
+    imageUrl?: url | null;
 
     @doc("サービス画像の URL 一覧。それぞれ、imageUrl と同じ形の URL に限る。空配列でクリア")
-    imageUrls?: string[];
+    imageUrls?: url[];
 
-    @doc("必要なスタッフレベル。nullでクリア（全スタッフが対応可能になる）")
+    @doc("必要なスタッフレベル。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。nullでクリア（全スタッフが対応可能になる）")
     requiredStaffLevel?: StaffLevelType | null;
 
-    @doc("1 日あたりの提供上限。nullでクリア（日次制限なし）")
+    @doc("1 日あたりの提供上限。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。nullでクリア（日次制限なし）")
     @minValue(1)
     maxBookingsPerDay?: int32 | null;
 
@@ -361,7 +355,7 @@ namespace BeautySalon.Models {
     @doc("予約時に必要な要件一覧。同じ要件を重ねて指定できない。空配列でクリア")
     bookingRequirements?: BookingRequirementType[];
 
-    @doc("複数のサービスを組み合わせたパッケージかどうか。更新後の isPackage と packageServiceIds の組み合わせで確かめる。指定していないプロパティをサーバーが書き換えることはないので、パッケージにするときは true と構成サービスを、パッケージをやめるときは false と packageServiceIds の空配列を、同じリクエストで指定する。ほかのパッケージに含まれているサービスは、true にできない")
+    @doc("複数のサービスを組み合わせたパッケージかどうか。指定していないプロパティをサーバーが書き換えることはないので、パッケージにするときは true と構成サービスを、パッケージをやめるときは false と packageServiceIds の空配列を、同じリクエストで指定する")
     isPackage?: boolean;
 
     @doc("パッケージに含まれるサービス(構成サービス)の ID 一覧。更新後の isPackage が true の場合は、パスのサロンの、削除されていない、パッケージではない、このサービス以外のサービスを、重複なく2件以上指定する。指定した順に保存する。false の場合は空配列。指定しない場合(パッケージの料金だけを変える更新など)は、構成サービスを変えず、確かめ直すこともしない")
@@ -384,7 +378,7 @@ namespace BeautySalon.Models {
     @doc("有効フラグ。serviceStatus とは別の値で、どの組み合わせも指定できる")
     isActive?: boolean;
 
-    @doc("追加オプションの一覧。指定した場合は、サービスのオプションをすべて置き換える。空配列ですべて削除。指定しない場合は、オプションを変えない")
+    @doc("追加オプションの一覧。空配列ですべて削除。指定しない場合は、オプションを変えない")
     options?: ServiceOption[];
   }
 
@@ -401,7 +395,7 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("カテゴリーの ID による絞り込み(完全一致)。存在しないカテゴリーや、ほかのサロンのカテゴリーを指定した場合は、400ではなく空の一覧を返す")
+    @doc("カテゴリーの ID による絞り込み(完全一致)")
     categoryId?: CategoryId;
 
     @query
@@ -467,7 +461,7 @@ namespace BeautySalon.Models {
 
   @doc("サービスカテゴリー新規作成リクエスト - カテゴリーを持つサロンは、パスの salonId で指定する")
   model ServiceCategoryCreateRequest {
-    @doc("カテゴリー名。空白だけの文字列は指定できない。カテゴリーは ID で区別するので、同じ名前のカテゴリーがあってもよい")
+    @doc("カテゴリー名。空白だけの文字列は指定できない。同じ名前のカテゴリーがあってもよい")
     @minLength(1)
     @maxLength(100)
     name: string;
@@ -485,9 +479,9 @@ namespace BeautySalon.Models {
     @minValue(0)
     displayOrder: int32;
 
-    @doc("アイコン画像の URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。未設定の場合はnull")
+    @doc("アイコン画像の URL。未設定の場合はnull")
     @maxLength(500)
-    iconUrl: string | null;
+    iconUrl: url | null;
 
     @doc("表示色(#RRGGBB形式)。未設定の場合はnull")
     @pattern("^#[0-9A-Fa-f]{6}$")
@@ -498,7 +492,7 @@ namespace BeautySalon.Models {
     isActive: boolean;
   }
 
-  @doc("サービスカテゴリー部分更新リクエスト - カテゴリーを持つサロンは変更できない")
+  @doc("サービスカテゴリー部分更新リクエスト")
   model ServiceCategoryUpdateRequest {
     @doc("カテゴリー名。空白だけの文字列は指定できない。同じ名前のカテゴリーがあってもよい")
     @minLength(1)
@@ -518,9 +512,9 @@ namespace BeautySalon.Models {
     @minValue(0)
     displayOrder?: int32;
 
-    @doc("アイコン画像の URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。nullでクリア")
+    @doc("アイコン画像の URL。nullでクリア")
     @maxLength(500)
-    iconUrl?: string | null;
+    iconUrl?: url | null;
 
     @doc("表示色(#RRGGBB形式)。nullでクリア")
     @pattern("^#[0-9A-Fa-f]{6}$")

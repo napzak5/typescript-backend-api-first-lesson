@@ -8,43 +8,37 @@ import { match } from 'ts-pattern'
  */
 
 export type NewPayment = typeof paymentTransactions.$inferInsert
+/** A status of the column, which the payment status of a sale has as well. */
 export type PaymentStatus = NewPayment['status']
 
+/**
+ * The statuses a payment has: money received, and what was given back of
+ * it (`payment_transactions_status_received`).
+ */
 export const PAYMENT_STATUSES: PaymentStatus[] = [
-  'pending',
-  'processing',
   'completed',
-  'failed',
   'refunded',
   'partial_refund',
 ]
 
-const RECEIVED_AT = '2026-11-20 12:42:10+09'
-const FAILED_AT = '2026-11-20 12:42:11+09'
 const REFUNDED_AT = '2026-11-22 09:00:00+09'
 
 /**
- * What a payment of a status and an amount has besides them: a payment
- * that was received has the time it was received at, a refunded one the
- * refund (all of it, or one yen of it), a failed one the time it failed
- * at.
+ * What a payment of a status and an amount has besides the time it was
+ * received at, which every payment has: a refunded one the refund (all of
+ * it, or one yen of it). A status only a sale has is written as a
+ * completed payment is, so that what the table refuses of it is the
+ * status.
  */
-const columnsOf = (
-  status: PaymentStatus,
-  amount: number,
-): Partial<NewPayment> =>
+const refundOf = (status: PaymentStatus, amount: number): Partial<NewPayment> =>
   match(status)
     .returnType<Partial<NewPayment>>()
-    .with('pending', 'processing', () => ({}))
-    .with('completed', () => ({ processedAt: RECEIVED_AT }))
-    .with('failed', () => ({ failedAt: FAILED_AT }))
+    .with('pending', 'processing', 'completed', () => ({}))
     .with('refunded', () => ({
-      processedAt: RECEIVED_AT,
       refundedAt: REFUNDED_AT,
       refundAmount: amount,
     }))
     .with('partial_refund', () => ({
-      processedAt: RECEIVED_AT,
       refundedAt: REFUNDED_AT,
       refundAmount: 1,
     }))
@@ -61,5 +55,10 @@ export const paymentColumns = (
   const amount = overrides.amount ?? 6600
   const status = overrides.status ?? 'completed'
 
-  return { amount, status, ...columnsOf(status, amount), ...overrides }
+  return {
+    amount,
+    status,
+    ...refundOf(status, amount),
+    ...overrides,
+  }
 }

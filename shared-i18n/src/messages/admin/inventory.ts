@@ -119,6 +119,11 @@ export const adminInventoryMessages = {
         en: 'Change the period and look again.',
         ja: '期間を変えて、見直してください。',
       }),
+      /** The API does not know the time zone of the salon: it has no today to count the days from */
+      timeZoneUnknown: text({
+        en: 'The time zone of the salon is not valid, so which stock expires soon cannot be told. The time zone cannot be corrected on the settings screen: tell the team that runs the site.',
+        ja: 'サロンのタイムゾーンが正しくないため、どの在庫の使用期限が近いかがわかりません。タイムゾーンは、設定の画面では直せないので、運営に知らせてください。',
+      }),
     },
     narrowed: {
       caption: text({
@@ -201,8 +206,6 @@ export const adminInventoryMessages = {
     notes: INVENTORY_WORDS.notes,
     stock: text({ en: 'Stock', ja: '在庫' }),
     inStock: INVENTORY_WORDS.inStock,
-    reserved: text({ en: 'Reserved', ja: '引き当てた数' }),
-    available: text({ en: 'Available', ja: '使える数' }),
     lastCounted: text({ en: 'Last counted', ja: '最後の棚卸し' }),
     notCounted: text({ en: 'Not counted yet', ja: '棚卸ししていません' }),
     /** What is done with a row from its screen */

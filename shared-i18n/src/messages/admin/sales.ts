@@ -79,16 +79,12 @@ export const adminSaleMessages = {
     pending: text({ en: 'Unpaid', ja: '未払い' }),
     processing: text({ en: 'Partly paid', ja: '一部受け取り' }),
     completed: text({ en: 'Paid', ja: '支払い済み' }),
-    failed: text({ en: 'Failed', ja: '失敗' }),
     refunded: text({ en: 'Refunded', ja: '返金済み' }),
     partial_refund: text({ en: 'Partly refunded', ja: '一部返金' }),
   },
   /** What became of one payment of a sale */
   paymentStatuses: {
-    pending: text({ en: 'Pending', ja: '処理待ち' }),
-    processing: text({ en: 'Processing', ja: '処理中' }),
     completed: text({ en: 'Received', ja: '受け取り' }),
-    failed: text({ en: 'Failed', ja: '失敗' }),
     refunded: text({ en: 'Refunded', ja: '返金済み' }),
     partial_refund: text({ en: 'Partly refunded', ja: '一部返金' }),
   },

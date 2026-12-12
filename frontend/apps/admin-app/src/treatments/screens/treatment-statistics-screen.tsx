@@ -5,6 +5,7 @@ import type {
 } from '@beauty-salon-frontend/api-client'
 import {
   dayAt,
+  OtherSalonNotice,
   type Period,
   periodNameOf,
   periodQueryOf,
@@ -77,6 +78,10 @@ const StatisticsPart = ({ salon, services }: StatisticsPartProps) => {
       return
     }
     setQuery(periodQueryOf(next), { replace: true })
+  }
+
+  if (read.data?.type === 'forbidden') {
+    return <OtherSalonNotice what={names.statisticsOfTheSalon} />
   }
 
   return (

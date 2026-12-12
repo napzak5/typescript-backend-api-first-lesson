@@ -38,7 +38,7 @@ export const Expired: Story = {
   args: { row: expiredColour },
 }
 
-/** The shampoo, without lots, reserved in part, with notes of two lines */
+/** The shampoo, without lots, with notes of two lines */
 export const WithNotes: Story = {
   args: { row: shampooRow, product: shampoo },
 }

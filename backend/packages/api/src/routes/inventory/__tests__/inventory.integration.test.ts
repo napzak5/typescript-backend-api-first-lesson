@@ -2,7 +2,9 @@ import {
   inventory,
   inventoryTransactions,
   products,
-  type salons,
+  purchaseOrderItems,
+  purchaseOrders,
+  salons,
 } from '@beauty-salon-backend/database'
 import {
   type DbNewInventory,
@@ -72,6 +74,9 @@ const IN_STOCK =
 const NO_SUCH_CURSOR = 'Must name a stock row of the list'
 const LOT_REQUIRED = 'Must name the lot: the product is kept by lots'
 const NO_LOT = 'Must be null: the product is not kept by lots'
+const TIME_ZONE_UNKNOWN =
+  'The time zone of the salon is not one that is known, so which of its stock expires soon cannot be told; correct the time zone of the salon first'
+const DELETED_AT = '2026-11-01T00:00:00.000Z'
 
 /** What a lot that another row of the product has is told. */
 const lotTaken = (lot: string | null): string =>
@@ -79,7 +84,6 @@ const lotTaken = (lot: string | null): string =>
 
 /** The properties of an InventoryResponse. */
 const PROPERTIES = [
-  'availableStock',
   'createdAt',
   'currentStock',
   'expiryDate',
@@ -90,7 +94,6 @@ const PROPERTIES = [
   'lotNumber',
   'notes',
   'productId',
-  'reservedStock',
   'salonId',
   'shelf',
   'updatedAt',
@@ -206,7 +209,6 @@ describe('Inventory API', () => {
         salonId,
         productId,
         currentStock: '0',
-        availableStock: '0',
         ...overrides,
       })
       .returning({ id: inventory.id })
@@ -216,10 +218,9 @@ describe('Inventory API', () => {
     return row.id
   }
 
-  /** Stock figures that keep the rule of the table: nothing reserved. */
+  /** The stock of a row. */
   const stock = (amount: string): Partial<NewStock> => ({
     currentStock: amount,
-    availableStock: amount,
   })
 
   beforeEach(async () => {
@@ -446,8 +447,6 @@ describe('Inventory API', () => {
         ...stockRow(),
         id: expect.stringMatching(UUID),
         currentStock: 0,
-        availableStock: 0,
-        reservedStock: 0,
         lastCountedAt: null,
         lastCountedBy: null,
         createdAt: expect.stringMatching(ISO_TIMESTAMP),
@@ -468,8 +467,6 @@ describe('Inventory API', () => {
         ...stockRow(),
         id: response.body.data.id,
         currentStock: '0.00',
-        availableStock: '0.00',
-        reservedStock: '0.00',
         lastCountedAt: null,
         lastCountedBy: null,
         createdAt: expect.any(String),
@@ -770,8 +767,6 @@ describe('Inventory API', () => {
       it.each([
         'id',
         'currentStock',
-        'availableStock',
-        'reservedStock',
         'lastCountedAt',
         'lastCountedBy',
         'createdAt',
@@ -852,8 +847,6 @@ describe('Inventory API', () => {
             salonId,
             productId,
             currentStock: 12.5,
-            availableStock: 12.5,
-            reservedStock: 0,
             lotNumber: null,
             expiryDate: '2027-01-31',
             location: '倉庫 A',
@@ -877,22 +870,6 @@ describe('Inventory API', () => {
           first: PATH,
           next: null,
         },
-      })
-    })
-
-    it('shows what is reserved and what is left to use', async () => {
-      await insertStock({
-        currentStock: '20',
-        availableStock: '18',
-        reservedStock: '2',
-      })
-
-      const response = await list()
-
-      expect(response.body.data[0]).toMatchObject({
-        currentStock: 20,
-        availableStock: 18,
-        reservedStock: 2,
       })
     })
 
@@ -922,6 +899,26 @@ describe('Inventory API', () => {
         colourB,
         shampoo,
       ])
+    })
+
+    it('orders the rows of the products of one code in two salons by their lot numbers, for an administrator', async () => {
+      const otherSalon = await salon()
+      const otherColour = await insertProduct(
+        { productCode: 'COLOR001', requiresLotTracking: true },
+        otherSalon,
+      )
+      const ofOtherSalon = (lotNumber: string) =>
+        insertStock({ salonId: otherSalon, productId: otherColour, lotNumber })
+      const theirsA = await ofOtherSalon('A')
+      const mineB = await insertStock({
+        productId: lotProductId,
+        lotNumber: 'B',
+      })
+      const theirsC = await ofOtherSalon('C')
+
+      const response = await list()
+
+      expect(idsOf(response)).toEqual([theirsA, mineB, theirsC])
     })
 
     it('lists every salon for an administrator, and the salon of the member for a member', async () => {
@@ -982,6 +979,7 @@ describe('Inventory API', () => {
         ],
         ['a lot number in another case', () => ({ lotNumber: 'a' }), []],
         ['a salon that is not there', () => ({ salonId: UNKNOWN_ID }), []],
+        ['a product that is not there', () => ({ productId: UNKNOWN_ID }), []],
       ])('filters by %s', async (_case, query, expected) => {
         const response = await list(query())
 
@@ -1069,6 +1067,14 @@ describe('Inventory API', () => {
 
       it.each<[string, () => Promise<string>]>([
         ['a row that is not there', async () => UNKNOWN_ID],
+        [
+          'a row deleted since the page before',
+          async () => {
+            const id = await insertStock()
+            await remove(id)
+            return id
+          },
+        ],
         [
           'a row of another salon, to a member of the salon',
           async () => {
@@ -1266,14 +1272,26 @@ describe('Inventory API', () => {
       )
     })
 
-    it('refuses a cursor that names no row of the salon', async () => {
+    it('takes as a cursor a row of the salon that the list does not hold, and goes on from its place', async () => {
+      const [enough] = await productWithStock('1', ['5'], { productCode: 'A' })
+      const low = await productWithStock('10', ['1'], { productCode: 'B' })
+
+      const response = await lowStock({ salonId, cursor: enough })
+
+      expect(idsOf(response)).toEqual(low)
+      expect(response.body.meta).toMatchObject({ total: 1, cursor: enough })
+    })
+
+    it('refuses a cursor that names no row of the salon, or a row deleted since the page before', async () => {
       const otherSalon = await salon()
       const elsewhere = await insertStock({
         salonId: otherSalon,
         productId: await insertProduct({}, otherSalon),
       })
+      const deleted = await insertStock()
+      await remove(deleted)
 
-      for (const cursor of [UNKNOWN_ID, elsewhere]) {
+      for (const cursor of [UNKNOWN_ID, elsewhere, deleted]) {
         const response = await lowStock({ salonId, cursor })
 
         expectRefused(response, INVALID_LOW_STOCK, [
@@ -1301,6 +1319,11 @@ describe('Inventory API', () => {
         ['threshold:invalid_format'],
       ],
       ['a limit of 0', { limit: 0 }, ['limit:too_small']],
+      [
+        'a cursor that is not a UUID',
+        { cursor: 'next' },
+        ['cursor:invalid_format'],
+      ],
       [
         'a parameter that is not known',
         { productId: UNKNOWN_ID },
@@ -1416,17 +1439,13 @@ describe('Inventory API', () => {
       expect(idsOf(fromWest)).toEqual([])
     })
 
-    it('lists no row without stock, and one whose stock is all reserved', async () => {
+    it('lists no row without stock', async () => {
       await expiringOn('2025-12-31', stock('0'))
-      const reserved = await expiringOn('2025-12-31', {
-        currentStock: '2',
-        availableStock: '0',
-        reservedStock: '2',
-      })
+      const held = await expiringOn('2025-12-31', stock('2'))
 
       const response = await expiring()
 
-      expect(idsOf(response)).toEqual([reserved])
+      expect(idsOf(response)).toEqual([held])
     })
 
     it('lists the rows of the salon only, of any product, active or not', async () => {
@@ -1474,7 +1493,7 @@ describe('Inventory API', () => {
       })
     })
 
-    it('refuses a cursor that names no row of the salon with an expiry date', async () => {
+    it('refuses a cursor that names no row of the salon with an expiry date, or a row deleted since the page before', async () => {
       const without = await expiringOn(null)
       const otherSalon = await salon()
       const elsewhere = await insertStock({
@@ -1482,8 +1501,10 @@ describe('Inventory API', () => {
         productId: await insertProduct({}, otherSalon),
         expiryDate: '2025-12-31',
       })
+      const deleted = await expiringOn('2025-12-31', stock('0'))
+      await remove(deleted)
 
-      for (const cursor of [UNKNOWN_ID, without, elsewhere]) {
+      for (const cursor of [UNKNOWN_ID, without, elsewhere, deleted]) {
         const response = await expiring({ salonId, cursor })
 
         expectRefused(response, INVALID_EXPIRING, [
@@ -1507,6 +1528,11 @@ describe('Inventory API', () => {
       ['days above 365', { days: 366 }, ['days:too_big']],
       ['days with a fraction', { days: 1.5 }, ['days:invalid_type']],
       ['days that are not a number', { days: 'soon' }, ['days:invalid_format']],
+      [
+        'a cursor that is not a UUID',
+        { cursor: 'next' },
+        ['cursor:invalid_format'],
+      ],
       [
         'a parameter that is not known',
         { threshold: 1 },
@@ -1533,13 +1559,19 @@ describe('Inventory API', () => {
       ])
     })
 
-    it('answers 500 for a salon whose time zone the runtime does not know, and says nothing of it', async () => {
+    it('refuses as a conflict a salon whose time zone the runtime does not know, before it looks at the cursor', async () => {
       const unknownZone = await salon({ timezone: 'Mars/Olympus_Mons' })
 
-      const response = await expiring({ salonId: unknownZone })
+      const responses = [
+        await expiring({ salonId: unknownZone }),
+        await expiring({ salonId: unknownZone, cursor: UNKNOWN_ID }),
+      ]
 
-      expect(response.status).toBe(500)
-      expect(JSON.stringify(response.body)).not.toContain('Mars')
+      for (const response of responses) {
+        expectProblem(response, notAllowed)
+        expect(response.body.detail).toBe(TIME_ZONE_UNKNOWN)
+        expect(response.body.errors).toBeNull()
+      }
     })
   })
 
@@ -1625,6 +1657,21 @@ describe('Inventory API', () => {
       })
       expectBetween(after?.updatedAt, start, end)
       expect(await stored(other)).toEqual(otherBefore)
+    })
+
+    it('writes the time of the change when the change leaves every value as it was', async () => {
+      const id = await insertStock({
+        shelf: 'A-1',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      })
+      const start = await databaseClock()
+
+      const response = await update(id, { shelf: 'A-1' })
+      const end = await databaseClock()
+
+      expect(response.status).toBe(200)
+      expect(response.body.data.shelf).toBe('A-1')
+      expectBetween(response.body.data.updatedAt, start, end)
     })
 
     it.each([
@@ -1772,12 +1819,8 @@ describe('Inventory API', () => {
         ],
         [
           'what only stock movements and counts write',
-          { currentStock: 5, availableStock: 5, lastCountedAt: null },
-          [
-            'currentStock:unrecognized_keys',
-            'availableStock:unrecognized_keys',
-            'lastCountedAt:unrecognized_keys',
-          ],
+          { currentStock: 5, lastCountedAt: null },
+          ['currentStock:unrecognized_keys', 'lastCountedAt:unrecognized_keys'],
         ],
       ])('refuses %s, and writes nothing', async (_case, body, broken) => {
         const id = await insertStock()
@@ -1889,12 +1932,64 @@ describe('Inventory API', () => {
       })
     })
 
+    it.each(['draft', 'ordered'] as const)(
+      'deletes a row that an order in %s names: the line stays without the row, and the order is as it was',
+      async (status) => {
+        const id = await insertStock()
+        const [order] = await db
+          .insert(purchaseOrders)
+          .values({
+            salonId,
+            orderNumber: `PO-TEST-${nextRow()}`,
+            supplier: '櫛商事',
+            status,
+            subtotal: 1500,
+            taxAmount: 150,
+            shippingCost: null,
+            totalAmount: 1650,
+            approvedAt:
+              status === 'ordered' ? '2026-12-01T00:00:00.000Z' : null,
+            updatedAt: '2026-12-01T00:00:00.000Z',
+          })
+          .returning({ id: purchaseOrders.id })
+        await db.insert(purchaseOrderItems).values({
+          purchaseOrderId: String(order?.id),
+          inventoryId: id,
+          productCode: 'SHMP001',
+          productName: 'シャンプー',
+          quantity: '1.00',
+          unit: '本',
+          unitPrice: 1500,
+          totalPrice: 1500,
+          sortOrder: 0,
+        })
+        const readOrder = () =>
+          request(app)
+            .get(`/api/v1/purchase-orders/${order?.id}`)
+            .set('Authorization', asAdmin)
+        const before = await readOrder()
+
+        const response = await remove(id)
+        const after = await readOrder()
+
+        expect(response.status).toBe(204)
+        expect(after.status).toBe(200)
+        expect(after.body.data).toEqual({
+          ...before.body.data,
+          items: [{ ...before.body.data.items[0], inventoryId: null }],
+        })
+        expect(after.body.data).toMatchObject({
+          status,
+          subtotal: 1500,
+          totalAmount: 1650,
+          updatedAt: '2026-12-01T00:00:00.000Z',
+        })
+      },
+    )
+
     it.each([
       ['stock', stock('0.01')],
-      [
-        'stock that is all reserved',
-        { currentStock: '2', availableStock: '0', reservedStock: '2' },
-      ],
+      ['the most stock a row holds', stock('99999999.99')],
     ])(
       'refuses to delete a row that counts %s, and keeps it',
       async (_case, figures) => {
@@ -2052,6 +2147,76 @@ describe('Inventory API', () => {
       expectProblem(await remove(id, as), notFound)
       expect(idsOf(await list({}, as))).toEqual([])
       expect((await stored(id))?.shelf).toBeNull()
+    })
+
+    describe('of a salon that is deleted', () => {
+      /** A row of another salon, with stock, of a salon deleted since. */
+      const rowOfDeletedSalon = async (): Promise<{
+        deleted: string
+        id: string
+      }> => {
+        const deleted = await salon()
+        const id = await insertStock({
+          salonId: deleted,
+          productId: await insertProduct({}, deleted),
+          ...stock('0'),
+          expiryDate: '2025-12-31',
+        })
+        await db
+          .update(salons)
+          .set({ deletedAt: DELETED_AT })
+          .where(eq(salons.id, deleted))
+        return { deleted, id }
+      }
+
+      it('lists none of its rows to an administrator, an empty page for its salonId, and refuses a cursor of one', async () => {
+        const { deleted, id } = await rowOfDeletedSalon()
+        const mine = await insertStock()
+
+        const every = await list()
+        const ofDeleted = await list({ salonId: deleted })
+        const after = await list({ cursor: id })
+
+        expect(idsOf(every)).toEqual([mine])
+        expect(every.body.meta.total).toBe(1)
+        expect(ofDeleted.status).toBe(200)
+        expect(idsOf(ofDeleted)).toEqual([])
+        expectRefused(after, INVALID_SEARCH, [
+          issue('cursor', 'not_found', NO_SUCH_CURSOR),
+        ])
+      })
+
+      it('answers 404 to an administrator who reads, changes or deletes one of its rows, and keeps the row', async () => {
+        const { id } = await rowOfDeletedSalon()
+        const before = await stored(id)
+
+        const responses = [
+          await read(id),
+          await update(id, { shelf: 'S' }),
+          await remove(id),
+        ]
+
+        for (const response of responses) {
+          expectProblem(response, notFound)
+        }
+        expect(await stored(id)).toEqual(before)
+      })
+
+      it('tells an administrator that its salonId names no salon, in the lists of the salon and in a create', async () => {
+        const { deleted } = await rowOfDeletedSalon()
+
+        const responses = [
+          await lowStock({ salonId: deleted }),
+          await expiring({ salonId: deleted }),
+          await create(plainRow({ salonId: deleted })),
+        ]
+
+        expect(responses.map(brokenRules)).toEqual([
+          ['salonId:not_found'],
+          ['salonId:not_found'],
+          ['salonId:not_found'],
+        ])
+      })
     })
 
     it('tells an administrator that a salon does not exist, and the owner of another salon only that it is not theirs', async () => {
@@ -2402,8 +2567,6 @@ describe('Inventory API', () => {
           ...newRow(),
           id: expect.stringMatching(UUID),
           currentStock: '0.00',
-          availableStock: '0.00',
-          reservedStock: '0.00',
           lastCountedAt: null,
           lastCountedBy: null,
           createdAt: expect.any(String),

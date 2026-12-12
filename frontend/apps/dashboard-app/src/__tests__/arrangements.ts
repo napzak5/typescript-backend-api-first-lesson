@@ -109,10 +109,10 @@ export const paySale = (
 ): Promise<unknown> =>
   testApi().query(
     `insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber",
-                                       amount, status, "processedAt",
+                                       amount, status,
                                        "refundAmount", "refundedAt", "refundReason")
      select sales.id, payment_methods.id, 'PT-' || gen_random_uuid(),
-            $3::int, $5::payment_status, now(),
+            $3::int, $5::payment_status,
             nullif($4::int, 0), case when $4::int = 0 then null else now() end,
             case when $4::int = 0 then null else '返金' end
      from sales

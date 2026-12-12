@@ -31,6 +31,7 @@ import {
   getTestDbClient,
   ISO_TIMESTAMP,
   invalidToken,
+  malformedBody,
   notAllowed,
   notFound,
   request,
@@ -38,6 +39,7 @@ import {
   storageProblem,
   tokenExpired,
   UUID,
+  unsupportedMediaType,
 } from '../../../__tests__/_shared/test-helpers'
 
 /** A UUID that nothing has. */
@@ -662,6 +664,24 @@ describe('Attachments API', () => {
         expectProblem(response, badRequest)
         expect(brokenRules(response)).toEqual(['salonId:not_found'])
       })
+
+      it('answers 400 to a body that is no JSON document, and 415 to one that is not JSON, and writes nothing', async () => {
+        const broken = await request(app)
+          .post(`${PATH}/upload-url`)
+          .set('Authorization', asAdmin)
+          .set('Content-Type', 'application/json')
+          .send('{"filename": ')
+        const form = await request(app)
+          .post(`${PATH}/upload-url`)
+          .set('Authorization', asAdmin)
+          .set('Content-Type', 'application/x-www-form-urlencoded')
+          .send('filename=before.png&contentType=image%2Fpng&size=64')
+
+        expectProblem(broken, malformedBody)
+        expectProblem(form, unsupportedMediaType)
+        expect(await everything()).toEqual([])
+        expect(storage.calls).toEqual([])
+      })
     })
 
     describe('who announces a file', () => {
@@ -1193,13 +1213,25 @@ describe('Attachments API', () => {
         expect(response.body.links.self).toBe(`${PATH}?salonId=${other}`)
       })
 
-      it('lists nothing for a salon that has none, or that does not exist', async () => {
-        const empty = await list(`?salonId=${await insertSalon(db)}`)
-        const unknown = await list(`?salonId=${UNKNOWN_ID}`)
+      it.each([
+        ['has none', () => insertSalon(db)],
+        ['does not exist', async () => UNKNOWN_ID],
+      ])(
+        'lists nothing for a salon that %s, as a filter that matches no attachment',
+        async (_case, salonOf) => {
+          const response = await list(`?salonId=${await salonOf()}`)
 
-        expect(idsOf(empty)).toEqual([])
-        expect(idsOf(unknown)).toEqual([])
-      })
+          expect(response.status).toBe(200)
+          expect(idsOf(response)).toEqual([])
+          expect(response.body.meta).toEqual({
+            total: 0,
+            limit: 20,
+            hasMore: false,
+            cursor: null,
+            nextCursor: null,
+          })
+        },
+      )
 
       it.each(members.slice(1))(
         'lists those of their salon alone for %s, with or without its name',
@@ -1315,28 +1347,39 @@ describe('Attachments API', () => {
         })
       })
 
-      it('keeps the pages of a salon to that salon', async () => {
+      it('keeps the pages of a salon to that salon, also from the place of an attachment of another salon, deleted or not', async () => {
         const other = await insertSalon(db)
         const theirs = await insertAttachment({
           ...uploadedAgo(25),
           salonId: other,
         })
+        const theirsDeleted = await insertAttachment({
+          ...uploadedAgo(15),
+          salonId: other,
+          deletedAt: sql`now()`,
+        })
+        const idsOf = (response: Response): string[] =>
+          response.body.data.map(({ id }: { id: string }) => id)
 
         const response = await list(
           `?salonId=${salonId}&limit=2&cursor=${ids[1]}`,
         )
-
-        expect(response.body.data.map(({ id }: { id: string }) => id)).toEqual(
-          ids.slice(2, 4),
+        const afterTheirs = await list(`?salonId=${salonId}&cursor=${theirs}`)
+        const afterTheirsDeleted = await list(
+          `?salonId=${salonId}&cursor=${theirsDeleted}`,
         )
+
+        expect(idsOf(response)).toEqual(ids.slice(2, 4))
         expect(response.body.meta.total).toBe(5)
         expect(response.body.links.next).toBe(
           `${PATH}?salonId=${salonId}&limit=2&cursor=${ids[3]}`,
         )
-        expectProblem(
-          await list(`?salonId=${salonId}&cursor=${theirs}`),
-          badRequest,
-        )
+        // The salon selects among the attachments, as a filter does: the
+        // cursor is a place in the order, of whichever salon
+        expect(idsOf(afterTheirs)).toEqual(ids.slice(2))
+        expect(afterTheirs.body.meta.total).toBe(5)
+        expect(idsOf(afterTheirsDeleted)).toEqual(ids.slice(1))
+        expect(afterTheirsDeleted.body.meta.total).toBe(5)
       })
 
       it.each([
@@ -1350,13 +1393,48 @@ describe('Attachments API', () => {
         expect(response.body.data).toHaveLength(Math.min(limit, 5))
       })
 
+      it('starts a page after an attachment that was deleted since the page before, at the place it had', async () => {
+        const first = await list('?limit=2')
+        const last = first.body.meta.nextCursor
+        await remove(last)
+
+        const next = await list(`?limit=2&cursor=${last}`)
+
+        expect(last).toBe(ids[1])
+        expect(await stored(last)).toMatchObject({
+          deletedAt: expect.any(String),
+        })
+        expect(next.status).toBe(200)
+        expect(next.body.data.map(({ id }: { id: string }) => id)).toEqual(
+          ids.slice(2, 4),
+        )
+        expect(next.body.meta).toEqual({
+          total: 4,
+          limit: 2,
+          hasMore: true,
+          cursor: last,
+          nextCursor: ids[3],
+        })
+      })
+
       it.each([
         ['an attachment that is pending', () => insertAttachment()],
         [
-          'an attachment that is deleted',
-          () => insertAttachment({ ...uploadedAgo(5), deletedAt: sql`now()` }),
+          'an attachment that was deleted before it was uploaded',
+          () => insertAttachment({ deletedAt: sql`now()` }),
         ],
         ['an attachment that does not exist', async () => UNKNOWN_ID],
+        [
+          'an attachment that the purge removed',
+          async () => {
+            const id = await insertAttachment({
+              ...uploadedAgo(30),
+              deletedAt: sql`now()`,
+            })
+            await purge()
+            return id
+          },
+        ],
       ])('refuses a cursor that names %s', async (_case, cursorOf) => {
         const response = await list(`?cursor=${await cursorOf()}`)
 
@@ -1367,13 +1445,20 @@ describe('Attachments API', () => {
         ])
       })
 
-      it('refuses a member of a salon a cursor that names an attachment of another salon', async () => {
+      it('refuses a member of a salon a cursor that names an attachment of another salon, deleted or not', async () => {
         const { authorization } = await member('staff', elsewhere)()
+        const deleted = await insertAttachment({
+          ...uploadedAgo(5),
+          deletedAt: sql`now()`,
+        })
 
-        const response = await list(`?cursor=${ids[0]}`, authorization)
+        const kept = await list(`?cursor=${ids[0]}`, authorization)
+        const gone = await list(`?cursor=${deleted}`, authorization)
 
-        expectProblem(response, badRequest)
-        expect(brokenRules(response)).toEqual(['cursor:not_found'])
+        expectProblem(kept, badRequest)
+        expect(brokenRules(kept)).toEqual(['cursor:not_found'])
+        expectProblem(gone, badRequest)
+        expect(brokenRules(gone)).toEqual(['cursor:not_found'])
       })
     })
 
@@ -1517,16 +1602,17 @@ describe('Attachments API', () => {
       expect(storage.downloads).toHaveLength(2)
     })
 
-    it('takes an ID in upper case, and names the attachment in its links as it is stored', async () => {
+    it('takes an ID in upper case, and names the attachment in its links as the path writes it', async () => {
       const id = await uploaded()
+      const written = id.toUpperCase()
 
-      const response = await download(id.toUpperCase())
+      const response = await download(written)
 
       expect(response.status).toBe(200)
       expect(storage.downloads.map(({ file }) => file.key)).toEqual([keyOf(id)])
       expect(response.body.links).toEqual({
-        self: `${PATH}/${id}/download-url`,
-        attachment: `${PATH}/${id}`,
+        self: `${PATH}/${written}/download-url`,
+        attachment: `${PATH}/${written}`,
       })
     })
 
@@ -2001,6 +2087,94 @@ describe('Attachments API', () => {
     )
   })
 
+  describe('the attachments of a deleted salon', () => {
+    /** Deletes the salon of the tests over the API. */
+    const deleteSalon = async (): Promise<void> => {
+      const response = await request(app)
+        .delete(`/api/v1/salons/${salonId}`)
+        .set('Authorization', asAdmin)
+      expect(response.status).toBe(204)
+    }
+
+    it('keeps them for an administrator, who lists them with and without the salon named, reads one and downloads it', async () => {
+      const kept = await uploaded()
+      const pending = (await announced()).id
+      const ofNoSalon = await uploaded({ salonId: null })
+      await deleteSalon()
+
+      const every = await list()
+      const named = await list(`?salonId=${salonId}`)
+      const one = await read(kept)
+      const announcedOne = await read(pending)
+      const downloaded = await download(kept)
+
+      expect(every.body.data.map(({ id }: { id: string }) => id)).toEqual([
+        ofNoSalon,
+        kept,
+      ])
+      expect(named.status).toBe(200)
+      expect(named.body.data.map(({ id }: { id: string }) => id)).toEqual([
+        kept,
+      ])
+      expect(named.body.meta.total).toBe(1)
+      expect(one.status).toBe(200)
+      expect(one.body.data).toMatchObject({ id: kept, salonId })
+      expect(announcedOne.body.data).toMatchObject({ status: 'pending' })
+      expect(downloaded.status).toBe(200)
+      expect(storage.downloads.map(({ file }) => file.key)).toEqual([
+        keyOf(kept),
+      ])
+    })
+
+    it('lets an administrator complete an upload announced before the salon was deleted', async () => {
+      const { id } = await announced()
+      upload(id)
+      await deleteSalon()
+
+      const response = await complete(id)
+
+      expect(response.status).toBe(200)
+      expect(response.body.data).toMatchObject({ status: 'uploaded', salonId })
+    })
+
+    it('lets an administrator delete one with its file, and the purge removes it and the uploads that were never completed', async () => {
+      const kept = await insertAttachment(uploadedAgo(30))
+      upload(kept)
+      const unfinished = await insertAttachment(ranOut(24 * 60 + 1))
+      await deleteSalon()
+
+      const removed = await remove(kept)
+      const purged = await purge()
+
+      expect(removed.status).toBe(204)
+      expect(purged.body.data).toEqual({ purgedCount: 2 })
+      expect(await everything()).toEqual([])
+      expect(storage.files.size).toBe(0)
+      expect(storage.calls).toEqual([
+        `remove ${keyOf(kept)}`,
+        ...[kept, unfinished].toSorted().map((id) => `remove ${keyOf(id)}`),
+      ])
+    })
+
+    it('takes no new upload for it, and nothing of it from those who were its members', async () => {
+      const kept = await uploaded()
+      const owner = await member('owner')()
+      await deleteSalon()
+
+      const announcing = await announce(announcement())
+      const listed = await list('', owner.authorization)
+      const reading = await read(kept, owner.authorization)
+      const removed = await remove(kept, owner.authorization)
+
+      expectProblem(announcing, badRequest)
+      expect(brokenRules(announcing)).toEqual(['salonId:not_found'])
+      expectProblem(listed, forbidden)
+      expectProblem(reading, forbidden)
+      expectProblem(removed, forbidden)
+      expect(await stored(kept)).toMatchObject({ deletedAt: null })
+    })
+  })
+
   describe('what the storage and the database fail at', () => {
     it('logs why the storage failed and answers nothing of it', async () => {
       const logs: unknown[] = []
@@ -2213,16 +2387,153 @@ describe('Attachments API', () => {
       expect(storage.files.size).toBe(0)
     })
 
-    it('does not complete an attachment that is deleted while its file is looked at', async () => {
+    /**
+     * Holds the first look at a stored file until it is let go: the request
+     * that makes it has read the attachment and waits there. Later looks
+     * pass.
+     */
+    const holdingFirstLook = () => {
+      const reached = gate()
+      const release = gate()
+      let held = false
+      storage.beforeInspect = async () => {
+        if (held) {
+          return
+        }
+        held = true
+        reached.open()
+        await release.opened
+      }
+      return { reached: reached.opened, release: release.open }
+    }
+
+    it('answers 404 to a completion that comes once another one has ended the attachment for a file that is not the one announced', async () => {
+      const { id } = await announced()
+      upload(id, fileOf(HTML, 64))
+      const removal = gate()
+      const reached = gate()
+      storage.beforeRemove = async () => {
+        reached.open()
+        await removal.opened
+      }
+
+      const refusing = complete(id).then((response) => response)
+      await reached.opened
+      // The first has ended the attachment and not yet removed its file.
+      const second = await complete(id)
+      removal.open()
+      const first = await refusing
+
+      expectProblem(first, notAllowed)
+      expect(first.body.detail).toBe(
+        'The uploaded file is not a file of the type image/png',
+      )
+      expectProblem(second, notFound)
+      expect(await stored(id)).toMatchObject({
+        status: 'pending',
+        uploadedAt: null,
+        deletedAt: expect.any(String),
+      })
+      expect(storage.files.size).toBe(0)
+    })
+
+    it('answers 409 to a completion that read the attachment before another one ended it and looks at the storage after, and marks nothing uploaded', async () => {
+      const { id } = await announced()
+      upload(id, fileOf(HTML, 64))
+      const look = holdingFirstLook()
+
+      const late = complete(id).then((response) => response)
+      await look.reached
+      const refusing = await complete(id)
+      look.release()
+      const second = await late
+
+      expectProblem(refusing, notAllowed)
+      expect(refusing.body.detail).toBe(
+        'The uploaded file is not a file of the type image/png',
+      )
+      expectProblem(second, notAllowed)
+      expect(second.body.detail).toBe(
+        'No file has been uploaded for the attachment',
+      )
+      expect(await stored(id)).toMatchObject({
+        status: 'pending',
+        uploadedAt: null,
+        deletedAt: expect.any(String),
+      })
+      expectProblem(await complete(id), notFound)
+    })
+
+    it('answers 409 to a completion that read the attachment before it was deleted and looks at the storage after, and leaves it deleted', async () => {
       const { id } = await announced()
       upload(id)
+      const look = holdingFirstLook()
 
-      const [completed, removed] = await Promise.all([complete(id), remove(id)])
+      const completing = complete(id).then((response) => response)
+      await look.reached
+      const removed = await remove(id)
+      look.release()
+      const completed = await completing
 
       expect(removed.status).toBe(204)
-      expect([200, 404, 409]).toContain(completed.status)
-      expect(await stored(id)).toMatchObject({ deletedAt: expect.any(String) })
+      expectProblem(completed, notAllowed)
+      expect(completed.body.detail).toBe(
+        'No file has been uploaded for the attachment',
+      )
+      expect(await stored(id)).toMatchObject({
+        status: 'pending',
+        uploadedAt: null,
+        deletedAt: expect.any(String),
+      })
+      expectProblem(await complete(id), notFound)
+    })
+
+    it('completes an attachment whose file it saw before a delete removed it, and the delete deletes it all the same', async () => {
+      const { id } = await announced()
+      upload(id)
+      const removal = gate()
+      const reached = gate()
+      storage.beforeRemove = async () => {
+        reached.open()
+        await removal.opened
+      }
+
+      const removing = remove(id).then((response) => response)
+      await reached.opened
+      // The delete has read the attachment and not yet removed its file.
+      const completed = await complete(id)
+      removal.open()
+      const removed = await removing
+
+      expect(completed.status).toBe(200)
+      expect(completed.body.data.status).toBe('uploaded')
+      expect(removed.status).toBe(204)
+      expect(await stored(id)).toMatchObject({
+        status: 'uploaded',
+        deletedAt: expect.any(String),
+      })
+      expect(storage.files.size).toBe(0)
       expectProblem(await read(id), notFound)
+    })
+
+    it('answers 409 to a completion that read the attachment before the purge removed it and looks at the storage after', async () => {
+      const id = await insertAttachment(ranOut(24 * 60 + 1))
+      upload(id)
+      const look = holdingFirstLook()
+
+      const completing = complete(id).then((response) => response)
+      await look.reached
+      const purged = await purge()
+      look.release()
+      const completed = await completing
+
+      expect(purged.body.data).toEqual({ purgedCount: 1 })
+      expectProblem(completed, notAllowed)
+      expect(completed.body.detail).toBe(
+        'No file has been uploaded for the attachment',
+      )
+      expect(await everything()).toEqual([])
+      expectProblem(await complete(id), notFound)
     })
   })
 

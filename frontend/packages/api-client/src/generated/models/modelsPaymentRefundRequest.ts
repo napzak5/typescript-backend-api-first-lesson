@@ -13,7 +13,7 @@ export interface ModelsPaymentRefundRequest {
      */
   refundAmount: number;
   /**
-     * 返金理由。空文字と、空白だけの文字列(全角の空白を含む)は指定できない。理由を記録しない場合はnull
+     * 返金理由。空白だけの文字列(全角の空白を含む)は指定できない。理由を記録しない場合はnull
      * @minLength 1
      * @nullable
      */

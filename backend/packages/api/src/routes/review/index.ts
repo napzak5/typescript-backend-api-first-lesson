@@ -1,5 +1,6 @@
 import type { ReviewUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { createReviewHandler } from './create-review.handler'
 import { deleteReviewHandler } from './delete-review.handler'
@@ -34,16 +35,28 @@ export const createReviewRouter = (
   const router = Router()
 
   router.get('/', listReviewsHandler(dependencies))
-  router.post('/', createReviewHandler(dependencies, authenticated))
+  router.post('/', jsonBody, createReviewHandler(dependencies, authenticated))
   router.get('/:id', getReviewHandler(dependencies))
-  router.patch('/:id', updateReviewHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updateReviewHandler(dependencies, authenticated),
+  )
   router.delete('/:id', deleteReviewHandler(dependencies, authenticated))
   router.post(
     '/:id/helpful',
     markReviewHelpfulHandler(dependencies, authenticated),
   )
-  router.post('/:id/report', reportReviewHandler(dependencies, authenticated))
-  router.post('/:id/respond', respondReviewHandler(dependencies, authenticated))
+  router.post(
+    '/:id/report',
+    jsonBody,
+    reportReviewHandler(dependencies, authenticated),
+  )
+  router.post(
+    '/:id/respond',
+    jsonBody,
+    respondReviewHandler(dependencies, authenticated),
+  )
 
   return router
 }

@@ -41,7 +41,7 @@ const periodOf = (salonId: string): SalesPeriod => ({
  *   head spas by Suzuki of a category of the kind `other` (3,300) and a
  *   service of no category that no staff member is named for (2,200),
  *   paid by card, with a card payment of 500 yen that was refunded in
- *   full and one that is still pending
+ *   full
  * - a void sale on the 7th, sales on the 6th and on the 9th, and a sale of
  *   another salon on the 7th, none of which a report counts
  */
@@ -133,11 +133,6 @@ const storedSales = async () => {
     refundAmount: 500,
     refundedAt: '2026-12-08T03:00:00Z',
   })
-  await insertPayment(db, second.id, card.id, {
-    amount: 500,
-    status: 'pending',
-    processedAt: null,
-  })
 
   const voided = await insertSale(db, parties, {
     staffId: sato.id,
@@ -167,7 +162,7 @@ const storedSales = async () => {
     (await insertPaymentMethod(db, elsewhere.id)).id,
   )
 
-  return { salonId: salon.id, sato: sato.id, suzuki: suzuki.id }
+  return { salonId: salon.id, sato: sato.id, suzuki: suzuki.id, cut: cut.id }
 }
 
 /** The figures of a read that found the salon. */
@@ -272,6 +267,34 @@ describe('SalesReportRepository.findFigures', () => {
         serviceCount: 2,
       },
     ])
+  })
+
+  it('should count every figure of the sales of the moment the read began', async () => {
+    // Arrange
+    const { salonId, sato, cut } = await storedSales()
+    const before = await repository().findFigures(periodOf(salonId))
+
+    // Act
+    // The lines are read after the days and the payments: a sale of the
+    // period with a line is written and committed in between.
+    const read = await databases.whileHeld(
+      (held) => held`lock table sales_details in access exclusive mode`,
+      (held) => held`
+        with sale as (
+          insert into sales ("saleNumber", "salonId", "staffId", "saleDate", "saleTime", subtotal, "taxAmount", "totalAmount")
+          values ('SL-TEST-HELD', ${salonId}, ${sato}, '2026-12-07', '2026-12-07T05:00:00Z', 6000, 600, 6600)
+          returning id
+        )
+        insert into sales_details ("saleId", "itemType", "itemId", "itemName", quantity, "unitPrice", "taxAmount", "totalAmount")
+        select id, 'service', ${cut}, 'カット', 1, 6000, 600, 6600 from sale`,
+      () => repository().findFigures(periodOf(salonId)),
+    )
+
+    // Assert
+    expect(read).toEqual(before)
+    expect(
+      figuresOf(await repository().findFigures(periodOf(salonId)))?.categories,
+    ).toContainEqual({ category: 'cut', amount: 13200, count: 2 })
   })
 
   it('should count nothing of a period without sales', async () => {

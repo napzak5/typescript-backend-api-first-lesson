@@ -84,7 +84,7 @@ export const readMovementPage = async (
 export type MovementRecord =
   | { type: 'recorded'; movement: ModelsInventoryTransactionResponse }
   | { type: 'invalid'; values: RefusedValue[] }
-  /** The stock would fall below what is reserved of it, or go above what a row holds */
+  /** The stock would fall below 0, or go above what a row holds */
   | { type: 'outOfRange' }
   /** The row was removed meanwhile */
   | NotFound

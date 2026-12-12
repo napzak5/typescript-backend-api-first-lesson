@@ -62,7 +62,6 @@ type Status = (typeof bookings.status.enumValues)[number]
 type Action = 'confirm' | 'cancel' | 'start' | 'complete' | 'no-show'
 
 const STATUSES: Status[] = [
-  'draft',
   'pending',
   'confirmed',
   'in_progress',
@@ -82,13 +81,13 @@ const ACTIONS: Record<
 > = {
   confirm: {
     body: null,
-    from: ['draft', 'pending'],
+    from: ['pending'],
     to: 'confirmed',
     done: 'confirmed',
   },
   cancel: {
     body: { cancellationReason: null },
-    from: ['draft', 'pending', 'confirmed'],
+    from: ['pending', 'confirmed'],
     to: 'cancelled',
     done: 'cancelled',
   },
@@ -358,7 +357,6 @@ describe('Booking status API', () => {
         toStatus: bookingStatusHistories.toStatus,
         changedBy: bookingStatusHistories.changedBy,
         reason: bookingStatusHistories.reason,
-        metadata: bookingStatusHistories.metadata,
       })
       .from(bookingStatusHistories)
       .where(eq(bookingStatusHistories.bookingId, id))
@@ -510,7 +508,6 @@ describe('Booking status API', () => {
             toStatus: to,
             changedBy: admin.id,
             reason: null,
-            metadata: null,
           },
         ])
       },
@@ -679,7 +676,7 @@ describe('Booking status API', () => {
   })
 
   describe('POST /api/v1/bookings/:id/cancel', () => {
-    it('notes when, by whom and why, and a fee of 0', async () => {
+    it('notes when, by whom and why', async () => {
       const id = await bookingIn('confirmed')
       const manager = await member('manager')
       const before = await databaseClock()
@@ -694,7 +691,6 @@ describe('Booking status API', () => {
         status: 'cancelled',
         cancelledBy: manager.userId,
         cancellationReason: 'お客様のご都合',
-        cancellationFee: 0,
         completedAt: null,
         actualStartTime: null,
         actualEndTime: null,
@@ -706,7 +702,6 @@ describe('Booking status API', () => {
           toStatus: 'cancelled',
           changedBy: manager.userId,
           reason: 'お客様のご都合',
-          metadata: null,
         },
       ])
       expect(await storedLines(id)).toEqual([
@@ -723,7 +718,6 @@ describe('Booking status API', () => {
         status: 'cancelled',
         cancelledBy: admin.id,
         cancellationReason: null,
-        cancellationFee: 0,
       })
     })
 
@@ -753,11 +747,6 @@ describe('Booking status API', () => {
         'a reason that is not text',
         { cancellationReason: 5 },
         ['cancellationReason:invalid_type'],
-      ],
-      [
-        'a fee, which the system sets',
-        { cancellationReason: null, cancellationFee: 500 },
-        ['cancellationFee:unrecognized_keys'],
       ],
       [
         'who cancelled, which the system notes',
@@ -1118,7 +1107,6 @@ describe('Booking status API', () => {
         cancelledAt: null,
         cancelledBy: null,
         cancellationReason: null,
-        cancellationFee: null,
         completedAt: null,
         actualStartTime: null,
         actualEndTime: null,
@@ -1461,7 +1449,7 @@ describe('Booking status API', () => {
       expect(responses.map(statusAndCode)).toEqual(['404 3001', '200', '200'])
     })
 
-    it('answers a body it cannot read before it looks at the token or the account, as every route does', async () => {
+    it('answers a body it cannot read before it looks at the token or the account, as every route that takes a body does, and reads none where an action takes none', async () => {
       const id = await bookingIn('confirmed')
       const notJson = (action: Action, authorization: string | null): Test =>
         authorized(
@@ -1475,10 +1463,15 @@ describe('Booking status API', () => {
         await notJson('cancel', null),
         await notJson('complete', null),
         await notJson('cancel', asAdmin),
-        await notJson('confirm', asAdmin),
+        await notJson('complete', asAdmin),
         await authorized(request(app).post(`${BOOKINGS}/${id}/cancel`), null)
           .set('Content-Type', 'text/plain')
           .send('the customer is ill'),
+        // Confirming, starting and a no-show define no body: what is sent is
+        // not read
+        await notJson('confirm', null),
+        await notJson('start', null),
+        await notJson('no-show', null),
       ]
 
       expect(responses.map(statusAndCode)).toEqual([
@@ -1487,6 +1480,9 @@ describe('Booking status API', () => {
         '400 2002',
         '400 2002',
         '415 2002',
+        '401 1001',
+        '401 1001',
+        '401 1001',
       ])
       expect((await stored(id)).status).toBe('confirmed')
     })
@@ -1985,7 +1981,7 @@ describe('Booking status API', () => {
           type: 'statusDoesNotAllow',
           action: 'confirm',
           status: 'completed',
-          allowed: ['draft', 'pending'],
+          allowed: ['pending'],
         })
         expect(
           dataOf(
@@ -2053,11 +2049,6 @@ describe('Booking status API', () => {
         'bookings_cancellation_only_when_cancelled',
       ],
       [
-        'a cancellation fee on a booking that is not cancelled',
-        { ...inStatus('no_show'), cancellationFee: 0 },
-        'bookings_cancellation_only_when_cancelled',
-      ],
-      [
         'a completed booking without the time it was completed at',
         { status: 'completed' },
         'bookings_completed_has_time',
@@ -2091,7 +2082,7 @@ describe('Booking status API', () => {
 
     it.each<[string, Partial<NewBooking>]>([
       [
-        'a cancelled booking that nobody is noted to have cancelled, without a reason or a fee',
+        'a cancelled booking that nobody is noted to have cancelled, without a reason',
         inStatus('cancelled'),
       ],
       [
@@ -2100,7 +2091,6 @@ describe('Booking status API', () => {
           ...inStatus('cancelled'),
           cancelledBy: UNKNOWN_ID,
           cancellationReason: 'x',
-          cancellationFee: 0,
         },
       ],
       [

@@ -2456,6 +2456,29 @@ describe('BookingRepository.list', () => {
     expect(idsOf(next)).toEqual([third.id])
   })
 
+  it('should read the page and the number of bookings at one moment: a booking written while the list waits is in neither', async () => {
+    // Arrange
+    const parties = await storedParties()
+    const first = await bookingOn(parties, '2026-12-07', '01')
+
+    // Act
+    const page = await databases.whileHeld(
+      (sql) => sql`lock table booking_services in access exclusive mode`,
+      (sql) =>
+        sql`insert into bookings ("bookingNumber", "salonId", "customerId", "staffId", "bookingDate", "startTime", "endTime", duration, subtotal, "totalAmount")
+            values ('BK-MEAN-WHLE', ${parties.salonId}, ${parties.customerId}, ${parties.staffId}, '2026-12-08', '2026-12-08T01:00:00Z', '2026-12-08T01:30:00Z', 30, 0, 0)`,
+      () => repository().list(criteriaOf()),
+    )
+
+    // Assert
+    expect(page).toMatchObject({ type: 'success', data: { total: 1 } })
+    expect(idsOf(page)).toEqual([first.id])
+    expect(await repository().list(criteriaOf())).toMatchObject({
+      type: 'success',
+      data: { total: 2 },
+    })
+  })
+
   it('should list two bookings that begin at the same time in the order of their IDs, also across pages', async () => {
     // Arrange
     const parties = await storedParties()

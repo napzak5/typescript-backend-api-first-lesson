@@ -13,7 +13,6 @@ import {
   cardNameOf,
   methodNameOf,
   owedOf,
-  receivedAtOf,
   receivedOf,
   refundedOf,
   refundNameOf,
@@ -37,14 +36,6 @@ const givenBack = aSale({
   ],
 })
 
-/** A payment the API does not write: one that is waiting, and one that failed */
-const unreceived = aSale({
-  payments: [
-    aPayment({ status: 'pending' }),
-    aPayment({ status: 'failed', amount: 2500 }),
-  ],
-})
-
 describe('what was received and what is left to pay', () => {
   it.each<[string, ModelsSaleResponse, number, number, number]>([
     ['nothing received', aSale(), 0, 0, 5500],
@@ -58,7 +49,6 @@ describe('what was received and what is left to pay', () => {
       5500,
       0,
     ],
-    ['payments that were not received', unreceived, 0, 0, 5500],
   ])('should count %s', (_case, sale, received, given, owed) => {
     // Act, Assert
     expect(receivedOf(sale)).toBe(received)
@@ -100,7 +90,7 @@ describe('whyNoPayment', () => {
       aSale({ totalAmount: 0 }),
       {
         en: 'A sale whose total is zero takes no payment.',
-        ja: '合計が 0 円の売上は、受け取る支払いがありません。',
+        ja: '合計が 0 の売上は、受け取る支払いがありません。',
       },
     ],
   ])('should say why %s takes no payment', (_case, sale, why) => {
@@ -173,26 +163,6 @@ describe('refundNameOf', () => {
   ])('should say %s', (_case, payment, said) => {
     // Act, Assert
     expect(refundNameOf(payment, salon.timezone, salon.currency)).toEqual(said)
-  })
-})
-
-describe('receivedAtOf', () => {
-  it.each<[string, string | null, string]>([
-    [
-      'when it was received',
-      '2026-11-20T02:30:00.000Z',
-      '2026-11-20T02:30:00.000Z',
-    ],
-    [
-      'when it was recorded, as it was not received',
-      null,
-      '2026-11-20T02:00:00.000Z',
-    ],
-  ])('should say %s', (_case, processedAt, expected) => {
-    // Act, Assert
-    expect(
-      receivedAtOf({ processedAt, createdAt: '2026-11-20T02:00:00.000Z' }),
-    ).toBe(expected)
   })
 })
 

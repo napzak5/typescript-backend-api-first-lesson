@@ -91,6 +91,11 @@ export type inventoryAlertCrudListResponse403 = {
   status: 403
 }
 
+export type inventoryAlertCrudListResponse409 = {
+  data: ModelsProblemDetails
+  status: 409
+}
+
 export type inventoryAlertCrudListResponse429 = {
   data: ModelsProblemDetails
   status: 429
@@ -104,7 +109,7 @@ export type inventoryAlertCrudListResponse500 = {
 export type inventoryAlertCrudListResponseSuccess = (inventoryAlertCrudListResponse200) & {
   headers: Headers;
 };
-export type inventoryAlertCrudListResponseError = (inventoryAlertCrudListResponse400 | inventoryAlertCrudListResponse401 | inventoryAlertCrudListResponse403 | inventoryAlertCrudListResponse429 | inventoryAlertCrudListResponse500) & {
+export type inventoryAlertCrudListResponseError = (inventoryAlertCrudListResponse400 | inventoryAlertCrudListResponse401 | inventoryAlertCrudListResponse403 | inventoryAlertCrudListResponse409 | inventoryAlertCrudListResponse429 | inventoryAlertCrudListResponse500) & {
   headers: Headers;
 };
 
@@ -126,7 +131,7 @@ export const getInventoryAlertCrudListUrl = (params: InventoryAlertCrudListParam
 }
 
 /**
- * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。ページと件数は、同じ時点の値です。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、cursorがサロンの商品か在庫の行を指さない場合は400を返します。
+ * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。前のページを取得したあとに削除された商品を cursor が指す場合も、その位置の続きを返します。削除された在庫の行を指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List active inventory alerts
  */
 export const inventoryAlertCrudList = async (params: InventoryAlertCrudListParams, options?: RequestInit): Promise<inventoryAlertCrudListResponse> => {
@@ -174,7 +179,7 @@ export type InventoryAlertCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。ページと件数は、同じ時点の値です。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、cursorがサロンの商品か在庫の行を指さない場合は400を返します。
+ * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。前のページを取得したあとに削除された商品を cursor が指す場合も、その位置の続きを返します。削除された在庫の行を指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List active inventory alerts
  */
 export function useInventoryAlertCrudList<TData = Awaited<ReturnType<typeof inventoryAlertCrudList>>, TError = ModelsProblemDetails>(
@@ -188,7 +193,7 @@ export function useInventoryAlertCrudList<TData = Awaited<ReturnType<typeof inve
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。ページと件数は、同じ時点の値です。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、cursorがサロンの商品か在庫の行を指さない場合は400を返します。
+ * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。前のページを取得したあとに削除された商品を cursor が指す場合も、その位置の続きを返します。削除された在庫の行を指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List active inventory alerts
  */
 export function useInventoryAlertCrudList<TData = Awaited<ReturnType<typeof inventoryAlertCrudList>>, TError = ModelsProblemDetails>(
@@ -202,7 +207,7 @@ export function useInventoryAlertCrudList<TData = Awaited<ReturnType<typeof inve
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。ページと件数は、同じ時点の値です。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、cursorがサロンの商品か在庫の行を指さない場合は400を返します。
+ * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。前のページを取得したあとに削除された商品を cursor が指す場合も、その位置の続きを返します。削除された在庫の行を指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List active inventory alerts
  */
 export function useInventoryAlertCrudList<TData = Awaited<ReturnType<typeof inventoryAlertCrudList>>, TError = ModelsProblemDetails>(
@@ -210,7 +215,7 @@ export function useInventoryAlertCrudList<TData = Awaited<ReturnType<typeof inve
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。ページと件数は、同じ時点の値です。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合や、cursorがサロンの商品か在庫の行を指さない場合は400を返します。
+ * サロンの今出ている在庫アラートを、絞り込み条件とページネーションを指定して一覧取得します。商品の一覧と同じく商品コード(productCode)の昇順、同じ商品コードなら商品IDの昇順に並べ、同じ商品のアラートは、商品のアラートを先に、在庫の行のアラートを使用期限の早い順、同じ日なら在庫IDの昇順に返します。meta.nextCursor は、ページの最後のアラートの在庫ID(商品のアラートでは商品ID)です。cursor の商品や在庫の行にアラートが今出ていなくても、その位置の続きを返します。前のページを取得したあとに削除された商品を cursor が指す場合も、その位置の続きを返します。削除された在庫の行を指す場合は400を返します。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めず、今日の日付を決められない場合は409を返します。
  * @summary List active inventory alerts
  */
 export function useInventoryAlertCrudList<TData = Awaited<ReturnType<typeof inventoryAlertCrudList>>, TError = ModelsProblemDetails>(
@@ -298,7 +303,7 @@ export const getInventoryAlertCrudAcknowledgeUrl = () => {
 }
 
 /**
- * 今出ている在庫アラートを、操作者が確認したことを記録します。確認するアラートは、本文の alert、productId、inventoryId で指定します。確認の記録には、そのときのアラートの重要度、閾値、使用期限を残します。確認は、在庫や閾値、使用期限が変わってアラートの状態が変わると、有効でなくなります。管理者と、商品のサロンのオーナー・マネージャー・スタッフが使えます。200で確認したアラートを返し、その acknowledgement が、作成した確認の記録です。アラートには1件ごとのURLがないため、links は self を持たず、links.list がそのサロンのアラートの一覧を、links.summary が件数を指します。alertとinventoryIdの組み合わせが合わない場合は400を、商品か在庫の行が存在しないかほかのサロンのものである場合、在庫の行がproductIdの商品のものでない場合、そのアラートが今出ていない場合(同じ商品や在庫の行に別の種別のアラートが出ている場合を含みます)は404を、アラートが確認済み(有効な確認がある)の場合は409を返します。
+ * 今出ている在庫アラートを、操作者が確認したことを記録します。確認するアラートは、本文の alert、productId、inventoryId で指定します。アラートには ID も1件ごとのURLもないので、本文が、パスの代わりに、確認するアラートそのものを指します。確認の記録には、そのときのアラートの重要度、閾値、使用期限を残します。確認は、在庫や閾値、使用期限が変わってアラートの状態が変わると、有効でなくなります。管理者と、商品のサロンのオーナー・マネージャー・スタッフが使えます。200で確認したアラートを返し、その acknowledgement が、作成した確認の記録です。links は self を持たず、links.list がそのサロンのアラートの一覧を、links.summary が件数を指します。alertとinventoryIdの組み合わせが合わない場合は400を返します。商品か在庫の行が存在しないか、ほかのサロンか削除されたサロンのものである場合、在庫の行がproductIdの商品のものでない場合、そのアラートが今出ていない場合(同じ商品や在庫の行に別の種別のアラートが出ている場合を含みます)は、どれも指したアラートがないので、400ではなく404を返します。サロンのタイムゾーンが読めない場合と、アラートが確認済み(有効な確認がある)の場合は409を返します。
  * @summary Acknowledge an inventory alert
  */
 export const inventoryAlertCrudAcknowledge = async (modelsInventoryAlertAcknowledgeRequest: ModelsInventoryAlertAcknowledgeRequest, options?: RequestInit): Promise<inventoryAlertCrudAcknowledgeResponse> => {
@@ -351,7 +356,7 @@ const {mutation: mutationOptions} = options ?
     export type InventoryAlertCrudAcknowledgeMutationVariables = {data: ModelsInventoryAlertAcknowledgeRequest}
 
     /**
- * 今出ている在庫アラートを、操作者が確認したことを記録します。確認するアラートは、本文の alert、productId、inventoryId で指定します。確認の記録には、そのときのアラートの重要度、閾値、使用期限を残します。確認は、在庫や閾値、使用期限が変わってアラートの状態が変わると、有効でなくなります。管理者と、商品のサロンのオーナー・マネージャー・スタッフが使えます。200で確認したアラートを返し、その acknowledgement が、作成した確認の記録です。アラートには1件ごとのURLがないため、links は self を持たず、links.list がそのサロンのアラートの一覧を、links.summary が件数を指します。alertとinventoryIdの組み合わせが合わない場合は400を、商品か在庫の行が存在しないかほかのサロンのものである場合、在庫の行がproductIdの商品のものでない場合、そのアラートが今出ていない場合(同じ商品や在庫の行に別の種別のアラートが出ている場合を含みます)は404を、アラートが確認済み(有効な確認がある)の場合は409を返します。
+ * 今出ている在庫アラートを、操作者が確認したことを記録します。確認するアラートは、本文の alert、productId、inventoryId で指定します。アラートには ID も1件ごとのURLもないので、本文が、パスの代わりに、確認するアラートそのものを指します。確認の記録には、そのときのアラートの重要度、閾値、使用期限を残します。確認は、在庫や閾値、使用期限が変わってアラートの状態が変わると、有効でなくなります。管理者と、商品のサロンのオーナー・マネージャー・スタッフが使えます。200で確認したアラートを返し、その acknowledgement が、作成した確認の記録です。links は self を持たず、links.list がそのサロンのアラートの一覧を、links.summary が件数を指します。alertとinventoryIdの組み合わせが合わない場合は400を返します。商品か在庫の行が存在しないか、ほかのサロンか削除されたサロンのものである場合、在庫の行がproductIdの商品のものでない場合、そのアラートが今出ていない場合(同じ商品や在庫の行に別の種別のアラートが出ている場合を含みます)は、どれも指したアラートがないので、400ではなく404を返します。サロンのタイムゾーンが読めない場合と、アラートが確認済み(有効な確認がある)の場合は409を返します。
  * @summary Acknowledge an inventory alert
  */
 export const useInventoryAlertCrudAcknowledge = <TError = ModelsProblemDetails,
@@ -384,6 +389,11 @@ export type inventoryAlertCrudGetSummaryResponse403 = {
   status: 403
 }
 
+export type inventoryAlertCrudGetSummaryResponse409 = {
+  data: ModelsProblemDetails
+  status: 409
+}
+
 export type inventoryAlertCrudGetSummaryResponse429 = {
   data: ModelsProblemDetails
   status: 429
@@ -397,7 +407,7 @@ export type inventoryAlertCrudGetSummaryResponse500 = {
 export type inventoryAlertCrudGetSummaryResponseSuccess = (inventoryAlertCrudGetSummaryResponse200) & {
   headers: Headers;
 };
-export type inventoryAlertCrudGetSummaryResponseError = (inventoryAlertCrudGetSummaryResponse400 | inventoryAlertCrudGetSummaryResponse401 | inventoryAlertCrudGetSummaryResponse403 | inventoryAlertCrudGetSummaryResponse429 | inventoryAlertCrudGetSummaryResponse500) & {
+export type inventoryAlertCrudGetSummaryResponseError = (inventoryAlertCrudGetSummaryResponse400 | inventoryAlertCrudGetSummaryResponse401 | inventoryAlertCrudGetSummaryResponse403 | inventoryAlertCrudGetSummaryResponse409 | inventoryAlertCrudGetSummaryResponse429 | inventoryAlertCrudGetSummaryResponse500) & {
   headers: Headers;
 };
 
@@ -419,7 +429,7 @@ export const getInventoryAlertCrudGetSummaryUrl = (params: InventoryAlertCrudGet
 }
 
 /**
- * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートで、どの件数も同じ時点のものです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めない場合は、一覧と同じく409を返します。
  * @summary Get the inventory alert summary
  */
 export const inventoryAlertCrudGetSummary = async (params: InventoryAlertCrudGetSummaryParams, options?: RequestInit): Promise<inventoryAlertCrudGetSummaryResponse> => {
@@ -467,7 +477,7 @@ export type InventoryAlertCrudGetSummaryQueryError = ModelsProblemDetails
 
 
 /**
- * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートで、どの件数も同じ時点のものです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めない場合は、一覧と同じく409を返します。
  * @summary Get the inventory alert summary
  */
 export function useInventoryAlertCrudGetSummary<TData = Awaited<ReturnType<typeof inventoryAlertCrudGetSummary>>, TError = ModelsProblemDetails>(
@@ -481,7 +491,7 @@ export function useInventoryAlertCrudGetSummary<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートで、どの件数も同じ時点のものです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めない場合は、一覧と同じく409を返します。
  * @summary Get the inventory alert summary
  */
 export function useInventoryAlertCrudGetSummary<TData = Awaited<ReturnType<typeof inventoryAlertCrudGetSummary>>, TError = ModelsProblemDetails>(
@@ -495,7 +505,7 @@ export function useInventoryAlertCrudGetSummary<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートで、どの件数も同じ時点のものです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めない場合は、一覧と同じく409を返します。
  * @summary Get the inventory alert summary
  */
 export function useInventoryAlertCrudGetSummary<TData = Awaited<ReturnType<typeof inventoryAlertCrudGetSummary>>, TError = ModelsProblemDetails>(
@@ -503,7 +513,7 @@ export function useInventoryAlertCrudGetSummary<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートで、どの件数も同じ時点のものです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を返します。
+ * サロンの今出ている在庫アラートの件数を、重要度別と確認状況別に集計して返します。数えるのは、絞り込み条件のない一覧と同じアラートです。管理者と、salonIdのサロンのオーナー・マネージャー・スタッフが使えます。ほかのサロンのsalonIdを指定した場合は403を、salonIdのサロンが存在しない場合は400を、サロンのタイムゾーンが読めない場合は、一覧と同じく409を返します。
  * @summary Get the inventory alert summary
  */
 export function useInventoryAlertCrudGetSummary<TData = Awaited<ReturnType<typeof inventoryAlertCrudGetSummary>>, TError = ModelsProblemDetails>(

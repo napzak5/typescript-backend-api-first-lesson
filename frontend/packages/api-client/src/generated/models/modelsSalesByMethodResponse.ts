@@ -5,7 +5,7 @@
 import type { ModelsPaymentMethodType } from './modelsPaymentMethodType';
 
 /**
- * 支払い方法の区分ごとの入金 - 売上の決済取引のうち、受け取ったもの(status が completed・partial_refund・refunded)を、支払い方法の区分ごとに合わせる
+ * 支払い方法の区分ごとの入金 - 売上の決済取引のうち、受け取ったものを、支払い方法の区分ごとに合わせる
  */
 export interface ModelsSalesByMethodResponse {
   /** 支払い方法区分 */

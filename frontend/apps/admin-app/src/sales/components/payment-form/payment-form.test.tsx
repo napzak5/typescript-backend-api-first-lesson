@@ -39,7 +39,7 @@ describe('PaymentForm', () => {
     expect(within(methods()).queryByRole('radio', { checked: true })).toBeNull()
     expect(amount()).toHaveValue('5500')
     expect(amount()).toHaveAccessibleDescription(
-      '円の整数で入れます。未払い残額は￥5,500です。分けて受け取るときは、受け取った分を入れます。',
+      '日本円の整数で入れます。未払い残額は￥5,500です。分けて受け取るときは、受け取った分を入れます。',
     )
     expect(
       screen.queryByRole('textbox', { name: 'カードの下 4 桁' }),
@@ -158,7 +158,7 @@ describe('PaymentForm on a page in English', () => {
     expect(
       screen.getByRole('textbox', { name: 'Amount' }),
     ).toHaveAccessibleDescription(
-      'A whole number of yen. ¥5,500 is left to pay. To take it in parts, enter what was received.',
+      'A whole number of Japanese Yen. ¥5,500 is left to pay. To take it in parts, enter what was received.',
     )
     expect(
       screen.getByRole('button', { name: 'Record the payment' }),

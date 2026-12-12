@@ -32,7 +32,6 @@ export const answeredReview: ModelsReviewResponse = {
   comment:
     'カウンセリングが丁寧で、思っていた通りの色になりました。\nまたお願いします。',
   imageUrls: ['https://images.example.com/reviews/after.jpg'],
-  isVerified: true,
   helpfulCount: 3,
   reportCount: 0,
   ownerResponse:

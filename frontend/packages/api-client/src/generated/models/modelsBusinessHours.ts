@@ -19,7 +19,7 @@ export interface ModelsBusinessHours {
      * @nullable
      */
   breakSlots: ModelsTimeSlot[] | null;
-  /** 当該曜日を休業扱いとする場合のフラグ。既定値はfalse。 */
+  /** 当該曜日を休業扱いとする場合のフラグ */
   isClosed: boolean;
   /**
      * 季節営業などの適用期間。通年有効の場合はnull

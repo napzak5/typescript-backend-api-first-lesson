@@ -12,7 +12,7 @@ import type { ModelsTimeSlot } from './modelsTimeSlot';
  */
 export interface ModelsCustomerPreferencesUpdateRequest {
   /**
-     * 指名を希望するスタッフのID。削除されていないスタッフを指定する。どのサロンのスタッフも、無効のスタッフや予約を受けないスタッフも指定できる。避けたいスタッフ(avoidStaffIds)は指定できない。nullでクリア
+     * 指名を希望するスタッフのID。削除されていないスタッフを指定する。どのサロンのスタッフも、無効のスタッフや予約を受けないスタッフも指定できる(顧客は特定のサロンに属さず、休職中のスタッフを希望する、避けるという記録も成り立つため)。避けたいスタッフ(avoidStaffIds)は指定できない。nullでクリア
      * @nullable
      */
   preferredStaffId?: string | null;

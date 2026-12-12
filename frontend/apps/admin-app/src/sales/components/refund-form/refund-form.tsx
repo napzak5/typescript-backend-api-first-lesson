@@ -16,8 +16,9 @@ import {
   useSay,
 } from '@beauty-salon-frontend/ui'
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
+import { currencyNameOf } from '@beauty-salon-shared/i18n/formats'
 import { adminSaleMessages } from '@beauty-salon-shared/i18n/messages/admin'
-import { cardNameOf, methodNameOf, receivedAtOf } from '../../utils/sale-format'
+import { cardNameOf, methodNameOf } from '../../utils/sale-format'
 import styles from './refund-form.module.css'
 
 const { words } = adminSaleMessages
@@ -70,7 +71,7 @@ export const RefundForm = ({
             },
             {
               term: say(words.receivedAt),
-              description: say(momentNameAt(receivedAtOf(payment), timezone)),
+              description: say(momentNameAt(payment.createdAt, timezone)),
             },
             {
               term: say(words.method),
@@ -102,7 +103,10 @@ export const RefundForm = ({
           required
           defaultValue={String(payment.amount)}
           description={say(
-            texts.amountDescription(amountOf(payment.amount, currency)),
+            texts.amountDescription(
+              currencyNameOf(currency),
+              amountOf(payment.amount, currency),
+            ),
           )}
           error={said.errors['refundAmount']}
         />

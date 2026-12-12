@@ -245,7 +245,7 @@ describe('RecordInventoryMovementUseCase', () => {
   })
 
   it.each<[InventoryMovementRecording, LocalizedText]>([
-    [{ type: 'belowReserved' }, inventoryMessages.stockBelowReserved],
+    [{ type: 'belowZero' }, inventoryMessages.stockBelowZero],
     [{ type: 'overLimit' }, inventoryMessages.stockAboveLimit],
   ])(
     'refuses a movement the stock cannot take: %j',

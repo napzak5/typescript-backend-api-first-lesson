@@ -187,7 +187,7 @@ describe('the payment methods of a salon, against the API', () => {
       'QR コード決済',
     )
     await user.type(text(/表示名/), 'PayPay（店頭）')
-    await user.type(text('1 回の金額の上限（円）'), '50,000')
+    await user.type(text('1 回の金額の上限'), '50,000')
     await user.type(text('手数料率（%）'), '1.98')
     await user.type(text('決済代行会社'), 'PayPay')
     await user.click(screen.getByRole('button', { name: '足す' }))
@@ -391,8 +391,8 @@ describe('the payment methods of a salon, against the API', () => {
     const before = await storedMethodsOf(TOKYO)
     await openAs(paymentMethodEntryHrefOf(await salonIdOf(TOKYO)), MANAGER)
     await openedForm('支払い方法を足す')
-    await user.type(text('1 回の金額の下限（円）'), '2000')
-    await user.type(text('1 回の金額の上限（円）'), '1000')
+    await user.type(text('1 回の金額の下限'), '2000')
+    await user.type(text('1 回の金額の上限'), '1000')
     await user.type(text('手数料率（%）'), '101')
 
     // Act
@@ -407,7 +407,7 @@ describe('the payment methods of a salon, against the API', () => {
     expect(text(/表示名/)).toHaveAccessibleDescription(
       expect.stringContaining('表示名を、100 文字以内で入力してください。'),
     )
-    expect(text('1 回の金額の上限（円）')).toHaveAccessibleDescription(
+    expect(text('1 回の金額の上限')).toHaveAccessibleDescription(
       expect.stringContaining(
         '上限は、下限と同じか、下限より大きい金額にしてください。',
       ),
@@ -594,8 +594,8 @@ describe('the payment methods of a salon on a page in English', () => {
     )
     await heading('Add a payment method')
     await screen.findByRole('textbox', { name: /Display name/ })
-    await user.type(text('Smallest amount at a time (yen)'), '2000')
-    await user.type(text('Largest amount at a time (yen)'), '1000')
+    await user.type(text('Smallest amount at a time'), '2000')
+    await user.type(text('Largest amount at a time'), '1000')
     await user.type(text('Fee rate (%)'), '101')
 
     // Act
@@ -608,7 +608,7 @@ describe('the payment methods of a salon on a page in English', () => {
     expect(text(/Display name/)).toHaveAccessibleDescription(
       expect.stringContaining('Display name: enter 1 to 100 characters.'),
     )
-    expect(text('Largest amount at a time (yen)')).toHaveAccessibleDescription(
+    expect(text('Largest amount at a time')).toHaveAccessibleDescription(
       expect.stringContaining(
         'Make the largest amount the same as the smallest amount or larger.',
       ),
@@ -625,7 +625,7 @@ describe('the payment methods of a salon on a page in English', () => {
       'QR code payment',
     )
     await user.type(text(/Display name/), 'PayPay')
-    await user.clear(text('Smallest amount at a time (yen)'))
+    await user.clear(text('Smallest amount at a time'))
     await user.clear(text('Fee rate (%)'))
     await user.type(text('Fee rate (%)'), '1.98')
     await user.click(screen.getByRole('button', { name: 'Add' }))

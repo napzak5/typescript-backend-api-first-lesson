@@ -4,6 +4,6 @@
  */
 
 /**
- * 登録日時(createdAt)の下限による絞り込み。この日時以降に登録された顧客に一致する。UTC の日付で 1900-01-01 から 2999-12-31 まで
+ * 登録日時(createdAt)の下限による絞り込み。この日時以降に登録された顧客に一致する
  */
 export type ModelsCustomerSearchRequestRegisteredFromParameter = string;

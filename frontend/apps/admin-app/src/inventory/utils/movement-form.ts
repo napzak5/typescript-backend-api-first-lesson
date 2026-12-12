@@ -20,7 +20,7 @@ import {
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { adminInventoryMessages } from '@beauty-salon-shared/i18n/messages/admin'
 import { match } from 'ts-pattern'
-import { yenOf } from '../../bookings/utils/booking-entry'
+import { wholeAmountOf } from '../../bookings/utils/booking-entry'
 import { levelOf } from '../../products/utils/product-form'
 import { hundredthsOf } from '../../products/utils/quantity'
 import type { MovementRecord } from '../api/movements-api'
@@ -36,7 +36,7 @@ import { quantityNameOf } from './stock-format'
 /** The most a row holds, in hundredths: 99,999,999.99 */
 const MOST_STOCK = 9_999_999_999
 
-/** The largest amount a movement holds, in yen */
+/** The largest amount a movement holds */
 const MOST_COST = 2_147_483_647
 
 const { movements } = adminInventoryMessages
@@ -74,16 +74,13 @@ const wayIn = (
 const rangeError = (
   quantity: number,
   way: 'in' | 'out' | undefined,
-  row: Pick<ModelsInventoryResponse, 'currentStock' | 'reservedStock'>,
+  row: Pick<ModelsInventoryResponse, 'currentStock'>,
   product: Pick<ModelsProductResponse, 'unit'> | undefined,
-): LocalizedText | undefined => {
-  const available =
-    hundredthsOf(row.currentStock) - hundredthsOf(row.reservedStock)
-
-  return match(way)
+): LocalizedText | undefined =>
+  match(way)
     .with('out', () =>
-      hundredthsOf(quantity) > available
-        ? words.atMost(quantityNameOf(Math.max(available, 0) / 100, product))
+      hundredthsOf(quantity) > hundredthsOf(row.currentStock)
+        ? words.atMost(quantityNameOf(row.currentStock, product))
         : undefined,
     )
     .with('in', () =>
@@ -93,17 +90,16 @@ const rangeError = (
     )
     .with(undefined, () => undefined)
     .exhaustive()
-}
 
 /**
  * A movement of a row, of one of the kinds the account records. The stock
- * it leaves must stay within the row: no less than what is reserved of it,
- * and no more than 99,999,999.99. A kind that changes the stock without
- * anything seen moving, or takes it off the books, says why.
+ * it leaves must stay within the row: no less than 0, and no more than
+ * 99,999,999.99. A kind that changes the stock without anything seen
+ * moving, or takes it off the books, says why.
  */
 export const readMovement = (
   values: FormData,
-  row: Pick<ModelsInventoryResponse, 'id' | 'currentStock' | 'reservedStock'>,
+  row: Pick<ModelsInventoryResponse, 'id' | 'currentStock'>,
   product: Pick<ModelsProductResponse, 'unit'> | undefined,
   offered: readonly ModelsInventoryTransactionType[],
 ): FormRead<ModelsInventoryMovementRequest, FormErrors<LocalizedText>> => {
@@ -112,7 +108,7 @@ export const readMovement = (
     type !== undefined && offered.includes(type) ? type : undefined
   const way = wayIn(values, offeredType)
   const quantity = levelOf(textOf(values, 'quantity'))
-  const unitCost = yenOf(textOf(values, 'unitCost'))
+  const unitCost = wholeAmountOf(textOf(values, 'unitCost'))
   const reason = textOrNull(textOf(values, 'reason'))
   const counted =
     typeof quantity === 'number' && quantity > 0 ? quantity : undefined
@@ -177,8 +173,7 @@ export const readMovement = (
 /**
  * What the form says after the API did not take it. A movement that would
  * take the stock out of the range of the row was sent from a stock that
- * changed meanwhile: out, below what is reserved; in, above what a row
- * holds.
+ * changed meanwhile: out, below 0; in, above what a row holds.
  */
 export const afterMovementRecord = (
   outcome:
@@ -207,7 +202,7 @@ export const afterMovementRecord = (
     .with({ type: 'outOfRange' }, () => ({
       message: undefined,
       errors: {
-        quantity: sentQuantity < 0 ? words.belowReserved : words.aboveMost,
+        quantity: sentQuantity < 0 ? words.belowZero : words.aboveMost,
       },
     }))
     .with({ type: 'forbidden' }, () => aboutTheAttempt(movements.forbidden))

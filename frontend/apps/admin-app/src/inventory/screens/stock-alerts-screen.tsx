@@ -1,5 +1,4 @@
 import {
-  cursorAfter,
   FAILED,
   firstCursor,
   listingOf,
@@ -53,6 +52,7 @@ import {
   readAlertPage,
   readAlertSummary,
 } from '../api/alerts-api'
+import { cursorAfterRows } from '../api/inventory-api'
 import { AlertDialog } from '../components/alert-dialog/alert-dialog'
 import { AlertFilter } from '../components/alert-filter/alert-filter'
 import { AlertSummary } from '../components/alert-summary/alert-summary'
@@ -98,7 +98,7 @@ const AlertsPart = ({ salon }: { salon: ModelsSalonResponse }) => {
     queryKey: [...alertsKeyOf(salon.id), 'list', asked],
     queryFn: ({ pageParam }) => readAlertPage(salon.id, conditions, pageParam),
     initialPageParam: firstCursor(),
-    getNextPageParam: cursorAfter,
+    getNextPageParam: cursorAfterRows,
     staleTime: 0,
   })
   const staff = useQuery({
@@ -165,6 +165,17 @@ const AlertsPart = ({ salon }: { salon: ModelsSalonResponse }) => {
       </>
     )
   }
+  if (pages[0]?.type === 'timeZoneUnknown') {
+    return (
+      <>
+        <PageHeader title={say(titles.alerts)} description={salon.name} />
+        <Alert tone='warning'>{say(list.timeZoneUnknown)}</Alert>
+        <ButtonLink href={inventoryHrefOf(salon.id)}>
+          {say(list.toInventory)}
+        </ButtonLink>
+      </>
+    )
+  }
 
   return (
     <>
@@ -178,8 +189,9 @@ const AlertsPart = ({ salon }: { salon: ModelsSalonResponse }) => {
         .with({ type: 'found' }, ({ summary: counted }) => (
           <AlertSummary summary={counted} />
         ))
-        // The list says that the account reads no alerts of the salon
-        .with({ type: 'forbidden' }, () => null)
+        // The list says that the account reads no alerts of the salon, or
+        // that the API does not know the time zone of the salon
+        .with({ type: P.union('forbidden', 'timeZoneUnknown') }, () => null)
         .with({ type: P.union(...UNREAD_TYPES) }, (reason) => (
           <UnreadNotice
             message={say(unreadMessageOf(names.alertCount, reason))}
@@ -198,8 +210,13 @@ const AlertsPart = ({ salon }: { salon: ModelsSalonResponse }) => {
           ? undefined
           : listingOf(
               // A page after the first is refused only when the account
-              // moved meanwhile: it ends the list there
-              pages.map((page) => (page.type === 'forbidden' ? FAILED : page)),
+              // moved meanwhile, or the time zone of the salon changed: it
+              // ends the list there
+              pages.map((page) =>
+                page.type === 'forbidden' || page.type === 'timeZoneUnknown'
+                  ? FAILED
+                  : page,
+              ),
             ),
       )
         .with(undefined, () => <LoadingIndicator label={say(list.loading)} />)

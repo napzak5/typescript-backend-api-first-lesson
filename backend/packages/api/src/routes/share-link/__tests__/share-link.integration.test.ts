@@ -723,16 +723,21 @@ describe('Share links API', () => {
       expect((await create(attachmentId, linkBody())).status).toBe(201)
     })
 
-    it('takes an ID in upper case, and names the attachment in its links as it is stored', async () => {
+    it('takes an ID in upper case, and names the attachment in its links as the path writes it', async () => {
       const attachmentId = await uploadedAttachment()
+      const written = attachmentId.toUpperCase()
 
-      const response = await create(attachmentId.toUpperCase(), linkBody())
+      const response = await create(written, linkBody())
 
       expect(response.status).toBe(201)
-      expect(response.body.data.shareLink.attachmentId).toBe(attachmentId)
-      expect(response.body.links).toMatchObject({
-        list: linksOf(attachmentId),
-        attachment: `${ATTACHMENTS}/${attachmentId}`,
+      const { shareLink } = response.body.data
+      expect(shareLink.attachmentId).toBe(attachmentId)
+      const self = `${LINKS}/${shareLink.id}`
+      expect(response.headers['location']).toBe(self)
+      expect(response.body.links).toEqual({
+        self,
+        list: linksOf(written),
+        attachment: `${ATTACHMENTS}/${written}`,
       })
     })
 
@@ -752,6 +757,8 @@ describe('Share links API', () => {
 
       expectProblem(broken, malformedBody)
       expectProblem(form, unsupportedMediaType)
+      expect(broken.headers['cache-control']).toBe('no-store')
+      expect(form.headers['cache-control']).toBe('no-store')
       expect(await everything()).toEqual([])
     })
 
@@ -936,6 +943,23 @@ describe('Share links API', () => {
       expect(most.body.meta).toMatchObject({ limit: 100, hasMore: false })
     })
 
+    it('answers 400 to a cursor that names a link of the attachment revoked since the page before: it is gone, and so is its place', async () => {
+      const attachmentId = await uploadedAttachment()
+      await insertLink(attachmentId, madeAgo(20))
+      await insertLink(attachmentId, madeAgo(10))
+      const page = await list(attachmentId, '?limit=1')
+      const revoked = await revoke(page.body.meta.nextCursor)
+
+      const next = await list(
+        attachmentId,
+        `?limit=1&cursor=${page.body.meta.nextCursor}`,
+      )
+
+      expect(revoked.status).toBe(204)
+      expectProblem(next, badRequest)
+      expect(brokenRules(next)).toEqual(['cursor:not_found'])
+    })
+
     it('answers an empty list for an attachment without links, and for one that is not uploaded', async () => {
       const without = await list(await uploadedAttachment())
       const pending = await list(await insertAttachment())
@@ -947,12 +971,34 @@ describe('Share links API', () => {
       expect(pending.body.data).toEqual([])
     })
 
-    it('answers 400 to a cursor that names a link of another attachment', async () => {
+    it.each<[string, () => Promise<string>]>([
+      [
+        'a link of another attachment',
+        async () => (await insertLink(await uploadedAttachment())).id,
+      ],
+      [
+        'a link of an attachment of another salon',
+        async () =>
+          (
+            await insertLink(
+              await uploadedAttachment({ salonId: await insertSalon(db) }),
+            )
+          ).id,
+      ],
+      [
+        'a link that was revoked',
+        async () => {
+          const { id } = await insertLink(await uploadedAttachment())
+          await revoke(id)
+          return id
+        },
+      ],
+      ['an ID that names no link', async () => UNKNOWN_ID],
+    ])('answers 400 to a cursor that names %s', async (_case, cursorOf) => {
       const attachmentId = await uploadedAttachment()
       await insertLink(attachmentId)
-      const ofAnother = await insertLink(await uploadedAttachment())
 
-      const response = await list(attachmentId, `?cursor=${ofAnother.id}`)
+      const response = await list(attachmentId, `?cursor=${await cursorOf()}`)
 
       expectProblem(response, badRequest)
       expect(response.body.detail).toBe(INVALID_SEARCH)
@@ -1035,15 +1081,19 @@ describe('Share links API', () => {
       expect(idsIn(await list(ofNoSalon))).toEqual([link.id])
     })
 
-    it('names the attachment in the links of a page as it is stored', async () => {
+    it('names the attachment in the links of a page as the path writes it', async () => {
       const attachmentId = await uploadedAttachment()
-      await insertLink(attachmentId)
+      const written = attachmentId.toUpperCase()
+      const newer = await insertLink(attachmentId, madeAgo(1))
+      await insertLink(attachmentId, madeAgo(2))
 
-      const response = await list(attachmentId.toUpperCase(), '?limit=5')
+      const response = await list(written, '?limit=1')
 
       expect(response.status).toBe(200)
-      expect(response.body.links).toMatchObject({
-        self: `${linksOf(attachmentId)}?limit=5`,
+      expect(response.body.links).toEqual({
+        self: `${linksOf(written)}?limit=1`,
+        first: `${linksOf(written)}?limit=1`,
+        next: `${linksOf(written)}?limit=1&cursor=${newer.id}`,
       })
     })
 
@@ -1227,6 +1277,27 @@ describe('Share links API', () => {
       expectProblem(await read(id), notFound)
     })
 
+    it('leaves a URL issued before to the storage until it runs out: the revoke asks nothing of the storage and keeps the file', async () => {
+      const attachmentId = await uploadedAttachment()
+      storage.files.set(keyOf(attachmentId), new Uint8Array(64))
+      const { id, token } = await insertLink(attachmentId)
+      const issued = await download(downloading(token))
+      const signed = [...storage.calls]
+
+      const response = await revoke(id)
+
+      expect(issued.status).toBe(200)
+      expect(response.status).toBe(204)
+      // The URL is signed for the storage alone, which takes it until it
+      // runs out: nothing is asked of it at the revoke.
+      expect(storage.calls).toEqual(signed)
+      expect(storage.files.has(keyOf(attachmentId))).toBe(true)
+      expect(storage.downloads.map(({ expiresAt }) => expiresAt)).toEqual([
+        new Date(issued.body.data.expiresAt),
+      ])
+      expectProblem(await download(downloading(token)), notFound)
+    })
+
     it('revokes a link that has run out, and takes an ID in upper case', async () => {
       const { id } = await insertLink(await uploadedAttachment(), over)
 
@@ -1398,6 +1469,8 @@ describe('Share links API', () => {
 
       expectProblem(broken, malformedBody)
       expectProblem(form, unsupportedMediaType)
+      expect(broken.headers['cache-control']).toBe('no-store')
+      expect(form.headers['cache-control']).toBe('no-store')
     })
 
     it('answers one and the same 404 for a token that opens nothing, whatever the reason, and never repeats the token', async () => {
@@ -1823,6 +1896,28 @@ describe('Share links API', () => {
       })
     })
 
+    it('counts no wrong password while a link is locked, and does not make the lock last longer', async () => {
+      const { id, token } = await insertLink(await uploadedAttachment(), {
+        ...madeAgo(30),
+        ...withPassword(),
+        failedAttempts: 5,
+        lockedUntil: sql`now() + interval '10 minutes'`,
+      })
+      const before = await read(id)
+      const locked = await stored(id)
+
+      const wrong = await download(downloading(token, WRONG_PASSWORD))
+      const right = await download(downloading(token, LINK_PASSWORD))
+
+      expectProblem(wrong, passwordRequired)
+      expect(said(wrong)).toEqual(said(right))
+      expect(wrong.headers['cache-control']).toBe('no-store')
+      expect(storage.calls).toEqual([])
+      // What the salon sees of the link has not changed, and nothing has.
+      expect((await read(id)).body.data).toEqual(before.body.data)
+      expect(await stored(id)).toEqual(locked)
+    })
+
     it('answers the 404 of a token that opens nothing, and signs nothing', async () => {
       const attachmentId = await uploadedAttachment()
       const ended = await insertLink(attachmentId, over)
@@ -1903,6 +1998,38 @@ describe('Share links API', () => {
       )
     })
 
+    it('answers 404 to a request whose link is revoked once the URL is signed, and answers no URL', async () => {
+      const { id, token } = await insertLink(await uploadedAttachment())
+      storage.beforeIssueDownload = async () => {
+        await revoke(id)
+      }
+
+      const response = await download(downloading(token))
+
+      expectProblem(response, notFound)
+      expect(response.body.detail).toBe(NOTHING_SHARED)
+      expect(JSON.stringify(response.body)).not.toContain(STORAGE_URL)
+      expect(storage.downloads).toHaveLength(1)
+      expect(await everything()).toEqual([])
+    })
+
+    it('answers 404 to a request whose attachment is deleted once the URL is signed, and counts no download', async () => {
+      const attachmentId = await uploadedAttachment()
+      const { id, token } = await insertLink(attachmentId)
+      storage.beforeIssueDownload = async () => {
+        await request(app)
+          .delete(`${ATTACHMENTS}/${attachmentId}`)
+          .set('Authorization', asAdmin)
+      }
+
+      const response = await download(downloading(token))
+
+      expectProblem(response, notFound)
+      expect(response.body.detail).toBe(NOTHING_SHARED)
+      expect(JSON.stringify(response.body)).not.toContain(STORAGE_URL)
+      expect(await stored(id)).toMatchObject({ downloadCount: 0 })
+    })
+
     it('counts no download when the URL could not be signed', async () => {
       const { id, token } = await insertLink(await uploadedAttachment(), {
         maxDownloads: 1,
@@ -1947,6 +2074,61 @@ describe('Share links API', () => {
       expect(purged.status).toBe(200)
       expect(purged.body.data).toEqual({ purgedCount: 1 })
       expect((await everything()).map((link) => link.id)).toEqual([kept.id])
+    })
+  })
+
+  describe('the links of an attachment of a deleted salon', () => {
+    /** Deletes the salon of the tests over the API. */
+    const deleteSalon = async (): Promise<void> => {
+      const response = await request(app)
+        .delete(`/api/v1/salons/${salonId}`)
+        .set('Authorization', asAdmin)
+      expect(response.status).toBe(204)
+    }
+
+    it('lets an administrator list, read, create and revoke them, and none of those who were members of the salon', async () => {
+      const attachmentId = await uploadedAttachment()
+      const before = await insertLink(attachmentId, madeAgo(5))
+      const owner = await member('owner')()
+      await deleteSalon()
+
+      const listed = await list(attachmentId)
+      const one = await read(before.id)
+      const made = await create(attachmentId, linkBody())
+      const revoked = await revoke(before.id)
+
+      expect(idsIn(listed)).toEqual([before.id])
+      expect(one.body.data).toMatchObject({ id: before.id, attachmentId })
+      expect(made.status).toBe(201)
+      expect(revoked.status).toBe(204)
+      expect((await everything()).map((link) => link.id)).toEqual([
+        made.body.data.shareLink.id,
+      ])
+      expectProblem(
+        await list(attachmentId, '', owner.authorization),
+        forbidden,
+      )
+      expectProblem(
+        await create(attachmentId, linkBody(), owner.authorization),
+        forbidden,
+      )
+    })
+
+    it('opens a link given before the salon was deleted until it ends, and counts its downloads', async () => {
+      const attachmentId = await uploadedAttachment()
+      const { id, token } = await insertLink(attachmentId)
+      await deleteSalon()
+
+      const opened = await open(presenting(token))
+      const downloaded = await download(downloading(token))
+
+      expect(opened.status).toBe(200)
+      expect(opened.body.data).toMatchObject({ filename: 'before.png' })
+      expect(downloaded.status).toBe(200)
+      expect(storage.downloads.map(({ file }) => file.key)).toEqual([
+        keyOf(attachmentId),
+      ])
+      expect(await stored(id)).toMatchObject({ downloadCount: 1 })
     })
   })
 

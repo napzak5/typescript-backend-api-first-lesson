@@ -22,7 +22,9 @@ export class ListServicesUseCase {
    * Lists the services of a salon in the order in which a menu shows them,
    * without the deleted ones. The cursor of a page is the ID of its last
    * service; a deleted service still says where the next page begins, and
-   * only a cursor that names no service of the salon is refused.
+   * only a cursor that names no service of the salon is refused. The
+   * category of the filter is not looked up: it selects among the services,
+   * and a category that is not one of the salon has none to list.
    */
   async execute(
     salon: unknown,

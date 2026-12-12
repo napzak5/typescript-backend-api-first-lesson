@@ -73,11 +73,16 @@ export const twoFactorOffMeanwhile = (email: string): Promise<unknown> =>
     [email],
   )
 
-/** Lets the account of the address have been deleted meanwhile. */
+/**
+ * Lets the account of the address have been deleted meanwhile, as the API
+ * leaves a deleted account: with the status and the time, which the table
+ * keeps together.
+ */
 export const deletedMeanwhile = (email: string): Promise<unknown> =>
-  testApi().query('update users set "deletedAt" = now() where email = $1', [
-    email,
-  ])
+  testApi().query(
+    `update users set status = 'deleted', "deletedAt" = now() where email = $1`,
+    [email],
+  )
 
 const untilSchema = z.tuple([z.object({ until: z.string() })])
 

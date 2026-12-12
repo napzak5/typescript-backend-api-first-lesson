@@ -5,7 +5,7 @@
 import type { ModelsProductId } from './modelsProductId';
 
 /**
- * 発注提案 - サロンが次に頼むとよい商品1件と、その数量を表す。読むたびに、商品、在庫の行、発注から求める。
+ * 発注提案 - サロンが次に頼むとよい商品1件と、その数量を表す。
  * 在庫数と発注中の数量の和が発注点以下の商品について、最大在庫数(ない場合は発注点)に届くまでの数量を推奨する
  */
 export interface ModelsReorderSuggestionResponse {

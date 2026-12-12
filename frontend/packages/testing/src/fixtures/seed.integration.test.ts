@@ -59,7 +59,7 @@ const customerOf = async (email: string) =>
   )
 
 describe('the names of the seed data', () => {
-  it('are the names of the salons, and of no other', async () => {
+  it('should be the names of the salons, and of no other', async () => {
     // Act
     const salons = namesSchema.parse(
       await testApi().query('select name from salons order by name'),
@@ -76,7 +76,7 @@ describe('the names of the seed data', () => {
     [THERAPIST, 'staff', OSAKA, 'STF003'],
     [OPERATOR, 'admin', null, null],
   ])(
-    'are the address of an account: %s is one of the role %s',
+    'should be the address of an account: %s is one of the role %s',
     async (email, role, salon, staffCode) => {
       // Act, Assert
       expect(await accountOf(email)).toEqual([{ role, salon, staffCode }])
@@ -89,7 +89,7 @@ describe('the names of the seed data', () => {
     [SAKURA],
     [VIP],
   ])(
-    'are the address and the name of a customer who has an account: %o',
+    'should be the address and the name of a customer who has an account: %o',
     async ({ email, name }) => {
       // Act, Assert
       expect(await customerOf(email)).toEqual([{ name, role: 'customer' }])
@@ -99,7 +99,7 @@ describe('the names of the seed data', () => {
     },
   )
 
-  it('name four customers, each another one', () => {
+  it('should name four customers, each another one', () => {
     // Act
     const addresses = new Set(
       [YUKI, KENJI, SAKURA, VIP].map(({ email }) => email),
@@ -109,7 +109,7 @@ describe('the names of the seed data', () => {
     expect(addresses.size).toBe(4)
   })
 
-  it('name the first of the customers as the one who signs in', () => {
+  it('should name the first of the customers as the one who signs in', () => {
     // Act, Assert
     expect(CUSTOMER).toBe('customer1@example.com')
     expect(CUSTOMER).toBe(YUKI.email)

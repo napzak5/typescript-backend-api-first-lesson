@@ -7,7 +7,7 @@ import { salonId } from '../support/bookings'
 import { expectSoundPage } from '../support/checks'
 import { PDF, uploadThroughApi } from '../support/files'
 import { expect, type TestApi, test } from '../support/fixtures'
-import { pressWithTheKeyboard, typeInto } from '../support/screen'
+import { part, pressWithTheKeyboard, typeInto } from '../support/screen'
 import { enterCredentials, heading } from '../support/sign-in'
 
 /*
@@ -42,8 +42,8 @@ const storedLinksOf = async (api: TestApi, attachmentId: string) =>
 
 /** What the screen of a link says, term by term */
 const detailsOf = (page: Page) =>
-  page
-    .getByRole('region', { name: '共有リンク', exact: true })
+  part(page, '共有リンク', { exact: true })
+
     .getByRole('definition')
     .allTextContents()
 

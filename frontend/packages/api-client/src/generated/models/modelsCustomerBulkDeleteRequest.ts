@@ -5,7 +5,7 @@
 import type { ModelsCustomerId } from './modelsCustomerId';
 
 /**
- * 顧客一括削除リクエスト - 複数の顧客をまとめて削除する。1件でも削除できない場合は、どの顧客も削除しない
+ * 顧客一括削除リクエスト - 複数の顧客をまとめて削除する
  */
 export interface ModelsCustomerBulkDeleteRequest {
   /**

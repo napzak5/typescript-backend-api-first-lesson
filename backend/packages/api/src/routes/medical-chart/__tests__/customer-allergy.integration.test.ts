@@ -1059,6 +1059,21 @@ describe('Customer allergy API', () => {
       expect(brokenRules(response)).toEqual(rules)
     })
 
+    it('refuses a cursor that names an allergy deleted since the page before: it is gone, and so is its place', async () => {
+      await storeOrdered()
+      const page = await list(customerId, { limit: '1' })
+      const removed = await remove(customerId, page.body.meta.nextCursor)
+
+      const next = await list(customerId, {
+        limit: '1',
+        cursor: page.body.meta.nextCursor,
+      })
+
+      expect(removed.status).toBe(204)
+      expectProblem(next, badRequest)
+      expect(brokenRules(next)).toEqual(['cursor:not_found'])
+    })
+
     it('refuses a limit given twice', async () => {
       const response = await request(app)
         .get(`${allergiesPathOf(customerId)}?limit=1&limit=2`)
@@ -1362,6 +1377,25 @@ describe('Customer allergy API', () => {
       expect(answeredWhileHeld).toBe(false)
       expectProblem(response, notAllowed)
       expect((await storedAllergy(id))?.allergenName).toBe('PPD')
+    })
+
+    it('makes an addition wait for a rename to its allergen that another writer has not committed, and refuses it once it is written', async () => {
+      const id = await insertAllergy({ allergenName: 'ニッケル' })
+
+      const { response, answeredWhileHeld } = await whileHeld(
+        (tx) =>
+          tx
+            .update(customerAllergies)
+            .set({ allergenName: 'PPD' })
+            .where(eq(customerAllergies.id, id)),
+        () => add(customerId, allergyBody({ allergenName: 'PPD' })),
+      )
+
+      expect(answeredWhileHeld).toBe(false)
+      expectProblem(response, notAllowed)
+      expect(await everything()).toEqual([
+        expect.objectContaining({ id, allergenName: 'PPD' }),
+      ])
     })
 
     it('lists from one moment: an allergy written while the list waits is in neither the page nor the count', async () => {

@@ -14,7 +14,7 @@ export interface ModelsPaymentMethodResponse {
   id: ModelsPaymentMethodId;
   /** 支払い方法を持つサロン ID */
   salonId: ModelsSalonId;
-  /** 支払い方法区分。登録のあとは変わらない */
+  /** 支払い方法区分 */
   method: ModelsPaymentMethodType;
   /** 表示名。レジや画面に出す名前 */
   displayName: string;

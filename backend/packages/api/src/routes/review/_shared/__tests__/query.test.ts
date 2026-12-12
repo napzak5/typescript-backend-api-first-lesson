@@ -6,13 +6,12 @@ const REVIEW_ID = '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f5a01'
 const SALON_ID = '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f0a1b'
 
 describe('decodeReviewSearchQuery', () => {
-  it('gives the limit, the verification and the ratings their types and leaves every other parameter as text', () => {
+  it('gives the limit and the ratings their types and leaves every other parameter as text', () => {
     expect(
       decodeReviewSearchQuery({
         limit: '10',
         cursor: REVIEW_ID,
         salonId: SALON_ID,
-        isVerified: 'false',
         minRating: '2',
         maxRating: '5',
         sortBy: 'helpful',
@@ -23,15 +22,10 @@ describe('decodeReviewSearchQuery', () => {
         limit: 10,
         cursor: REVIEW_ID,
         salonId: SALON_ID,
-        isVerified: false,
         minRating: 2,
         maxRating: 5,
         sortBy: 'helpful',
       },
-    })
-    expect(decodeReviewSearchQuery({ isVerified: 'true' })).toEqual({
-      type: 'success',
-      data: { isVerified: true },
     })
   })
 
@@ -45,7 +39,7 @@ describe('decodeReviewSearchQuery', () => {
         minRating: '6',
         maxRating: '0',
         sortBy: 'oldest',
-        status: 'published',
+        isVerified: 'yes',
       }),
     ).toEqual({
       type: 'success',
@@ -53,7 +47,7 @@ describe('decodeReviewSearchQuery', () => {
         minRating: 6,
         maxRating: 0,
         sortBy: 'oldest',
-        status: 'published',
+        isVerified: 'yes',
       },
     })
   })
@@ -72,12 +66,6 @@ describe('decodeReviewSearchQuery', () => {
       'invalid_format',
     ],
     ['an empty rating', { maxRating: '' }, 'maxRating', 'invalid_format'],
-    [
-      'a verification that is not true or false',
-      { isVerified: 'yes' },
-      'isVerified',
-      'invalid_value',
-    ],
     [
       'a rating given twice',
       { minRating: ['1', '2'] },

@@ -41,7 +41,7 @@ export const inventoryCreateRequest = (): ApiInventoryCreateRequest => ({
   notes: '開封後は冷暗所',
 })
 
-/** A row of `inventory` as the driver returns it: counted, some of it reserved. */
+/** A row of `inventory` as the driver returns it: counted. */
 export const dbInventory = (
   overrides: Partial<DbInventory> = {},
 ): DbInventory => ({
@@ -49,8 +49,6 @@ export const dbInventory = (
   salonId: SALON_ID,
   productId: PRODUCT_ID,
   currentStock: '12.50',
-  availableStock: '10.50',
-  reservedStock: '2.00',
   lotNumber: 'LOT-2026-001',
   expiryDate: '2027-03-31',
   location: '倉庫 A',

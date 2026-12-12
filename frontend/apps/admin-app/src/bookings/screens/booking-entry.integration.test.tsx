@@ -41,7 +41,12 @@ import {
   vi,
 } from 'vitest'
 import * as z from 'zod'
-import { openAs, REST_UNREAD, renderAt } from '../../__tests__/screens'
+import {
+  NO_SALON,
+  openAs,
+  REST_UNREAD,
+  renderAt,
+} from '../../__tests__/screens'
 import {
   arrangeCrowd,
   customerIdOf,
@@ -185,13 +190,13 @@ const NOT_THEIRS =
 const STYLIST_NAME = 'Hiroshi Tanaka'
 
 /** Opens the second step of the entry, for a customer, at its address. */
-const toTheStepOf = async (customerId: string) => {
+const toTheStepOf = async (customerId: string, email = OWNER) => {
   const tokyo = await salonIdOf(TOKYO)
   const date = await dayFromToday(DAY)
   renderAt(
     `/salons/${tokyo}/bookings/new?date=${date}&customerId=${customerId}`,
   )
-  await signInAs(OWNER)
+  await signInAs(email)
 
   return { tokyo, date }
 }
@@ -310,6 +315,45 @@ describe('the bookings a salon puts in, changes and removes, against the API', (
       expect(screen.queryByRole('alert')).toBeNull()
     })
 
+    it('should tell an account that belongs to no salon any more so in place of the customers it searched for, with nothing to read again', async () => {
+      // Arrange
+      const tokyo = await salonIdOf(TOKYO)
+      const date = await dayFromToday(DAY)
+      whenAskedFor('GET /customers', () => staffRemovedMeanwhile(STYLIST_NAME))
+
+      // Act
+      await openAs(
+        `/salons/${tokyo}/bookings/new?date=${date}&search=yamamoto`,
+        STYLIST,
+      )
+
+      // Assert
+      expect(await screen.findByText(NO_SALON.title)).toBeVisible()
+      expect(screen.getByText(NO_SALON.description)).toBeVisible()
+      expect(screen.queryByRole('link', { name: KENJI.name })).toBeNull()
+      expect(
+        screen.queryByRole('button', { name: 'もう一度読み込む' }),
+      ).toBeNull()
+    })
+
+    it('should end the customers found where the account left its salon meanwhile', async () => {
+      // Arrange
+      const user = userEvent.setup()
+      await arrangeCrowd(21, 'crowd')
+      await toTheCustomers(user, 'crowd', STYLIST)
+      const crowd = (): HTMLElement[] =>
+        screen.queryAllByRole('link', { name: /^Crowd / })
+      await waitFor(() => expect(crowd()).toHaveLength(20))
+      await staffRemovedMeanwhile(STYLIST_NAME)
+
+      // Act
+      await user.click(screen.getByRole('button', { name: 'さらに表示' }))
+
+      // Assert
+      expect(await screen.findByRole('alert')).toHaveTextContent(REST_UNREAD)
+      expect(crowd()).toHaveLength(20)
+    })
+
     it('should search the customers again when the same keyword is sent again', async () => {
       // Arrange
       const user = userEvent.setup()
@@ -349,6 +393,28 @@ describe('the bookings a salon puts in, changes and removes, against the API', (
       expect(
         screen.getByRole('link', { name: 'お客様を選び直す' }),
       ).toHaveAttribute('href', `/salons/${tokyo}/bookings/new?date=${date}`)
+    })
+
+    it('should tell an account that belongs to no salon any more so in place of the form, under the heading of the entry', async () => {
+      // Arrange
+      const kenji = await customerIdOf(KENJI.email)
+      whenAskedFor(`GET /customers/${kenji}`, () =>
+        staffRemovedMeanwhile(STYLIST_NAME),
+      )
+
+      // Act
+      await toTheStepOf(kenji, STYLIST)
+
+      // Assert
+      expect(await screen.findByText(NO_SALON.title)).toBeVisible()
+      expect(screen.getByText(NO_SALON.description)).toBeVisible()
+      expect(await heading('予約を入れる')).toBeVisible()
+      expect(
+        screen.queryByRole('combobox', { name: '担当スタッフ' }),
+      ).toBeNull()
+      expect(
+        screen.queryByRole('button', { name: 'もう一度読み込む' }),
+      ).toBeNull()
     })
 
     it('should show the customer that was chosen above the form, and lead back to the customers that were found', async () => {
@@ -514,9 +580,7 @@ describe('the bookings a salon puts in, changes and removes, against the API', (
         '開始の時刻を入力してください。',
       )
       expect(field('予約金')).toHaveAccessibleDescription(
-        expect.stringContaining(
-          '予約金は、0 以上の円の整数で入力してください。',
-        ),
+        expect.stringContaining('予約金は、0 以上の整数で入力してください。'),
       )
       expect(asked(fetched).filter((line) => line.startsWith('POST '))).toEqual(
         [],
@@ -989,9 +1053,7 @@ describe('the bookings a salon puts in, changes and removes, against the API', (
       // Assert
       expect(field('予約金')).toHaveFocus()
       expect(field('予約金')).toHaveAccessibleDescription(
-        expect.stringContaining(
-          '予約金は、0 以上の円の整数で入力してください。',
-        ),
+        expect.stringContaining('予約金は、0 以上の整数で入力してください。'),
       )
       expect(await sent(fetched)).toEqual([])
     })
@@ -1257,7 +1319,7 @@ describe('the bookings a salon puts in, changes and removes, on a page in Englis
     )
     expect(field('Deposit')).toHaveAccessibleDescription(
       expect.stringContaining(
-        'Enter the deposit as a whole number of yen, 0 or more.',
+        'Enter the deposit as a whole number, 0 or more.',
       ),
     )
     expect(asked(fetched).filter((line) => line.startsWith('POST '))).toEqual(

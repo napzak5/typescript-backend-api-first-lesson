@@ -45,10 +45,11 @@ const hasAccount = sql<boolean>`(${staff.userId} is not null or exists (
  * An account that was registered and never confirmed its address. Whoever
  * registered it has not shown that the mailbox is theirs, so the account
  * gives way to an invitation that came through that mailbox. A registered
- * account has no record of a customer or a staff member yet; one that has
- * is somebody's, and stays.
+ * account has no record of a customer yet; one that has is somebody's, and
+ * stays. It has no staff member either: the database lets no unverified
+ * account have one (`users_staff_not_unverified`).
  */
-const neverConfirmed = sql`(${users.status} = 'unverified' and ${users.staffId} is null and ${users.customerId} is null)`
+const neverConfirmed = sql`(${users.status} = 'unverified' and ${users.customerId} is null)`
 
 /** What an accepted invitation writes of an account, new or taken over. */
 type InvitedAccount = Pick<

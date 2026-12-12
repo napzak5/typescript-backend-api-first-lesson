@@ -279,7 +279,6 @@ describe('ReviewWriteMapper.fromSearchRequest', () => {
     staffId: null,
     customerId: null,
     bookingId: null,
-    isVerified: null,
     minRating: null,
     maxRating: null,
   }
@@ -306,7 +305,6 @@ describe('ReviewWriteMapper.fromSearchRequest', () => {
           staffId: STAFF_MEMBER_ID,
           customerId: CUSTOMER_ID,
           bookingId: BOOKING_ID,
-          isVerified: false,
           minRating: 2,
           maxRating: 4,
         }),
@@ -319,7 +317,6 @@ describe('ReviewWriteMapper.fromSearchRequest', () => {
       staffId: STAFF_MEMBER_ID,
       customerId: CUSTOMER_ID,
       bookingId: BOOKING_ID,
-      isVerified: false,
       minRating: 2,
       maxRating: 4,
     })
@@ -330,7 +327,6 @@ describe('ReviewWriteMapper.fromSearchRequest', () => {
     ['the staff member', { staffId: STAFF_MEMBER_ID }],
     ['the customer', { customerId: CUSTOMER_ID }],
     ['the booking', { bookingId: BOOKING_ID }],
-    ['whether the review is verified', { isVerified: true }],
     ['the lowest rating', { minRating: 3 }],
     ['the highest rating', { maxRating: 3 }],
   ])('narrows the list by %s alone', (_named, filter) => {

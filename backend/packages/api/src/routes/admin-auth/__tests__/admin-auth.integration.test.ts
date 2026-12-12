@@ -159,13 +159,14 @@ const lockedStates: [string, () => NewUser, string][] = [
     'active',
   ],
   [
-    'suspended with a lock ahead',
+    'unverified with a lock ahead',
     () => ({
-      status: 'suspended',
+      status: 'unverified',
+      emailVerified: false,
       failedLoginAttempts: 5,
       lockedUntil: minutesFromNow(10),
     }),
-    'suspended',
+    'unverified',
   ],
   [
     'active with a lock ahead',
@@ -185,21 +186,12 @@ const unlockedStates: [string, () => NewUser][] = [
     'active with failures below the threshold',
     () => ({ status: 'active', failedLoginAttempts: 4 }),
   ],
-  ['suspended without a lock', () => ({ status: 'suspended' })],
-  ['inactive', () => ({ status: 'inactive' })],
   ['unverified', () => ({ status: 'unverified', emailVerified: false })],
   [
-    'suspended with a lock that has run out',
+    'unverified with a lock that has run out',
     () => ({
-      status: 'suspended',
-      failedLoginAttempts: 5,
-      lockedUntil: minutesFromNow(-1),
-    }),
-  ],
-  [
-    'inactive with a lock that has run out',
-    () => ({
-      status: 'inactive',
+      status: 'unverified',
+      emailVerified: false,
       failedLoginAttempts: 5,
       lockedUntil: minutesFromNow(-1),
     }),
@@ -431,7 +423,10 @@ describe('Administrator operations on accounts', () => {
 
     it('reports a deleted user as not found', async () => {
       const admin = await signInAsAdmin()
-      const user = await insertUser(db, { deletedAt: minutesFromNow(-1) })
+      const user = await insertUser(db, {
+        status: 'deleted',
+        deletedAt: minutesFromNow(-1),
+      })
 
       const response = await getUser(admin.authorization, user.id)
 
@@ -595,6 +590,7 @@ describe('Administrator operations on accounts', () => {
         const admin = await signInAsAdmin()
         const user = await insertUser(db, {
           ...state(),
+          status: 'deleted',
           deletedAt: minutesFromNow(-1),
         })
         const before = await userRow(user.id)
@@ -891,6 +887,7 @@ describe('Administrator operations on accounts', () => {
       const admin = await signInAsAdmin()
       const user = await insertUser(db, {
         ...(await twoFactorUser('enabled')),
+        status: 'deleted',
         deletedAt: minutesFromNow(-1),
       })
       const before = await userRow(user.id)
@@ -1015,7 +1012,7 @@ describe('Administrator operations on accounts', () => {
 
     it('lifts a lock that holds a millisecond beyond the moment it is given', async () => {
       const user = await insertUser(db, {
-        status: 'suspended',
+        status: 'unverified',
         failedLoginAttempts: 5,
         lockedUntil: AFTER_NOW,
       })
@@ -1027,7 +1024,7 @@ describe('Administrator operations on accounts', () => {
 
       expect(dataOf(result)).toMatchObject({
         id: user.id,
-        status: 'suspended',
+        status: 'unverified',
         failedLoginAttempts: 0,
         lockedUntil: null,
       })
@@ -1035,7 +1032,7 @@ describe('Administrator operations on accounts', () => {
 
     it('leaves alone a lock that ends at the moment it is given, unless the status is locked', async () => {
       const notLocked = await insertUser(db, {
-        status: 'suspended',
+        status: 'unverified',
         failedLoginAttempts: 5,
         lockedUntil: NOW,
       })
@@ -1068,7 +1065,7 @@ describe('Administrator operations on accounts', () => {
 
     it('leaves a deleted user alone', async () => {
       const user = await insertUser(db, {
-        status: 'locked',
+        status: 'deleted',
         lockedUntil: AFTER_NOW,
         deletedAt: '2026-11-01T00:00:00.000Z',
       })

@@ -20,6 +20,7 @@ import type { PgTransactionConfig } from 'drizzle-orm/pg-core'
 import { attempt } from '../database/attempt'
 import { CLOCK, CLOCK_ONCE, ONE_MOMENT } from '../database/clock'
 import type { Database, DatabaseExecutor } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { written } from '../database/written'
 import { eraseCustomerOf } from './_shared/customer-erasure'
 
@@ -108,27 +109,33 @@ export class CustomerDeletionRequestRepository
   async latestOf(
     customerId: CustomerId,
   ): Promise<Result<CustomerDeletionRequestReading, DomainError>> {
-    return attempt('Failed to read the deletion request', async () => {
-      const [customer] = await this.db
-        .select({ id: customers.id })
-        .from(customers)
-        .where(eq(customers.id, customerId))
-      if (customer === undefined) {
-        return { type: 'customerNotFound' }
-      }
-      const [latest] = await this.db
-        .select()
-        .from(customerDeletionRequests)
-        .where(eq(customerDeletionRequests.customerId, customerId))
-        .orderBy(
-          desc(customerDeletionRequests.requestedAt),
-          desc(customerDeletionRequests.id),
-        )
-        .limit(1)
-      return latest === undefined
-        ? { type: 'noRequest' }
-        : { type: 'found', request: latest }
-    })
+    // The customer and the request are of one moment (`AT_ONE_MOMENT`).
+    return attempt('Failed to read the deletion request', () =>
+      this.db.transaction(
+        async (tx): Promise<CustomerDeletionRequestReading> => {
+          const [customer] = await tx
+            .select({ id: customers.id })
+            .from(customers)
+            .where(eq(customers.id, customerId))
+          if (customer === undefined) {
+            return { type: 'customerNotFound' }
+          }
+          const [latest] = await tx
+            .select()
+            .from(customerDeletionRequests)
+            .where(eq(customerDeletionRequests.customerId, customerId))
+            .orderBy(
+              desc(customerDeletionRequests.requestedAt),
+              desc(customerDeletionRequests.id),
+            )
+            .limit(1)
+          return latest === undefined
+            ? { type: 'noRequest' }
+            : { type: 'found', request: latest }
+        },
+        AT_ONE_MOMENT,
+      ),
+    )
   }
 
   async cancel(

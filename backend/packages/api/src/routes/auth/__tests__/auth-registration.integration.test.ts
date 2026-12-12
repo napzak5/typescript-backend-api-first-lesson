@@ -290,13 +290,6 @@ describe('Registration, email verification and passwords', () => {
       },
     ],
     [
-      'the token of an account that was suspended after the mail',
-      async ({ id, token }) => {
-        await updateUser(db, id, { status: 'suspended' })
-        return token
-      },
-    ],
-    [
       'the token of an account that was locked without an end after the mail',
       async ({ id, token }) => {
         await updateUser(db, id, { status: 'locked', lockedUntil: null })
@@ -306,7 +299,10 @@ describe('Registration, email verification and passwords', () => {
     [
       'the token of a deleted user',
       async ({ id, token }) => {
-        await updateUser(db, id, { deletedAt: minutesFromNow(-1) })
+        await updateUser(db, id, {
+          status: 'deleted',
+          deletedAt: minutesFromNow(-1),
+        })
         return token
       },
     ],
@@ -459,9 +455,6 @@ describe('Registration, email verification and passwords', () => {
           lockedUntil: minutesFromNow(10),
         },
       ],
-      ['a suspended account', { status: 'suspended' }],
-      ['an inactive account', { status: 'inactive' }],
-      ['an account with the status deleted', { status: 'deleted' }],
       [
         'an active account with an outstanding verification token',
         {
@@ -503,6 +496,33 @@ describe('Registration, email verification and passwords', () => {
       expect((await login(EMAIL, NEW_PASSWORD)).status).toBe(200)
     })
 
+    it('clears the failures and the lock that wrong passwords left on an unverified account when a registration after the cooldown takes it over', async () => {
+      const first = await registered(EMAIL, OTHER_PASSWORD)
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        expectProblem(
+          await login(EMAIL, 'a wrong password'),
+          invalidCredentials,
+        )
+      }
+      expect(await userRow(first.id)).toMatchObject({
+        status: 'unverified',
+        failedLoginAttempts: 5,
+        lockedUntil: expect.any(String),
+      })
+      await ageLastMail(first.id, 'emailVerification', 60)
+
+      const response = await register(EMAIL, NEW_PASSWORD)
+
+      expectNoContent(response)
+      expect(await userRow(first.id)).toMatchObject({
+        status: 'unverified',
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+      })
+      expectNoContent(await confirm(tokenMailedTo(EMAIL, 'verify-email')))
+      expect((await login(EMAIL, NEW_PASSWORD)).status).toBe(200)
+    })
+
     it('changes nothing and sends nothing for an unverified account whose mail went out moments ago', async () => {
       const first = await registered(EMAIL, OTHER_PASSWORD)
       const before = await userRow(first.id)
@@ -519,6 +539,7 @@ describe('Registration, email verification and passwords', () => {
     it('creates a new user for the email of a deleted user', async () => {
       const deleted = await insertUser(db, {
         email: EMAIL,
+        status: 'deleted',
         deletedAt: minutesFromNow(-60),
       })
       const deletedBefore = await userRow(deleted.id)
@@ -698,7 +719,7 @@ describe('Registration, email verification and passwords', () => {
           (
             await insertUser(db, {
               email: EMAIL,
-              status: 'unverified',
+              status: 'deleted',
               emailVerified: false,
               deletedAt: minutesFromNow(-60),
             })
@@ -771,16 +792,16 @@ describe('Registration, email verification and passwords', () => {
       expect((await login(EMAIL, NEW_PASSWORD)).status).toBe(200)
     })
 
-    it('verifies the address of a suspended account and leaves it suspended', async () => {
+    it('verifies the address of a locked account and leaves it locked', async () => {
       const { id, token } = await registered()
-      await updateUser(db, id, { status: 'suspended' })
+      await updateUser(db, id, { status: 'locked' })
 
       const response = await confirm(token)
 
       expectNoContent(response)
       expect(await userRow(id)).toMatchObject({
         emailVerified: true,
-        status: 'suspended',
+        status: 'locked',
         emailVerificationTokenHash: null,
         emailVerificationExpiry: null,
       })
@@ -829,7 +850,10 @@ describe('Registration, email verification and passwords', () => {
       [
         'the token of a deleted user',
         async ({ id, token }) => {
-          await updateUser(db, id, { deletedAt: minutesFromNow(-1) })
+          await updateUser(db, id, {
+            status: 'deleted',
+            deletedAt: minutesFromNow(-1),
+          })
           return token
         },
       ],
@@ -971,14 +995,11 @@ describe('Registration, email verification and passwords', () => {
 
     it.each<[string, NewUser | null]>([
       ['an email nobody has', null],
-      ['a suspended account', { status: 'suspended' }],
-      ['an inactive account', { status: 'inactive' }],
-      ['an account with the status deleted', { status: 'deleted' }],
       [
         'an account locked without an end',
         { status: 'locked', lockedUntil: null },
       ],
-      ['a deleted user', { deletedAt: minutesFromNow(-60) }],
+      ['a deleted user', { status: 'deleted', deletedAt: minutesFromNow(-60) }],
     ])(
       'answers %s alike and stores and sends nothing',
       async (_case, overrides) => {
@@ -1929,8 +1950,16 @@ describe('Registration, email verification and passwords', () => {
     })
 
     it('lets deleted users share an email with each other and with a user that is not deleted', async () => {
-      await insertUser(db, { email: EMAIL, deletedAt: minutesFromNow(-60) })
-      await insertUser(db, { email: EMAIL, deletedAt: minutesFromNow(-30) })
+      await insertUser(db, {
+        email: EMAIL,
+        status: 'deleted',
+        deletedAt: minutesFromNow(-60),
+      })
+      await insertUser(db, {
+        email: EMAIL,
+        status: 'deleted',
+        deletedAt: minutesFromNow(-30),
+      })
 
       await insertUser(db, { email: EMAIL })
 

@@ -10,9 +10,9 @@ const stories = composeStories(noSalonNoticeStories)
 describe('NoSalonNotice', () => {
   itShouldBeAccessibleInEveryStory(stories)
 
-  it('should say that the account belongs to no salon, and how it joins one', async () => {
+  it('should head a screen of its own with the account belonging to no salon, and say how it joins one', async () => {
     // Act
-    await stories.NoSalon.run()
+    await stories.OwnScreen.run()
 
     // Assert
     expect(
@@ -21,6 +21,19 @@ describe('NoSalonNotice', () => {
     expect(
       screen.getByText(/招待のメールを受け取り、そのリンクから参加すると/),
     ).toBeVisible()
+  })
+
+  it('should say the same where the content of a screen would be, under no heading of its own, with nothing to press', async () => {
+    // Act
+    await stories.InPlaceOfContent.run()
+
+    // Assert
+    expect(screen.getByText('どのサロンにも属していません')).toBeVisible()
+    expect(
+      screen.getByText(/招待のメールを受け取り、そのリンクから参加すると/),
+    ).toBeVisible()
+    expect(screen.queryByRole('heading')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })
 
@@ -34,7 +47,7 @@ describe('NoSalonNotice on a page in English', () => {
     languageStore.choose('en')
 
     // Act
-    await stories.NoSalon.run()
+    await stories.OwnScreen.run()
 
     // Assert
     expect(

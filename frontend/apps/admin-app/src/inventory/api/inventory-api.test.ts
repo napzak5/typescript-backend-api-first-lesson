@@ -14,6 +14,7 @@ import type { StockView } from '../utils/stock-view'
 import {
   addStockRow,
   changeStockRow,
+  cursorAfterRows,
   everyStockRowKeyOf,
   mayKeepStock,
   readEveryStockRow,
@@ -147,6 +148,53 @@ describe('readStockPage', () => {
 
     // Assert
     expect(read).toEqual({ type })
+  })
+
+  it('should say that the API does not know the time zone of the salon, which the rows that expire soon are counted in', async () => {
+    // Arrange
+    answering(() => problem(409))
+
+    // Act
+    const read = await readStockPage(
+      salon.id,
+      { type: 'expiring', days: 30 },
+      undefined,
+    )
+
+    // Assert
+    expect(read).toEqual({ type: 'timeZoneUnknown' })
+  })
+})
+
+describe('cursorAfterRows', () => {
+  it.each<[string, Parameters<typeof cursorAfterRows>[0], string | undefined]>([
+    [
+      'the cursor of a page that has more after it',
+      { type: 'found', items: [colourLot], total: 2, nextCursor: 'c1' },
+      'c1',
+    ],
+    [
+      'none after the last page',
+      { type: 'found', items: [colourLot], total: 1, nextCursor: null },
+      undefined,
+    ],
+    [
+      'none after a page refused to the account',
+      { type: 'forbidden' },
+      undefined,
+    ],
+    [
+      'none after the API said that it does not know the time zone of the salon',
+      { type: 'timeZoneUnknown' },
+      undefined,
+    ],
+    ['none after a page that was not read', { type: 'failed' }, undefined],
+  ])('should give %s', (_, page, cursor) => {
+    // Act
+    const after = cursorAfterRows(page)
+
+    // Assert
+    expect(after).toBe(cursor)
   })
 })
 

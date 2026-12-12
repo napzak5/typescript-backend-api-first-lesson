@@ -50,7 +50,6 @@ describe('isTreated', () => {
   it.each<[DbBooking['status'], boolean]>([
     ['in_progress', true],
     ['completed', true],
-    ['draft', false],
     ['pending', false],
     ['confirmed', false],
     ['cancelled', false],

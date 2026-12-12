@@ -79,11 +79,11 @@ test.describe('the purchase orders, in a browser', () => {
     await page
       .getByRole('textbox', { name: '仕入先' })
       .fill('Tokyo Beauty Supply')
-    await expect(ofRow(page, SHAMPOO, '単価（円）')).toHaveValue('1500')
+    await expect(ofRow(page, SHAMPOO, '単価（日本円）')).toHaveValue('1500')
     const quantity = ofRow(page, SHAMPOO, '数量')
     await typeInto(quantity, '6')
     await expect(page.getByText('小計 ￥9,000')).toBeVisible()
-    await page.getByRole('textbox', { name: '税額（円）' }).fill('900')
+    await page.getByRole('textbox', { name: '税額（日本円）' }).fill('900')
     await expectSoundPage(page)
     await pressWithTheKeyboard(page.getByRole('button', { name: '発注を作る' }))
 

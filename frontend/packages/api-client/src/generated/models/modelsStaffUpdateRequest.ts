@@ -5,7 +5,7 @@
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * スタッフ部分更新リクエスト - 所属サロンと、ログインアカウントとの紐づけ(userId)は変更できない
+ * スタッフ部分更新リクエスト
  */
 export interface ModelsStaffUpdateRequest {
   /**
@@ -76,7 +76,7 @@ export interface ModelsStaffUpdateRequest {
      */
   bio?: string | null;
   /**
-     * プロフィール画像のURL(http か https)。URL を保存するだけで、画像のファイルは受け取らない。nullでクリア
+     * プロフィール画像のURL。URL を保存するだけで、画像のファイルは受け取らない。nullでクリア
      * @maxLength 500
      * @nullable
      */
@@ -134,6 +134,6 @@ export interface ModelsStaffUpdateRequest {
      * @maximum 120
      */
   bufferTimeAfter?: number;
-  /** 在籍して勤務しているかどうか。自分自身のスタッフ情報では、falseにできない */
+  /** 在籍して勤務しているかどうか */
   isActive?: boolean;
 }

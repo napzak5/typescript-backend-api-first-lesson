@@ -223,6 +223,37 @@ describe('ReviewReportRepository.list', () => {
     ])
   })
 
+  it('should read the page and the count at one moment: a report written while the list waits is in neither', async () => {
+    // Arrange
+    const review = await storedReview()
+    const first = await storedReport(review.id, {
+      createdAt: '2026-12-01T00:00:00Z',
+    })
+    const second = await storedReport(review.id, {
+      createdAt: '2026-12-02T00:00:00Z',
+    })
+    const reporter = (await insertUser(databases.database())).id
+
+    // Act
+    const listed = await databases.whileHeld(
+      (held) => held`lock table review_reports in access exclusive mode`,
+      (held) =>
+        held`insert into review_reports ("reviewId", "reportedBy", reason) values (${review.id}, ${reporter}, 'spam')`,
+      () => repository().list(criteriaOf()),
+    )
+
+    // Assert
+    expect(idsOf(listed)).toEqual([first.id, second.id])
+    expect(listed).toMatchObject({
+      type: 'success',
+      data: { total: 2, hasMore: false },
+    })
+    expect(await repository().list(criteriaOf())).toMatchObject({
+      type: 'success',
+      data: { total: 3 },
+    })
+  })
+
   it.each<[string, () => Promise<string>]>([
     [
       'a report of a review of a deleted salon',

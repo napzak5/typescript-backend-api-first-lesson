@@ -38,7 +38,7 @@ export interface ModelsBookingResponse {
   subtotal: number;
   /** 割引額の合計。施術明細の割引額(discountAmount)の合計 */
   discountAmount: number;
-  /** 料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、1円未満を切り捨てる。端数の処理は予約ごとに1回で、明細ごとに丸めて合計しない(適格請求書の消費税額の端数処理の単位、一の適格請求書につき税率の異なるごとに1回(消費税法基本通達 1-8-15)に合わせる。サロンの税率は1つ)。税込価格のサービスの消費税は料金に含まれており、ここには入らない。税率は、算出した時点のサロンの税率で、施術明細を追加・削除すると、その時点の税率で算出し直す */
+  /** 料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、小数を切り捨てる。端数の処理は予約ごとに1回で、明細ごとに丸めて合計しない(適格請求書の消費税額の端数処理の単位、一の適格請求書につき税率の異なるごとに1回(消費税法基本通達 1-8-15)に合わせる。サロンの税率は1つ)。税込価格のサービスの消費税は料金に含まれており、ここには入らない。税率は、算出した時点のサロンの税率で、施術明細を追加・削除すると、その時点の税率で算出し直す */
   taxAmount: number;
   /** 請求金額 (subtotal − discountAmount + taxAmount) */
   totalAmount: number;
@@ -47,16 +47,6 @@ export interface ModelsBookingResponse {
      * @nullable
      */
   depositAmount: number | null;
-  /**
-     * この予約の支払いで利用したポイント数。予約のオペレーションは、この値を記録しない。未設定の場合はnull
-     * @nullable
-     */
-  pointsUsed: number | null;
-  /**
-     * この予約で獲得したポイント数。予約のオペレーションは、この値を記録しない。未設定の場合はnull
-     * @nullable
-     */
-  pointsEarned: number | null;
   /**
      * 顧客からの要望や特記事項。要望がない場合はnull
      * @nullable
@@ -67,20 +57,13 @@ export interface ModelsBookingResponse {
      * @nullable
      */
   internalNotes: string | null;
-  /** リマインダーを送信済みかどうか。リマインダーを送る仕組みはなく、予約のオペレーションが入れた予約では常にfalse */
-  reminderSent: boolean;
-  /**
-     * リマインダーを送信した日時。送信していない場合はnull。リマインダーを送る仕組みはなく、予約のオペレーションが入れた予約では常にnull
-     * @nullable
-     */
-  reminderSentAt: string | null;
   /**
      * 予約がキャンセルされた日時。キャンセルされていない場合はnull
      * @nullable
      */
   cancelledAt: string | null;
   /**
-     * キャンセルを実行した利用者のID。キャンセルされていない場合と、キャンセルした利用者の記録がない場合はnull
+     * キャンセルを実行した利用者のID。キャンセルされていない場合はnull
      * @nullable
      */
   cancelledBy: string | null;
@@ -89,11 +72,6 @@ export interface ModelsBookingResponse {
      * @nullable
      */
   cancellationReason: string | null;
-  /**
-     * キャンセル料。キャンセルされていない場合はnull。キャンセルされた予約では、料金を決める規則が未定義のため常に0
-     * @nullable
-     */
-  cancellationFee: number | null;
   /**
      * 予約の施術完了を登録した日時。実際の施術終了日時は actualEndTime。完了していない場合はnull
      * @nullable

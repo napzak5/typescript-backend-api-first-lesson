@@ -1,5 +1,6 @@
 import type { ServiceUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { bulkUpdateServicesHandler } from './bulk-update-services.handler'
 import { createServiceHandler } from './create-service.handler'
@@ -33,10 +34,18 @@ export const createServiceRouter = (
   const router = Router({ mergeParams: true })
 
   router.get('/', listServicesHandler(dependencies))
-  router.post('/', createServiceHandler(dependencies, authenticated))
-  router.patch('/bulk', bulkUpdateServicesHandler(dependencies, authenticated))
+  router.post('/', jsonBody, createServiceHandler(dependencies, authenticated))
+  router.patch(
+    '/bulk',
+    jsonBody,
+    bulkUpdateServicesHandler(dependencies, authenticated),
+  )
   router.get('/:id', getServiceHandler(dependencies))
-  router.patch('/:id', updateServiceHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updateServiceHandler(dependencies, authenticated),
+  )
   router.delete('/:id', deleteServiceHandler(dependencies, authenticated))
 
   return router

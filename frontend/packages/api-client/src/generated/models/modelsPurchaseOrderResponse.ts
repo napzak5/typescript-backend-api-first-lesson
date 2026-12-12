@@ -8,7 +8,7 @@ import type { ModelsPurchaseOrderItem } from './modelsPurchaseOrderItem';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 発注レスポンス - サロンが仕入先に出す発注1件と、その明細を表す。金額はすべて円で、明細の金額、小計、合計金額は、サーバーが計算する
+ * 発注レスポンス - サロンが仕入先に出す発注1件と、その明細を表す。明細の金額、小計、合計金額は、サーバーが計算する
  */
 export interface ModelsPurchaseOrderResponse {
   /** 発注 ID */
@@ -23,16 +23,16 @@ export interface ModelsPurchaseOrderResponse {
   status: ModelsOrderStatusType;
   /** 明細の一覧。発注を作成したリクエストの順 */
   items: ModelsPurchaseOrderItem[];
-  /** 小計(円)。明細の totalPrice の合計 */
+  /** 小計。明細の totalPrice の合計 */
   subtotal: number;
-  /** 税額(円)。作成のリクエストの値 */
+  /** 税額。作成のリクエストの値 */
   taxAmount: number;
   /**
-     * 送料(円)。送料がない場合はnull
+     * 送料。送料がない場合はnull
      * @nullable
      */
   shippingCost: number | null;
-  /** 合計金額(円)。subtotal、taxAmount、shippingCost(null は 0)の合計 */
+  /** 合計金額。subtotal、taxAmount、shippingCost(null は 0)の合計 */
   totalAmount: number;
   /** 発注日時。発注を作成した日時 */
   orderDate: string;

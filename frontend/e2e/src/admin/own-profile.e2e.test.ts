@@ -6,7 +6,7 @@ import { salonId } from '../support/bookings'
 import { expectSoundPage } from '../support/checks'
 import { expect, type TestApi, test } from '../support/fixtures'
 import { mainMenuLink } from '../support/main-menu'
-import { pressWithTheKeyboard } from '../support/screen'
+import { part, pressWithTheKeyboard, writeInto } from '../support/screen'
 import { ADMIN_START, enterCredentials, heading } from '../support/sign-in'
 
 /*
@@ -36,13 +36,6 @@ const storedIntroductionOf = async (api: TestApi, email: string) =>
     ),
   )
 
-/** Writes a control anew with the keyboard: what it held is selected and written over. */
-const writeOver = async (control: Locator, text: string): Promise<void> => {
-  await control.focus()
-  await control.press('ControlOrMeta+a')
-  await control.pressSequentially(text)
-}
-
 const recordHeading = (page: Page): Locator =>
   page.getByRole('heading', { level: 2, name: RECORD, exact: true })
 
@@ -63,16 +56,16 @@ test.describe('the own profile, in a browser', () => {
     // Assert
     await expect(heading(page, 'プロフィール')).toBeVisible()
     await expect(page).toHaveURL(`${ADMIN.origin}/account/profile`)
-    await expect(
-      page.getByRole('region', { name: RECORD, exact: true }),
-    ).toContainText('Hiroshi Tanaka')
+    await expect(part(page, RECORD, { exact: true })).toContainText(
+      'Hiroshi Tanaka',
+    )
 
     // Act: the specialties and the introduction, written over and saved
-    await writeOver(
+    await writeInto(
       page.getByRole('textbox', { name: '専門' }),
       SPECIALTIES.join('、'),
     )
-    await writeOver(page.getByRole('textbox', { name: '紹介文' }), BIO)
+    await writeInto(page.getByRole('textbox', { name: '紹介文' }), BIO)
     await pressWithTheKeyboard(page.getByRole('button', { name: '保存する' }))
 
     // Assert
@@ -83,8 +76,8 @@ test.describe('the own profile, in a browser', () => {
       ),
     ).toBeVisible()
     await expect(
-      page
-        .getByRole('region', { name: RECORD, exact: true })
+      part(page, RECORD, { exact: true })
+
         .getByRole('list', { name: '専門' })
         .getByRole('listitem'),
     ).toHaveText(SPECIALTIES)
@@ -128,7 +121,7 @@ test.describe('the own profile, on a screen as narrow as a phone', () => {
     await expectSoundPage(page)
 
     // Act
-    await writeOver(
+    await writeInto(
       page.getByRole('textbox', { name: '写真の URL' }),
       'photos.example.com/tanaka.jpg',
     )

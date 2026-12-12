@@ -1,5 +1,6 @@
 import type { StaffAccountUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { deleteStaffAccountHandler } from './delete-staff-account.handler'
 import { getStaffAccountHandler } from './get-staff-account.handler'
@@ -23,7 +24,11 @@ export const createStaffAccountRouter = (
   const router = Router({ mergeParams: true })
 
   router.get('/', getStaffAccountHandler(dependencies, authenticated))
-  router.patch('/', updateStaffAccountHandler(dependencies, authenticated))
+  router.patch(
+    '/',
+    jsonBody,
+    updateStaffAccountHandler(dependencies, authenticated),
+  )
   router.delete('/', deleteStaffAccountHandler(dependencies, authenticated))
 
   return router

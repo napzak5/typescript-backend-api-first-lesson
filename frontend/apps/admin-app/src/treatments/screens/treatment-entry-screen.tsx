@@ -292,7 +292,9 @@ const BookingPart = ({ salon, booking }: BookingPartProps) => {
       ),
     )
     .with(
-      [{ type: P.union(...UNREAD_TYPES) }, P._, P._],
+      // The customer is read behind the booking, whose read tells an account
+      // that belongs to no salon so: a 403 here is a salon it left meanwhile
+      [{ type: P.union(...UNREAD_TYPES, 'forbidden') }, P._, P._],
       [P._, { type: P.union(...UNREAD_TYPES) }, P._],
       [P._, P._, { type: P.union(...UNREAD_TYPES, 'notFound') }],
       (reads) => (

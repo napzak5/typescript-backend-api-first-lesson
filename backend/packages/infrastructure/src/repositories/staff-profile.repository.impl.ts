@@ -14,6 +14,7 @@ import { attempt } from '../database/attempt'
 import { CLOCK } from '../database/clock'
 import { totalOf } from '../database/count'
 import type { Database } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 
 /**
  * The columns customers are shown; no other column of `staff` is read.
@@ -103,46 +104,49 @@ export class StaffProfileRepository implements IStaffProfileRepository {
       city === null ? undefined : eq(salons.city, city),
     )
 
-    return attempt('Failed to list staff profiles', async () => {
-      // Keyset pagination on (createdAt, id): the page starts after the
-      // staff member the cursor names. Any staff member will do, shown or
-      // not: the row stays, so it still says where.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({ createdAt: staff.createdAt, id: staff.id })
-              .from(staff)
-              .where(eq(staff.id, after))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${staff.createdAt}, ${staff.id}) > (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
+    return attempt('Failed to list staff profiles', () =>
+      this.db.transaction(async (tx): Promise<StaffProfileList | null> => {
+        // Keyset pagination on (createdAt, id): the page starts after the
+        // staff member the cursor names. One of a salon that is there will
+        // do, shown or not (not working there any more, or deleted): the row
+        // stays, so it still says where. One of a deleted salon is gone with
+        // the salon, as it is from every list of a salon.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ createdAt: staff.createdAt, id: staff.id })
+                .from(staff)
+                .innerJoin(salons, salonOfStaff)
+                .where(and(eq(staff.id, after), isNull(salons.deletedAt)))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${staff.createdAt}, ${staff.id}) > (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select(profileColumns)
           .from(staff)
           .innerJoin(salons, salonOfStaff)
           .where(and(filters, afterCursor))
           .orderBy(asc(staff.createdAt), asc(staff.id))
           // One extra row tells whether another page follows.
-          .limit(limit + 1),
-        this.db
+          .limit(limit + 1)
+        const counted = await tx
           .select({ total: count() })
           .from(staff)
           .innerJoin(salons, salonOfStaff)
-          .where(filters),
-      ])
+          .where(filters)
 
-      return {
-        profiles: page.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          profiles: page.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 }

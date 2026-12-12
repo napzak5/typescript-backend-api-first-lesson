@@ -16,6 +16,6 @@ export interface ModelsStylePreference {
   preferredColors: string[];
   /** 避けたいスタイルの一覧。ない場合は空配列。空白だけの要素と、同じ要素の繰り返しは指定できない */
   avoidStyles: string[];
-  /** 参考画像のURL(http または https、500文字まで)の一覧。ない場合は空配列。同じURLの繰り返しは指定できない */
+  /** 参考画像のURL(500文字まで)の一覧。ない場合は空配列。同じURLの繰り返しは指定できない */
   inspirationImages: string[];
 }

@@ -16,7 +16,7 @@ import {
 } from '../inventory/_shared/authorization'
 import { subjectIdOf } from './_shared/alerts'
 import type { InventoryAlertUseCaseDependencies } from './_shared/dependencies'
-import { unknownTimeZone } from './_shared/refusals'
+import { timeZoneUnknown } from './_shared/refusals'
 
 const MESSAGE = inventoryAlertMessages.invalidInventoryAlertAcknowledgement
 
@@ -32,10 +32,12 @@ export class AcknowledgeInventoryAlertUseCase {
    * its stock. The acknowledgement keeps what the alert is like now, and
    * holds while that lasts.
    *
-   * An alert that its product or stock row does not have now is not found
-   * (404), as is one of a product of a salon the actor does not reach or of
-   * a stock row of another product; one that an acknowledgement still holds
-   * for is a conflict (409).
+   * The request names the alert in its body, as a path would: an alert
+   * that its product or stock row does not have now is not found (404), as
+   * is one of a product that is not there, of a salon the actor does not
+   * reach or that is deleted, or of a stock row of another product. One
+   * that an acknowledgement still holds for is a conflict (409), and so is
+   * one of a salon whose days cannot be told.
    */
   async execute(
     actor: Actor,
@@ -84,8 +86,8 @@ export class AcknowledgeInventoryAlertUseCase {
             ),
           ),
         )
-        .with({ type: 'unknownTimeZone' }, ({ salonId, timezone }) =>
-          Result.error(unknownTimeZone(salonId, timezone)),
+        .with({ type: 'timeZoneUnknown' }, () =>
+          Result.error(timeZoneUnknown()),
         )
         .exhaustive(),
     )

@@ -1021,18 +1021,27 @@ describe('Staff profile API', () => {
       })
     })
 
-    it('continues after a staff member who is not shown any more: one who left, a deleted one and one of a deleted salon still say where the next page begins', async () => {
+    it('continues after a staff member who is not shown any more: one who left and a deleted one still say where the next page begins', async () => {
       const rows = await insertStaffOfThreeSalons()
 
       const afterInactive = await list(`cursor=${rows.inactive}`)
       const afterDeleted = await list(`cursor=${rows.deleted}`)
-      const afterOneOfDeletedSalon = await list(`cursor=${rows.ofDeletedSalon}`)
 
       expect(afterInactive.status).toBe(200)
       expect(idsOf(afterInactive)).toEqual([rows.elsewhere, rows.last])
       expect(afterInactive.body.meta.cursor).toBe(rows.inactive)
+      expect(afterDeleted.status).toBe(200)
       expect(idsOf(afterDeleted)).toEqual([rows.last])
-      expect(idsOf(afterOneOfDeletedSalon)).toEqual([rows.last])
+      expect(afterDeleted.body.meta.cursor).toBe(rows.deleted)
+    })
+
+    it('refuses a cursor that names a staff member of a deleted salon as a broken rule of the cursor', async () => {
+      const rows = await insertStaffOfThreeSalons()
+
+      const response = await list(`cursor=${rows.ofDeletedSalon}`)
+
+      expectProblem(response, badRequest)
+      expect(brokenRules(response)).toEqual(['cursor:not_found'])
     })
 
     it('continues after the staff member who ended a page and left since', async () => {
@@ -1493,7 +1502,7 @@ describe('Staff profile API', () => {
         ])
       })
 
-      it('starts after the staff member the cursor names, shown or not, and counts all the same', async () => {
+      it('starts after the staff member of a salon that is there the cursor names, shown or not, and counts all the same', async () => {
         const rows = await insertStaffOfThreeSalons()
 
         const outcomes = await Promise.all(
@@ -1502,7 +1511,6 @@ describe('Staff profile API', () => {
             rows.inactive,
             rows.elsewhere,
             rows.deleted,
-            rows.ofDeletedSalon,
             rows.last,
           ].map(async (after) => {
             const result = dataOf(
@@ -1517,16 +1525,18 @@ describe('Staff profile API', () => {
           [[rows.elsewhere, rows.last], 3],
           [[rows.last], 3],
           [[rows.last], 3],
-          [[rows.last], 3],
           [[], 3],
         ])
       })
 
-      it('resolves to null for a cursor that names no staff member, whatever the filters', async () => {
-        await insertStaffOfThreeSalons()
+      it('resolves to null for a cursor that names no staff member or one of a deleted salon, whatever the filters', async () => {
+        const rows = await insertStaffOfThreeSalons()
 
         const plain = await repository().list(
           criteria({ after: member(UNKNOWN_ID) }),
+        )
+        const ofDeletedSalon = await repository().list(
+          criteria({ after: member(rows.ofDeletedSalon) }),
         )
         const filtered = await repository().list(
           criteria({
@@ -1537,6 +1547,7 @@ describe('Staff profile API', () => {
         )
 
         expect(dataOf(plain)).toBeNull()
+        expect(dataOf(ofDeletedSalon)).toBeNull()
         expect(dataOf(filtered)).toBeNull()
       })
 

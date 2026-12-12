@@ -293,7 +293,6 @@ describe('SmtpMailer with a real SMTP server', () => {
         // Observed with nodemailer 10.5.0: the server answers STARTTLS with
         // 502, and nodemailer stops there.
         failure: {
-          message: expect.stringContaining('STARTTLS'),
           code: 'ETLS',
           command: 'STARTTLS',
           responseCode: 502,

@@ -65,8 +65,8 @@ export const mayMailAgain = (
 /**
  * Whether the account may set a new password through its mailbox: one that
  * can be used, has yet to confirm its address, or is locked for a while by
- * wrong guesses. An account an administrator has stopped stays stopped, and
- * so does one that is locked without an end.
+ * wrong guesses. A deleted account may not, nor one that is locked without
+ * an end: that one stays locked until an administrator unlocks it.
  */
 export const mayResetPassword = (user: DbUser): boolean =>
   user.status === 'active' ||

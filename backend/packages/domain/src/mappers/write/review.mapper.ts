@@ -15,8 +15,8 @@ import { toPaging } from './page'
 /**
  * API request → what the reviews are asked with. Nothing is converted and
  * no row is made: whether a review is written follows from the booking it
- * names, and the row holds what the API decides as well (`isVerified`),
- * so a pure function plans it (`planReview`, `planReviewChange`), and this
+ * names, and the row holds what the API decides as well (the customer,
+ * who is the one signed in), so a pure function plans it (`planReview`, `planReviewChange`), and this
  * mapper returns what such a plan is made from. It is where the compiler
  * checks that a request holds what the plan reads.
  */
@@ -50,7 +50,6 @@ export const ReviewWriteMapper = {
       staffId: request.staffId ?? null,
       customerId: request.customerId ?? null,
       bookingId: request.bookingId ?? null,
-      isVerified: request.isVerified ?? null,
       minRating: request.minRating ?? null,
       maxRating: request.maxRating ?? null,
     }

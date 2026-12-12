@@ -6,15 +6,11 @@
 }
 
 /*
- * The rating, the day and the mark of the visit follow each other like
- * words, and go on in the next line where the line ends.
+ * The rating and the day follow each other like words, and go on in the
+ * next line where the line ends.
  */
-.date,
-.verified {
-  margin-inline-start: var(--space-3);
-}
-
 .date {
+  margin-inline-start: var(--space-3);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }

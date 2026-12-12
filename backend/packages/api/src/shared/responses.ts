@@ -45,6 +45,10 @@ const PROBLEM_MEDIA_TYPE = 'application/problem+json'
  * (`Accept-Language`): every text of an error is written in every language.
  * `Content-Language` names the language, and `Vary` says that the answer
  * depends on what the request asked for.
+ *
+ * No cache keeps an error: what was refused once is asked again, also an
+ * error that is answered before any router is reached (too many requests),
+ * on a route whose answers hold a token.
  */
 export const sendProblem = (
   req: AnsweredRequest,
@@ -75,6 +79,7 @@ export const sendProblem = (
     .status(problem.status)
     .vary('Accept-Language')
     .set('Content-Language', language)
+    .set('Cache-Control', 'no-store')
     .type(PROBLEM_MEDIA_TYPE)
     .json(problem)
 }

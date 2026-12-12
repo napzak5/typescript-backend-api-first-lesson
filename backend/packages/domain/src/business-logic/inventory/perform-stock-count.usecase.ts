@@ -25,8 +25,7 @@ export class PerformStockCountUseCase {
    * Sets the stock of the rows of a salon to what was counted of them. A
    * row that differs gets an adjustment of the difference; every row has
    * the count written on it. The rows are counted all or none: a row that
-   * is not of the salon, or a count below what is reserved of a row,
-   * refuses the whole count.
+   * is not of the salon refuses the whole count.
    *
    * A count adjusts the stock, which is the keepers' to do: whether the
    * actor keeps stock is decided before the request is looked at, and
@@ -83,13 +82,6 @@ export class PerformStockCountUseCase {
                 ruleMessages.aStockRowOfSalon,
               ),
             ),
-          ),
-        ),
-      )
-      .with({ type: 'belowReserved' }, ({ inventoryId }) =>
-        Result.error(
-          DomainErrors.conflict(
-            inventoryMessages.countedBelowReserved(inventoryId),
           ),
         ),
       )

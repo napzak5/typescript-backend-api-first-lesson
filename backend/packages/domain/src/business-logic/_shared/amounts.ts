@@ -30,10 +30,10 @@ const hundredthsOf = (percentage: string): bigint =>
 
 /**
  * The consumption tax that is added to an amount without tax: the amount
- * times the rate, with the fraction of a yen dropped. It is computed once
- * for the sum of a bill and not for every line, the way the tax of an
+ * times the rate, a whole amount with the fraction dropped. It is computed
+ * once for the sum of a bill and not for every line, the way the tax of an
  * invoice is rounded once for each rate. The arithmetic is in integers, so
- * no rounding of a floating-point product moves the tax by a yen.
+ * no rounding of a floating-point product moves the tax by one.
  */
 const taxAddedTo = (amount: number, taxRate: string): number =>
   Number((BigInt(amount) * hundredthsOf(taxRate)) / 10_000n)

@@ -28,7 +28,7 @@ export interface ModelsStaffProfileResponse {
   /** 得意分野や専門メニューの一覧。ない場合は空配列 */
   specialties: string[];
   /**
-     * 自己紹介や経歴の概要 - プロフィール未記入の新人スタッフの場合はnull
+     * 自己紹介や経歴の概要。未設定の場合はnull
      * @nullable
      */
   bio: string | null;
@@ -38,7 +38,7 @@ export interface ModelsStaffProfileResponse {
      */
   imageUrl: string | null;
   /**
-     * 実務経験年数 - 経験年数未記載またはアシスタントスタッフの場合はnull
+     * 実務経験年数。未設定の場合はnull
      * @nullable
      */
   yearsOfExperience: number | null;

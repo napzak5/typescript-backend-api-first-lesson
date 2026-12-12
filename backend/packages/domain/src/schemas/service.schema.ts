@@ -21,6 +21,8 @@ import {
   MAX_INTEGER,
   nonBlankText,
   noRepeatedEntries,
+  webAddress,
+  webAddressUpTo,
 } from './rules'
 
 /**
@@ -64,8 +66,8 @@ export const serviceCreateRequestSchema = z.strictObject({
   discountPrice: columnInteger(0).nullable(),
   taxIncluded: z.boolean(),
   pricingStrategy: PricingStrategyTypeSchema,
-  imageUrl: z.httpUrl().max(500).nullable(),
-  imageUrls: z.array(z.httpUrl()),
+  imageUrl: webAddressUpTo(500).nullable(),
+  imageUrls: z.array(webAddress),
   requiredStaffLevel: StaffLevelTypeSchema.nullable(),
   maxBookingsPerDay: columnInteger(1).nullable(),
   requiresConsultation: z.boolean(),

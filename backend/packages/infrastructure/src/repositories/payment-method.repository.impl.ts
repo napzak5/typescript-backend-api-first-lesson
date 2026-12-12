@@ -23,6 +23,7 @@ import { attempt } from '../database/attempt'
 import { CLOCK } from '../database/clock'
 import { totalOf } from '../database/count'
 import type { Database } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { rowWritten, written } from '../database/written'
 
 const ofSalon = (salonId: SalonId, id: PaymentMethodId) =>
@@ -75,45 +76,50 @@ export class PaymentMethodRepository implements IPaymentMethodRepository {
       isActive === null ? undefined : eq(paymentMethods.isActive, isActive),
     )
 
-    return attempt('Failed to list payment methods', async () => {
-      // Keyset pagination on (sortOrder, id): the page starts after the
-      // payment method the cursor names, which must still be there to say
-      // where.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({
-                sortOrder: paymentMethods.sortOrder,
-                id: paymentMethods.id,
-              })
-              .from(paymentMethods)
-              .where(ofSalon(salonId, after))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${paymentMethods.sortOrder}, ${paymentMethods.id}) > (${cursor.sortOrder}::integer, ${cursor.id}::uuid)`
+    return attempt('Failed to list payment methods', () =>
+      // The cursor, the page and the number of payment methods of one
+      // moment: a payment method written meanwhile is in none of them.
+      this.db.transaction(async (tx) => {
+        // Keyset pagination on (sortOrder, id): the page starts after the
+        // payment method the cursor names, which must still be there to say
+        // where.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({
+                  sortOrder: paymentMethods.sortOrder,
+                  id: paymentMethods.id,
+                })
+                .from(paymentMethods)
+                .where(ofSalon(salonId, after))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${paymentMethods.sortOrder}, ${paymentMethods.id}) > (${cursor.sortOrder}::integer, ${cursor.id}::uuid)`
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select()
           .from(paymentMethods)
           .where(and(filters, afterCursor))
           .orderBy(asc(paymentMethods.sortOrder), asc(paymentMethods.id))
           // One extra row tells whether another page follows.
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(paymentMethods).where(filters),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(paymentMethods)
+          .where(filters)
 
-      return {
-        paymentMethods: page.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          paymentMethods: page.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async update(

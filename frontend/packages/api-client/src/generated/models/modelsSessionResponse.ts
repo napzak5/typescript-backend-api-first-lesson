@@ -14,11 +14,8 @@ export interface ModelsSessionResponse {
   id: ModelsSessionId;
   /** セッション所有者のユーザーID。 */
   userId: ModelsUserId;
-  /**
-     * ログインしたときの接続元IPアドレス。取得できなかった場合はnull
-     * @nullable
-     */
-  ipAddress: string | null;
+  /** ログインしたときの接続元IPアドレス。 */
+  ipAddress: string;
   /**
      * ログインしたときの User-Agent ヘッダーの値。ヘッダーがなかった場合はnull
      * @nullable
@@ -26,7 +23,7 @@ export interface ModelsSessionResponse {
   userAgent: string | null;
   /** 現在のアクセストークンの有効期限。発行から15分後で、セッションの有効期限(refreshExpiresAt)が先に来る場合は、その日時。 */
   expiresAt: string;
-  /** セッションそのものの有効期限。ログイン時に決まり(通常は8時間後、rememberMe を指定した場合は30日後)、トークンを再発行しても延びない。この日時を過ぎると再発行できない。 */
+  /** セッションそのものの有効期限。ログイン時に、ログインの rememberMe で決まり、トークンを再発行しても延びない。この日時を過ぎると、アクセストークンも使えず(401、コード 1004)、再発行もできない。 */
   refreshExpiresAt: string;
   /** 最後にトークンを発行した(ログインまたは再発行した)日時。リクエストのたびには変わらない。 */
   lastActivityAt: string;

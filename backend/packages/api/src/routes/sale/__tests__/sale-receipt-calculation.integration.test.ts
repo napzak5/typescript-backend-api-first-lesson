@@ -667,9 +667,6 @@ describe('Sale receipts and calculations API', () => {
         'received its total in parts but for a yen',
         [{ amount: 6000 }, { amount: 599 }],
       ],
-      ['has a payment that failed', [{ status: 'failed' }]],
-      ['has a payment that is pending', [{ status: 'pending' }]],
-      ['has a payment that is being processed', [{ status: 'processing' }]],
     ])('refuses the receipt of a sale that %s', async (_case, payments) => {
       const id = await insertSale()
       for (const payment of payments) {

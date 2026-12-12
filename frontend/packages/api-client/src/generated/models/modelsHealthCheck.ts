@@ -10,12 +10,12 @@ import type { ModelsHealthCheckStatus } from './modelsHealthCheckStatus';
 export interface ModelsHealthCheck {
   /** 依存先の名前 (`database`)。 */
   name: string;
-  /** 依存先の状態。`up` は応答した、`down` は応答しなかった。 */
+  /** 依存先の状態。`up` は失敗せずに応答した、`down` は失敗したか、応答しなかった。 */
   status: ModelsHealthCheckStatus;
   /** 応答を待った時間 (ミリ秒)。 */
   responseTime: number;
   /**
-     * 応答しなかったことの説明。応答した場合はnull
+     * 失敗したか、応答しなかったことの説明。失敗せずに応答した場合はnull
      * @nullable
      */
   error: string | null;

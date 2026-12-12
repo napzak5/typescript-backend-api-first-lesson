@@ -206,7 +206,7 @@ const cellOf = (value: unknown): string =>
   value === null
     ? ''
     : typeof value === 'string'
-      ? /^[=+\-@\t\r]/.test(value)
+      ? /^[=+\-@\t\r']/.test(value)
         ? `'${value}`
         : value
       : JSON.stringify(value)
@@ -419,6 +419,77 @@ describe('Customer export API', () => {
       expect(lines[2]?.[COLUMNS.indexOf('tags')]).toBe('["vip","regular"]')
       expect(lines[2]?.[COLUMNS.indexOf('lastNameKana')]).toBe('ヤマダ')
       expect(lines[2]?.[COLUMNS.indexOf('alternativePhone')]).toBe('')
+    })
+
+    it('marks a text that begins with an apostrophe as well, so that one taken off every cell that begins with it gives the ledger again', async () => {
+      const customer = await created({
+        notes: "'=1+1",
+        internalNotes: "'quoted",
+        occupation: "Designer's assistant",
+      })
+
+      const [line] = await exported()
+
+      expect(line?.[COLUMNS.indexOf('notes')]).toBe("''=1+1")
+      expect(line?.[COLUMNS.indexOf('internalNotes')]).toBe("''quoted")
+      expect(line?.[COLUMNS.indexOf('occupation')]).toBe("Designer's assistant")
+      const shown = await read(`/customers/${customer.id}`)
+      expect(
+        line?.map((cell) => (cell.startsWith("'") ? cell.slice(1) : cell)),
+      ).toEqual(
+        COLUMNS.map((column) =>
+          typeof shown[column] === 'string'
+            ? shown[column]
+            : cellOf(shown[column]),
+        ),
+      )
+    })
+
+    it('writes the ledger as it was when the export began: changes committed while it waits are in no line', async () => {
+      const first = await created({ notes: 'before' })
+      const second = await created({ notes: 'before' })
+      const client = getTestDbClient()
+      const held = Promise.withResolvers<void>()
+      const mayChange = Promise.withResolvers<void>()
+      const holder = client.begin(async (tx) => {
+        await tx`LOCK TABLE customers IN ACCESS EXCLUSIVE MODE`
+        held.resolve()
+        await mayChange.promise
+        await tx`UPDATE customers SET notes = 'after' WHERE id IN (${first.id}, ${second.id})`
+      })
+      await held.promise
+
+      const pending = exported().then((lines) => lines)
+      await untilWaiting(client)
+      mayChange.resolve()
+      await holder
+      const lines = await pending
+
+      expect(lines.map((line) => line[COLUMNS.indexOf('notes')])).toEqual([
+        'before',
+        'before',
+      ])
+      expect(
+        (await exported()).map((line) => line[COLUMNS.indexOf('notes')]),
+      ).toEqual(['after', 'after'])
+    })
+
+    // Were the export to wait, the transaction below would wait for the
+    // export and neither would end.
+    it('does not wait for a change of a customer that is being written, and writes the customer as committed', async () => {
+      const customer = await created({ notes: 'before' })
+
+      const lines = await getTestDbClient().begin(async (tx) => {
+        await tx`UPDATE customers SET notes = 'after' WHERE id = ${customer.id}`
+        return exported()
+      })
+
+      expect(lines.map((line) => line[COLUMNS.indexOf('notes')])).toEqual([
+        'before',
+      ])
+      expect(
+        (await exported()).map((line) => line[COLUMNS.indexOf('notes')]),
+      ).toEqual(['after'])
     })
 
     it('writes only the names of the columns when no customer matches', async () => {
@@ -940,6 +1011,62 @@ describe('Customer export API', () => {
       ])
     })
 
+    // Were the export to wait, the transaction below would wait for the
+    // export and neither would end.
+    it('does not wait for a change of the customer that is being written, and writes the customer as committed', async () => {
+      const customer = await created({ notes: 'はじめ' })
+
+      const response = await getTestDbClient().begin(async (tx) => {
+        await tx`UPDATE customers SET notes = 'あとから' WHERE id = ${customer.id}`
+        return exportData(customer.id).then((answer) => answer)
+      })
+
+      expect(response.status).toBe(200)
+      expect(response.body.customer.notes).toBe('はじめ')
+      expect((await exportData(customer.id)).body.customer.notes).toBe(
+        'あとから',
+      )
+    })
+
+    it('makes no change of the customer wait while it reads, and writes the customer as it was when it began', async () => {
+      const customer = await created({ notes: 'はじめ' })
+      const client = getTestDbClient()
+      const held = Promise.withResolvers<void>()
+      const mayGoOn = Promise.withResolvers<void>()
+      // The treatment records are read after the customer, and a change of
+      // the customer writes none: a lock on their table stops the export
+      // once it has read the customer, and no change of the customer. Were
+      // the export to hold the customer, the change would wait for the
+      // export, which waits for the lock, and none would end.
+      const holder = client.begin(async (tx) => {
+        await tx`LOCK TABLE treatment_records IN ACCESS EXCLUSIVE MODE`
+        held.resolve()
+        await mayGoOn.promise
+      })
+      await held.promise
+
+      const pending = exportData(customer.id).then((answer) => answer)
+      const changed = await untilWaiting(client)
+        .then(() =>
+          request(app)
+            .patch(`${CUSTOMERS}/${customer.id}`)
+            .set('Authorization', asAdmin)
+            .send({ notes: 'あとから' })
+            .then((answer) => answer),
+        )
+        .finally(() => mayGoOn.resolve())
+      await holder
+      const response = await pending
+
+      expect(changed.status).toBe(200)
+      expect(changed.body.data.notes).toBe('あとから')
+      expect(response.status).toBe(200)
+      expect(response.body.customer.notes).toBe('はじめ')
+      expect(
+        response.body.versions.map(({ notes }: { notes: string }) => notes),
+      ).toEqual(['はじめ'])
+    })
+
     it('writes null for what the customer has not, and an empty list for what they have none of', async () => {
       const customer = await created()
 
@@ -1039,6 +1166,31 @@ describe('Customer export API', () => {
       await deleted(customer.id)
 
       expectProblem(await exportData(customer.id), notFound)
+    })
+
+    it('answers a customer merged into another with 404, and writes what the merge moved into the file of the customer kept', async () => {
+      const kept = await created()
+      const mergedAway = await created()
+      const booking = await insertBooking(mergedAway.id)
+      const merged = await request(app)
+        .post(`${CUSTOMERS}/merge`)
+        .set('Authorization', asAdmin)
+        .send({
+          primaryCustomerId: kept.id,
+          secondaryCustomerId: mergedAway.id,
+          conflictResolution: 'keep_primary',
+        })
+
+      const ofMergedAway = await exportData(mergedAway.id)
+      const ofKept = await exportData(kept.id)
+
+      expect(merged.status).toBe(200)
+      expectProblem(ofMergedAway, notFound)
+      expect(ofKept.status).toBe(200)
+      expect(ofKept.body.customer.id).toBe(kept.id)
+      expect(ofKept.body.bookings.map(({ id }: { id: string }) => id)).toEqual([
+        booking,
+      ])
     })
   })
 

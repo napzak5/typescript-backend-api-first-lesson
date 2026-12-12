@@ -223,7 +223,7 @@ export const stockOfRow = async (
   stock: number,
 ): Promise<void> => {
   await testApi().query(
-    `update inventory set "currentStock" = $2, "availableStock" = $2, "updatedAt" = now()
+    `update inventory set "currentStock" = $2, "updatedAt" = now()
      where id = $1`,
     [inventoryId, stock],
   )

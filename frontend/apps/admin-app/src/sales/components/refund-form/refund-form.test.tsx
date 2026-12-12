@@ -51,7 +51,7 @@ describe('RefundForm', () => {
     })
     expect(amount()).toHaveValue('3000')
     expect(amount()).toHaveAccessibleDescription(
-      '円の整数で、1 円から支払いの金額（￥3,000）まで入れます。1 件の支払いの返金は 1 回です。一部だけ返金すると、残りは返金できず、売上も取り消せなくなります。',
+      '日本円の整数で、1 から支払いの金額（￥3,000）まで入れます。1 件の支払いの返金は 1 回です。一部だけ返金すると、残りは返金できず、売上も取り消せなくなります。',
     )
     expect(reason()).toBeRequired()
   })
@@ -148,7 +148,7 @@ describe('RefundForm on a page in English', () => {
     expect(
       screen.getByRole('textbox', { name: 'Amount to refund' }),
     ).toHaveAccessibleDescription(
-      'A whole number of yen, from 1 to the amount of the payment (¥2,500). A payment is refunded once: after a partial refund, the rest cannot be refunded and the sale cannot be voided.',
+      'A whole number of Japanese Yen, from 1 to the amount of the payment (¥2,500). A payment is refunded once: after a partial refund, the rest cannot be refunded and the sale cannot be voided.',
     )
     expect(
       screen.getByRole('textbox', { name: 'Reason for the refund' }),

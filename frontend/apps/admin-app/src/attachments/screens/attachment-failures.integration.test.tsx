@@ -20,7 +20,10 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openAs, REST_UNREAD } from '../../__tests__/screens'
-import { staffMovedMeanwhile } from '../../customers/__tests__/arrangements'
+import {
+  staffMovedMeanwhile,
+  staffRemovedMeanwhile,
+} from '../../customers/__tests__/arrangements'
 import { attachmentHrefOf } from '../../navigation'
 import {
   arrangeAwaitedFile,
@@ -156,6 +159,33 @@ describe('the files of a salon, when something fails or changes meanwhile, again
     // Assert
     await heading('前.pdf')
     expect(await screen.findByRole('link', { name: '保存する' })).toBeVisible()
+  })
+
+  it('should tell an account that belongs to no salon any more that a file is not theirs to see', async () => {
+    // Arrange
+    const salonId = await salonIdOf(TOKYO)
+    const id = await arrangeFile({
+      salonId,
+      filename: '前.pdf',
+      uploadedBy: OWNER,
+    })
+    whenAskedFor(`GET /attachments/${id}`, () =>
+      staffRemovedMeanwhile('Hiroshi Tanaka'),
+    )
+
+    // Act
+    await openAs(attachmentHrefOf(salonId, id), STYLIST)
+
+    // Assert
+    expect(
+      await screen.findByText(
+        'このサロンのファイルは、見られません。ファイルを見られるのは、そのサロンのスタッフと、管理者です。',
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: '自分のサロンの予約へ' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('link', { name: '保存する' })).toBeNull()
   })
 
   it('should say that the addresses that open a file could not be read, and give them when asked again', async () => {

@@ -129,6 +129,27 @@ describe('StaffScheduleRepository.findByStaff', () => {
     // Assert
     expect(found).toEqual({ type: 'success', data: null })
   })
+
+  it('should read the staff member and the schedule at one moment: a row written while the read waits is not in the schedule', async () => {
+    // Arrange
+    const { salonId, staffId } = await storedMember()
+
+    // Act
+    const found = await databases.whileHeld(
+      (held) => held`lock table staff_schedules in access exclusive mode`,
+      (held) =>
+        held`insert into staff_schedules ("staffId", "dayOfWeek", "startTime", "endTime") values (${staffId}, 'monday', '10:00', '19:00')`,
+      () => repository().findByStaff(salonId, staffId),
+    )
+    const later = await repository().findByStaff(salonId, staffId)
+
+    // Assert
+    expect(found).toEqual({ type: 'success', data: [] })
+    expect(later).toMatchObject({
+      type: 'success',
+      data: [{ dayOfWeek: 'monday' }],
+    })
+  })
 })
 
 describe('StaffScheduleRepository.replace', () => {

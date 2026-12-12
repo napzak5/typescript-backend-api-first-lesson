@@ -1,4 +1,5 @@
 import {
+  cursorAfter,
   FAILED,
   type Forbidden,
   from,
@@ -57,20 +58,49 @@ export const stockKeyOf = (salonId: string): string[] => [
 /** The rows a page holds */
 const STOCK_PAGE = 20
 
-export type StockPage = Page<ModelsInventoryResponse> | Forbidden | Unread
+/**
+ * The API does not know the time zone of the salon: it has no today to
+ * count the days of an expiry from
+ */
+export type TimeZoneUnknown = { type: 'timeZoneUnknown' }
 
-/** What the lists of the stock answer: each of them a page of rows */
-type StockListAnswer = Awaited<
-  ReturnType<
-    | typeof inventoryCrudList
-    | typeof inventoryCrudListLowStock
-    | typeof inventoryCrudListExpiring
-  >
+export const TIME_ZONE_UNKNOWN: TimeZoneUnknown = { type: 'timeZoneUnknown' }
+
+/**
+ * Where the page after one begins (`cursorAfter`), of a list that may say
+ * that the time zone of the salon is not known: after that, there is none.
+ */
+export const cursorAfterRows = <Item>(
+  page: Page<Item> | Forbidden | TimeZoneUnknown | Unread,
+): string | undefined =>
+  page.type === 'timeZoneUnknown' ? undefined : cursorAfter(page)
+
+export type StockPage =
+  | Page<ModelsInventoryResponse>
+  | Forbidden
+  | TimeZoneUnknown
+  | Unread
+
+/**
+ * What the lists of the stock answer: each of them a page of rows, or why
+ * there is none. The time zone of the salon is the expiring rows' alone.
+ */
+type StockListAnswer = Exclude<
+  Awaited<
+    ReturnType<
+      | typeof inventoryCrudList
+      | typeof inventoryCrudListLowStock
+      | typeof inventoryCrudListExpiring
+    >
+  >,
+  { status: 409 }
 > | null
 
-const pageFrom = (answer: StockListAnswer): StockPage =>
+const pageFrom = (
+  answer: StockListAnswer,
+): Page<ModelsInventoryResponse> | Forbidden | Unread =>
   match(answer)
-    .returnType<StockPage>()
+    .returnType<Page<ModelsInventoryResponse> | Forbidden | Unread>()
     .with({ status: 200 }, ({ data }) => pageOf(data.data, data.meta))
     .with({ status: 403 }, () => FORBIDDEN)
     // The salon was removed after it was read, or the row of the cursor meanwhile
@@ -90,26 +120,25 @@ export const readStockPage = async (
   cursor: string | undefined,
 ): Promise<StockPage> => {
   const page = { ...from(cursor), limit: STOCK_PAGE }
+  const answer = await match(view)
+    .with({ type: 'all' }, ({ productId, lotNumber }) =>
+      inventoryCrudList({
+        salonId,
+        ...(productId === undefined ? {} : { productId }),
+        ...(lotNumber === undefined ? {} : { lotNumber }),
+        ...page,
+      }),
+    )
+    .with({ type: 'lowStock' }, () =>
+      inventoryCrudListLowStock({ salonId, ...page }),
+    )
+    .with({ type: 'expiring' }, ({ days }) =>
+      inventoryCrudListExpiring({ salonId, days, ...page }),
+    )
+    .exhaustive()
+    .catch(() => null)
 
-  return pageFrom(
-    await match(view)
-      .with({ type: 'all' }, ({ productId, lotNumber }) =>
-        inventoryCrudList({
-          salonId,
-          ...(productId === undefined ? {} : { productId }),
-          ...(lotNumber === undefined ? {} : { lotNumber }),
-          ...page,
-        }),
-      )
-      .with({ type: 'lowStock' }, () =>
-        inventoryCrudListLowStock({ salonId, ...page }),
-      )
-      .with({ type: 'expiring' }, ({ days }) =>
-        inventoryCrudListExpiring({ salonId, days, ...page }),
-      )
-      .exhaustive()
-      .catch(() => null),
-  )
+  return answer?.status === 409 ? TIME_ZONE_UNKNOWN : pageFrom(answer)
 }
 
 /** The key every row of a salon is read under at once: below the stock, so that dropping the stock drops it. */

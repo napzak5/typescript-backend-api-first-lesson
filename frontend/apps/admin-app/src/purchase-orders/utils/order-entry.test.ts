@@ -37,10 +37,10 @@ const QUANTITY_ERROR = {
   ja: '数量は、0 より大きく 99,999,999.99 までの数（小数は 2 桁まで）で入力してください。',
 }
 const PRICE_ERROR = {
-  en: 'Enter the unit price as a whole number of yen from 0.',
-  ja: '単価は、0 以上の円の整数で入力してください。',
+  en: 'Enter the unit price as a whole number from 0.',
+  ja: '単価は、0 以上の整数で入力してください。',
 }
-/** Amounts beyond what one order holds, in the yen of the salon of the examples */
+/** Amounts beyond what one order holds, in the currency of the salon of the examples */
 const TOO_MUCH = {
   en: 'The total would be more than ¥2,147,483,647. Split the line items into two or more orders.',
   ja: '合計が ￥2,147,483,647 を超えます。明細を分けて、発注を 2 件以上にしてください。',
@@ -129,8 +129,8 @@ describe('readOrderEntry', () => {
           ja: '税額を入力してください。税がかからなければ 0 にします。',
         },
         shippingCost: {
-          en: 'Enter the shipping cost as a whole number of yen from 0.',
-          ja: '送料は、0 以上の円の整数で入力してください。',
+          en: 'Enter the shipping cost as a whole number from 0.',
+          ja: '送料は、0 以上の整数で入力してください。',
         },
         expectedDelivery: {
           en: 'Enter a date.',
@@ -156,8 +156,8 @@ describe('readOrderEntry', () => {
           ja: '発注する行がありません。発注する行に、数量を入力してください。',
         },
         taxAmount: {
-          en: 'Enter the tax as a whole number of yen from 0.',
-          ja: '税額は、0 以上の円の整数で入力してください。',
+          en: 'Enter the tax as a whole number from 0.',
+          ja: '税額は、0 以上の整数で入力してください。',
         },
       },
     })
@@ -227,7 +227,7 @@ describe('readOrderEntry', () => {
   })
 
   it('should say the largest unit price at which an item still comes to what an amount holds', () => {
-    // 3 × 715,827,882 = 2,147,483,646; one yen more is too much
+    // 3 × 715,827,882 = 2,147,483,646; one more is too much
     expect(
       readOrderEntry(
         filled({
@@ -259,7 +259,7 @@ describe('readOrderEntry', () => {
     ).toMatchObject({ type: 'valid' })
   })
 
-  it('should say the largest unit price where a half yen rounds up beyond what an amount holds', () => {
+  it('should say the largest unit price where a half rounds up beyond what an amount holds', () => {
     // 2.5 × 858,993,458 = 2,147,483,645; 2.5 × 858,993,459 = 2,147,483,647.5, rounded up
     expect(
       readOrderEntry(
@@ -302,7 +302,7 @@ describe('readOrderEntry', () => {
 })
 
 describe('subtotalOf and taxAt', () => {
-  it('should add up what the items come to, each rounded half up to the yen, leaving out a row that is wrong', () => {
+  it('should add up what the items come to, each rounded half up to a whole number, leaving out a row that is wrong', () => {
     const values = filled({
       [quantityControlOf(colourLot.id)]: '12',
       [quantityControlOf(shampooRow.id)]: '2.5',
@@ -313,7 +313,7 @@ describe('subtotalOf and taxAt', () => {
     expect(subtotalOf(values, STOCK_OF_THE_SALON)).toBe(13348)
   })
 
-  it('should take the tax at the rate of the salon, rounded down to the yen', () => {
+  it('should take the tax at the rate of the salon, rounded down to a whole number', () => {
     // Assert
     expect(taxAt(13348, 10)).toBe(1334)
     expect(taxAt(13348, 8)).toBe(1067)

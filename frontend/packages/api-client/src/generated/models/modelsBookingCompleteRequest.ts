@@ -9,12 +9,12 @@
  */
 export interface ModelsBookingCompleteRequest {
   /**
-     * 実際の施術開始日時 (UTC)。nullの場合は、記録済みの日時(start が記録したもの)を残す。UTC の日付で 1900-01-01 から 2999-12-31 まで
+     * 実際の施術開始日時 (UTC)。nullの場合は、記録済みの日時(start が記録したもの)を残す
      * @nullable
      */
   actualStartTime: string | null;
   /**
-     * 実際の施術終了日時 (UTC)。実際の施術開始日時(このリクエストの値、nullの場合は記録済みの値)より後の日時を指定する。nullの場合は、記録済みの日時を残す。UTC の日付で 1900-01-01 から 2999-12-31 まで
+     * 実際の施術終了日時 (UTC)。実際の施術開始日時(このリクエストの値、nullの場合は記録済みの値)より後の日時を指定する。nullの場合は、記録済みの日時を残す
      * @nullable
      */
   actualEndTime: string | null;

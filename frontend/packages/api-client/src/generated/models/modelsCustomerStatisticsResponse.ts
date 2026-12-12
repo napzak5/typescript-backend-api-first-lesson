@@ -8,7 +8,7 @@ import type { ModelsCustomerStatisticsStaffResponse } from './modelsCustomerStat
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 顧客統計レスポンス - 顧客の、1つのサロンでの、期間の予約と売上を集計した結果。リクエストのたびに予約台帳と売上台帳から数え、記録しない
+ * 顧客統計レスポンス - 顧客の、1つのサロンでの、期間の予約と売上を集計した結果
  */
 export interface ModelsCustomerStatisticsResponse {
   /** 対象の顧客 ID */
@@ -23,16 +23,16 @@ export interface ModelsCustomerStatisticsResponse {
   totalBookings: number;
   /** 期間の、取り消していない売上の合計金額(totalAmount)の合計から、その決済取引の返金額(refundAmount)の合計を引いた額 */
   totalSpent: number;
-  /** totalSpent のうち予約の会計(bookingId のある売上)の額を、その売上の件数で割った額(1円未満を切り捨て)。予約の会計がなければ0 */
+  /** totalSpent のうち予約の会計(bookingId のある売上)の額を、その売上の件数で割った額(小数を切り捨て)。予約の会計がなければ0 */
   averageBookingValue: number;
   /**
      * 期間の完了(completed)した予約のうち、最後の予約の開始日時。なければnull
      * @nullable
      */
   lastVisit: string | null;
-  /** 期間の完了した予約の施術明細のサービスの上位5件。bookingCount の多い順、同じならサービス ID の順。削除したサービスも含む */
+  /** 期間の完了した予約の施術明細のサービスの上位5件。bookingCount の多い順、同じならサービス ID の順。無効にした、または削除したサービスも含む */
   favoriteServices: ModelsCustomerStatisticsServiceResponse[];
-  /** 期間の完了した予約の担当スタッフの上位5人。bookingCount の多い順、同じならスタッフ ID の順。削除したスタッフも含む */
+  /** 期間の完了した予約の担当スタッフの上位5人。bookingCount の多い順、同じならスタッフ ID の順。無効にした、または削除したスタッフも含む */
   favoriteStaff: ModelsCustomerStatisticsStaffResponse[];
   /** 顧客のいまのポイントの残高。サロンと期間によらない */
   loyaltyPoints: number;

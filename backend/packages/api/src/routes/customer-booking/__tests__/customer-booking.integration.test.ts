@@ -32,6 +32,7 @@ import {
   signIn,
   type TestUser,
 } from '../../../__tests__/_shared/auth-helpers'
+import { takeBookingNumbers } from '../../../__tests__/_shared/booking-numbers'
 import {
   DAY,
   dateIn,
@@ -272,7 +273,6 @@ describe('Customer booking API', () => {
         toStatus: bookingStatusHistories.toStatus,
         changedBy: bookingStatusHistories.changedBy,
         reason: bookingStatusHistories.reason,
-        metadata: bookingStatusHistories.metadata,
       })
       .from(bookingStatusHistories)
       .where(eq(bookingStatusHistories.bookingId, id))
@@ -307,11 +307,8 @@ describe('Customer booking API', () => {
       taxAmount: 0,
       totalAmount: 6600,
       depositAmount: null,
-      pointsUsed: null,
-      pointsEarned: null,
       customerRequest: null,
       cancelledAt: null,
-      cancellationFee: null,
       completedAt: null,
       services: [
         {
@@ -388,14 +385,9 @@ describe('Customer booking API', () => {
           depositAmount: null,
           internalNotes: null,
           customerRequest: null,
-          pointsUsed: null,
-          pointsEarned: null,
-          reminderSent: false,
-          reminderSentAt: null,
           cancelledAt: null,
           cancelledBy: null,
           cancellationReason: null,
-          cancellationFee: null,
           completedAt: null,
           actualStartTime: null,
           actualEndTime: null,
@@ -434,7 +426,6 @@ describe('Customer booking API', () => {
             toStatus: 'pending',
             changedBy: customer.id,
             reason: null,
-            metadata: null,
           },
         ])
       })
@@ -502,6 +493,35 @@ describe('Customer booking API', () => {
         )
       })
 
+      it('draws another number while the one it drew is another booking’s, and books under the third', async () => {
+        const first = await book(wanting({ startTime: iso('10:00') }))
+        const attempts = await takeBookingNumbers(db, 2)
+
+        const response = await book(wanting({ startTime: iso('13:00') }))
+
+        expect(response.status).toBe(201)
+        expect(response.body.data.bookingNumber).toMatch(BOOKING_NUMBER)
+        expect(response.body.data.bookingNumber).not.toBe(
+          first.body.data.bookingNumber,
+        )
+        expect(await attempts()).toBe(3)
+        expect(await db.$count(bookings)).toBe(2)
+      })
+
+      it('answers 500 when three numbers in a row are other bookings’, and books nothing', async () => {
+        await book(wanting({ startTime: iso('10:00') }))
+        const before = await storedBookings()
+        const attempts = await takeBookingNumbers(db, 3)
+
+        const response = await book(wanting({ startTime: iso('13:00') }))
+
+        expectProblem(response, databaseProblem)
+        expect(response.body.detail).toBeNull()
+        expect(await attempts()).toBe(3)
+        expect(await storedBookings()).toEqual(before)
+        expect(await db.$count(bookingServices)).toBe(1)
+      })
+
       it('shows the customer nothing of what the salon notes and records', async () => {
         const response = await book()
 
@@ -521,11 +541,8 @@ describe('Customer booking API', () => {
             'taxAmount',
             'totalAmount',
             'depositAmount',
-            'pointsUsed',
-            'pointsEarned',
             'customerRequest',
             'cancelledAt',
-            'cancellationFee',
             'completedAt',
             'services',
             'createdAt',
@@ -806,6 +823,26 @@ describe('Customer booking API', () => {
           ),
         ])
       })
+
+      it('reports a service whose price with the tax added is more than a booking holds, under the service', async () => {
+        const dear = await insertService({
+          price: 2_147_483_647,
+          taxIncluded: false,
+        })
+
+        const response = await book(wanting({ serviceId: dear }))
+
+        expectProblem(response, badRequest)
+        expect(response.body.detail).toBe(INVALID_BOOKING)
+        expect(response.body.errors).toEqual([
+          issue(
+            'serviceId',
+            'too_big',
+            'The amounts of a booking must not exceed 2147483647',
+          ),
+        ])
+        await expectNothingStored()
+      })
     })
 
     describe('only an available slot', () => {
@@ -1026,7 +1063,7 @@ describe('Customer booking API', () => {
       it.each<[string, NewBooking['status'], string]>([
         ['is cancelled', 'cancelled', '201'],
         ['the customer did not come to', 'no_show', '201'],
-        ['is a draft', 'draft', '409 3003'],
+        ['is pending', 'pending', '409 3003'],
         ['is confirmed', 'confirmed', '409 3003'],
         ['is under way', 'in_progress', '409 3003'],
         ['is completed', 'completed', '409 3003'],
@@ -1233,7 +1270,7 @@ describe('Customer booking API', () => {
       it.each<[string, NewBooking['status'], string]>([
         ['is cancelled', 'cancelled', '201'],
         ['they did not come to', 'no_show', '201'],
-        ['is a draft', 'draft', '409 3003'],
+        ['is pending', 'pending', '409 3003'],
         ['is pending', 'pending', '409 3003'],
         ['is confirmed', 'confirmed', '409 3003'],
         ['is under way', 'in_progress', '409 3003'],
@@ -1650,7 +1687,7 @@ describe('Customer booking API', () => {
     it('lists the bookings a salon entered for the customer, at whatever salon and in whatever status', async () => {
       const elsewhere = await salon()
       const entered = [
-        await insertBooking(jst('10:00'), inStatus('draft')),
+        await insertBooking(jst('10:00'), inStatus('pending')),
         await insertBooking(jst('11:00'), inStatus('confirmed')),
         await insertBooking(jst('13:00'), inStatus('in_progress')),
         await insertBooking(jst('14:00'), inStatus('completed')),
@@ -1671,7 +1708,7 @@ describe('Customer booking API', () => {
       expect(
         response.body.data.map(({ status }: { status: string }) => status),
       ).toEqual([
-        'draft',
+        'pending',
         'confirmed',
         'in_progress',
         'completed',
@@ -1689,7 +1726,6 @@ describe('Customer booking API', () => {
         source: 'phone',
         cancelledBy: admin.id,
         cancellationReason: 'スタッフの都合',
-        cancellationFee: 0,
       })
 
       const response = await list()
@@ -1699,7 +1735,6 @@ describe('Customer booking API', () => {
           bookingNumber: expect.stringMatching(/^BK-SLOTS-/),
           status: 'cancelled',
           cancelledAt: expect.stringMatching(ISO_TIMESTAMP),
-          cancellationFee: 0,
         }),
       ])
       expect(JSON.stringify(response.body)).not.toContain('遅刻')
@@ -1936,6 +1971,46 @@ describe('Customer booking API', () => {
         expect(brokenRules(response)).toEqual(rules)
       })
 
+      it('starts after the booking of the cursor also when the search does not list that booking', async () => {
+        const cancelled = await insertBooking(
+          jst('10:00'),
+          inStatus('cancelled'),
+        )
+        const pending = await insertBooking(jst('13:00'))
+
+        const response = await list(`status=pending&cursor=${cancelled}`)
+
+        expect(response.status).toBe(200)
+        expect(response.body.data.map(({ id }: { id: string }) => id)).toEqual([
+          pending,
+        ])
+        expect(response.body.meta).toMatchObject({
+          total: 1,
+          cursor: cancelled,
+        })
+      })
+
+      it('refuses a cursor that names a booking the salon deleted since the page before, whose place is gone with it', async () => {
+        const first = await insertBooking(jst('10:00'))
+        await insertBooking(jst('13:00'))
+        const page = await list('limit=1')
+        const deleted = await authorized(
+          request(app).delete(`${LEDGER}/${first}`),
+          asAdmin,
+        )
+
+        const response = await list(
+          `limit=1&cursor=${page.body.meta.nextCursor}`,
+        )
+
+        expect(page.body.meta.nextCursor).toBe(first)
+        expect(deleted.status).toBe(204)
+        expectProblem(response, badRequest)
+        expect(response.body.errors).toEqual([
+          issue('cursor', 'not_found', 'Must name a booking'),
+        ])
+      })
+
       it.each<[string, () => Promise<string>]>([
         ['no booking', async () => UNKNOWN_ID],
         [
@@ -2131,7 +2206,6 @@ describe('Customer booking API', () => {
           ...created.body.data,
           status: 'cancelled',
           cancelledAt: expect.stringMatching(ISO_TIMESTAMP),
-          cancellationFee: 0,
           updatedAt: expect.stringMatching(ISO_TIMESTAMP),
         },
         meta,
@@ -2152,7 +2226,6 @@ describe('Customer booking API', () => {
         status: 'cancelled',
         cancelledBy: customer.id,
         cancellationReason: '都合が悪くなった',
-        cancellationFee: 0,
       })
       expect(
         new Date(stored.cancelledAt ?? '').getTime(),
@@ -2163,14 +2236,12 @@ describe('Customer booking API', () => {
           toStatus: 'pending',
           changedBy: customer.id,
           reason: null,
-          metadata: null,
         },
         {
           fromStatus: 'pending',
           toStatus: 'cancelled',
           changedBy: customer.id,
           reason: '都合が悪くなった',
-          metadata: null,
         },
       ])
       expect(await counted()).toEqual({
@@ -2214,7 +2285,6 @@ describe('Customer booking API', () => {
     })
 
     it.each<[NewBooking['status'], string]>([
-      ['draft', '200'],
       ['pending', '200'],
       ['confirmed', '200'],
       ['in_progress', '409 3003'],
@@ -2231,7 +2301,7 @@ describe('Customer booking API', () => {
         expect(statusAndCode(response)).toBe(outcome)
         if (outcome !== '200') {
           expect(response.body.detail).toBe(
-            `A booking that is ${status} cannot be cancelled; its status has to be draft or pending or confirmed`,
+            `A booking that is ${status} cannot be cancelled; its status has to be pending or confirmed`,
           )
           expect((await storedBooking(id)).status).toBe(status)
         }
@@ -2289,7 +2359,7 @@ describe('Customer booking API', () => {
       const response = await cancel(id)
 
       expect(response.body.detail).toBe(
-        'A booking that is completed cannot be cancelled; its status has to be draft or pending or confirmed',
+        'A booking that is completed cannot be cancelled; its status has to be pending or confirmed',
       )
     })
 
@@ -2306,9 +2376,9 @@ describe('Customer booking API', () => {
         '400 cancellationReason:invalid_type',
       ],
       [
-        'a fee',
-        { cancellationReason: null, cancellationFee: 0 },
-        '400 cancellationFee:unrecognized_keys',
+        'the time of the cancellation',
+        { cancellationReason: null, cancelledAt: '2026-11-20T01:00:00Z' },
+        '400 cancelledAt:unrecognized_keys',
       ],
       ['a list', [], '400 :invalid_type'],
     ])('refuses a request with %s', async (_case, body, outcome) => {
@@ -2506,6 +2576,41 @@ describe('Customer booking API', () => {
       }
       expect(await db.$count(bookings)).toBe(1)
     })
+
+    it.each<[string, Partial<NewCustomer>]>([
+      ['is not active', { isActive: false }],
+      ['is set aside as inactive', { customerStatus: 'inactive' }],
+      ['is blacklisted', { customerStatus: 'blacklisted' }],
+    ])(
+      'lets a customer who %s list, read and cancel their bookings, but not book or move one',
+      async (_case, columns) => {
+        const id = await insertBooking(jst('10:00'))
+        await changeCustomer(columns)
+
+        const responses = [
+          await list(),
+          await read(id),
+          await book(wanting({ startTime: iso('13:00') })),
+          await authorized(
+            request(app).post(`${OWN_BOOKINGS}/${id}/reschedule`),
+            asCustomer,
+          ).send({ startTime: iso('14:00'), staffId }),
+          await cancel(id, { cancellationReason: null }),
+        ]
+
+        expect(responses.map(statusAndCode)).toEqual([
+          '200',
+          '200',
+          '409 3003',
+          '409 3003',
+          '200',
+        ])
+        expect(
+          responses[0]?.body.data.map(({ id }: { id: string }) => id),
+        ).toEqual([id])
+        expect((await storedBooking(id)).status).toBe('cancelled')
+      },
+    )
 
     it('does not let a customer into the ledger with what they booked', async () => {
       const created = await book()

@@ -57,6 +57,23 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
+    発注更新ステータス区分 - 発注の更新(update)で指定できるステータス。発注ステータス区分(OrderStatusType)から、入荷(receive)だけが書く delivered と、取り消し(cancel)だけが書く cancelled を除いたもの
+    
+    draft: 下書き
+    pending: 承認待ち
+    approved: 承認済み
+    ordered: 発注済み
+    shipped: 出荷済み
+    """)
+  enum PurchaseOrderUpdateStatusType {
+    draft,
+    pending,
+    approved,
+    ordered,
+    shipped,
+  }
+
+  @doc("""
     商品レスポンス - サロンが店頭で売る、または施術で使う商品1件を表す。
     在庫数の3つの値は、null でないものの間で minimumStock ≦ reorderPoint ≦ maximumStock の順に並ぶ
     """)
@@ -82,13 +99,13 @@ namespace BeautySalon.Models {
     @doc("ブランド。未設定の場合はnull")
     brand: string | null;
 
-    @doc("仕入価格(円)。未設定の場合はnull")
+    @doc("仕入価格。未設定の場合はnull")
     purchasePrice: int32 | null;
 
-    @doc("希望小売価格(定価、円)。未設定の場合はnull")
+    @doc("希望小売価格(定価)。未設定の場合はnull")
     retailPrice: int32 | null;
 
-    @doc("サロンの店頭での販売価格(円)。未設定の場合はnull")
+    @doc("サロンの店頭での販売価格。未設定の場合はnull")
     salonPrice: int32 | null;
 
     @doc("数量の単位(本、ml など)")
@@ -173,15 +190,15 @@ namespace BeautySalon.Models {
     @maxLength(100)
     brand: string | null;
 
-    @doc("仕入価格(円)。未設定の場合はnull")
+    @doc("仕入価格。未設定の場合はnull")
     @minValue(0)
     purchasePrice: int32 | null;
 
-    @doc("希望小売価格(定価、円)。未設定の場合はnull")
+    @doc("希望小売価格(定価)。未設定の場合はnull")
     @minValue(0)
     retailPrice: int32 | null;
 
-    @doc("サロンの店頭での販売価格(円)。未設定の場合はnull")
+    @doc("サロンの店頭での販売価格。未設定の場合はnull")
     @minValue(0)
     salonPrice: int32 | null;
 
@@ -217,9 +234,9 @@ namespace BeautySalon.Models {
     @minValue(0)
     leadTimeDays: int32 | null;
 
-    @doc("商品画像の URL。画面がそのままリンクにできるように、http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。未設定の場合はnull")
+    @doc("商品画像の URL。未設定の場合はnull")
     @maxLength(500)
-    imageUrl: string | null;
+    imageUrl: url | null;
 
     @doc("バーコード。未設定の場合はnull")
     @maxLength(100)
@@ -241,9 +258,9 @@ namespace BeautySalon.Models {
     @doc("保管条件。未設定の場合はnull")
     storageConditions: string | null;
 
-    @doc("安全データシート(SDS)の URL。画面がそのままリンクにできるように、http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。未設定の場合はnull")
+    @doc("安全データシート(SDS)の URL。未設定の場合はnull")
     @maxLength(500)
-    safetyDataSheet: string | null;
+    safetyDataSheet: url | null;
 
     @doc("取り扱い中か")
     isActive: boolean;
@@ -276,15 +293,15 @@ namespace BeautySalon.Models {
     @maxLength(100)
     brand?: string | null;
 
-    @doc("仕入価格(円)。nullでクリア")
+    @doc("仕入価格。nullでクリア")
     @minValue(0)
     purchasePrice?: int32 | null;
 
-    @doc("希望小売価格(定価、円)。nullでクリア")
+    @doc("希望小売価格(定価)。nullでクリア")
     @minValue(0)
     retailPrice?: int32 | null;
 
-    @doc("サロンの店頭での販売価格(円)。nullでクリア")
+    @doc("サロンの店頭での販売価格。nullでクリア")
     @minValue(0)
     salonPrice?: int32 | null;
 
@@ -320,9 +337,9 @@ namespace BeautySalon.Models {
     @minValue(0)
     leadTimeDays?: int32 | null;
 
-    @doc("商品画像の URL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア")
+    @doc("商品画像の URL。nullでクリア")
     @maxLength(500)
-    imageUrl?: string | null;
+    imageUrl?: url | null;
 
     @doc("バーコード。nullでクリア")
     @maxLength(100)
@@ -344,9 +361,9 @@ namespace BeautySalon.Models {
     @doc("保管条件。nullでクリア")
     storageConditions?: string | null;
 
-    @doc("安全データシート(SDS)の URL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア")
+    @doc("安全データシート(SDS)の URL。nullでクリア")
     @maxLength(500)
-    safetyDataSheet?: string | null;
+    safetyDataSheet?: url | null;
 
     @doc("取り扱い中か")
     isActive?: boolean;
@@ -397,7 +414,7 @@ namespace BeautySalon.Models {
 
   @doc("""
     在庫レスポンス - サロンにある、1つの商品の1つのロットの在庫を表す。同じサロン・商品の在庫の間で、ロット番号は重ならない(ロット番号のない在庫も1つまで)。
-    currentStock と availableStock は、在庫移動、棚卸、発注の入荷によってのみ変わり、どれも在庫移動を記録する。reservedStock を変えるオペレーションはない
+    currentStock は、在庫移動、棚卸、発注の入荷によってのみ変わり、どれも在庫移動を記録する
     """)
   model InventoryResponse {
     @doc("在庫 ID")
@@ -409,16 +426,10 @@ namespace BeautySalon.Models {
     @doc("在庫の対象となる商品 ID")
     productId: ProductId;
 
-    @doc("現在の在庫数量。引当済みの数量(reservedStock)を含む")
+    @doc("現在の在庫数量")
     currentStock: float64;
 
-    @doc("引当中の数量を除いた、利用できる在庫数量。常に currentStock - reservedStock")
-    availableStock: float64;
-
-    @doc("引当済み(予約済み)の在庫数量。0以上 currentStock 以下。APIで登録した在庫では0")
-    reservedStock: float64;
-
-    @doc("ロット番号。ロット管理をしない場合はnull")
+    @doc("ロット番号。ロット番号のない在庫ではnull")
     lotNumber: string | null;
 
     @doc("使用期限。期限のない場合はnull")
@@ -507,7 +518,7 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("在庫を管理するサロンの ID による絞り込み(完全一致)。管理者が存在しないサロンを指定した場合は、空の一覧を返す")
+    @doc("在庫を管理するサロンの ID による絞り込み(完全一致)")
     salonId?: SalonId;
 
     @query
@@ -578,8 +589,8 @@ namespace BeautySalon.Models {
     @doc("対象の商品 ID")
     productId: ProductId;
 
-    @doc("対象在庫 ID。対象の在庫が削除された場合はnull")
-    inventoryId: InventoryId | null;
+    @doc("対象在庫 ID")
+    inventoryId: InventoryId;
 
     @doc("在庫操作区分")
     transactionType: InventoryTransactionType;
@@ -593,20 +604,20 @@ namespace BeautySalon.Models {
     @doc("操作後の在庫数量")
     balanceAfter: float64;
 
-    @doc("単価(円)。未設定の場合はnull")
+    @doc("単価。未設定の場合はnull")
     unitCost: int32 | null;
 
-    @doc("金額(円)。unitCost と quantity の絶対値の積を四捨五入した値。単価が未設定の場合はnull")
+    @doc("金額。unitCost と quantity の絶対値の積を四捨五入した値。単価が未設定の場合はnull")
     totalCost: int32 | null;
 
-    @doc("関連する記録の種別 (例: purchase_order、treatment_record)。関連する記録がない場合はnull")
+    @doc("関連する記録の種別 (例: purchase_order、treatment_record、inventory_transaction)。関連する記録がない場合はnull")
     referenceType: string | null;
 
     @doc("関連する外部参照 ID。referenceType の記録の ID。関連する記録がない場合はnull")
     @format("uuid")
     referenceId: string | null;
 
-    @doc("操作時点の対象在庫のロット番号。ロット管理をしない場合はnull")
+    @doc("操作時点の対象在庫のロット番号。ロット番号のない在庫ではnull")
     lotNumber: string | null;
 
     @doc("操作時点の対象在庫の使用期限。期限のない場合はnull")
@@ -639,11 +650,11 @@ namespace BeautySalon.Models {
     transactionType?: InventoryTransactionType;
 
     @query
-    @doc("検索対象期間の開始日時。操作日時(createdAt)がこの日時以降の在庫移動に一致する。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("検索対象期間の開始日時。操作日時(createdAt)がこの日時以降の在庫移動に一致する")
     startDate?: utcDateTime;
 
     @query
-    @doc("検索対象期間の終了日時。操作日時(createdAt)がこの日時以前の在庫移動に一致する。startDate より前の日時は指定できない。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("検索対象期間の終了日時。操作日時(createdAt)がこの日時以前の在庫移動に一致する。startDate より前の日時は指定できない")
     endDate?: utcDateTime;
   }
 
@@ -663,17 +674,18 @@ namespace BeautySalon.Models {
     @doc("""
       操作数量。在庫数の増減量で、入庫は正、出庫は負の値で指定する。0は指定できない。小数第2位まで。
       purchase は正、sale・use・disposal は負でなければならない。adjustment・return・transfer はどちらの符号でもよい。
-      サロンの間の移動(transfer)は、移動元のサロンの在庫の負の transfer と、移動先のサロンの在庫の正の transfer の2件を、別々のリクエストで記録する
+      サロンの間の移動(transfer)は、移動元のサロンの在庫の負の transfer と、移動先のサロンの在庫の正の transfer の2件を、別々のリクエストで記録する。
+      運んでいる途中の在庫は、どちらの在庫にも数えない
       """)
     @minValue(-99999999.99)
     @maxValue(99999999.99)
     quantity: float64;
 
-    @doc("単価(円)。未設定の場合はnull。totalCost(unitCost と quantity の絶対値の積を四捨五入した値)が 2147483647 以下になる値。超える場合の400は、その quantity で指定できる最大の単価を message で示す")
+    @doc("単価。未設定の場合はnull。totalCost(unitCost と quantity の絶対値の積を四捨五入した値)が 2147483647 以下になる値。超える場合の400は、その quantity で指定できる最大の単価を message で示す。quantity か unitCost が、それ自体の型、範囲、小数の桁の規則に合わない場合は、金額を確かめない。quantity の符号が在庫操作区分と合わない場合は確かめる")
     @minValue(0)
     unitCost: int32 | null;
 
-    @doc("関連する記録の種別 (例: purchase_order、treatment_record)。referenceId と両方を指定するか、両方を null にする。関連する記録はサロンが書く値で、サーバーは指した記録があるかを確かめない")
+    @doc("関連する記録の種別 (例: purchase_order、treatment_record)。referenceId と両方を指定するか、両方を null にする。関連する記録はサロンが書く値で、サーバーは指した記録があるかを確かめない。サロンの間の移動の2件を結ぶときは、2件目の referenceType に inventory_transaction、referenceId に1件目の在庫移動の ID を書く。サーバーは、2件が対になっているかを確かめない")
     @maxLength(50)
     referenceType: string | null;
 
@@ -752,20 +764,19 @@ namespace BeautySalon.Models {
     @doc("商品カテゴリ。カテゴリ未設定の商品の集計の場合はnull")
     category: string | null;
 
-    @doc("カテゴリの在庫評価額(円)。在庫数量と仕入価格の積を、在庫ごとには丸めずに合計し、その合計を四捨五入した値")
-    value: float64;
+    @doc("カテゴリの在庫評価額。在庫数量(currentStock)と商品のいまの仕入価格(purchasePrice)の積を、在庫ごとには丸めずに合計し、その合計を四捨五入した値。仕入れたときの単価(在庫移動の unitCost)は使わない。仕入価格が未設定の商品は0として数える")
+    value: int64;
 
-    @doc("カテゴリの在庫品目数。在庫数量が0より多い在庫のある商品の数で、ロットが分かれていても1品目と数える")
+    @doc("カテゴリの在庫品目数。在庫数量が0より多い在庫のある商品の数で、ロットが分かれていても1品目と数える。仕入価格が未設定の商品も数える")
     itemCount: int32;
   }
 
   @doc("""
-    在庫評価額レポート - 在庫数量に商品の仕入価格(purchasePrice)を掛けた評価額を集計する。
-    仕入価格が未設定の商品は、評価額0として数え、品目数には数える
+    在庫評価額レポート - サロンの在庫を、商品カテゴリ別に集計する。取り扱いをやめた商品の在庫も数える
     """)
   model InventoryValueReportResponse {
-    @doc("在庫評価額の合計(円)。categories の value の合計")
-    totalValue: float64;
+    @doc("在庫評価額の合計。categories の value の合計")
+    totalValue: int64;
 
     @doc("集計した在庫品目数。categories の itemCount の合計")
     totalItems: int32;
@@ -776,10 +787,10 @@ namespace BeautySalon.Models {
 
   @doc("""
     発注の明細 - 発注のレスポンスの items の要素。何を、いくつ、いくらで頼んだかを表す。
-    商品コード、商品名、単位は、発注を作成した時点の、在庫の行の商品の値の写しで、あとで商品を変えても変わらない
+    商品コード、商品名、単位は、発注を作成した時点の、在庫の行の商品の値の写しで、あとで商品を変えても変わらない。発注は、何を頼んだかの記録だから
     """)
   model PurchaseOrderItem {
-    @doc("発注した在庫の行の ID。在庫の行を削除したあとは null で、明細は残る")
+    @doc("発注した在庫の行の ID。在庫の行を削除したあとは null")
     inventoryId: InventoryId | null;
 
     @doc("商品コード。発注を作成した時点の値")
@@ -794,10 +805,10 @@ namespace BeautySalon.Models {
     @doc("数量の単位。発注を作成した時点の値")
     unit: string;
 
-    @doc("単価(円)")
+    @doc("単価")
     unitPrice: int32;
 
-    @doc("明細の金額(円)。quantity と unitPrice の積を、円未満で四捨五入した値(0.5 は切り上げ)")
+    @doc("明細の金額。quantity と unitPrice の積を、整数に四捨五入した値(0.5 は切り上げ)")
     totalPrice: int32;
 
     @doc("メモ。ない場合はnull")
@@ -816,7 +827,7 @@ namespace BeautySalon.Models {
     @maxValue(99999999.99)
     quantity: float64;
 
-    @doc("単価(円)。明細の金額(quantity との積を、円未満で四捨五入した額)が 2,147,483,647 円以下になる値を指定する")
+    @doc("単価。明細の金額(quantity との積を、整数に四捨五入した額)が 2,147,483,647 以下になる値を指定する。quantity か unitPrice が、それ自体の型、範囲、小数の桁の規則に合わない場合は、明細の金額を確かめない")
     @minValue(0)
     unitPrice: int32;
 
@@ -825,7 +836,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    発注レスポンス - サロンが仕入先に出す発注1件と、その明細を表す。金額はすべて円で、明細の金額、小計、合計金額は、サーバーが計算する
+    発注レスポンス - サロンが仕入先に出す発注1件と、その明細を表す。明細の金額、小計、合計金額は、サーバーが計算する
     """)
   model PurchaseOrderResponse {
     @doc("発注 ID")
@@ -846,16 +857,16 @@ namespace BeautySalon.Models {
     @doc("明細の一覧。発注を作成したリクエストの順")
     items: PurchaseOrderItem[];
 
-    @doc("小計(円)。明細の totalPrice の合計")
+    @doc("小計。明細の totalPrice の合計")
     subtotal: int32;
 
-    @doc("税額(円)。作成のリクエストの値")
+    @doc("税額。作成のリクエストの値")
     taxAmount: int32;
 
-    @doc("送料(円)。送料がない場合はnull")
+    @doc("送料。送料がない場合はnull")
     shippingCost: int32 | null;
 
-    @doc("合計金額(円)。subtotal、taxAmount、shippingCost(null は 0)の合計")
+    @doc("合計金額。subtotal、taxAmount、shippingCost(null は 0)の合計")
     totalAmount: int32;
 
     @doc("発注日時。発注を作成した日時")
@@ -911,16 +922,16 @@ namespace BeautySalon.Models {
     @maxLength(255)
     supplier: string;
 
-    @doc("明細の一覧。レスポンスの items は、この順に並ぶ。合計金額(明細の金額の合計に、taxAmount と shippingCost を加えた額)が 2,147,483,647 円以下になるように指定する")
+    @doc("明細の一覧。レスポンスの items は、この順に並ぶ。合計金額(明細の金額の合計に、taxAmount と shippingCost を加えた額)が 2,147,483,647 以下になるように指定する。合計金額は、リクエストにほかの誤りがない場合だけ確かめる")
     @minItems(1)
     @maxItems(100)
     items: PurchaseOrderItemCreateRequest[];
 
-    @doc("税額(円)。税率はサロンや商品で違うので、サーバーは計算せず、この値をそのまま使う")
+    @doc("税額。税率はサロンや商品で違うので、サーバーは計算せず、この値をそのまま使う")
     @minValue(0)
     taxAmount: int32;
 
-    @doc("送料(円)。送料がない場合はnull")
+    @doc("送料。送料がない場合はnull")
     @minValue(0)
     shippingCost: int32 | null;
 
@@ -941,9 +952,9 @@ namespace BeautySalon.Models {
   model PurchaseOrderUpdateRequest {
     @doc("""
       更新後のステータス。指定できるのは、今と同じステータスと、draft の発注への pending、approved の発注への ordered、ordered の発注への shipped だけ。
-      approved・cancelled・delivered には、それぞれ approve・cancel・receive で変える
+      pending の発注は、approve で approved にする
       """)
-    status?: OrderStatusType;
+    status?: PurchaseOrderUpdateStatusType;
 
     @doc("納品予定日時。nullでクリア")
     expectedDelivery?: utcDateTime | null;
@@ -968,7 +979,7 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("発注するサロンの ID による絞り込み(完全一致)。管理者が存在しないサロンを指定した場合は、400ではなく空の一覧を返す")
+    @doc("発注するサロンの ID による絞り込み(完全一致)")
     salonId?: SalonId;
 
     @query
@@ -982,11 +993,11 @@ namespace BeautySalon.Models {
     supplier?: string;
 
     @query
-    @doc("発注日時(orderDate)の範囲の始まり。この日時以降(この日時を含む)の発注に一致する。発注日時は、レスポンスと同じミリ秒までの値で比べるので、レスポンスの orderDate を指定すると、その発注も一致する")
+    @doc("発注日時(orderDate)の範囲の始まり。この日時以降(この日時を含む)の発注に一致する")
     startDate?: utcDateTime;
 
     @query
-    @doc("発注日時(orderDate)の範囲の終わり。この日時以前(この日時を含む)の発注に一致する。比べ方は startDate と同じ。startDate より前の日時は指定できない")
+    @doc("発注日時(orderDate)の範囲の終わり。この日時以前(この日時を含む)の発注に一致する。startDate より前の日時は指定できない")
     endDate?: utcDateTime;
   }
 
@@ -1039,7 +1050,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    発注提案 - サロンが次に頼むとよい商品1件と、その数量を表す。読むたびに、商品、在庫の行、発注から求める。
+    発注提案 - サロンが次に頼むとよい商品1件と、その数量を表す。
     在庫数と発注中の数量の和が発注点以下の商品について、最大在庫数(ない場合は発注点)に届くまでの数量を推奨する
     """)
   model ReorderSuggestionResponse {
@@ -1117,7 +1128,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    在庫アラート - 今出ているアラート1件を表す。読むたびに、商品、在庫の行、在庫の移動から求める。ID はなく、アラート種別と、何についてか(商品のアラートでは商品、在庫の行のアラートでは在庫の行)で決まる。
+    在庫アラート - 今出ているアラート1件を表す。ID はなく、アラート種別と、何についてか(商品のアラートでは商品、在庫の行のアラートでは在庫の行)で決まる。
     商品のアラート(low_stock・overstock)は、サロンに在庫の行がある取り扱い中の商品ごとに、どちらか1件まで出る(最低在庫数は最大在庫数以下なので、両方は出ない)。在庫の行のアラート(expiring・expired)は、在庫の行ごとに、どちらか1件まで出る。在庫があれば使うか捨てるので、取り扱いをやめた商品の行にも出る
     """)
   model InventoryAlertResponse {

@@ -2,9 +2,9 @@ import {
   FAILED,
   type Forbidden,
   outsideTheContract,
+  type RefusedValue,
   refusedValuesOf,
   UNANSWERED_PARTS,
-  type Unread,
   unreadOf,
 } from '@beauty-salon-frontend/answers'
 import {
@@ -20,7 +20,7 @@ import {
   type TagChange,
 } from '../utils/customer-bulk'
 import type { FileCustomer, RegistrationAttempt } from '../utils/customer-file'
-import { readCustomers } from './customers-api'
+import { customersNotFoundIn, readCustomers } from './customers-api'
 
 /*
  * The writes of many customers at once: those of a file registered, and
@@ -63,17 +63,16 @@ export const registerCustomers = async (
 }
 
 /**
- * The chosen customers who are no longer in the ledger, read anew: the
- * API names only the first of them, in a sentence.
+ * The customers of a write who are no longer in the ledger, as the API
+ * names each at its place (`placeOf` its index in `ids`); a refusal of
+ * anything else says nothing a person could act on.
  */
-const goneOf = async (
+const goneOf = (
   ids: readonly string[],
-): Promise<{ type: 'gone'; ids: string[] } | Unread> => {
-  const read = await readCustomers(ids)
-  if (read.type !== 'found') {
-    return read
-  }
-  const gone = ids.filter((id) => !read.customers.has(id))
+  refused: readonly RefusedValue[],
+  placeOf: (index: number) => string,
+): { type: 'gone'; ids: string[] } | { type: 'failed' } => {
+  const gone = customersNotFoundIn(ids, refused, placeOf)
 
   return gone.length === 0 ? FAILED : { type: 'gone', ids: gone }
 }
@@ -104,16 +103,22 @@ export const retagCustomers = async (
 
   return (
     match(answer)
-      .returnType<RetagAttempt | Promise<RetagAttempt>>()
+      .returnType<RetagAttempt>()
       .with({ status: 200 }, ({ data }) => ({
         type: 'retagged',
         count: data.data.updated.length,
       }))
-      // Removed after they were read
-      .with({ status: 404 }, () => goneOf(ids))
+      // Removed after they were read. Only the tags are sent, as they were
+      // read: the API has nothing else to refuse
+      .with({ status: 400 }, ({ data }) =>
+        goneOf(
+          items.map(({ id }) => id),
+          refusedValuesOf(data),
+          (index) => `items.${index}.id`,
+        ),
+      )
       .with({ status: 403 }, () => FORBIDDEN)
-      // Only the tags are sent, as they were read: the API has nothing else to refuse
-      .with({ status: P.union(400, 409, 413, 415) }, () => FAILED)
+      .with({ status: P.union(409, 413, 415) }, () => FAILED)
       .with(P.union(...UNANSWERED_PARTS), unreadOf)
       .exhaustive(outsideTheContract)
   )
@@ -121,7 +126,8 @@ export const retagCustomers = async (
 
 /**
  * Removes the chosen customers from the ledger (`DELETE /customers/bulk`).
- * When a customer has bookings that are not finished, the API names the
+ * The API names every one of them who is no longer in the ledger at their
+ * place. When a customer has bookings that are not finished, it names the
  * first of them in a sentence: the one of the chosen whose ID it holds.
  */
 export const removeCustomers = async (
@@ -132,7 +138,7 @@ export const removeCustomers = async (
   )
 
   return match(answer)
-    .returnType<RemovalAttempt | Promise<RemovalAttempt>>()
+    .returnType<RemovalAttempt>()
     .with({ status: 200 }, ({ data }) => ({
       type: 'removed',
       count: data.data.deleted.length,
@@ -141,9 +147,11 @@ export const removeCustomers = async (
       type: 'unfinished',
       id: ids.find((id) => (data.detail ?? '').toLowerCase().includes(id)),
     }))
-    .with({ status: 404 }, () => goneOf(ids))
+    .with({ status: 400 }, ({ data }) =>
+      goneOf(ids, refusedValuesOf(data), (index) => `ids.${index}`),
+    )
     .with({ status: 403 }, () => FORBIDDEN)
-    .with({ status: P.union(400, 413, 415) }, () => FAILED)
+    .with({ status: P.union(413, 415) }, () => FAILED)
     .with(P.union(...UNANSWERED_PARTS), unreadOf)
     .exhaustive(outsideTheContract)
 }

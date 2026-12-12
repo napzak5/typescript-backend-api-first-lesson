@@ -28,7 +28,7 @@ import {
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { adminProductMessages } from '@beauty-salon-shared/i18n/messages/admin'
 import { match } from 'ts-pattern'
-import { yenOf } from '../../bookings/utils/booking-entry'
+import { wholeAmountOf } from '../../bookings/utils/booking-entry'
 import { numberOf } from '../../treatments/utils/treatment-form'
 import type { TreatmentRemovalSays } from '../../treatments/utils/treatment-format'
 import type { ProductRemoval, ProductWrite } from '../api/products-api'
@@ -150,9 +150,9 @@ const readWhole = (
   const name = textOf(values, 'name').trim()
   const category = textOrNull(textOf(values, 'category'))
   const brand = textOrNull(textOf(values, 'brand'))
-  const purchasePrice = yenOf(textOf(values, 'purchasePrice'))
-  const retailPrice = yenOf(textOf(values, 'retailPrice'))
-  const salonPrice = yenOf(textOf(values, 'salonPrice'))
+  const purchasePrice = wholeAmountOf(textOf(values, 'purchasePrice'))
+  const retailPrice = wholeAmountOf(textOf(values, 'retailPrice'))
+  const salonPrice = wholeAmountOf(textOf(values, 'salonPrice'))
   const unit = textOf(values, 'unit').trim()
   const minimumStock = levelOf(textOf(values, 'minimumStock'))
   const reorderPoint = levelOf(textOf(values, 'reorderPoint'))

@@ -6,7 +6,7 @@ import type { ModelsServiceOptionType } from './modelsServiceOptionType';
 
 /**
  * サービスオプション - サービスに追加できるオプション 1 件。サービスのレスポンスと、作成・更新リクエストの options の要素。
- * オプションだけを扱うオペレーションはなく、1 件ごとの ID も持たないので、更新は一覧全体を置き換える
+ * 画面に示すための値で、予約と売上はオプションを受け取らない。予約の明細の施術時間と料金は、サービスの duration、price、discountPrice で決まる
  */
 export interface ModelsServiceOption {
   /**

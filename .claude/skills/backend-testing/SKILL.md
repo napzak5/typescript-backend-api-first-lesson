@@ -60,7 +60,7 @@ Read them before writing a helper; a helper that a second file needs moves to th
 
 1. The success response in full, with `toEqual`: status, the headers that matter (`Location`), `data`, `meta`, `links`; then what was returned is read back.
 2. At least five error cases (a row of `it.each` is one), between them every status it can answer: 400, 404, 409; 401 (with `WWW-Authenticate`) and 403 when it is not public; 500 without detail where stored data can be at fault.
-3. Who may call it: no token, and each kind of user who may not, among them the same role at another salon; a success for each user other than an admin who may. What the server does with a token (expired, signed out, of a suspended user) is tested once, in `routes/auth/__tests__/auth.integration.test.ts`.
+3. Who may call it: no token, and each kind of user who may not, among them the same role at another salon; a success for each user other than an admin who may. What the server does with a token (expired, signed out, of a deleted user) is tested once, in `routes/auth/__tests__/auth.integration.test.ts`.
 4. Each error with `expectProblem` and a problem of `test-helpers.ts`, and a validation error's rules with `brokenRules`. A test sends no `Accept-Language` unless the language is its subject, so the texts it reads are English.
 5. After a refused write nothing changed; after an accepted one what is stored is what was returned.
 6. A soft-deleted resource, for every endpoint that takes its ID.

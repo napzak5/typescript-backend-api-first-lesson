@@ -1,3 +1,5 @@
+import { createServer } from 'node:http'
+import { connect } from 'node:net'
 import { sql } from 'drizzle-orm'
 import type { Express } from 'express'
 import type { Test } from 'supertest'
@@ -17,12 +19,14 @@ import {
   signInAsAdmin,
   type TestUser,
 } from './_shared/auth-helpers'
+import { LOOPBACK, listen } from './_shared/listening'
 import {
   ALLOWED_ORIGIN,
   connectSilentDatabase,
   connectUnreachableDatabase,
   createTestApp,
   getTestDb,
+  ISO_TIMESTAMP,
   request,
   UUID,
 } from './_shared/test-helpers'
@@ -201,6 +205,106 @@ describe('requests the API cannot read', () => {
     })
   })
 
+  it('should answer a body that is packed in a way the API does not unpack with 415', async () => {
+    const response = await request(createTestApp())
+      .post(SALONS)
+      .set('Content-Encoding', 'compress')
+      .send(salon)
+
+    expect(response.status).toBe(415)
+    expect(response.body).toMatchObject({ code: '2002' })
+  })
+
+  it('should answer a body that does not say what it is with 415', async () => {
+    const response = await request(createTestApp())
+      .post(SALONS)
+      .send(JSON.stringify(salon))
+      .unset('Content-Type')
+
+    expect(response.status).toBe(415)
+    expect(response.body).toMatchObject({
+      type: 'urn:beauty-salon:problem:unsupported-media-type',
+      code: '2002',
+    })
+  })
+
+  it('should answer a body that comes in chunks and is not JSON with 415', async () => {
+    const sending = request(createTestApp())
+      .post(SALONS)
+      .set('Content-Type', 'text/plain')
+    // Written and not sent: the request then names no length
+    sending.write(JSON.stringify(salon))
+
+    const response = await sending
+
+    expect(response.status).toBe(415)
+  })
+
+  it('should take a request without a body for one, whatever it says a body would be', async () => {
+    const response = await request(createTestApp())
+      .post(SALONS)
+      .set('Content-Type', 'text/plain')
+
+    // No body is there to refuse: the request goes on to the next check
+    expect(response.status).toBe(401)
+  })
+
+  it('should take a request that names no length and no chunks for one without a body', async () => {
+    // Arrange: a client may leave the length out of a request it gives no body, as curl does
+    const server = createServer(createTestApp())
+    const port = await listen(server)
+    const head = [
+      `POST ${SALONS} HTTP/1.1`,
+      'Host: localhost',
+      'Content-Type: text/plain',
+      'Connection: close',
+      '',
+      '',
+    ].join('\r\n')
+
+    // Act
+    const answered = await new Promise<string>((resolve, reject) => {
+      const received: string[] = []
+      const socket = connect(port, LOOPBACK, () => socket.write(head))
+      socket.on('data', (chunk) => received.push(String(chunk)))
+      socket.once('end', () => resolve(received.join('')))
+      socket.once('error', reject)
+    })
+    await new Promise((resolve) => server.close(resolve))
+
+    // Assert: no body is there to refuse, so the request goes on to the next check
+    expect(answered).toMatch(/^HTTP\/1\.1 401 /)
+  })
+
+  it.each<[string, string, string]>([
+    ['is not valid JSON', 'application/json', '{"name": '],
+    ['is not JSON', 'text/plain', 'Hair Studio Aoyama'],
+    ['is over the size limit', 'application/json', `"${'a'.repeat(100_000)}"`],
+  ])(
+    'should not read a body of an operation that defines none, also one that %s',
+    async (_kind, contentType, body) => {
+      const app = createTestApp()
+      const asAdmin = await signInAsAdmin(app, getTestDb())
+      const created = await request(app)
+        .post(SALONS)
+        .set('Authorization', asAdmin)
+        .send(salon)
+
+      const read = await request(app)
+        .get(`${SALONS}/${created.body.data.id}`)
+        .set('Content-Type', contentType)
+        .send(body)
+      const removed = await request(app)
+        .delete(`${SALONS}/${created.body.data.id}`)
+        .set('Authorization', asAdmin)
+        .set('Content-Type', contentType)
+        .send(body)
+
+      expect(read.status).toBe(200)
+      expect(removed.status).toBe(204)
+    },
+  )
+
   it('should answer a path that cannot be decoded with 400', async () => {
     const response = await request(createTestApp()).get(`${SALONS}/%E0%A4%A`)
 
@@ -210,6 +314,13 @@ describe('requests the API cannot read', () => {
       status: 400,
       code: '2002',
     })
+  })
+
+  it('should answer a path that cannot be decoded before it looks at who asks', async () => {
+    const response = await request(createTestApp()).patch(`${SALONS}/%E0%A4%A`)
+
+    expect(response.status).toBe(400)
+    expect(response.body).toMatchObject({ code: '2002' })
   })
 
   it('should create nothing from a rejected body', async () => {
@@ -223,6 +334,27 @@ describe('requests the API cannot read', () => {
     const list = await request(app).get(SALONS)
     expect(list.body.data).toEqual([])
   })
+})
+
+describe('an operation that needs no session', () => {
+  it.each([
+    ['a token that is none', 'Bearer not-a-token'],
+    ['another scheme', 'Basic dXNlcjpwYXNz'],
+    ['nothing after the scheme', 'Bearer'],
+  ])(
+    'should answer the same with %s in Authorization',
+    async (_kind, authorization) => {
+      const app = createTestApp()
+
+      const plain = await request(app).get(SALONS)
+      const response = await request(app)
+        .get(SALONS)
+        .set('Authorization', authorization)
+
+      expect(response.status).toBe(200)
+      expect(response.body.data).toEqual(plain.body.data)
+    },
+  )
 })
 
 describe('media type of a response', () => {
@@ -1096,6 +1228,27 @@ describe('rate limit', () => {
     expect(response.headers['ratelimit-policy']).toContain('q=2')
   })
 
+  it('should neither count a preflight request nor tell it the limit', async () => {
+    const app = createTestApp({ rateLimit })
+    const preflight = () =>
+      request(app)
+        .options(SALONS)
+        .set('Origin', ALLOWED_ORIGIN)
+        .set('Access-Control-Request-Method', 'POST')
+
+    const preflights = [await preflight(), await preflight(), await preflight()]
+    const response = await request(app).get(SALONS)
+
+    expect(preflights.map(({ status }) => status)).toEqual([204, 204, 204])
+    expect(preflights.map(({ headers }) => headers['ratelimit'])).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ])
+    expect(response.status).toBe(200)
+    expect(response.headers['ratelimit']).toContain('r=1')
+  })
+
   it('should answer the request over the limit with 429 and when to retry', async () => {
     const app = createTestApp({ rateLimit })
 
@@ -1105,6 +1258,7 @@ describe('rate limit', () => {
 
     expect(response.status).toBe(429)
     expect(response.headers['content-type']).toBe(PROBLEM_JSON)
+    expect(response.headers['cache-control']).toBe('no-store')
     expect(Number(response.headers['retry-after'])).toBeGreaterThan(0)
     expect(response.body).toEqual({
       type: 'urn:beauty-salon:problem:rate-limited',
@@ -1174,6 +1328,7 @@ describe('GET /api/system/ready', () => {
 
     expect(response.status).toBe(503)
     expect(response.headers['content-type']).toBe(JSON_UTF8)
+    expect(response.headers['cache-control']).toBe('no-store')
     expect(response.body).toEqual({ ready: false, reason: 'database' })
     expect(logs).toMatchObject([
       {
@@ -1200,6 +1355,7 @@ describe('GET /api/system/ready', () => {
 
     // Assert
     expect(response.status).toBe(503)
+    expect(response.headers['cache-control']).toBe('no-store')
     expect(response.body).toEqual({ ready: false, reason: 'database' })
     expect(logs).toMatchObject([
       {
@@ -1231,10 +1387,11 @@ describe('GET /api/system/health', () => {
     const response = await request(createTestApp()).get('/api/system/health')
 
     expect(response.status).toBe(200)
+    expect(response.headers['cache-control']).toBe('no-store')
     expect(response.body).toEqual({
       status: 'healthy',
       version: 'v1',
-      timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/),
+      timestamp: expect.stringMatching(ISO_TIMESTAMP),
       checks: [
         {
           name: 'database',
@@ -1255,6 +1412,7 @@ describe('GET /api/system/health', () => {
 
     expect(response.status).toBe(503)
     expect(response.headers['content-type']).toBe(JSON_UTF8)
+    expect(response.headers['cache-control']).toBe('no-store')
     expect(response.body).toMatchObject({
       status: 'unhealthy',
       checks: [
@@ -1265,6 +1423,32 @@ describe('GET /api/system/health', () => {
         },
       ],
     })
+  })
+
+  it('should answer 503 and report the database as down when it does not answer in time', async () => {
+    // Arrange
+    const connection = await connectSilentDatabase()
+    const app = createTestApp({ database: connection.database })
+
+    // Act
+    const response = await request(app).get('/api/system/health')
+    await connection.close()
+
+    // Assert
+    expect(response.status).toBe(503)
+    expect(response.headers['cache-control']).toBe('no-store')
+    expect(response.body).toMatchObject({
+      status: 'unhealthy',
+      checks: [
+        {
+          name: 'database',
+          status: 'down',
+          responseTime: expect.any(Number),
+          error: 'Database is unreachable',
+        },
+      ],
+    })
+    expect(response.body.checks[0].responseTime).toBeGreaterThanOrEqual(2990)
   })
 })
 
@@ -1277,6 +1461,39 @@ describe('response headers', () => {
       expect.any(String),
     )
     expect(response.headers).not.toHaveProperty('x-powered-by')
+  })
+
+  it('should answer in full to a request that asks only for what has changed', async () => {
+    const app = createTestApp()
+
+    const first = await request(app).get(SALONS)
+    const unchanged = await request(app)
+      .get(SALONS)
+      .set('If-None-Match', 'W/"59-abc"')
+      .set('If-Modified-Since', new Date().toUTCString())
+    const whatever = await request(app).get(SALONS).set('If-None-Match', '*')
+
+    expect(first.headers).not.toHaveProperty('etag')
+    expect(first.headers).not.toHaveProperty('last-modified')
+    expect([unchanged.status, whatever.status]).toEqual([200, 200])
+    expect(whatever.body.data).toEqual([])
+  })
+
+  it('should let no cache keep an error', async () => {
+    const app = createTestApp()
+
+    const unknown = await request(app).get(`${SALONS}/${UNKNOWN_ID}`)
+    const unreadable = await request(app)
+      .post(`${AUTH}/login`)
+      .set('Content-Type', 'application/json')
+      .send('{"email": ')
+    const found = await request(app).get(SALONS)
+
+    expect(unknown.status).toBe(404)
+    expect(unknown.headers['cache-control']).toBe('no-store')
+    expect(unreadable.status).toBe(400)
+    expect(unreadable.headers['cache-control']).toBe('no-store')
+    expect(found.headers).not.toHaveProperty('cache-control')
   })
 })
 

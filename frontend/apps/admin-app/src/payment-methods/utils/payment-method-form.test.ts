@@ -72,12 +72,12 @@ const FEE_ERROR = {
   ja: '手数料率は、0 から 100 までの数（小数は 2 桁まで）で入力してください。',
 }
 const MINIMUM_ERROR = {
-  en: 'Enter the smallest amount as a whole number of yen from 1.',
-  ja: '下限は、1 以上の円の整数で入力してください。',
+  en: 'Enter the smallest amount as a whole number from 1.',
+  ja: '下限は、1 以上の整数で入力してください。',
 }
 const MAXIMUM_ERROR = {
-  en: 'Enter the largest amount as a whole number of yen from 1.',
-  ja: '上限は、1 以上の円の整数で入力してください。',
+  en: 'Enter the largest amount as a whole number from 1.',
+  ja: '上限は、1 以上の整数で入力してください。',
 }
 const RANGE_ERROR = {
   en: 'Make the largest amount the same as the smallest amount or larger.',

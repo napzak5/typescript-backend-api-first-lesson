@@ -23,8 +23,8 @@ export class CancelCustomerBookingUseCase {
   ) {}
 
   /**
-   * Cancels a booking of the signed-in customer that is a draft, pending
-   * or confirmed, before the time it was booked for; whether the customer
+   * Cancels a booking of the signed-in customer that is pending or
+   * confirmed, before the time it was booked for; whether the customer
    * or a salon entered it makes no difference. From that time on it is the
    * salon's to note what became of the visit. What is written is what the
    * ledger writes for a cancellation, with the customer as the one who

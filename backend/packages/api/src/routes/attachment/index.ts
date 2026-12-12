@@ -1,5 +1,6 @@
 import type { AttachmentUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { completeAttachmentHandler } from './complete-attachment.handler'
 import { deleteAttachmentHandler } from './delete-attachment.handler'
@@ -34,6 +35,7 @@ export const createAttachmentRouter = (
 
   router.post(
     '/upload-url',
+    jsonBody,
     issueAttachmentUploadUrlHandler(dependencies, authenticated),
   )
   router.post('/purge', purgeAttachmentsHandler(dependencies, authenticated))

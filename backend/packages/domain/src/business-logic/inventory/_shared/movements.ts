@@ -51,9 +51,9 @@ export const isKeepersMovement = (type: InventoryTransactionType): boolean =>
     .exhaustive()
 
 /**
- * The total cost of a movement in yen: the unit cost times the quantity
+ * The total cost of a movement, a whole amount: the unit cost times the quantity
  * moved, either way, rounded half away from zero as PostgreSQL rounds a
- * `numeric`. The unit cost is a whole number of yen and the quantity has
+ * `numeric`. The unit cost is a whole amount and the quantity has
  * at most two decimals; both are counted exactly, the quantity in
  * hundredths.
  */

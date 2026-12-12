@@ -39,10 +39,7 @@ export const issueAttachmentDownloadUrlHandler = (
 
     match(result)
       .with({ type: 'success' }, ({ data }) => {
-        const { self } = attachmentLinks(
-          req.baseUrl,
-          req.params.attachmentId.toLowerCase(),
-        )
+        const { self } = attachmentLinks(req.baseUrl, req.params.attachmentId)
         res.json({
           data,
           meta: responseMeta(req),

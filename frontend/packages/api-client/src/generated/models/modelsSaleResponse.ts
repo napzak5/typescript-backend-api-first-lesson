@@ -14,7 +14,7 @@ import type { ModelsSalonId } from './modelsSalonId';
 export interface ModelsSaleResponse {
   /** 売上 ID */
   id: ModelsSaleId;
-  /** 売上番号。システムが SL-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての売上の間で一意。連番ではなく、番号は乱数で決めるので、番号からサロンの売上の件数や、入れた順は分からない。すでにある番号と重なったときは、別の番号で登録し直し、3回続けて重なった場合だけ500を返す */
+  /** 売上番号。システムが SL-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての売上の間で一意。連番ではなく、番号は乱数で決めるので、番号からサロンの売上の件数や、入れた順は分からない */
   saleNumber: string;
   /** 会計を行ったサロン ID */
   salonId: ModelsSalonId;
@@ -46,16 +46,16 @@ export interface ModelsSaleResponse {
   /** 合計金額。subtotal - discountAmount + taxAmount で、明細の totalAmount の合計と等しい */
   totalAmount: number;
   /**
-     * この会計で利用したポイント数。会計の記録で、顧客のポイント残高は動かさない。記録していない場合はnull(0 とは区別する)
+     * この会計で利用したポイント数。記録していない場合はnull(0 とは区別する)
      * @nullable
      */
   pointsUsed: number | null;
   /**
-     * この会計で付与したポイント数。会計の記録で、顧客のポイント残高は動かさない。記録していない場合はnull(0 とは区別する)
+     * この会計で付与したポイント数。記録していない場合はnull(0 とは区別する)
      * @nullable
      */
   pointsEarned: number | null;
-  /** 支払い状態。この売上の決済取引(payments)から決まり、支払いの記録と返金のたびにシステムが更新する。pending は何も受け取っていない、processing は合計金額の一部を受け取った、completed は合計金額を受け取った、partial_refund は受け取った金額の一部を返金した、refunded は受け取った全額を返金した状態 */
+  /** 支払い状態。この売上の決済取引(payments)から決まり、支払いの記録と返金のたびにシステムが更新する */
   paymentStatus: ModelsPaymentStatusType;
   /** 取り消された売上かどうか */
   isVoid: boolean;

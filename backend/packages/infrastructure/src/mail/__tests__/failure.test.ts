@@ -14,11 +14,33 @@ describe('describeMailFailure', () => {
 
     // Assert
     expect(description).toEqual({
-      message: "Can't send mail - all recipients were rejected",
       code: 'EENVELOPE',
       command: 'RCPT TO',
       responseCode: 550,
     })
+  })
+
+  it('should leave out the reply of a server that names the recipient it refuses', () => {
+    // Arrange
+    // As nodemailer reports the reply of Postfix to RCPT TO: the reply is
+    // appended to the text of the error.
+    const refused = Object.assign(
+      new Error(
+        "Can't send mail - all recipients were rejected: 550 5.1.1 <hanako@example.com>: Recipient address rejected: User unknown in local recipient table",
+      ),
+      { code: 'EENVELOPE', command: 'RCPT TO', responseCode: 550 },
+    )
+
+    // Act
+    const description = describeMailFailure(refused)
+
+    // Assert
+    expect(description).toEqual({
+      code: 'EENVELOPE',
+      command: 'RCPT TO',
+      responseCode: 550,
+    })
+    expect(JSON.stringify(description)).not.toContain('hanako')
   })
 
   it('should describe a failure before the dialogue by its code alone', () => {
@@ -33,7 +55,6 @@ describe('describeMailFailure', () => {
 
     // Assert
     expect(description).toEqual({
-      message: 'connect ECONNREFUSED 127.0.0.1:587',
       code: 'ESOCKET',
       command: null,
       responseCode: null,
@@ -49,7 +70,6 @@ describe('describeMailFailure', () => {
 
     // Assert
     expect(description).toEqual({
-      message: 'Mail delivery failed',
       code: null,
       command: null,
       responseCode: null,

@@ -133,8 +133,8 @@ export const bookingEntryMessages = {
     noSource: text({ en: 'Not recorded', ja: '記録しない' }),
     deposit: BOOKING_WORDS.deposit,
     depositDescription: text({
-      en: 'The amount in yen taken in advance. Leave it empty if none was.',
-      ja: 'お預かりした円の金額。お預かりしていなければ空欄です。',
+      en: 'The amount taken in advance. Leave it empty if none was.',
+      ja: 'お預かりした金額。お預かりしていなければ空欄です。',
     }),
     customerRequest: BOOKING_WORDS.customerRequest,
     internalNotes: BOOKING_WORDS.internalNotes,

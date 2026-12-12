@@ -181,6 +181,38 @@ describe('Salon API', () => {
       expect(response.body.data).toMatchObject(unset)
     })
 
+    it('stores and returns the moments of the period of a weekday in UTC, to the millisecond', async () => {
+      const period = {
+        startDate: '2027-04-01T00:00:00Z',
+        endDate: '2027-09-30T14:59:59.5Z',
+      }
+      const inUtc = {
+        startDate: '2027-04-01T00:00:00.000Z',
+        endDate: '2027-09-30T14:59:59.500Z',
+      }
+
+      const response = await request(app)
+        .post(SALONS)
+        .set('Authorization', asAdmin)
+        .send(
+          salonRequest({
+            businessHours: [{ ...weeklyMonday, effectivePeriod: period }],
+          }),
+        )
+
+      expect(response.status).toBe(201)
+      expect(response.body.data.businessHours).toEqual([
+        { ...weeklyMonday, effectivePeriod: inUtc },
+      ])
+      const [row] = await db
+        .select({ businessHours: salons.businessHours })
+        .from(salons)
+        .where(eq(salons.id, response.body.data.id))
+      expect(row?.businessHours).toEqual([
+        { ...weeklyMonday, effectivePeriod: inUtc },
+      ])
+    })
+
     it.each([
       ['a missing property', { city: undefined }, ['city:invalid_type']],
       [
@@ -217,6 +249,21 @@ describe('Salon API', () => {
         'weekly hours with a time zone of their own',
         { businessHours: [{ ...weeklyMonday, timezone: 'Asia/Tokyo' }] },
         ['businessHours.0.timezone:unrecognized_keys'],
+      ],
+      [
+        'a period of a weekday that ends after the last day a request may name',
+        {
+          businessHours: [
+            {
+              ...weeklyMonday,
+              effectivePeriod: {
+                startDate: '2027-04-01T00:00:00Z',
+                endDate: '3000-01-01T00:00:00Z',
+              },
+            },
+          ],
+        },
+        ['businessHours.0.effectivePeriod.endDate:too_big'],
       ],
     ])('rejects %s and stores nothing', async (_case, change, expected) => {
       const response = await request(app)
@@ -265,6 +312,19 @@ describe('Salon API', () => {
 
       expect(response.status).toBe(201)
       expect(response.body.data.email).toBe(deleted.email)
+      expect(await db.$count(salons)).toBe(2)
+    })
+
+    it('tells an email from one that differs from it only in case', async () => {
+      await createSalon({ email: 'aoyama@example.com' })
+
+      const response = await request(app)
+        .post(SALONS)
+        .set('Authorization', asAdmin)
+        .send(salonRequest({ email: 'Aoyama@Example.com' }))
+
+      expect(response.status).toBe(201)
+      expect(response.body.data.email).toBe('Aoyama@Example.com')
       expect(await db.$count(salons)).toBe(2)
     })
   })
@@ -475,6 +535,11 @@ describe('Salon API', () => {
       ['a keyword with % taken literally', 'keyword=100%25', ['A']],
       ['a keyword with _ taken literally', 'keyword=A_yama', []],
       [
+        'a keyword, which leaves the name in kana out',
+        `keyword=${encodeURIComponent('ヘアスタジオ')}`,
+        [],
+      ],
+      [
         'a prefecture',
         `prefecture=${encodeURIComponent('東京都')}`,
         ['C', 'A'],
@@ -514,14 +579,39 @@ describe('Salon API', () => {
       expect(response.body.meta.total).toBe(2)
     })
 
-    it('returns an empty page for a cursor that names no salon', async () => {
+    it('refuses a cursor that names no salon: 400', async () => {
       await createThreeSalons()
 
       const response = await request(app).get(`${SALONS}?cursor=${UNKNOWN_ID}`)
 
+      expectProblem(response, badRequest)
+      expect(response.body.detail).toBe('Invalid salon search')
+      expect(response.body.errors).toEqual([
+        { field: 'cursor', rule: 'not_found', message: 'Must name a salon' },
+      ])
+    })
+
+    it('goes on after a salon of the cursor that the filters leave out', async () => {
+      const { b } = await createThreeSalons()
+
+      const response = await request(app).get(
+        `${SALONS}?prefecture=${encodeURIComponent('東京都')}&cursor=${b.id}`,
+      )
+
       expect(response.status).toBe(200)
-      expect(namesOf(response)).toEqual([])
-      expect(response.body.meta).toMatchObject({ total: 3, hasMore: false })
+      expect(namesOf(response)).toEqual(['A'])
+      expect(response.body.meta).toMatchObject({ total: 2, cursor: b.id })
+    })
+
+    it('goes on after a salon of the cursor that was deleted since', async () => {
+      const { b } = await createThreeSalons()
+      await deleteSalon(b.id)
+
+      const response = await request(app).get(`${SALONS}?cursor=${b.id}`)
+
+      expect(response.status).toBe(200)
+      expect(namesOf(response)).toEqual(['A'])
+      expect(response.body.meta).toMatchObject({ total: 2, hasMore: false })
     })
 
     it.each([
@@ -595,6 +685,42 @@ describe('Salon API', () => {
       })
     })
 
+    it('changes the currency and leaves the amounts recorded at the salon as they are', async () => {
+      const created = await createSalon()
+      const methods = `${SALONS}/${created.id}/payment-methods`
+      const method = await request(app)
+        .post(methods)
+        .set('Authorization', asAdmin)
+        .send({
+          method: 'cash',
+          displayName: 'Cash',
+          description: null,
+          processorName: null,
+          fee: null,
+          minimumAmount: 1000,
+          maximumAmount: 500000,
+          isOnlineEnabled: false,
+          isOfflineEnabled: true,
+          sortOrder: 0,
+          isActive: true,
+        })
+
+      const response = await request(app)
+        .patch(`${SALONS}/${created.id}`)
+        .set('Authorization', asAdmin)
+        .send({ currency: 'USD' })
+
+      expect(response.status).toBe(200)
+      expect(response.body.data.currency).toBe('USD')
+      const read = await request(app)
+        .get(`${methods}/${method.body.data.id}`)
+        .set('Authorization', asAdmin)
+      expect(read.body.data).toMatchObject({
+        minimumAmount: 1000,
+        maximumAmount: 500000,
+      })
+    })
+
     it('replaces the whole calendar when openingHours is given', async () => {
       const created = await createSalon()
       const tuesday = {
@@ -644,6 +770,42 @@ describe('Salon API', () => {
 
       expect(response.status).toBe(200)
       expect(response.body.data.email).toBe('former@example.com')
+    })
+
+    it('accepts an email that differs from that of another salon only in case', async () => {
+      await createSalon({ email: 'taken@example.com' })
+      const created = await createSalon()
+
+      const response = await request(app)
+        .patch(`${SALONS}/${created.id}`)
+        .set('Authorization', asAdmin)
+        .send({ email: 'Taken@Example.com' })
+
+      expect(response.status).toBe(200)
+      expect(response.body.data.email).toBe('Taken@Example.com')
+    })
+
+    it('stamps an update that changes no value with the moment of the update', async () => {
+      const created = await createSalon()
+      const lastWritten = '2026-11-01T00:00:00.000Z'
+      await db
+        .update(salons)
+        .set({ updatedAt: lastWritten })
+        .where(eq(salons.id, created.id))
+
+      const response = await request(app)
+        .patch(`${SALONS}/${created.id}`)
+        .set('Authorization', asAdmin)
+        .send({ name: created.name, isActive: created.isActive })
+
+      expect(response.status).toBe(200)
+      expect(response.body.data).toEqual({
+        ...created,
+        updatedAt: expect.stringMatching(ISO_TIMESTAMP),
+      })
+      expect(Date.parse(response.body.data.updatedAt)).toBeGreaterThan(
+        Date.parse(lastWritten),
+      )
     })
 
     it.each([

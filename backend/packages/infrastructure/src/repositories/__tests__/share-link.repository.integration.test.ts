@@ -339,6 +339,37 @@ describe('ShareLinkRepository', () => {
       // Assert
       expect(listed).toEqual({ type: 'success', data: null })
     })
+
+    it('should read the page and the count at one moment, without a link made while it waited for the table', async () => {
+      // Arrange
+      const { attachmentId, first, sameLesser, sameGreater, spent } =
+        await storedLinks()
+      const creator = await storedUser()
+
+      // Act
+      const listed = await databases.whileHeld(
+        (held) => held`lock table share_links in access exclusive mode`,
+        (held) =>
+          held`insert into share_links ("attachmentId", "tokenHash", "expiresAt", "createdBy") values (${attachmentId}, 'hash-of-a-later-token', now() + interval '1 day', ${creator})`,
+        () => repository().list({ attachmentId, limit: 2, after: null }),
+      )
+
+      // Assert
+      expect(listed).toEqual({
+        type: 'success',
+        data: { shareLinks: [spent, sameGreater], total: 4, hasMore: true },
+      })
+      expect(
+        await repository().list({
+          attachmentId,
+          limit: 20,
+          after: linkIdOf(sameGreater),
+        }),
+      ).toMatchObject({
+        type: 'success',
+        data: { shareLinks: [sameLesser, first], total: 5 },
+      })
+    })
   })
 
   describe('remove', () => {

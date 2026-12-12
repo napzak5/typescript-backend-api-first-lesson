@@ -49,8 +49,8 @@ const textbox = (page: Page, name: string): Locator =>
 
 /** What the part 「台帳」 of the page of the customer gives for a term */
 const recorded = (page: Page, term: string): Locator =>
-  page
-    .getByRole('region', { name: '台帳', exact: true })
+  part(page, '台帳', { exact: true })
+
     .getByRole('term')
     .filter({ hasText: new RegExp(`^${term}$`) })
     .locator('xpath=following-sibling::dd[1]')
@@ -291,7 +291,7 @@ const finishBookingsOf = (api: TestApi, email: string): Promise<unknown> =>
   api.query(
     `update bookings set status = 'cancelled', "cancelledAt" = now(), "updatedAt" = now()
      where "customerId" = (select id from customers where email = $1 and "deletedAt" is null)
-       and status in ('draft', 'pending', 'confirmed', 'in_progress')`,
+       and status in ('pending', 'confirmed', 'in_progress')`,
     [email],
   )
 

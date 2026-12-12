@@ -110,7 +110,7 @@ const signInElsewhere = async (email: string): Promise<void> => {
 
 type SessionRow = {
   id: string
-  ipAddress: string | null
+  ipAddress: string
   userAgent: string | null
   lastActivityAt: string
   refreshExpiresAt: string
@@ -132,7 +132,7 @@ const sessionsOf = async (email: string): Promise<SessionRow[]> => {
 
   return rows.map((row) => ({
     id: String(row['id']),
-    ipAddress: row['ipAddress'] === null ? null : String(row['ipAddress']),
+    ipAddress: String(row['ipAddress']),
     userAgent: row['userAgent'] === null ? null : String(row['userAgent']),
     lastActivityAt: String(row['lastActivityAt']),
     refreshExpiresAt: String(row['refreshExpiresAt']),
@@ -275,7 +275,7 @@ describe('the security of an account, against the API', () => {
           .map((value) => value.textContent),
       ).toEqual([
         session.userAgent ?? '記録されていません',
-        session.ipAddress ?? '記録されていません',
+        session.ipAddress,
         momentOf(session.lastActivityAt, TIME_ZONE).ja,
         momentOf(session.refreshExpiresAt, TIME_ZONE).ja,
       ])
@@ -558,7 +558,7 @@ describe('the security of an account, against the API', () => {
       }
       // The device takes the focus, and is read from its name
       expect(added).toHaveFocus()
-      expect(within(added).getByText(last.ipAddress ?? '')).toBeVisible()
+      expect(within(added).getByText(last.ipAddress)).toBeVisible()
       expect(
         within(devicesPart()).queryByRole('button', { name: 'さらに表示' }),
       ).toBeNull()

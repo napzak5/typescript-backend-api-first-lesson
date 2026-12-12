@@ -9,7 +9,7 @@ export class ConfirmBookingUseCase {
   constructor(private readonly dependencies: BookingUseCaseDependencies) {}
 
   /**
-   * Confirms a booking that is a draft or pending. A booking occupies its
+   * Confirms a booking that is pending. A booking occupies its
    * staff members from the moment it is entered, so confirming it changes
    * its status and nothing else.
    */

@@ -5,7 +5,10 @@ import type {
   ModelsShareLinkCreateRequest,
   ModelsShareLinkResponse,
 } from '@beauty-salon-frontend/api-client'
-import { WithSalon } from '@beauty-salon-frontend/salon-screens'
+import {
+  OtherSalonNotice,
+  WithSalon,
+} from '@beauty-salon-frontend/salon-screens'
 import { useSession } from '@beauty-salon-frontend/session'
 import {
   ButtonLink,
@@ -193,6 +196,15 @@ const EntryPart = ({ salon, attachmentId }: EntryPartProps) => {
       ))
       .with({ type: 'notFound' }, () => (
         <AttachmentNotFound salonId={salon.id} />
+      ))
+      // A 403 is the answer to an account of no salon, as on the screen of the file
+      .with({ type: 'forbidden' }, () => (
+        <>
+          {header}
+          <OtherSalonNotice
+            what={adminAttachmentMessages.names.filesOfTheSalon}
+          />
+        </>
       ))
       // The salon is compared by a predicate: as a pattern, a string that is
       // no literal would rule out every file

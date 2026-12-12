@@ -148,7 +148,7 @@ export const getAuthCrudGenerateBackupCodesUrl = () => {
 }
 
 /**
- * コード(認証アプリのコードか、バックアップコード)で本人を確かめ、バックアップコード(10個)を発行し直します。それまでのバックアップコードは、使えなくなります。新しいバックアップコードを返すのは、このレスポンスだけで、発行し直したことをメールで知らせます。2要素認証が有効でない場合は409を、コードを確認できない場合は400を返します。誤ったコードは、ログインと同じ失敗回数に数えます。links は null です。
+ * コード(認証アプリのコードか、バックアップコード)で本人を確かめ、バックアップコードを発行し直します。それまでのバックアップコードは、使えなくなります。新しいバックアップコードを返すのは、このレスポンスだけで、発行し直したことをメールで知らせます。2要素認証が有効でない場合は409を、コードを確認できない場合は400を返します。誤ったコードは、ログインと同じ失敗回数に数えます。links は null です。
  * @summary Regenerate backup codes
  */
 export const authCrudGenerateBackupCodes = async (modelsAuthTwoFactorBackupCodesRequest: ModelsAuthTwoFactorBackupCodesRequest, options?: RequestInit): Promise<authCrudGenerateBackupCodesResponse> => {
@@ -201,7 +201,7 @@ const {mutation: mutationOptions} = options ?
     export type AuthCrudGenerateBackupCodesMutationVariables = {data: ModelsAuthTwoFactorBackupCodesRequest}
 
     /**
- * コード(認証アプリのコードか、バックアップコード)で本人を確かめ、バックアップコード(10個)を発行し直します。それまでのバックアップコードは、使えなくなります。新しいバックアップコードを返すのは、このレスポンスだけで、発行し直したことをメールで知らせます。2要素認証が有効でない場合は409を、コードを確認できない場合は400を返します。誤ったコードは、ログインと同じ失敗回数に数えます。links は null です。
+ * コード(認証アプリのコードか、バックアップコード)で本人を確かめ、バックアップコードを発行し直します。それまでのバックアップコードは、使えなくなります。新しいバックアップコードを返すのは、このレスポンスだけで、発行し直したことをメールで知らせます。2要素認証が有効でない場合は409を、コードを確認できない場合は400を返します。誤ったコードは、ログインと同じ失敗回数に数えます。links は null です。
  * @summary Regenerate backup codes
  */
 export const useAuthCrudGenerateBackupCodes = <TError = ModelsProblemDetails,
@@ -396,7 +396,7 @@ export const getAuthCrudEnableTwoFactorUrl = () => {
 }
 
 /**
- * 2要素認証の設定を始めます。パスワードで本人を確かめ、認証アプリに登録するシークレットと、バックアップコード(10個)を発行して返し、状態を pending にします。シークレットとバックアップコードを返すのは、このレスポンスだけです。設定は、verifyTwoFactor で認証アプリのコードを確かめると有効になり、それまでは、ログインにコードは要りません。設定中にもう一度呼ぶと、新しいシークレットとバックアップコードに置き換わります。パスワードを確認できない場合は400を、2要素認証がすでに有効な場合は409を返します。パスワードを先に確かめるので、有効なアカウントでも、パスワードが誤っていれば400です。パスワードの誤りは、ログインと同じ失敗回数に数えます。セッションは変わりません。links は null です。
+ * 2要素認証の設定を始めます。パスワードで本人を確かめ、認証アプリに登録するシークレットと、バックアップコードを発行して返し、状態を pending にします。シークレットとバックアップコードを返すのは、このレスポンスだけです。設定は、verifyTwoFactor で認証アプリのコードを確かめると有効になり、それまでは、ログインにコードは要りません。設定中にもう一度呼ぶと、新しいシークレットとバックアップコードに置き換わります。パスワードを確認できない場合は400を、2要素認証がすでに有効な場合は409を返します。パスワードを先に確かめるので、有効なアカウントでも、パスワードが誤っていれば400です。パスワードの誤りは、ログインと同じ失敗回数に数えます。セッションは変わりません。links は null です。
  * @summary Start two-factor authentication setup
  */
 export const authCrudEnableTwoFactor = async (modelsAuthTwoFactorEnableRequest: ModelsAuthTwoFactorEnableRequest, options?: RequestInit): Promise<authCrudEnableTwoFactorResponse> => {
@@ -449,7 +449,7 @@ const {mutation: mutationOptions} = options ?
     export type AuthCrudEnableTwoFactorMutationVariables = {data: ModelsAuthTwoFactorEnableRequest}
 
     /**
- * 2要素認証の設定を始めます。パスワードで本人を確かめ、認証アプリに登録するシークレットと、バックアップコード(10個)を発行して返し、状態を pending にします。シークレットとバックアップコードを返すのは、このレスポンスだけです。設定は、verifyTwoFactor で認証アプリのコードを確かめると有効になり、それまでは、ログインにコードは要りません。設定中にもう一度呼ぶと、新しいシークレットとバックアップコードに置き換わります。パスワードを確認できない場合は400を、2要素認証がすでに有効な場合は409を返します。パスワードを先に確かめるので、有効なアカウントでも、パスワードが誤っていれば400です。パスワードの誤りは、ログインと同じ失敗回数に数えます。セッションは変わりません。links は null です。
+ * 2要素認証の設定を始めます。パスワードで本人を確かめ、認証アプリに登録するシークレットと、バックアップコードを発行して返し、状態を pending にします。シークレットとバックアップコードを返すのは、このレスポンスだけです。設定は、verifyTwoFactor で認証アプリのコードを確かめると有効になり、それまでは、ログインにコードは要りません。設定中にもう一度呼ぶと、新しいシークレットとバックアップコードに置き換わります。パスワードを確認できない場合は400を、2要素認証がすでに有効な場合は409を返します。パスワードを先に確かめるので、有効なアカウントでも、パスワードが誤っていれば400です。パスワードの誤りは、ログインと同じ失敗回数に数えます。セッションは変わりません。links は null です。
  * @summary Start two-factor authentication setup
  */
 export const useAuthCrudEnableTwoFactor = <TError = ModelsProblemDetails,
@@ -639,7 +639,7 @@ export const getAuthCrudChangePasswordUrl = () => {
 }
 
 /**
- * 現在のパスワードで本人を確かめ、新しいパスワードに変えます。成功すると、そのユーザーのほかのセッションを終了し(このリクエストのセッションは続きます)、発行済みのパスワード再設定トークンを使えなくし、パスワードが変わったことをメールで知らせます。2要素認証の設定は変えません。現在のパスワードの誤りは、ログインと同じ失敗回数に数え、ログインと同じようにロックします(ロック中は、正しいパスワードでも確認できません)。現在のパスワードを確認できない場合、新しいパスワードが現在のパスワードと同じ場合、新しいパスワードが規則に合わない場合は、400を返します。401ではないので、セッションは続きます。
+ * 現在のパスワードで本人を確かめ、新しいパスワードに変えます。成功すると、そのユーザーのほかのセッションを終了し(このリクエストのセッションは続きます)、発行済みのパスワード再設定トークンを使えなくし、パスワードが変わったことをメールで知らせます。2要素認証の設定は変えません。現在のパスワードの誤りは、ログインと同じ失敗回数に数え、ログインと同じようにロックします。現在のパスワードを確認できない場合、新しいパスワードが現在のパスワードと同じ場合、新しいパスワードが規則に合わない場合は、400を返します。401ではないので、セッションは続きます。
  * @summary Change the password
  */
 export const authCrudChangePassword = async (modelsAuthPasswordChangeRequest: ModelsAuthPasswordChangeRequest, options?: RequestInit): Promise<authCrudChangePasswordResponse> => {
@@ -692,7 +692,7 @@ const {mutation: mutationOptions} = options ?
     export type AuthCrudChangePasswordMutationVariables = {data: ModelsAuthPasswordChangeRequest}
 
     /**
- * 現在のパスワードで本人を確かめ、新しいパスワードに変えます。成功すると、そのユーザーのほかのセッションを終了し(このリクエストのセッションは続きます)、発行済みのパスワード再設定トークンを使えなくし、パスワードが変わったことをメールで知らせます。2要素認証の設定は変えません。現在のパスワードの誤りは、ログインと同じ失敗回数に数え、ログインと同じようにロックします(ロック中は、正しいパスワードでも確認できません)。現在のパスワードを確認できない場合、新しいパスワードが現在のパスワードと同じ場合、新しいパスワードが規則に合わない場合は、400を返します。401ではないので、セッションは続きます。
+ * 現在のパスワードで本人を確かめ、新しいパスワードに変えます。成功すると、そのユーザーのほかのセッションを終了し(このリクエストのセッションは続きます)、発行済みのパスワード再設定トークンを使えなくし、パスワードが変わったことをメールで知らせます。2要素認証の設定は変えません。現在のパスワードの誤りは、ログインと同じ失敗回数に数え、ログインと同じようにロックします。現在のパスワードを確認できない場合、新しいパスワードが現在のパスワードと同じ場合、新しいパスワードが規則に合わない場合は、400を返します。401ではないので、セッションは続きます。
  * @summary Change the password
  */
 export const useAuthCrudChangePassword = <TError = ModelsProblemDetails,
@@ -753,7 +753,7 @@ export const getAuthCrudForgotPasswordUrl = () => {
 }
 
 /**
- * パスワード再設定メールの送信を要求します。アカウントの有無にかかわらず、同じ応答(204)を返します。メールを送るのは、メールアドレスのアカウントがあり、状態が active か unverified の場合と、期限のあるロック(状態が locked で、lockedUntil が null でない)の場合だけです。再設定トークンの有効期間は30分で、1回だけ使えます。もう一度要求すると、それまでのトークンは使えなくなります。同じアカウントへの送信は60秒に1通までで、それより短い間隔の要求では、何も送りません。要求しただけでは、アカウントは何も変わりません(ロックもしません)。
+ * パスワード再設定メールの送信を要求します。アカウントの有無にかかわらず、同じ応答(204)を返します。メールを送るのは、メールアドレスのアカウントがあり、状態が active か unverified の場合と、期限のあるロック(状態が locked で、lockedUntil が null でない)の場合だけです。再設定トークンの有効期間は30分で、1回だけ使えます。もう一度要求すると、それまでのトークンは使えなくなります。同じアカウントへの再設定メールの間隔は、register の確認メールと同じで、それより短い間隔の要求では、何も送りません。要求しただけでは、アカウントは何も変わりません(ロックもしません)。
  * @summary Request a password reset
  */
 export const authCrudForgotPassword = async (modelsAuthPasswordForgotRequest: ModelsAuthPasswordForgotRequest, options?: RequestInit): Promise<authCrudForgotPasswordResponse> => {
@@ -806,7 +806,7 @@ const {mutation: mutationOptions} = options ?
     export type AuthCrudForgotPasswordMutationVariables = {data: ModelsAuthPasswordForgotRequest}
 
     /**
- * パスワード再設定メールの送信を要求します。アカウントの有無にかかわらず、同じ応答(204)を返します。メールを送るのは、メールアドレスのアカウントがあり、状態が active か unverified の場合と、期限のあるロック(状態が locked で、lockedUntil が null でない)の場合だけです。再設定トークンの有効期間は30分で、1回だけ使えます。もう一度要求すると、それまでのトークンは使えなくなります。同じアカウントへの送信は60秒に1通までで、それより短い間隔の要求では、何も送りません。要求しただけでは、アカウントは何も変わりません(ロックもしません)。
+ * パスワード再設定メールの送信を要求します。アカウントの有無にかかわらず、同じ応答(204)を返します。メールを送るのは、メールアドレスのアカウントがあり、状態が active か unverified の場合と、期限のあるロック(状態が locked で、lockedUntil が null でない)の場合だけです。再設定トークンの有効期間は30分で、1回だけ使えます。もう一度要求すると、それまでのトークンは使えなくなります。同じアカウントへの再設定メールの間隔は、register の確認メールと同じで、それより短い間隔の要求では、何も送りません。要求しただけでは、アカウントは何も変わりません(ロックもしません)。
  * @summary Request a password reset
  */
 export const useAuthCrudForgotPassword = <TError = ModelsProblemDetails,
@@ -872,7 +872,7 @@ export const getAuthCrudLoginUrl = () => {
 }
 
 /**
- * メールアドレスとパスワードで認証し、セッションを作って、アクセストークンとリフレッシュトークンを発行します。メールアドレスは大文字と小文字を区別しません。認証に失敗した場合は、原因(メールアドレスが未登録、パスワードの誤り、ロック中、アカウントの状態が unverified・inactive・suspended)にかかわらず、同じ内容の401(コード 1002)を返します。パスワードを続けて5回誤ると、アカウントを15分間ロックします。ロック中は、正しいパスワードでも失敗し、誤りを数えません。ロックが明けたあとも、誤るたびに15分間ロックします。ログインに成功すると、失敗回数は0に戻り、状態が locked のアカウントは active に戻ります。2要素認証が有効(enabled)なアカウントでは、パスワードが正しくても、twoFactorCode が null の場合、誤っている場合、すでに使われている場合は、401(コード 1007)を返します。コード 1007 は、パスワードが正しいときにだけ返るので、クライアントがコードの入力を求める合図になります。twoFactorCode が null の場合は失敗回数に数えず、誤ったコードは、パスワードの誤りと同じ回数に数えます。パスワードが誤っている場合は、コードが正しくても401(コード 1002)で、そのコードは使ったことになりません。バックアップコードでログインすると、そのコードは使えなくなり、残りの個数をメールで知らせます。links は null です。
+ * メールアドレスとパスワードで認証し、セッションを作って、アクセストークンとリフレッシュトークンを発行します。メールアドレスは大文字と小文字を区別しません。認証に失敗した場合は、原因(メールアドレスが未登録、パスワードの誤り、ロック中、アカウントの状態が unverified)にかかわらず、同じ内容の401(コード 1002)を返します。パスワードを続けて5回誤ると、アカウントを15分間ロックします。ロックが明けたあとも、誤るたびに同じ時間ロックします。ログインに成功すると、失敗回数は0に戻り、状態が locked のアカウントは active に戻ります。2要素認証が有効(enabled)なアカウントでは、パスワードが正しくても、twoFactorCode が null の場合、誤っている場合、すでに使われている場合は、401(コード 1007)を返します。コード 1007 は、パスワードが正しいときにだけ返るので、クライアントがコードの入力を求める合図になります。twoFactorCode が null の場合は失敗回数に数えず、誤ったコードは、パスワードの誤りと同じ回数に数えます。パスワードが誤っている場合は、コードが正しくても401(コード 1002)で、そのコードは使ったことになりません。バックアップコードでログインすると、そのコードは使えなくなり、残りの個数をメールで知らせます。links は null です。
  * @summary Log in
  */
 export const authCrudLogin = async (modelsAuthLoginRequest: ModelsAuthLoginRequest, options?: RequestInit): Promise<authCrudLoginResponse> => {
@@ -925,7 +925,7 @@ const {mutation: mutationOptions} = options ?
     export type AuthCrudLoginMutationVariables = {data: ModelsAuthLoginRequest}
 
     /**
- * メールアドレスとパスワードで認証し、セッションを作って、アクセストークンとリフレッシュトークンを発行します。メールアドレスは大文字と小文字を区別しません。認証に失敗した場合は、原因(メールアドレスが未登録、パスワードの誤り、ロック中、アカウントの状態が unverified・inactive・suspended)にかかわらず、同じ内容の401(コード 1002)を返します。パスワードを続けて5回誤ると、アカウントを15分間ロックします。ロック中は、正しいパスワードでも失敗し、誤りを数えません。ロックが明けたあとも、誤るたびに15分間ロックします。ログインに成功すると、失敗回数は0に戻り、状態が locked のアカウントは active に戻ります。2要素認証が有効(enabled)なアカウントでは、パスワードが正しくても、twoFactorCode が null の場合、誤っている場合、すでに使われている場合は、401(コード 1007)を返します。コード 1007 は、パスワードが正しいときにだけ返るので、クライアントがコードの入力を求める合図になります。twoFactorCode が null の場合は失敗回数に数えず、誤ったコードは、パスワードの誤りと同じ回数に数えます。パスワードが誤っている場合は、コードが正しくても401(コード 1002)で、そのコードは使ったことになりません。バックアップコードでログインすると、そのコードは使えなくなり、残りの個数をメールで知らせます。links は null です。
+ * メールアドレスとパスワードで認証し、セッションを作って、アクセストークンとリフレッシュトークンを発行します。メールアドレスは大文字と小文字を区別しません。認証に失敗した場合は、原因(メールアドレスが未登録、パスワードの誤り、ロック中、アカウントの状態が unverified)にかかわらず、同じ内容の401(コード 1002)を返します。パスワードを続けて5回誤ると、アカウントを15分間ロックします。ロックが明けたあとも、誤るたびに同じ時間ロックします。ログインに成功すると、失敗回数は0に戻り、状態が locked のアカウントは active に戻ります。2要素認証が有効(enabled)なアカウントでは、パスワードが正しくても、twoFactorCode が null の場合、誤っている場合、すでに使われている場合は、401(コード 1007)を返します。コード 1007 は、パスワードが正しいときにだけ返るので、クライアントがコードの入力を求める合図になります。twoFactorCode が null の場合は失敗回数に数えず、誤ったコードは、パスワードの誤りと同じ回数に数えます。パスワードが誤っている場合は、コードが正しくても401(コード 1002)で、そのコードは使ったことになりません。バックアップコードでログインすると、そのコードは使えなくなり、残りの個数をメールで知らせます。links は null です。
  * @summary Log in
  */
 export const useAuthCrudLogin = <TError = ModelsProblemDetails,
@@ -1455,7 +1455,7 @@ export const getAuthCrudRegisterUrl = () => {
 }
 
 /**
- * 顧客のアカウントの登録を受け付けます。メールアドレスが登録済みかどうかにかかわらず同じ応答(204)を返し、応答から登録の有無が分からないようにします。値が規則に合わない場合の400も、登録の有無にかかわらず返します。メールアドレスが未登録の場合は、ロール customer、状態 unverified のアカウントを作り、確認メールを送ります。メールアドレスを確認するまで、ログインできません。メールアドレスが未確認のまま登録されている場合は、前回の確認メールから60秒以上たっていれば、パスワードを今回の値に置き換えて、確認メールを送り直します(それまでの確認トークンは使えなくなります)。他人が先に登録していても、メールを受け取れる本人が登録したパスワードが残るようにするためです。60秒以内の場合と、未確認でないアカウントがある場合は、何も変えず、何も送りません。セッションは発行しません。
+ * 顧客のアカウントの登録を受け付けます。メールアドレスが登録済みかどうかにかかわらず同じ応答(204)を返し、応答から登録の有無が分からないようにします。値が規則に合わない場合の400も、登録の有無にかかわらず返します。メールアドレスが未登録の場合は、ロール customer、状態 unverified のアカウントを作り、確認メールを送ります。メールアドレスを確認するまで、ログインできません。メールアドレスが未確認のまま登録されている場合は、前回の確認メールから60秒以上たっていれば、パスワードを今回の値に置き換え、ログインの失敗回数とロックを解除して、確認メールを送り直します(それまでの確認トークンは使えなくなります)。他人が先に登録していても、メールを受け取れる本人が登録したパスワードが残るようにするためです。前回の確認メールからの間隔がそれより短い場合と、未確認でないアカウントがある場合は、何も変えず、何も送りません。セッションは発行しません。
  * @summary Register a user
  */
 export const authCrudRegister = async (modelsAuthRegisterRequest: ModelsAuthRegisterRequest, options?: RequestInit): Promise<authCrudRegisterResponse> => {
@@ -1508,7 +1508,7 @@ const {mutation: mutationOptions} = options ?
     export type AuthCrudRegisterMutationVariables = {data: ModelsAuthRegisterRequest}
 
     /**
- * 顧客のアカウントの登録を受け付けます。メールアドレスが登録済みかどうかにかかわらず同じ応答(204)を返し、応答から登録の有無が分からないようにします。値が規則に合わない場合の400も、登録の有無にかかわらず返します。メールアドレスが未登録の場合は、ロール customer、状態 unverified のアカウントを作り、確認メールを送ります。メールアドレスを確認するまで、ログインできません。メールアドレスが未確認のまま登録されている場合は、前回の確認メールから60秒以上たっていれば、パスワードを今回の値に置き換えて、確認メールを送り直します(それまでの確認トークンは使えなくなります)。他人が先に登録していても、メールを受け取れる本人が登録したパスワードが残るようにするためです。60秒以内の場合と、未確認でないアカウントがある場合は、何も変えず、何も送りません。セッションは発行しません。
+ * 顧客のアカウントの登録を受け付けます。メールアドレスが登録済みかどうかにかかわらず同じ応答(204)を返し、応答から登録の有無が分からないようにします。値が規則に合わない場合の400も、登録の有無にかかわらず返します。メールアドレスが未登録の場合は、ロール customer、状態 unverified のアカウントを作り、確認メールを送ります。メールアドレスを確認するまで、ログインできません。メールアドレスが未確認のまま登録されている場合は、前回の確認メールから60秒以上たっていれば、パスワードを今回の値に置き換え、ログインの失敗回数とロックを解除して、確認メールを送り直します(それまでの確認トークンは使えなくなります)。他人が先に登録していても、メールを受け取れる本人が登録したパスワードが残るようにするためです。前回の確認メールからの間隔がそれより短い場合と、未確認でないアカウントがある場合は、何も変えず、何も送りません。セッションは発行しません。
  * @summary Register a user
  */
 export const useAuthCrudRegister = <TError = ModelsProblemDetails,
@@ -1799,7 +1799,7 @@ export const getSessionCrudGetSessionsUrl = (params?: SessionCrudGetSessionsPara
 }
 
 /**
- * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。その場合は、先頭から読み直します。
+ * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。有効期限を過ぎて一覧に載らなくなったセッションを cursor が指す場合は、その位置の次から返します(次のログインで、そのセッションは消えます)。
  * @summary List sessions
  */
 export const sessionCrudGetSessions = async (params?: SessionCrudGetSessionsParams, options?: RequestInit): Promise<sessionCrudGetSessionsResponse> => {
@@ -1847,7 +1847,7 @@ export type SessionCrudGetSessionsQueryError = ModelsProblemDetails
 
 
 /**
- * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。その場合は、先頭から読み直します。
+ * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。有効期限を過ぎて一覧に載らなくなったセッションを cursor が指す場合は、その位置の次から返します(次のログインで、そのセッションは消えます)。
  * @summary List sessions
  */
 export function useSessionCrudGetSessions<TData = Awaited<ReturnType<typeof sessionCrudGetSessions>>, TError = ModelsProblemDetails>(
@@ -1861,7 +1861,7 @@ export function useSessionCrudGetSessions<TData = Awaited<ReturnType<typeof sess
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。その場合は、先頭から読み直します。
+ * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。有効期限を過ぎて一覧に載らなくなったセッションを cursor が指す場合は、その位置の次から返します(次のログインで、そのセッションは消えます)。
  * @summary List sessions
  */
 export function useSessionCrudGetSessions<TData = Awaited<ReturnType<typeof sessionCrudGetSessions>>, TError = ModelsProblemDetails>(
@@ -1875,7 +1875,7 @@ export function useSessionCrudGetSessions<TData = Awaited<ReturnType<typeof sess
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。その場合は、先頭から読み直します。
+ * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。有効期限を過ぎて一覧に載らなくなったセッションを cursor が指す場合は、その位置の次から返します(次のログインで、そのセッションは消えます)。
  * @summary List sessions
  */
 export function useSessionCrudGetSessions<TData = Awaited<ReturnType<typeof sessionCrudGetSessions>>, TError = ModelsProblemDetails>(
@@ -1883,7 +1883,7 @@ export function useSessionCrudGetSessions<TData = Awaited<ReturnType<typeof sess
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。その場合は、先頭から読み直します。
+ * ログイン中のユーザーの、終了していないセッションを、作成日時の新しい順(同時刻はIDの降順)に一覧取得します。利用者が、自分のアカウントがどこでログインしているかを確かめるためのものです。セッションの有効期限(refreshExpiresAt)を過ぎたセッションは含みません。アクセストークンの有効期限が切れていても、再発行できる間のセッションは含みます。ほかのユーザーのセッションは含みません。meta.total は、終了していないセッションの数です。このリクエストを認証したセッションは、current が true です。無効にしたセッションは一覧から消えるので、cursor がそれを指す場合は400(not_found)を返します。有効期限を過ぎて一覧に載らなくなったセッションを cursor が指す場合は、その位置の次から返します(次のログインで、そのセッションは消えます)。
  * @summary List sessions
  */
 export function useSessionCrudGetSessions<TData = Awaited<ReturnType<typeof sessionCrudGetSessions>>, TError = ModelsProblemDetails>(
@@ -2546,7 +2546,7 @@ export const getAuthCrudSendEmailVerificationUrl = () => {
 }
 
 /**
- * メールアドレスの確認メールの送信を要求します。アカウントの有無や、確認が済んでいるかどうかにかかわらず、同じ応答(204)を返します。メールを送るのは、メールアドレスのアカウントがあり、メールアドレスが未確認の場合だけです。確認トークンの有効期間は24時間で、送るたびに、それまでのトークンは使えなくなります。同じアカウントへの送信は60秒に1通までで、それより短い間隔の要求では、何も送りません。メールアドレスが未確認のアカウントはログインできないので、認証なしで呼べます。
+ * メールアドレスの確認メールの送信を要求します。アカウントの有無や、確認が済んでいるかどうかにかかわらず、同じ応答(204)を返します。メールを送るのは、メールアドレスのアカウントがあり、メールアドレスが未確認の場合だけです。確認トークンの有効期間は24時間で、送るたびに、それまでのトークンは使えなくなります。同じアカウントへの確認メールの間隔は、register と同じで、それより短い間隔の要求では、何も送りません。メールアドレスが未確認のアカウントはログインできないので、認証なしで呼べます。
  * @summary Send a verification email
  */
 export const authCrudSendEmailVerification = async (modelsAuthEmailVerificationSendRequest: ModelsAuthEmailVerificationSendRequest, options?: RequestInit): Promise<authCrudSendEmailVerificationResponse> => {
@@ -2599,7 +2599,7 @@ const {mutation: mutationOptions} = options ?
     export type AuthCrudSendEmailVerificationMutationVariables = {data: ModelsAuthEmailVerificationSendRequest}
 
     /**
- * メールアドレスの確認メールの送信を要求します。アカウントの有無や、確認が済んでいるかどうかにかかわらず、同じ応答(204)を返します。メールを送るのは、メールアドレスのアカウントがあり、メールアドレスが未確認の場合だけです。確認トークンの有効期間は24時間で、送るたびに、それまでのトークンは使えなくなります。同じアカウントへの送信は60秒に1通までで、それより短い間隔の要求では、何も送りません。メールアドレスが未確認のアカウントはログインできないので、認証なしで呼べます。
+ * メールアドレスの確認メールの送信を要求します。アカウントの有無や、確認が済んでいるかどうかにかかわらず、同じ応答(204)を返します。メールを送るのは、メールアドレスのアカウントがあり、メールアドレスが未確認の場合だけです。確認トークンの有効期間は24時間で、送るたびに、それまでのトークンは使えなくなります。同じアカウントへの確認メールの間隔は、register と同じで、それより短い間隔の要求では、何も送りません。メールアドレスが未確認のアカウントはログインできないので、認証なしで呼べます。
  * @summary Send a verification email
  */
 export const useAuthCrudSendEmailVerification = <TError = ModelsProblemDetails,

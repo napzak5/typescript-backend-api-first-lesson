@@ -1,5 +1,6 @@
 import type { CustomerPreferencesUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { getCustomerPreferencesHandler } from './get-customer-preferences.handler'
 import { getOwnCustomerPreferencesHandler } from './get-own-customer-preferences.handler'
@@ -25,6 +26,7 @@ export const createCustomerPreferencesRouter = (
   router.get('/', getCustomerPreferencesHandler(dependencies, authenticated))
   router.patch(
     '/',
+    jsonBody,
     updateCustomerPreferencesHandler(dependencies, authenticated),
   )
 
@@ -52,6 +54,7 @@ export const createOwnCustomerPreferencesRouter = (
   router.get('/', getOwnCustomerPreferencesHandler(dependencies, authenticated))
   router.patch(
     '/',
+    jsonBody,
     updateOwnCustomerPreferencesHandler(dependencies, authenticated),
   )
 

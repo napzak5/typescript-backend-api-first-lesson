@@ -107,7 +107,7 @@ test.describe('the payment methods of a salon, in a browser', () => {
       'PayPay（店頭）',
     )
     await writeInto(
-      page.getByRole('textbox', { name: '1 回の金額の上限（円）' }),
+      page.getByRole('textbox', { name: '1 回の金額の上限' }),
       '50,000',
     )
     await writeInto(
@@ -194,10 +194,8 @@ test.describe('the payment methods of a salon, on a screen as narrow as a phone'
       `${ADMIN.origin}/salons/${await salonId(api)}/settings/payment-methods/new`,
     )
     await enterCredentials(page, OWNER, api.seedPassword)
-    const most = page.getByRole('textbox', { name: '1 回の金額の上限（円）' })
-    await page
-      .getByRole('textbox', { name: '1 回の金額の下限（円）' })
-      .fill('2000')
+    const most = page.getByRole('textbox', { name: '1 回の金額の上限' })
+    await page.getByRole('textbox', { name: '1 回の金額の下限' }).fill('2000')
     await most.fill('1000')
 
     // Act

@@ -159,7 +159,6 @@ describe('Review report API', () => {
         bookingId: booking.id,
         staffId,
         overallRating: 2,
-        isVerified: true,
         createdAt: hourAgo,
         updatedAt: hourAgo,
         ...overrides,
@@ -1003,6 +1002,37 @@ describe('Review report API', () => {
 
       expectProblem(response, badRequest)
       expect(brokenRules(response)).toEqual(['cursor:not_found'])
+    })
+
+    it('refuses a cursor that names a report whose review was removed since: 400', async () => {
+      const { first } = await insertFourReports()
+      const removed = await authorized(
+        request(app).delete(`${REVIEWS}/${first}`),
+        asAuthor,
+      )
+
+      const response = await list({ cursor: reportId('1') })
+
+      expect(removed.status).toBe(204)
+      expectProblem(response, badRequest)
+      expect(brokenRules(response)).toEqual(['cursor:not_found'])
+    })
+
+    it('takes as a cursor a report that the filters leave out', async () => {
+      await insertFourReports()
+
+      const response = await list({
+        status: 'dismissed',
+        cursor: reportId('1'),
+      })
+
+      expect(response.status).toBe(200)
+      expect(idsOf(response)).toEqual([reportId('0')])
+      expect(response.body.meta).toMatchObject({
+        total: 1,
+        hasMore: false,
+        cursor: reportId('1'),
+      })
     })
 
     it('links the pages under the mount path and with the query as the request wrote them', async () => {

@@ -123,6 +123,21 @@ describe('readMerge', () => {
     // Assert
     expect(read).toEqual({ type })
   })
+
+  it('should read nothing when the customer chosen is refused, as the account left its salon meanwhile', async () => {
+    // Arrange
+    answering((request) =>
+      new URL(request.url).pathname.endsWith(`/customers/${ichiro.id}`)
+        ? problem(403)
+        : problem(404),
+    )
+
+    // Act
+    const read = await readMerge(hanako.id, ichiro.id)
+
+    // Assert
+    expect(read).toEqual({ type: 'failed' })
+  })
 })
 
 describe('mergeCustomers', () => {

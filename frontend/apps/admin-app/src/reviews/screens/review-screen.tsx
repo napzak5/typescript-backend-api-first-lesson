@@ -83,19 +83,23 @@ const useAuthor = (salonId: string, customerId: string): ReviewAuthor => {
     queryFn: () => readCustomer(customerId),
   })
 
-  return match(read.data)
-    .returnType<ReviewAuthor>()
-    .with(undefined, () => ({ type: 'reading' }))
-    .with({ type: 'found' }, ({ customer }) => ({
-      type: 'found',
-      name: customerNameOf(customer),
-      href: customerHrefOf(salonId, customer.id),
-    }))
-    .with({ type: 'notFound' }, () => ({ type: 'gone' }))
-    .with({ type: P.union(...UNREAD_TYPES) }, () => ({
-      type: 'unread',
-    }))
-    .exhaustive()
+  return (
+    match(read.data)
+      .returnType<ReviewAuthor>()
+      .with(undefined, () => ({ type: 'reading' }))
+      .with({ type: 'found' }, ({ customer }) => ({
+        type: 'found',
+        name: customerNameOf(customer),
+        href: customerHrefOf(salonId, customer.id),
+      }))
+      .with({ type: 'notFound' }, () => ({ type: 'gone' }))
+      // The author is read behind the review, whose read tells an account that
+      // belongs to no salon so: a 403 here is a salon it left meanwhile
+      .with({ type: P.union(...UNREAD_TYPES, 'forbidden') }, () => ({
+        type: 'unread',
+      }))
+      .exhaustive()
+  )
 }
 
 /** The dialog that is open: none, the withdrawal of the answer, or the report */

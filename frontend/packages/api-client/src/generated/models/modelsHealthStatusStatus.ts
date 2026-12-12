@@ -4,7 +4,7 @@
  */
 
 /**
- * 全体の状態。`healthy` は、どの依存先も応答した。`unhealthy` は、応答しない依存先がある。
+ * 全体の状態。`healthy` は、どの依存先も、失敗せずに応答した。`unhealthy` は、失敗したか、応答しなかった依存先がある。
  */
 export type ModelsHealthStatusStatus = typeof ModelsHealthStatusStatus[keyof typeof ModelsHealthStatusStatus];
 

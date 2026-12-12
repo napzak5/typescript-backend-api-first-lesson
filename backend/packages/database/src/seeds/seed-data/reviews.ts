@@ -183,7 +183,6 @@ export async function seedReviews(
         valueRating: ratings.value,
         title,
         comment,
-        isVerified: true,
         reportCount: 0,
         ownerResponse,
         ownerRespondedAt: ownerResponse === null ? null : now,

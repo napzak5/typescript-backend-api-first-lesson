@@ -100,7 +100,10 @@ test.describe('the goods that come for a purchase order, in a browser', () => {
     await expect(page.getByText('小計 ￥64,000')).toBeVisible()
 
     // Act
-    await typeInto(page.getByRole('textbox', { name: '税額（円）' }), '6400')
+    await typeInto(
+      page.getByRole('textbox', { name: '税額（日本円）' }),
+      '6400',
+    )
     await pressWithTheKeyboard(page.getByRole('button', { name: '発注を作る' }))
     await expect(orderHeading(page)).toBeFocused()
     await moveOn(page, '承認を依頼する', '承認待ち')
@@ -169,9 +172,7 @@ test.describe('the goods that come for a purchase order, on a screen as narrow a
     )
 
     // Assert
-    await expect(
-      page.getByRole('region', { name: 'ColorTech Japan', exact: true }),
-    ).toBeVisible()
+    await expect(part(page, 'ColorTech Japan', { exact: true })).toBeVisible()
     await expectSoundPage(page)
   })
 })

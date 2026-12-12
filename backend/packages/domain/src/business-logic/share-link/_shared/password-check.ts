@@ -22,9 +22,11 @@ const refused: Result<SharePasswordCheck, DomainError> = Result.success({
  * guesses that the password of an account has: a wrong password counts,
  * the one that reaches the threshold locks the link for a while, and while
  * it is locked nothing is counted and nothing is accepted, not even the
- * right password. The password is hashed before the lock is looked at, so
- * that a locked link answers no faster than another. The right password
- * forgets the wrong ones.
+ * right password. The password is hashed before the lock is looked at: the
+ * hash is most of the time an answer takes, and a locked link does not
+ * answer without it. It still answers a little sooner than an unlocked
+ * link does to a wrong password, by the write it leaves out. The right
+ * password forgets the wrong ones.
  *
  * A link without a password asks for none, and one that is sent anyway is
  * not looked at. A request without a password is no guess: it is refused
