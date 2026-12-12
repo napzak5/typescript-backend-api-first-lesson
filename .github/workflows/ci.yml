@@ -233,12 +233,30 @@ jobs:
   # The coverage of every package that was tested: the reports that its unit
   # tests and the four parts of its integration tests left, merged by its
   # `test:coverage` (`vitest run --coverage --merge-reports`), so a package
-  # is measured over both as `pnpm test:coverage` measures it. A package that says its tests cover
-  # all of it (`full: true` in its vitest.config.ts) fails here below 100%
+  # is measured over both as `pnpm test:coverage` measures it. A package
+  # below 100% fails here, and the ruleset of the repository merges no pull
+  # request whose run of this job did not pass. So the job also runs, and
+  # fails, when the tests did not pass: a job that is skipped counts as
+  # passed there.
+  #
+  # A pull request is told the result in a comment: every package with its
+  # four measures, and what changed since the last run on main, whose totals
+  # this job keeps as an artifact.
   coverage:
     name: Coverage
     needs: [unit, test]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # The totals of the last run on main
+      actions: read
+      # The comment of the pull request
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TESTS_PASSED: ${{ needs.unit.result == 'success' && needs.test.result == 'success' }}
 
     steps:
       - name: Checkout
@@ -258,12 +276,14 @@ jobs:
 
       # Into the folders of the packages, where the tests left them
       - name: Download what the tests covered
+        if: env.TESTS_PASSED == 'true'
         uses: actions/download-artifact@v8
         with:
           pattern: coverage-*
           merge-multiple: true
 
       - name: Measure every package that was tested
+        if: env.TESTS_PASSED == 'true'
         run: |
           short=""
           for reports in $(find backend frontend shared-config shared-i18n -name node_modules -prune -o -type d -path '*/.vitest/blob' -print | sort); do
@@ -273,9 +293,60 @@ jobs:
             echo "::endgroup::"
           done
           if [ -n "$short" ]; then
-            echo "Covered less than their configurations say, or failed:$short"
+            echo "Covered less than 100%, or failed:$short"
             exit 1
           fi
+
+      # The last run of this workflow on main that passed. There is none
+      # before the first one, and none 90 days after the last push
+      - name: Download the totals of the last run on main
+        if: ${{ !cancelled() }}
+        run: |
+          last=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+          if [ -n "$last" ] && gh run download "$last" --name totals-of-the-coverage --dir "$RUNNER_TEMP/last"; then
+            echo "The totals of run $last"
+          else
+            echo "No totals of an earlier run on main"
+          fi
+
+      - name: Write the report
+        if: ${{ !cancelled() }}
+        run: |
+          node ./scripts/coverage-report.ts "$RUNNER_TEMP/coverage" "$TESTS_PASSED" "$RUNNER_TEMP/last/coverage-totals.json"
+          cat "$RUNNER_TEMP/coverage/coverage-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # What the next runs compare with. A push measures every package; a
+      # pull request may measure only those it changed
+      - name: Keep the totals of this run
+        if: ${{ success() && github.event_name == 'push' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: totals-of-the-coverage
+          path: ${{ runner.temp }}/coverage/coverage-totals.json
+          retention-days: 90
+          overwrite: true
+
+      # One comment, which every run rewrites. The token of a pull request
+      # from a fork may not write one
+      - name: Tell the pull request
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          comments="repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments"
+          found=$(gh api "$comments" --paginate --jq '.[] | select(.body | startswith("<!-- coverage-report -->")) | .id')
+          comment=${found%%$'\n'*}
+          if [ -n "$comment" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" -F "body=@$RUNNER_TEMP/coverage/coverage-report.md" --silent
+          else
+            gh api --method POST "$comments" -F "body=@$RUNNER_TEMP/coverage/coverage-report.md" --silent
+          fi
+
+      - name: Fail when the tests did not pass
+        if: ${{ !cancelled() && env.TESTS_PASSED != 'true' }}
+        run: |
+          echo "Nothing is measured: the unit tests ended as '${{ needs.unit.result }}', the integration tests as '${{ needs.test.result }}'"
+          exit 1
 
   # A browser on the built applications, the production API and PostgreSQL.
   e2e:

@@ -1,3 +1,3 @@
 import { backendTests } from '@beauty-salon-shared/config/vitest'
 
-export default backendTests({ unit: {}, full: true })
+export default backendTests({ unit: {} })

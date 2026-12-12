@@ -11,7 +11,8 @@
     "./tsconfig.lib.json": "./tsconfig/tsconfig.lib.json",
     "./tsconfig.app.json": "./tsconfig/tsconfig.app.json",
     "./vite": "./vite/library.ts",
-    "./vitest": "./vitest/package-tests.ts"
+    "./vitest": "./vitest/package-tests.ts",
+    "./coverage-report": "./vitest/coverage-report.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

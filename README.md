@@ -311,8 +311,10 @@ dropped.
   database with the seed data.
 - **Coverage** (`pnpm test:coverage`): the unit and the integration tests of
   every package run together, and their coverage is measured over both
-  (Vitest's v8 provider). 100% is the bar: a package that is there says so
-  in its `vitest.config.ts`, and then fails below it, in CI as well
+  (Vitest's v8 provider). Every package is at 100%, and a run that covers
+  less fails. In CI the job Coverage writes a comment on the pull request,
+  with every package and what changed since the last run on `main`, and a
+  pull request whose run of that job did not pass cannot be merged
 - **Browser tests** (`pnpm test:e2e`): Playwright drives Chromium on the three
   frontend applications as they are built, which call the production API on
   a PostgreSQL with the seed data (`TEST_DATABASE_URL`, or a container). The

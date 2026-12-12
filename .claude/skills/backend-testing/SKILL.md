@@ -73,7 +73,8 @@ Read them before writing a helper; a helper that a second file needs moves to th
 
 ## Coverage
 
-- A package is measured over its unit and integration tests in one run (`pnpm test:coverage`). Every backend package with tests says `full: true`: below 100% of statements, branches, functions or lines it fails, locally and in the job Coverage of `.github/workflows/ci.yml`.
+- A package is measured over its unit and integration tests in one run (`pnpm test:coverage`). Below 100% of statements, branches, functions or lines it fails, locally and in the job Coverage of `.github/workflows/ci.yml`, without which no pull request is merged. No package opts out; what is not measured (generated code) is named in `unmeasured` of its `vitest.config.ts`.
+- The job writes a comment on the pull request: every package with its four measures and what changed since the last run on `main` (`shared-config/vitest/coverage-report.ts`).
 - The report names the files not fully covered, with their lines; `coverage/index.html` of the package has a page for every file.
 - What no test reaches is reached by a test, or is not written. A branch the types allow and that never happens is left out, with a comment that says why; optional chaining stands where a value may be missing. Nothing is excluded with `v8 ignore`.
 
