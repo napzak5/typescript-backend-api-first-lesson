@@ -13,18 +13,16 @@ You start without the caller's conversation, and the caller reads only your fina
 
 1. `CLAUDE.md`: the model naming convention, the consistency rules between API and database, and the generation pipeline. It is the canonical statement of the conventions.
 2. The documents for your area:
-   - `docs/typespec-api-type-rules.md`: naming, nullable and optional rules, the `@doc` requirements, enums, known TypeSpec limitations
+   - the skill `.claude/skills/api-contract/SKILL.md`: the order of the work, where definitions go, the shape of a model (naming, nullable and optional rules, enums, the `@doc` of an enum) and of an operation, known TypeSpec limitations, and the pipeline from TypeSpec to the generated code
    - the skill `.claude/skills/requirements-docs/SKILL.md`: which rules are written in the contract and nowhere else, and which `@doc` reaches the generated files
-   - `docs/typespec-directory-structure.md`: where definitions go
-   - `docs/type-generation-system.md`: the pipeline from TypeSpec to the generated code
-   - `docs/api-db-type-constraints-mapping.md`: how column types appear in the API
-   - `docs/authentication.md`: sessions, roles, and which error alias a protected operation declares
+   - the skill `.claude/skills/database-schema/SKILL.md`, "How a column appears in the API": how column types appear in the API, and the rules of `api-consistency-rules.ts`
+   - `docs/authentication.md`: sessions and roles. Which set of errors an operation declares by how it is called is in the skill api-contract ("Errors")
 3. The Salon contract, which is the reference: `specs/models/salon.tsp` and `specs/operations/salon-operations.tsp`, with the shared definitions in `specs/models/_shared/common.tsp` and `specs/models/_shared/common-api-patterns.tsp` (`ProblemDetails`, `ApiResponse`, `CursorPaginationResponse`). `specs/main.tsp` imports every model file and every operation file.
 4. The tables behind the models you touch, in `backend/packages/database/src/schema.ts`, and the rules that say which model is backed by which table, in `backend/packages/database/src/scripts/api-consistency-rules.ts`.
 
 ## What exists
 
-The contract specifies many domains, and the backend implements every operation of it; no feature is specified without a table and code. What each area does is stated once, in the table "Implementation Status" of `README.md`, which names the document of each area under `docs/`. How the contract of a domain is written, and why, is in three places, and you read them for the domain you touch instead of taking a pattern from memory: `docs/typespec-api-type-rules.md` (the rules, the shapes of operations such as an action `POST /{id}/<action>` or a file answered in the response, and the deliberate exceptions under 適用状況), the rows about the API contract in the section of the domain in `docs/domain-implementation-reference.md`, and the document of the domain (its 実装範囲 says which operations there are and what was taken out of the contract). The models of every domain agree with their tables, and `pnpm check:api-db` tolerates no difference; which models have a rule there and which do not (a computed report, an action request, a value that is not stored) is in `docs/api-db-type-constraints-mapping.md`.
+The contract specifies many domains, and the backend implements every operation of it; no feature is specified without a table and code. What an operation does is stated in the contract itself, and the rules across the operations of a domain in the document of the domain under `docs/` (the index is `docs/README.md`). How the contract of a domain is written, and why, is in three places, and you read them for the domain you touch instead of taking a pattern from memory: the skill api-contract (the rules, the shapes of operations such as an action `POST /{id}/<action>` or a file answered in the response, and the table of the shapes with the model to read for each), the contract of the domain as it is, and the document of the domain (its 持たないもの says what was deliberately left out). The models of every domain agree with their tables, and `pnpm check:api-db` tolerates no difference; which models have a rule there and which do not (a computed report, an action request, a value that is not stored) is said at the head of `api-consistency-rules.ts`.
 
 The contract declares bearer authentication for the whole API (`@useAuth(BearerAuth)` in `specs/main.tsp`), and the backend enforces it: an operation that is not marked `@useAuth(NoAuth)` needs a valid access token, and its use case checks the permission. So whether an operation carries `@useAuth(NoAuth)`, and which error alias it declares, decides how it is served. `docs/authentication.md` describes sessions, roles and who may do what.
 
@@ -46,7 +44,7 @@ You do not change the database schema. If a property needs a column that does no
 
 ## Rules of the contract
 
-`CLAUDE.md` and `docs/typespec-api-type-rules.md` define them. In short:
+`CLAUDE.md` and the skill api-contract define them. In short:
 
 - Models are named `XXXCreateRequest`, `XXXUpdateRequest`, `XXXSearchRequest` and `XXXResponse`. Enums end with `Type`.
 - Property names equal column names. A property is nullable exactly when its column is.

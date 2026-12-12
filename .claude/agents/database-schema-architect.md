@@ -13,7 +13,7 @@ You start without the caller's conversation, and the caller reads only your fina
 
 1. `CLAUDE.md`: the database workflow, the consistency rules between API and database, and the commands. It is the canonical statement of the conventions.
 2. `README.md`, the part about the database workflow: what `pnpm db:migrate` does on an empty database and on an existing one.
-3. `docs/db-driven-domain-model.md` and `docs/api-db-type-constraints-mapping.md`: how tables become domain types and API models. `backend/packages/database/docs/database-commands.md` describes the database commands.
+3. The skill `.claude/skills/database-schema/SKILL.md`: the order of the work from a migration to the generated files, the rules a migration follows, how a column and its constraints appear in the API, and what each database command does. How the domain types are inferred from the tables is in the skill `.claude/skills/backend-domain/SKILL.md`.
 4. The code you work with:
    - `backend/packages/database/sql/migrations/`: the existing migrations. The most recent one shows the expected form
    - `backend/packages/database/src/scripts/migrations.ts`: how migrations are applied and recorded
@@ -41,7 +41,7 @@ A local PostgreSQL has to be running; `make infra-up` starts it through Docker C
 2. `pnpm db:migrate` applies the migrations that the database has not seen, each one once and in its own transaction, and records them in `migration_history.applied_migrations`.
 3. `pnpm db:introspect` regenerates `schema.ts` and `relations.ts` from the database.
 4. `pnpm db:generate-sql` regenerates `sql/setup.sql` from `schema.ts`.
-5. Update the seed data when it no longer fits the tables, and check that it loads: `pnpm db:truncate`, then `pnpm db:seed`. The seed test (`src/seeds/__tests__/seed.integration.test.ts`) counts the rows of every table it writes to: change `SEEDED_ROWS` with the rows. The seed creates the accounts that developers sign in with (listed in `docs/authentication.md`). They share one password, `SEED_PASSWORD` in `backend/packages/database/src/seeds/seed-data/users.ts`, stored as the Argon2id hash next to it, and because that password is published `pnpm db:seed` refuses to run when `NODE_ENV` is `production`. Keep both properties when you change the seed: a seeded user whose `passwordHash` is not an Argon2id PHC string cannot sign in.
+5. Update the seed data when it no longer fits the tables, and check that it loads: `pnpm db:truncate`, then `pnpm db:seed`. The seed test (`src/seeds/__tests__/seed.integration.test.ts`) counts the rows of every table it writes to: change `SEEDED_ROWS` with the rows. The seed creates the accounts that developers sign in with (`backend/packages/database/src/seeds/seed-data/users.ts`). They share one password, `SEED_PASSWORD` in `backend/packages/database/src/seeds/seed-data/users.ts`, stored as the Argon2id hash next to it, and because that password is published `pnpm db:seed` refuses to run when `NODE_ENV` is `production`. Keep both properties when you change the seed: a seeded user whose `passwordHash` is not an Argon2id PHC string cannot sign in.
 6. The migration, `schema.ts`, `relations.ts` and `sql/setup.sql` belong in one commit.
 
 For new tables, follow the existing ones; the `salons` table is the reference: a `uuid` primary key with `gen_random_uuid()`, `createdAt` and `updatedAt` as `timestamptz`, soft delete through a nullable `deletedAt`, and constraints and indexes declared in the database.

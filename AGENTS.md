@@ -25,23 +25,25 @@ The rules that most often decide whether a change is acceptable:
 ## 🧭 Working in the Repository
 
 - **Toolchain**: the Node version in `.node-version`, and pnpm (the version in `packageManager` of `package.json`). Lint and format are Biome; tests are Vitest
-- **What exists**: every operation of the API contract is implemented, in every layer. The table "Implementation Status" of [README.md](README.md#implementation-status) says what each area does and names its document under `docs/`. That document has the rules of the domain and what is deliberately not there; [docs/domain-implementation-reference.md](docs/domain-implementation-reference.md) says how the layers of each domain are built and what they do differently from the Salon domain, the reference. Read both before changing a domain. Every operation of the API is called by a screen of the three frontend applications, which [docs/frontend-api-integration.md](docs/frontend-api-integration.md) lists
+- **What exists**: every operation of the API contract is implemented, in every layer. What an operation does is in the contract (`specs/`, read as the [API reference](https://napzak5.github.io/typescript-backend-api-first-lesson/)), and the rules across the operations of a domain, with what is deliberately not there, are in the document of the domain under `docs/` (the index is [docs/README.md](docs/README.md)). The skill [backend-domain](.claude/skills/backend-domain/SKILL.md) says how the layers of a domain are built, and which domain to read where the data differs from the Salon domain, the reference. Read both before changing a domain. Every operation of the API is called by a screen of the three frontend applications; [docs/screens.md](docs/screens.md) has the requirements of the screens, and the skill [frontend-api](.claude/skills/frontend-api/SKILL.md) says how a screen calls the API
 - **Authentication and authorization**: the server checks the bearer token of every handler wrapped with `authenticated`, and the use case decides from the `Actor` whether the request is allowed. A new endpoint that is not public follows that pattern; see [docs/authentication.md](docs/authentication.md)
 - **Mail**: the server sends the mails of the authentication flows over SMTP. Locally `make infra-up` starts Mailpit next to PostgreSQL, which keeps the mails and shows them at `http://localhost:8025`; see [docs/email.md](docs/email.md)
 - **Files**: the files of the attachments are in an S3-compatible object storage, never in the database, and go between the client and the storage through signed URLs. Locally `make infra-up` starts SeaweedFS for it; see [docs/attachments.md](docs/attachments.md)
 - **Generated files are never edited by hand**: `specs/tsp-output/`, `backend/packages/generated/src/`, `frontend/packages/api-client/src/generated/` (from `pnpm generate`), and `backend/packages/database/src/schema.ts`, `relations.ts`, `sql/setup.sql` (from `pnpm db:introspect` and `pnpm db:generate-sql`). They are committed together with the change that caused them
 - **A migration that has been applied is never edited**: write a new file in `backend/packages/database/sql/migrations/`
 - **Frontend**: styles are CSS Modules over design tokens, layout is CSS Grid and never flex, and a component is tested from its Storybook stories, with an accessibility test for every story. The rules are the skills [frontend-ui](.claude/skills/frontend-ui/SKILL.md) and [frontend-testing](.claude/skills/frontend-testing/SKILL.md)
+- **Skills**: how to work in each area is a skill under `.claude/skills/`; the index [docs/README.md](docs/README.md) says which one to read before which change
 
 Before reporting a task as done, run the checks CI runs:
 
 ```bash
-make ci-check   # install, generated-file and API–DB checks, lint, format, build, typecheck, knip, unit, integration and browser tests, audit
+make ci-check   # the checks of the CI workflow, in its order; the Makefile lists them
 ```
 
 The integration tests need a PostgreSQL: the one at `TEST_DATABASE_URL` when
 it is set, otherwise a container started through Docker. The mail delivery
-tests always start a Mailpit container, so the full run needs Docker. When a change touches
+tests and the tests of the object storage always start a container of their
+own (Mailpit, SeaweedFS), so the full run needs Docker. When a change touches
 the database schema, also run `pnpm check:db-schema` (it recreates the database
 it is pointed at). Both `pnpm check:generated` and `pnpm check:db-schema`
 compare the regenerated files with what git has, so they fail until
@@ -61,7 +63,7 @@ The definitions are in `.claude/agents/`. The name is what a task is delegated t
 | [`senior-frontend-architect`](.claude/agents/senior-frontend-architect.md) | `frontend/` | React components and applications, state, use of the generated API client, frontend tests |
 | [`senior-ui-designer`](.claude/agents/senior-ui-designer.md) | Interface design | Layout, interaction, accessibility, the design system |
 | [`design-review-architect`](.claude/agents/design-review-architect.md) | Cross-layer review | Agreement between database, API contract, domain code and UI; compliance with `CLAUDE.md` |
-| [`documentation-specialist`](.claude/agents/documentation-specialist.md) | `docs/`, `README.md`, `CLAUDE.md`, this file, `.claude/agents/`, `.claude/skills/`, documents inside packages | Keeping the documentation true to the code |
+| [`documentation-specialist`](.claude/agents/documentation-specialist.md) | `docs/`, `README.md`, `CLAUDE.md`, this file, `.claude/agents/`, `.claude/skills/` | Keeping the documentation true to the code |
 
 ## 🔀 Order of Work for a Feature
 

@@ -1,6 +1,6 @@
 ---
 name: requirements-docs
-description: "Where a fact about the system is written, once: the contract (TypeSpec), the requirement document of a domain (docs/), a skill, or a comment at the code. How a requirement document is written: what it holds, what it leaves out, diagrams in Mermaid. Use it before writing or changing a document under docs/ or a `@doc` of the contract, and when moving a domain document to this form."
+description: "Where a fact about the system is written, once: the contract (TypeSpec), the requirement document of a domain (docs/), a skill, or a comment at the code. How a requirement document is written: what it holds, what it leaves out, diagrams in Mermaid. Use it before writing or changing a document under docs/ or a `@doc` of the contract, and whenever a requirement changes."
 ---
 
 # Requirement Documents
@@ -18,6 +18,7 @@ copy is the one that goes out of date.
 | What a group of operations is | The description of its tag (`@tagMetadata` in `specs/main.tsp`), which names the document of the domain |
 | A rule every operation shares | The description of the service (the `@doc` of the namespace `BeautySalon` in `specs/main.tsp`), and the `@doc`s of the shared models (`specs/models/_shared/`) |
 | A rule across the operations of a domain, and its reason | `docs/<domain>.md` |
+| Which address of an application is which screen, and who may use it | `docs/screens.md` |
 | How something is built | A skill |
 | Why a piece of code is as it is | A comment at that code |
 | What happened: a migration, a former contract, a decision of the past | The history of Git |
@@ -51,7 +52,7 @@ say one thing each, and it has only the sections it has something to say in:
 | The opening | What the thing is, in a few sentences |
 | 何をどこに持つか | What belongs to what, as an `erDiagram`, and what is kept elsewhere |
 | 誰が扱えるか | The principle and its reason. The roles of each operation are in the contract |
-| 確認の順序 | One `flowchart` for the domain: what is checked after the checks every operation shares, in which order, and the status of each check. Where the domain departs from the shared order, it says so |
+| 確認の順序 | One `flowchart` for each order of the domain (most domains have one): what is checked after the checks every operation shares, in which order, and the status of each check. Where the domain departs from the shared order, it says so |
 | A rule of its own (日付は今日まで) | A rule that several properties or operations share |
 | 規則に合わない値の答え | The `field` and the `rule` of the refusals of the domain's own rules. The refusals every operation shares are not listed |
 | 削除された…、同時に届いたリクエスト | What a client observes, not how it is done |
@@ -71,17 +72,15 @@ It leaves out:
 ## Diagrams
 
 Every diagram is Mermaid (`erDiagram`, `flowchart`, `sequenceDiagram`,
-`stateDiagram-v2`), never drawn with characters. Labels are quoted. Render a
-diagram and look at it before it is committed.
+`stateDiagram-v2`), never drawn with characters. The labels of a `flowchart`
+are quoted; a `sequenceDiagram` draws quotation marks as part of the text, so
+its messages are not. Render a diagram and look at it before it is committed.
 
-## Moving a document to this form
+## Changing a requirement
 
-1. Take each statement of the document in turn:
-   - the contract says it, in a decorator, a `@doc` or the description of the service: delete it from the document
-   - it is a rule of one property or one operation that the contract lacks: add it to the `@doc`, then `pnpm generate`
-   - it is a rule across operations: keep it, with its reason
-   - it is none of these: delete it. If it is a reason for code, make sure a comment at that code says it
-2. Check a statement you keep against the tests, not against the old text.
-3. Clean the `@doc`s of the domain by "The texts of the contract", and move what the `@doc` of its namespace says before removing it.
-4. Keep the headings that other documents link to, and update the entry in `docs/README.md`.
-5. Run `pnpm generate` and `pnpm format:check`, and read the texts in the API reference (`pnpm build:api-reference`).
+1. Find the one place of the fact with the table above and change it there. A rule of the contract is changed in TypeSpec (the skill [api-contract](../api-contract/SKILL.md)), and `pnpm generate` carries it to the generated files.
+2. Check the statement against a test, not against the old text. A requirement that no test holds is the next one to go out of date: write the test with the change.
+3. A rule that goes takes its sentence, its row and its part of a diagram with it. What is deliberately not there any more is said under 持たないもの.
+4. A reason for code is a comment at that code, and it changes with the code.
+5. Keep the headings that other documents link to. A new document gets its entry in `docs/README.md`, and the tag of its operations names it (`externalDocs` in `specs/main.tsp`).
+6. Run `pnpm generate` and `pnpm format:check`, and read the texts in the API reference (`pnpm build:api-reference`).
