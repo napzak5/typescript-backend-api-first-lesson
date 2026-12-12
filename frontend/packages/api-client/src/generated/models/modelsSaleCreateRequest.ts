@@ -6,48 +6,47 @@ import type { ModelsSalesDetail } from './modelsSalesDetail';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 売上登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * 売上番号・売上日・小計・値引額・消費税額・合計金額・支払い状態はシステムが設定する
+ * 売上登録リクエスト - 売上番号・売上日・小計・値引額・消費税額・合計金額・支払い状態はシステムが決める
  */
 export interface ModelsSaleCreateRequest {
   /** 会計を行うサロン ID */
   salonId: ModelsSalonId;
   /**
-     * 会計する顧客の ID。顧客登録のない来店客の場合はnull
+     * 会計する顧客の ID。削除されていない顧客を指定する。顧客を記録しない売上(顧客登録のない来店、店頭での物販)の場合はnull
      * @nullable
      */
   customerId: string | null;
   /**
-     * 会計を担当するスタッフの ID。salonId のサロンのスタッフを指定する。担当者を記録しない場合はnull
+     * 会計を担当するスタッフの ID。salonId のサロンの、削除されていないスタッフを指定する。担当者を記録しない場合はnull
      * @nullable
      */
   staffId: string | null;
   /**
-     * 売上のもとになる予約の ID。salonId のサロンの、customerId の顧客の予約を指定する。1件の予約に対して、取り消していない売上は1件まで。予約のない来店の場合はnull
+     * 売上のもとになる予約の ID。salonId のサロンの、customerId の顧客の予約を指定する(顧客を記録しない売上には指定できない)。1件の予約に対して、取り消していない売上は1件まで。予約のない来店の場合はnull
      * @nullable
      */
   bookingId: string | null;
   /** 会計日時。UTC の日付で 1900-01-01 から 2999-12-31 まで */
   saleTime: string;
   /**
-     * この会計で利用したポイント数。記録しない場合はnull。customerId がnullの場合はnull
+     * この会計で利用したポイント数。記録しない場合はnull。ポイントは顧客のものなので、customerId がnullの場合はnull
      * @minimum 0
      * @nullable
      */
   pointsUsed: number | null;
   /**
-     * この会計で付与したポイント数。記録しない場合はnull。customerId がnullの場合はnull
+     * この会計で付与したポイント数。記録しない場合はnull。ポイントは顧客のものなので、customerId がnullの場合はnull
      * @minimum 0
      * @nullable
      */
   pointsEarned: number | null;
   /**
-     * 備考。未設定の場合はnull
+     * 備考(空白だけは指定できない)。未設定の場合はnull
      * @nullable
      */
   notes: string | null;
   /**
-     * 売上明細の一覧。1件以上100件以下
+     * 売上明細の一覧。書いた順によらず、sortOrder の順に並べる
      * @minItems 1
      * @maxItems 100
      */

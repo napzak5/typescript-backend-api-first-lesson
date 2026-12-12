@@ -6,8 +6,8 @@ import type { ModelsBookingServiceId } from './modelsBookingServiceId';
 import type { ModelsServiceId } from './modelsServiceId';
 
 /**
- * 予約の施術明細レスポンス - booking_services テーブルの1行。予約に含まれる1つの施術メニューと、
- * その担当スタッフ・時間・料金を表す。プロパティ名と null 許可は DB カラムと一致させている
+ * 予約の施術明細レスポンス - 予約に含まれる1つの施術メニューと、その担当スタッフ・時間・料金を表す。
+ * 時間と料金、料金が消費税を含むかどうかは、明細を入れた時点のサービスの写しで、あとでサービスを変えても変わらない
  */
 export interface ModelsBookingServiceResponse {
   /** 施術明細を一意に識別するID */
@@ -15,28 +15,28 @@ export interface ModelsBookingServiceResponse {
   /** 予約された施術メニューのID */
   serviceId: ModelsServiceId;
   /**
-     * この施術を担当するスタッフのID。担当スタッフが決まっていない場合はnull
+     * この施術を担当するスタッフのID。担当スタッフが決まっていない場合はnull(その施術は、誰の時間も占有しない)
      * @nullable
      */
   staffId: string | null;
   /** 施術開始予定日時 (UTC) */
   startTime: string;
-  /** 施術終了予定日時 (UTC) */
+  /** 施術終了予定日時 (UTC)。startTime に duration を足した日時 */
   endTime: string;
-  /** 施術時間（分）。明細を追加した時点のサービスの施術時間 */
+  /** 施術時間（分）。明細を入れた時点のサービスの施術時間 */
   duration: number;
-  /** 施術料金。明細を追加した時点のサービスの料金 */
+  /** 施術料金。明細を入れた時点のサービスの料金 */
   price: number;
-  /** 施術料金からの割引額。明細を追加した時点のサービスの割引後料金から算出する */
+  /** 施術料金からの割引額。明細を入れた時点の、サービスの料金と割引後料金(discountPrice)の差。割引後料金がないサービスでは0 */
   discountAmount: number;
   /** 割引適用後の施術料金 (price − discountAmount) */
   finalPrice: number;
-  /** 施術料金が消費税を含むかどうか。明細を追加した時点のサービスの設定。false の明細の finalPrice には、予約の taxAmount の消費税が加わる */
+  /** 施術料金が消費税を含むかどうか。明細を入れた時点のサービスの設定。false の明細の finalPrice には、予約の taxAmount の消費税が加わる */
   taxIncluded: boolean;
-  /** 施術が完了したかどうか */
+  /** 施術が完了したかどうか。予約の完了(complete)が、すべての明細を完了にする */
   isCompleted: boolean;
   /**
-     * 施術が完了した日時。完了していない場合はnull
+     * 施術が完了した日時。予約の完了(complete)を登録した日時。完了していない場合はnull
      * @nullable
      */
   completedAt: string | null;
@@ -45,6 +45,6 @@ export interface ModelsBookingServiceResponse {
      * @nullable
      */
   notes: string | null;
-  /** 予約内での表示順序。予約作成時は services の指定順になり、あとから追加した明細は末尾に並ぶ */
+  /** 予約内での表示順序。予約の作成では services の指定順に0から振り、あとから追加した明細は、最後の明細の次になる。明細を削除しても、残る明細の値は変わらない */
   sortOrder: number;
 }

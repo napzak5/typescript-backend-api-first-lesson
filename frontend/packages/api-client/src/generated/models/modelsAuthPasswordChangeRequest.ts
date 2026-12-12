@@ -8,7 +8,7 @@
  */
 export interface ModelsAuthPasswordChangeRequest {
   /**
-     * 本人確認のための現在パスワード。128文字以下。
+     * 本人を確かめるための、現在のパスワード。
      * @minLength 1
      * @maxLength 128
      */

@@ -50,6 +50,10 @@ export const createStaffInvitationAcceptanceRouter = (
 ): Router => {
   const router = Router()
 
+  // The answers tell what a mailed token gives access to. The router of
+  // the authentication, mounted at a prefix of this path, sets the header
+  // for every path below `/auth` already; set here as well, the answers do
+  // not depend on which of the two routers is mounted first.
   router.use(neverStored)
 
   router.post('/verify', verifyStaffInvitationHandler(dependencies))

@@ -7,10 +7,9 @@ import type { ModelsStaffId } from './modelsStaffId';
 import type { ModelsStaffInvitationId } from './modelsStaffInvitationId';
 
 /**
- * スタッフへの招待 - staff_invitations テーブルの1行。スタッフが、自分のログインアカウントを作るための招待。
- * 1人のスタッフが持てる招待は1つまで。受け入れられた招待と、取り消された招待は残らない。
- * メールで送ったトークンとそのハッシュは返さない。
- * プロパティ名と null 許可は DB カラムと一致させている
+ * スタッフへの招待 - スタッフが、自分のログインアカウントをスタッフに紐づけるための招待。
+ * 1人のスタッフが持てる招待は1つまで。受け入れられた招待、参加された招待、取り消された招待は残らない。
+ * メールで送ったトークンは返さない
  */
 export interface ModelsStaffInvitationResponse {
   /** 招待を一意に識別するID。招待し直すたびに変わる */
@@ -19,9 +18,9 @@ export interface ModelsStaffInvitationResponse {
   staffId: ModelsStaffId;
   /** 招待メールの宛先。招待した時点の、台帳のメールアドレス。受け入れると、このメールアドレスのアカウントが作られる */
   email: string;
-  /** 招待を受け入れて作られるアカウントのロール */
+  /** 招待を受け入れるか、招待に参加したアカウントが持つロール */
   role: ModelsSalonRoleType;
-  /** 招待の有効期限 (UTC)。招待してから7日後。この日時を過ぎた招待は受け入れられない */
+  /** 招待の有効期限 (UTC)。招待してから7日後。この日時から、招待は使えない */
   expiresAt: string;
   /** 招待した日時 (UTC) */
   createdAt: string;

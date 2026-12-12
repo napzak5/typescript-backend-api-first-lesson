@@ -4,18 +4,17 @@
  */
 
 /**
- * 在庫部分更新リクエスト - 指定した項目だけを更新し、1つ以上の項目を指定する。DB で NULL 許可のカラムは null でクリアできる。
- * 在庫数は変更できない(在庫移動、棚卸、発注の入荷で変更する)。サロンと商品も変更できない。文字列は空白だけのものを指定できない
+ * 在庫部分更新リクエスト - 文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
  */
 export interface ModelsInventoryUpdateRequest {
   /**
-     * ロット番号。同じサロン・商品の在庫の間で一意。商品の requiresLotTracking が true なら null にできず、false なら null だけを指定できる
+     * ロット番号。規則は新規登録と同じで、商品の requiresLotTracking が true なら null にできず、false なら null だけを指定できる。その在庫がいま持つロット番号も指定できる
      * @maxLength 100
      * @nullable
      */
   lotNumber?: string | null;
   /**
-     * 使用期限。nullでクリア。1900-01-01 から 2999-12-31 まで
+     * 使用期限。nullでクリア。過ぎた日付も指定できる
      * @nullable
      */
   expiryDate?: string | null;

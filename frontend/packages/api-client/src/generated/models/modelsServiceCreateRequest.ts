@@ -11,34 +11,33 @@ import type { ModelsServiceStatusType } from './modelsServiceStatusType';
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * サービス新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * 登録先のサロンはパスの salonId で指定する
+ * サービス新規作成リクエスト - 作成先のサロンは、パスの salonId で指定する
  */
 export interface ModelsServiceCreateRequest {
   /**
-     * 所属するサービスカテゴリの ID。同じサロンのカテゴリを指定する。カテゴリに属さない場合はnull
+     * 所属するカテゴリーの ID。パスのサロンのカテゴリーを指定する。未分類の場合はnull
      * @nullable
      */
   categoryId: string | null;
   /**
-     * サービス名
+     * サービス名。空白だけの文字列は指定できない。同じ名前のサービスがあってもよい
      * @minLength 1
      * @maxLength 255
      */
   name: string;
   /**
-     * 説明文。未設定の場合はnull
+     * 説明文。空白だけの文字列は指定できない。未設定の場合はnull
      * @nullable
      */
   description: string | null;
   /**
-     * 短めの紹介文。詳細説明で十分な場合はnull
+     * 短めの紹介文。空白だけの文字列は指定できない。詳細説明で十分な場合はnull
      * @maxLength 500
      * @nullable
      */
   shortDescription: string | null;
   /**
-     * 施術時間（分）
+     * 施術時間（分）。上限の 1440 分は 1 日
      * @minimum 1
      * @maximum 1440
      */
@@ -59,12 +58,12 @@ export interface ModelsServiceCreateRequest {
   /** 採用している価格戦略 */
   pricingStrategy: ModelsPricingStrategyType;
   /**
-     * 画像 URL。画像が登録されていない場合はnull
+     * 画像 URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。画像が登録されていない場合はnull
      * @maxLength 500
      * @nullable
      */
   imageUrl: string | null;
-  /** サービス画像の URL 一覧。画像がない場合は空配列 */
+  /** サービス画像の URL 一覧。それぞれ、imageUrl と同じ形の URL に限る。画像がない場合は空配列 */
   imageUrls: string[];
   /** 必要なスタッフレベル。全スタッフが対応可能な場合はnull */
   requiredStaffLevel: ModelsStaffLevelType | null;
@@ -74,31 +73,31 @@ export interface ModelsServiceCreateRequest {
      * @nullable
      */
   maxBookingsPerDay: number | null;
-  /** 施術前にカウンセリングが必要かどうか */
+  /** 施術前にカウンセリングが必要かどうか。画面に示すための値で、予約の受け付けは変えない */
   requiresConsultation: boolean;
-  /** オンライン予約を受け付けるかどうか */
+  /** オンライン予約(顧客が自分で入れる予約)を受け付けるかどうか */
   allowOnlineBooking: boolean;
   /** 予約時に必要な要件一覧。同じ要件を重ねて指定できない。特別な要件がない場合は空配列 */
   bookingRequirements: ModelsBookingRequirementType[];
   /** 複数のサービスを組み合わせたパッケージかどうか。trueの場合は packageServiceIds に構成サービスを指定する */
   isPackage: boolean;
   /**
-     * パッケージに含まれるサービスの ID 一覧。isPackage が true の場合は、同じサロンの、パッケージではないサービスを重複なく2件以上20件以下で指定する。false の場合は空配列
+     * パッケージに含まれるサービス(構成サービス)の ID 一覧。isPackage が true の場合は、パスのサロンの、削除されていない、パッケージではないサービスを、重複なく2件以上指定する。指定した順に保存する。false の場合は空配列
      * @maxItems 20
      */
   packageServiceIds: ModelsServiceId[];
-  /** タグ一覧。タグがない場合は空配列 */
+  /** タグ一覧。空白だけの文字列は指定できない。タグがない場合は空配列 */
   tags: string[];
   /**
      * 表示順序
      * @minimum 0
      */
   sortOrder: number;
-  /** 現在の提供ステータス */
+  /** 現在の提供ステータス。isActive とは別の値で、どの組み合わせも指定できる */
   serviceStatus: ModelsServiceStatusType;
   /** 提供可能な時期の区分 */
   availability: ModelsServiceAvailabilityType;
-  /** 有効フラグ */
+  /** 有効フラグ。serviceStatus とは別の値で、どの組み合わせも指定できる */
   isActive: boolean;
   /** 追加オプションの一覧。オプションがない場合は空配列 */
   options: ModelsServiceOption[];

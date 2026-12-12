@@ -155,7 +155,12 @@ export const staffIdOf = async (displayName: string): Promise<string> =>
 
 const namesSchema = z.array(z.object({ displayName: z.string() }))
 
-/** The names of the staff a salon shows, in the order of its list. */
+/**
+ * The names of the staff a salon shows, in the order of its list. The seed
+ * data wrote them at one moment, so the API orders them by their IDs, which
+ * differ from one seeded database to the next: the order is read as the API
+ * reads it, never written out.
+ */
 export const staffShownAt = async (salon: string): Promise<string[]> =>
   namesSchema
     .parse(

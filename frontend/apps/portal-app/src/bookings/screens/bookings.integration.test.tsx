@@ -531,7 +531,9 @@ describe('the screens of a booking, against the API', () => {
     })
 
     it('should say that the time could not be booked when somebody took it first, read the times again and keep the rest', async () => {
-      // Arrange: one member of the staff, who serves one customer at a time
+      // Arrange: one member of the staff, who serves one customer at a time:
+      // one who takes more bookings at once (`maxConcurrentBookings`) would
+      // still be free after the other booking
       await signedInAs(CUSTOMER)
       const date = await openDay({ [MIKA]: '10:00' })
       renderAt(`${await bookingPathOf()}?date=${date}`)

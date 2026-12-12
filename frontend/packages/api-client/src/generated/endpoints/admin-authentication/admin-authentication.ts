@@ -107,7 +107,7 @@ export const getAdminAuthCrudResetTwoFactorUrl = (userId: ModelsUserId,) => {
 }
 
 /**
- * ユーザーの2要素認証を無効にします。認証アプリとバックアップコードの両方を失った利用者が、ログインして設定し直せるようにするための操作です。シークレットとバックアップコードを削除し、利用者にメールで知らせます。利用者のセッションは変更しません。2要素認証が有効でないアカウントを指定した場合は409を返します。管理者自身のアカウントは指定できません(403)。
+ * ユーザーの2要素認証を無効(disabled)にします。認証アプリとバックアップコードの両方を失った利用者が、パスワードだけでログインして、設定し直せるようにするための操作です。実行できるのは、ユーザーの取得と同じく、管理者だけです。シークレットとバックアップコードを消し、利用者にメールで知らせます。本人の依頼でなかったときに、利用者が気づけるようにするためです。利用者のパスワードとセッションは変えません。2要素認証が有効(enabled)でないアカウントを指定した場合は409を返し、設定中(pending)の設定も変えません。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは指定できません(403)。
  * @summary Reset two-factor authentication of a user
  */
 export const adminAuthCrudResetTwoFactor = async (userId: ModelsUserId, options?: RequestInit): Promise<adminAuthCrudResetTwoFactorResponse> => {
@@ -160,7 +160,7 @@ const {mutation: mutationOptions} = options ?
     export type AdminAuthCrudResetTwoFactorMutationVariables = {userId: ModelsUserId}
 
     /**
- * ユーザーの2要素認証を無効にします。認証アプリとバックアップコードの両方を失った利用者が、ログインして設定し直せるようにするための操作です。シークレットとバックアップコードを削除し、利用者にメールで知らせます。利用者のセッションは変更しません。2要素認証が有効でないアカウントを指定した場合は409を返します。管理者自身のアカウントは指定できません(403)。
+ * ユーザーの2要素認証を無効(disabled)にします。認証アプリとバックアップコードの両方を失った利用者が、パスワードだけでログインして、設定し直せるようにするための操作です。実行できるのは、ユーザーの取得と同じく、管理者だけです。シークレットとバックアップコードを消し、利用者にメールで知らせます。本人の依頼でなかったときに、利用者が気づけるようにするためです。利用者のパスワードとセッションは変えません。2要素認証が有効(enabled)でないアカウントを指定した場合は409を返し、設定中(pending)の設定も変えません。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは指定できません(403)。
  * @summary Reset two-factor authentication of a user
  */
 export const useAdminAuthCrudResetTwoFactor = <TError = ModelsProblemDetails,
@@ -231,7 +231,7 @@ export const getAdminAuthCrudUnlockAccountUrl = (userId: ModelsUserId,) => {
 }
 
 /**
- * ロックされたユーザーアカウントのロックを解除します。lockedUntil を null、failedLoginAttempts を0にし、アカウント状態が locked の場合は active に戻します(suspended などほかの状態は変えません)。ロックされていないアカウント(状態が locked でなく、lockedUntil が現在より後でもない)を指定した場合は409を返します。管理者自身のアカウントは指定できません(403)。
+ * ロックされたアカウントのロックを解除します。利用者が、ロックが明けるのを待たずにログインできるようにするためのものです。実行できるのは、ユーザーの取得と同じく、管理者だけです。lockedUntil を null、failedLoginAttempts を0にし、状態が locked の場合は active に戻します(suspended など、ほかの状態は変えません)。利用者のパスワード、2要素認証、セッションは変えません。ロックされていないアカウント(状態が locked でなく、lockedUntil が現在より後でもない)を指定した場合は、409を返します。ロックの期限が過ぎても、状態が locked のままのアカウントは、解除できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは、ロックされているかどうかにかかわらず、指定できません(403)。
  * @summary Unlock a user account
  */
 export const adminAuthCrudUnlockAccount = async (userId: ModelsUserId, options?: RequestInit): Promise<adminAuthCrudUnlockAccountResponse> => {
@@ -284,7 +284,7 @@ const {mutation: mutationOptions} = options ?
     export type AdminAuthCrudUnlockAccountMutationVariables = {userId: ModelsUserId}
 
     /**
- * ロックされたユーザーアカウントのロックを解除します。lockedUntil を null、failedLoginAttempts を0にし、アカウント状態が locked の場合は active に戻します(suspended などほかの状態は変えません)。ロックされていないアカウント(状態が locked でなく、lockedUntil が現在より後でもない)を指定した場合は409を返します。管理者自身のアカウントは指定できません(403)。
+ * ロックされたアカウントのロックを解除します。利用者が、ロックが明けるのを待たずにログインできるようにするためのものです。実行できるのは、ユーザーの取得と同じく、管理者だけです。lockedUntil を null、failedLoginAttempts を0にし、状態が locked の場合は active に戻します(suspended など、ほかの状態は変えません)。利用者のパスワード、2要素認証、セッションは変えません。ロックされていないアカウント(状態が locked でなく、lockedUntil が現在より後でもない)を指定した場合は、409を返します。ロックの期限が過ぎても、状態が locked のままのアカウントは、解除できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは、ロックされているかどうかにかかわらず、指定できません(403)。
  * @summary Unlock a user account
  */
 export const useAdminAuthCrudUnlockAccount = <TError = ModelsProblemDetails,
@@ -350,7 +350,7 @@ export const getAdminAuthCrudGetUserUrl = (userId: ModelsUserId,) => {
 }
 
 /**
- * IDを指定してユーザーを1件取得します。削除済みのユーザーは含みません。
+ * IDを指定して、ユーザーのアカウントを1件取得します。管理者(ロール admin)だけが実行できます(ほかの利用者は403)。管理者自身のアカウントも指定できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。
  * @summary Get a user
  */
 export const adminAuthCrudGetUser = async (userId: ModelsUserId, options?: RequestInit): Promise<adminAuthCrudGetUserResponse> => {
@@ -398,7 +398,7 @@ export type AdminAuthCrudGetUserQueryError = ModelsProblemDetails
 
 
 /**
- * IDを指定してユーザーを1件取得します。削除済みのユーザーは含みません。
+ * IDを指定して、ユーザーのアカウントを1件取得します。管理者(ロール admin)だけが実行できます(ほかの利用者は403)。管理者自身のアカウントも指定できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。
  * @summary Get a user
  */
 export function useAdminAuthCrudGetUser<TData = Awaited<ReturnType<typeof adminAuthCrudGetUser>>, TError = ModelsProblemDetails>(
@@ -412,7 +412,7 @@ export function useAdminAuthCrudGetUser<TData = Awaited<ReturnType<typeof adminA
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定してユーザーを1件取得します。削除済みのユーザーは含みません。
+ * IDを指定して、ユーザーのアカウントを1件取得します。管理者(ロール admin)だけが実行できます(ほかの利用者は403)。管理者自身のアカウントも指定できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。
  * @summary Get a user
  */
 export function useAdminAuthCrudGetUser<TData = Awaited<ReturnType<typeof adminAuthCrudGetUser>>, TError = ModelsProblemDetails>(
@@ -426,7 +426,7 @@ export function useAdminAuthCrudGetUser<TData = Awaited<ReturnType<typeof adminA
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定してユーザーを1件取得します。削除済みのユーザーは含みません。
+ * IDを指定して、ユーザーのアカウントを1件取得します。管理者(ロール admin)だけが実行できます(ほかの利用者は403)。管理者自身のアカウントも指定できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。
  * @summary Get a user
  */
 export function useAdminAuthCrudGetUser<TData = Awaited<ReturnType<typeof adminAuthCrudGetUser>>, TError = ModelsProblemDetails>(
@@ -434,7 +434,7 @@ export function useAdminAuthCrudGetUser<TData = Awaited<ReturnType<typeof adminA
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定してユーザーを1件取得します。削除済みのユーザーは含みません。
+ * IDを指定して、ユーザーのアカウントを1件取得します。管理者(ロール admin)だけが実行できます(ほかの利用者は403)。管理者自身のアカウントも指定できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。
  * @summary Get a user
  */
 export function useAdminAuthCrudGetUser<TData = Awaited<ReturnType<typeof adminAuthCrudGetUser>>, TError = ModelsProblemDetails>(

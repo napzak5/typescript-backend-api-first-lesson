@@ -4,46 +4,46 @@
  */
 
 /**
- * レビュー部分更新リクエスト - 指定した項目だけを更新し、既存レビューの評価やコメントを調整する。
- * DB で NULL 許可のカラムは null でクリアできる。対象のサロン・顧客・予約・スタッフは変更できない
+ * レビュー部分更新リクエスト - 値の規則は投稿と同じ。
+ * どの来店のレビューか(サロン、顧客、予約、スタッフ)と検証フラグは、投稿したときに決まり、変更できない
  */
 export interface ModelsReviewUpdateRequest {
   /**
-     * 更新後の全体満足度評価 (1〜5)
+     * 更新後の全体満足度評価
      * @minimum 1
      * @maximum 5
      */
   overallRating?: number;
   /**
-     * 更新後のサービス品質評価 (1〜5)。nullでクリア
+     * 更新後のサービス品質評価。nullでクリア
      * @minimum 1
      * @maximum 5
      * @nullable
      */
   serviceRating?: number | null;
   /**
-     * 更新後のスタッフ評価 (1〜5)。nullでクリア。staffId が null のレビューには null 以外を指定できない
+     * 更新後のスタッフ評価。nullでクリア。staffId が null のレビューには、評価するスタッフがいないので、null 以外を指定できない。スタッフが削除されていても、レビューに staffId があれば指定できる
      * @minimum 1
      * @maximum 5
      * @nullable
      */
   staffRating?: number | null;
   /**
-     * 更新後の雰囲気評価 (1〜5)。nullでクリア
+     * 更新後の雰囲気評価。nullでクリア
      * @minimum 1
      * @maximum 5
      * @nullable
      */
   atmosphereRating?: number | null;
   /**
-     * 更新後の清潔さ評価 (1〜5)。nullでクリア
+     * 更新後の清潔さ評価。nullでクリア
      * @minimum 1
      * @maximum 5
      * @nullable
      */
   cleanlinessRating?: number | null;
   /**
-     * 更新後の価格価値評価 (1〜5)。nullでクリア
+     * 更新後の価格価値評価。nullでクリア
      * @minimum 1
      * @maximum 5
      * @nullable
@@ -61,7 +61,7 @@ export interface ModelsReviewUpdateRequest {
      */
   comment?: string | null;
   /**
-     * 画像のURL(http または https、500文字まで)の一覧の更新内容。10件まで。指定した場合は全件を置き換える。空配列でクリア。同じURLの繰り返しは指定できない
+     * 画像のURL(http または https、500文字まで)の一覧。指定した一覧全体で置き換える。空配列でクリア。同じURLの繰り返しは指定できない
      * @maxItems 10
      */
   imageUrls?: string[];

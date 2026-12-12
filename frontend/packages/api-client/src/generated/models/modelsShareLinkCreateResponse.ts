@@ -11,6 +11,6 @@ import type { ModelsShareLinkResponse } from './modelsShareLinkResponse';
 export interface ModelsShareLinkCreateResponse {
   /** 発行した共有リンク */
   shareLink: ModelsShareLinkResponse;
-  /** 共有リンクのトークン。閲覧者は、これ(と、あればパスワード)でファイルにアクセスする。なくした場合は、共有リンクを失効して発行し直す */
+  /** 共有リンクのトークン。サーバーが作る256ビットの乱数で、43文字。閲覧者は、これ(と、あればパスワード)でファイルを開く。なくした場合は、共有リンクを失効して発行し直す */
   token: string;
 }

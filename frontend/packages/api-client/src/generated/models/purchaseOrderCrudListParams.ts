@@ -22,25 +22,25 @@ export type PurchaseOrderCrudListParams = {
   /** サロン (店舗) の ID。 */
   salonId?: ModelsPurchaseOrderSearchRequestSalonIdParameter;
   /**
-   * 発注ステータス区分 - 商品発注の進行状態を表す区分
+   * 発注ステータス区分 - 発注の進み具合を表す区分
    *
-   * draft: 下書き - 発注内容を作成中の状態
-   * pending: 承認待ち - 発注内容が確定し、承認を待っている状態
-   * approved: 承認済み - 責任者により発注が承認された状態
-   * ordered: 発注済み - サプライヤーへ正式に発注が行われた状態
-   * shipped: 発送済み - サプライヤーから商品が発送された状態
-   * delivered: 配送完了 - 商品が到着し、受領が完了した状態
-   * cancelled: キャンセル - 発注が取り消された状態
+   * draft: 下書き - 発注の内容を作っている状態
+   * pending: 承認待ち - 発注の内容が決まり、承認を待っている状態
+   * approved: 承認済み - 発注が承認された状態。仕入先には、まだ発注していない
+   * ordered: 発注済み - 仕入先に発注した状態
+   * shipped: 出荷済み - 仕入先が商品を出荷した状態
+   * delivered: 納品済み - 入荷を記録した状態
+   * cancelled: 取り消し - 発注を取り消した状態
    */
   status?: ModelsPurchaseOrderSearchRequestStatusParameter;
   /**
-   * 仕入先名による絞り込み(完全一致)
+   * 仕入先の名前による絞り込み(完全一致。空白だけは指定できない)
    * @minLength 1
    * @maxLength 255
    */
   supplier?: ModelsPurchaseOrderSearchRequestSupplierParameter;
-  /** 検索対象期間の開始日時。発注日(orderDate)がこの日時以降の発注に一致する */
+  /** 発注日時(orderDate)の範囲の始まり。この日時以降(この日時を含む)の発注に一致する。発注日時は、レスポンスと同じミリ秒までの値で比べるので、レスポンスの orderDate を指定すると、その発注も一致する */
   startDate?: ModelsPurchaseOrderSearchRequestStartDateParameter;
-  /** 検索対象期間の終了日時。発注日(orderDate)がこの日時以前(この日時を含む)の発注に一致する */
+  /** 発注日時(orderDate)の範囲の終わり。この日時以前(この日時を含む)の発注に一致する。比べ方は startDate と同じ。startDate より前の日時は指定できない */
   endDate?: ModelsPurchaseOrderSearchRequestEndDateParameter;
 };

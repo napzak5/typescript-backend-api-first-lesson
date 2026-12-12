@@ -103,7 +103,7 @@ export const getSharedFileCrudGetDownloadUrlUrl = () => {
 }
 
 /**
- * 共有リンクのトークンとパスワードを確かめて、ファイルをダウンロードするための、5分だけ有効なURLを発行し、共有リンクのダウンロード回数を1増やします。404と403を返す条件は、共有ファイルの取得と同じです。
+ * 共有リンクのトークンとパスワードを確かめて、ファイルを取得するためのURLを発行し、共有リンクのダウンロード回数(downloadCount)を1増やします。URLは、発行の5分後か、共有リンクの有効期限の、早いほうまで有効です。inline が true の場合はブラウザーの中で表示するURLを、false の場合は元のファイル名で保存するURLを発行します。数えるのはURLの発行で、保存先からファイルを実際に取得したかは数えません。URLを発行できなかった場合は、回数を使いません。同時に届いたリクエストにも、上限を超えてURLを発行することはなく、数えられなかったリクエストには404を返します。認証が要らないことと、404と403を返す条件、Cache-Control は、共有ファイルの取得と同じです。links は null です。
  * @summary Issue a download URL for a shared file
  */
 export const sharedFileCrudGetDownloadUrl = async (modelsSharedFileDownloadUrlRequest: ModelsSharedFileDownloadUrlRequest, options?: RequestInit): Promise<sharedFileCrudGetDownloadUrlResponse> => {
@@ -156,7 +156,7 @@ const {mutation: mutationOptions} = options ?
     export type SharedFileCrudGetDownloadUrlMutationVariables = {data: ModelsSharedFileDownloadUrlRequest}
 
     /**
- * 共有リンクのトークンとパスワードを確かめて、ファイルをダウンロードするための、5分だけ有効なURLを発行し、共有リンクのダウンロード回数を1増やします。404と403を返す条件は、共有ファイルの取得と同じです。
+ * 共有リンクのトークンとパスワードを確かめて、ファイルを取得するためのURLを発行し、共有リンクのダウンロード回数(downloadCount)を1増やします。URLは、発行の5分後か、共有リンクの有効期限の、早いほうまで有効です。inline が true の場合はブラウザーの中で表示するURLを、false の場合は元のファイル名で保存するURLを発行します。数えるのはURLの発行で、保存先からファイルを実際に取得したかは数えません。URLを発行できなかった場合は、回数を使いません。同時に届いたリクエストにも、上限を超えてURLを発行することはなく、数えられなかったリクエストには404を返します。認証が要らないことと、404と403を返す条件、Cache-Control は、共有ファイルの取得と同じです。links は null です。
  * @summary Issue a download URL for a shared file
  */
 export const useSharedFileCrudGetDownloadUrl = <TError = ModelsProblemDetails,
@@ -227,7 +227,7 @@ export const getSharedFileCrudGetUrl = () => {
 }
 
 /**
- * 共有リンクのトークンとパスワードを確かめて、ファイルの名前、種類、サイズを返します。トークンが存在しない場合と、共有リンクが有効期限切れ・ダウンロード回数の上限到達・失効のいずれかの場合、添付ファイルが削除されている場合は、区別せずに404を返します。パスワードで保護している共有リンクで、パスワードがないか一致しない場合は403を返します。一致しないパスワードが5回続くと、共有リンクを15分のあいだロックし、そのあいだは正しいパスワードでも同じ403を返します。
+ * 共有リンクのトークンと、保護されていればパスワードを確かめて、ファイルの名前、種類、サイズを返します。ダウンロードの回数には数えません。アカウントを持たない閲覧者が使うので、認証は要りません。Authorization ヘッダーは見ないので、ログインしていても、無効なアクセストークンを付けていても、同じ応答です。トークンとパスワードをURLに残さないために、GET ではなく POST で、本文で受け取ります。トークンで何も開けない場合は、理由を区別せずに、同じ404を返します。そのトークンの共有リンクがない(失効したものを含む)、有効期限を過ぎた、ダウンロード回数の上限に達した、添付ファイルが削除された、のどれかの場合です。この404は、パスワードを見る前に返し、送られたパスワードを誤りに数えません。パスワードで保護している共有リンクで、パスワードがない(null)か、一致しない場合は403を返します。一致しないパスワードが5回続くと、共有リンクを15分のあいだロックし、そのあいだは、正しいパスワードでも同じ403を返します。パスワードのないリクエストは、誤りに数えません。レスポンスは、成功もエラーも Cache-Control: no-store です。links は null です。
  * @summary Get a shared file
  */
 export const sharedFileCrudGet = async (modelsSharedFileGetRequest: ModelsSharedFileGetRequest, options?: RequestInit): Promise<sharedFileCrudGetResponse> => {
@@ -280,7 +280,7 @@ const {mutation: mutationOptions} = options ?
     export type SharedFileCrudGetMutationVariables = {data: ModelsSharedFileGetRequest}
 
     /**
- * 共有リンクのトークンとパスワードを確かめて、ファイルの名前、種類、サイズを返します。トークンが存在しない場合と、共有リンクが有効期限切れ・ダウンロード回数の上限到達・失効のいずれかの場合、添付ファイルが削除されている場合は、区別せずに404を返します。パスワードで保護している共有リンクで、パスワードがないか一致しない場合は403を返します。一致しないパスワードが5回続くと、共有リンクを15分のあいだロックし、そのあいだは正しいパスワードでも同じ403を返します。
+ * 共有リンクのトークンと、保護されていればパスワードを確かめて、ファイルの名前、種類、サイズを返します。ダウンロードの回数には数えません。アカウントを持たない閲覧者が使うので、認証は要りません。Authorization ヘッダーは見ないので、ログインしていても、無効なアクセストークンを付けていても、同じ応答です。トークンとパスワードをURLに残さないために、GET ではなく POST で、本文で受け取ります。トークンで何も開けない場合は、理由を区別せずに、同じ404を返します。そのトークンの共有リンクがない(失効したものを含む)、有効期限を過ぎた、ダウンロード回数の上限に達した、添付ファイルが削除された、のどれかの場合です。この404は、パスワードを見る前に返し、送られたパスワードを誤りに数えません。パスワードで保護している共有リンクで、パスワードがない(null)か、一致しない場合は403を返します。一致しないパスワードが5回続くと、共有リンクを15分のあいだロックし、そのあいだは、正しいパスワードでも同じ403を返します。パスワードのないリクエストは、誤りに数えません。レスポンスは、成功もエラーも Cache-Control: no-store です。links は null です。
  * @summary Get a shared file
  */
 export const useSharedFileCrudGet = <TError = ModelsProblemDetails,

@@ -12,6 +12,6 @@ export type CustomerCrudGetHistoryParams = {
    * @maximum 100
    */
   limit?: ModelsCustomerVersionSearchRequestLimitParameter;
-  /** 取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor`(その顧客の版の ID)を指定する */
+  /** 取得開始位置を示すカーソル(その顧客の版の ID) */
   cursor?: ModelsCustomerVersionSearchRequestCursorParameter;
 };

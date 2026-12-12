@@ -27,6 +27,6 @@ export type TreatmentRecordCrudListParams = {
   staffId?: ModelsTreatmentRecordSearchRequestStaffIdParameter;
   /** レコード作成日時(createdAt)がこの日時以降の施術記録に一致する */
   startDate?: ModelsTreatmentRecordSearchRequestStartDateParameter;
-  /** レコード作成日時(createdAt)がこの日時以前の施術記録に一致する */
+  /** レコード作成日時(createdAt)がこの日時以前の施術記録に一致する。startDate より前にはできない */
   endDate?: ModelsTreatmentRecordSearchRequestEndDateParameter;
 };

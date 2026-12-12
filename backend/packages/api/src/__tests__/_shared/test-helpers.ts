@@ -86,7 +86,11 @@ export type TestAppOptions = {
 }
 
 /**
- * Create the production Express app for testing
+ * The production Express app, on the test's database. Only what would leave
+ * the process is replaced: the mailer keeps the mails for the test, and the
+ * file storage keeps the files in memory. Delivery over SMTP and the S3
+ * storage are tested in the infrastructure package, against Mailpit and
+ * SeaweedFS. Two-factor authentication is the real `TotpAuthenticator`.
  */
 export function createTestApp({
   database = getTestDb(),
@@ -175,7 +179,8 @@ export type ExpectedProblem = { status: number; code: string; type: string }
 /*
  * The problems of the API, as a test expects them. The status, the code and
  * the type are written here once, as the contract has them, and not taken
- * from the code that answers with them.
+ * from the code that answers with them. A test file imports them and writes
+ * none out, so a change of the contract is made here alone.
  */
 export const badRequest: ExpectedProblem = {
   status: 400,

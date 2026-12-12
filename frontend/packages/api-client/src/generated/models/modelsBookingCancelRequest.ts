@@ -4,11 +4,11 @@
  */
 
 /**
- * 予約キャンセルリクエスト - キャンセル理由を受け取る。キーは必須
+ * 予約キャンセルリクエスト - キャンセル理由を受け取る。いつ、誰がキャンセルしたかと、キャンセル料は、システムが記録する
  */
 export interface ModelsBookingCancelRequest {
   /**
-     * キャンセルが発生した場合の理由。理由を記録しない場合はnull
+     * キャンセルが発生した場合の理由（空白だけは指定できない）。理由を記録しない場合はnull
      * @nullable
      */
   cancellationReason: string | null;

@@ -10,19 +10,19 @@ import type { ModelsSalonId } from './modelsSalonId';
 import type { ModelsStaffId } from './modelsStaffId';
 
 /**
- * 予約レスポンス - bookings テーブルの公開カラムと、施術明細(booking_services)を返す。
- * プロパティ名と null 許可は DB カラムと一致させている。監査用の ipAddress と userAgent は返さない
+ * 予約レスポンス - 予約と、その施術明細を返す。日時と金額は、施術明細から算出した値。
+ * サロン内のメモを含むので、顧客本人には返さない(顧客本人には CustomerBookingResponse を返す)
  */
 export interface ModelsBookingResponse {
   /** 予約を一意に識別するID */
   id: ModelsBookingId;
-  /** 予約番号。システムが BK-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての予約の間で一意 */
+  /** 予約番号。システムが BK-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての予約の間で一意。連番ではなく、番号から予約の件数や前後は分からない */
   bookingNumber: string;
   /** 予約が紐づくサロンのID */
   salonId: ModelsSalonId;
   /** 予約を行った顧客のID */
   customerId: ModelsCustomerId;
-  /** 予約の担当スタッフのID */
+  /** 予約の担当スタッフのID。施術明細の担当スタッフ(services の staffId)とは別の値で、担当スタッフがどの明細も担当していないこともある */
   staffId: ModelsStaffId;
   /** 来店日。startTime をサロンのタイムゾーンで表した日付 */
   bookingDate: string;
@@ -30,7 +30,7 @@ export interface ModelsBookingResponse {
   startTime: string;
   /** 予約の終了予定日時 (UTC)。施術明細の最も遅い終了日時 */
   endTime: string;
-  /** 予約全体の所要時間（分）。startTime から endTime までの分数 */
+  /** 予約全体の所要時間（分）。startTime から endTime までの分数。明細の間に空き時間があれば、明細の duration の合計より長い */
   duration: number;
   /** 予約の現在ステータス */
   status: ModelsBookingStatusType;
@@ -38,7 +38,7 @@ export interface ModelsBookingResponse {
   subtotal: number;
   /** 割引額の合計。施術明細の割引額(discountAmount)の合計 */
   discountAmount: number;
-  /** 料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、1円未満を切り捨てる。税込価格のサービスの消費税は料金に含まれており、ここには入らない */
+  /** 料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、1円未満を切り捨てる。税込価格のサービスの消費税は料金に含まれており、ここには入らない。税率は、算出した時点のサロンの税率で、施術明細を追加・削除すると、その時点の税率で算出し直す */
   taxAmount: number;
   /** 請求金額 (subtotal − discountAmount + taxAmount) */
   totalAmount: number;
@@ -48,12 +48,12 @@ export interface ModelsBookingResponse {
      */
   depositAmount: number | null;
   /**
-     * この予約の支払いで利用したポイント数。未設定の場合はnull
+     * この予約の支払いで利用したポイント数。予約のオペレーションは、この値を記録しない。未設定の場合はnull
      * @nullable
      */
   pointsUsed: number | null;
   /**
-     * この予約で獲得したポイント数。未設定の場合はnull
+     * この予約で獲得したポイント数。予約のオペレーションは、この値を記録しない。未設定の場合はnull
      * @nullable
      */
   pointsEarned: number | null;
@@ -67,10 +67,10 @@ export interface ModelsBookingResponse {
      * @nullable
      */
   internalNotes: string | null;
-  /** リマインダーを送信済みかどうか */
+  /** リマインダーを送信済みかどうか。リマインダーを送る仕組みはなく、予約のオペレーションが入れた予約では常にfalse */
   reminderSent: boolean;
   /**
-     * リマインダーを送信した日時。送信していない場合はnull
+     * リマインダーを送信した日時。送信していない場合はnull。リマインダーを送る仕組みはなく、予約のオペレーションが入れた予約では常にnull
      * @nullable
      */
   reminderSentAt: string | null;
@@ -80,7 +80,7 @@ export interface ModelsBookingResponse {
      */
   cancelledAt: string | null;
   /**
-     * キャンセルを実行した利用者のID。キャンセルされていない場合、またはシステムがキャンセルした場合はnull
+     * キャンセルを実行した利用者のID。キャンセルされていない場合と、キャンセルした利用者の記録がない場合はnull
      * @nullable
      */
   cancelledBy: string | null;
@@ -95,22 +95,22 @@ export interface ModelsBookingResponse {
      */
   cancellationFee: number | null;
   /**
-     * 予約の施術が完了した日時。完了していない場合はnull
+     * 予約の施術完了を登録した日時。実際の施術終了日時は actualEndTime。完了していない場合はnull
      * @nullable
      */
   completedAt: string | null;
   /**
-     * 実際の施術開始日時。記録されていない場合はnull
+     * 実際の施術開始日時。施術の開始(start)が操作の日時を、完了(complete)がリクエストの値を記録する。記録されていない場合はnull
      * @nullable
      */
   actualStartTime: string | null;
   /**
-     * 実際の施術終了日時。記録されていない場合はnull
+     * 実際の施術終了日時。完了(complete)がリクエストの値を記録する。記録されていない場合はnull
      * @nullable
      */
   actualEndTime: string | null;
   /**
-     * 予約の受付経路（例: online、phone）。未設定の場合はnull
+     * 予約の受付経路（例: online、phone）。顧客本人が入れた予約では online。未設定の場合はnull
      * @nullable
      */
   source: string | null;

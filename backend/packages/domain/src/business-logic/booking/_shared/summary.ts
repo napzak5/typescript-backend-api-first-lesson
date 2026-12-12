@@ -13,6 +13,10 @@ import { amountsOf, type PricedLine } from '../../_shared/amounts'
  * lines whose price does not include it (`amountsOf`). A booking is summed
  * up when it is entered and again whenever a line is added to it or
  * removed from it.
+ *
+ * It is summed up from what its lines keep (the price, the discount,
+ * whether the price includes the tax) and never from the services again:
+ * that would change what the lines that stay cost.
  */
 
 /** What a booking takes from its salon. */

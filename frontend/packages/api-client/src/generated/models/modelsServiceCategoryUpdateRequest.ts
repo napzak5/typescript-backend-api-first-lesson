@@ -5,27 +5,26 @@
 import type { ModelsServiceCategoryType } from './modelsServiceCategoryType';
 
 /**
- * サービスカテゴリ部分更新リクエスト - 指定した項目だけを更新する。DB で NULL 許可のカラムは null でクリアできる。
- * カテゴリを持つサロンは変更できない
+ * サービスカテゴリー部分更新リクエスト - カテゴリーを持つサロンは変更できない
  */
 export interface ModelsServiceCategoryUpdateRequest {
   /**
-     * カテゴリ名
+     * カテゴリー名。空白だけの文字列は指定できない。同じ名前のカテゴリーがあってもよい
      * @minLength 1
      * @maxLength 100
      */
   name?: string;
   /**
-     * カテゴリ説明。nullでクリア
+     * カテゴリーの説明。空白だけの文字列は指定できない。nullでクリア
      * @nullable
      */
   description?: string | null;
   /**
-     * 親カテゴリ ID。同じサロンのカテゴリを指定する。nullでクリア（最上位カテゴリになる）
+     * 親カテゴリーの ID。パスのサロンのカテゴリーを指定する。このカテゴリー自身と、その子孫は指定できない。子のカテゴリーは、このカテゴリーと一緒に移る。nullでクリア（最上位のカテゴリーになる）
      * @nullable
      */
   parentId?: string | null;
-  /** サービスカテゴリ区分 */
+  /** サービスカテゴリー区分。親のカテゴリーと同じでなくてもよい */
   category?: ModelsServiceCategoryType;
   /**
      * 表示順序
@@ -33,7 +32,7 @@ export interface ModelsServiceCategoryUpdateRequest {
      */
   displayOrder?: number;
   /**
-     * アイコン画像の URL。nullでクリア
+     * アイコン画像の URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。nullでクリア
      * @maxLength 500
      * @nullable
      */

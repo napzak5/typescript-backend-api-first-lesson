@@ -4,6 +4,6 @@
  */
 
 /**
- * PUT のリクエストに付けるヘッダー(名前と値)。署名に含まれているので、1つでも欠けたり値が違ったりすると、保存先が拒否する
+ * PUT のリクエストに付けるヘッダー(名前と値)。Content-Type と If-None-Match で、すべてを、そのままの値で付ける。署名に含まれているので、1つでも欠けたり値が違ったりすると、保存先が拒否する。Content-Length は、本文を送れば決まるので、ここにはない
  */
 export type ModelsAttachmentUploadUrlResponseUploadHeaders = {[key: string]: string};

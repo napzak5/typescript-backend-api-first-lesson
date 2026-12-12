@@ -1024,7 +1024,7 @@ export const getMedicalChartCrudRemoveAllergyUrl = (customerId: ModelsCustomerId
 }
 
 /**
- * 誤って記録した顧客のアレルギーを削除します。施術の安全のための記録なので、削除できるのは管理者と、サロンのオーナー・マネージャーだけです（スタッフは403）。顧客が存在しないか削除されている場合や、アレルギーがその顧客のものでない場合は404を返します。
+ * 誤って記録した顧客のアレルギーを削除します。施術の安全のための記録なので、削除できるのは管理者と、サロンのオーナー・マネージャーだけです（スタッフは403）。オーナーとマネージャーは、どのサロンに所属していても削除できます。顧客が存在しないか削除されている場合や、アレルギーがその顧客のものでない場合は404を返します。
  * @summary Remove an allergy of a customer
  */
 export const medicalChartCrudRemoveAllergy = async (customerId: ModelsCustomerId,
@@ -1078,7 +1078,7 @@ const {mutation: mutationOptions} = options ?
     export type MedicalChartCrudRemoveAllergyMutationVariables = {customerId: ModelsCustomerId;allergyId: ModelsCustomerAllergyId}
 
     /**
- * 誤って記録した顧客のアレルギーを削除します。施術の安全のための記録なので、削除できるのは管理者と、サロンのオーナー・マネージャーだけです（スタッフは403）。顧客が存在しないか削除されている場合や、アレルギーがその顧客のものでない場合は404を返します。
+ * 誤って記録した顧客のアレルギーを削除します。施術の安全のための記録なので、削除できるのは管理者と、サロンのオーナー・マネージャーだけです（スタッフは403）。オーナーとマネージャーは、どのサロンに所属していても削除できます。顧客が存在しないか削除されている場合や、アレルギーがその顧客のものでない場合は404を返します。
  * @summary Remove an allergy of a customer
  */
 export const useMedicalChartCrudRemoveAllergy = <TError = ModelsProblemDetails,

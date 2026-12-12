@@ -15,9 +15,9 @@ export default defineConfig({
   requestTimeout: 60_000,
 
   // packageManager is maintained by hand, together with the places that name
-  // the pnpm version (README.md, docs/development-workflow.md, the bug report
-  // template). The overrides of pnpm-workspace.yaml are checked like the
-  // dependencies: their lower bounds move to the newest release
+  // the pnpm version (README.md, the bug report template). The overrides of
+  // pnpm-workspace.yaml are checked like the dependencies: their lower bounds
+  // move to the newest release
   depFields: {
     dependencies: true,
     devDependencies: true,

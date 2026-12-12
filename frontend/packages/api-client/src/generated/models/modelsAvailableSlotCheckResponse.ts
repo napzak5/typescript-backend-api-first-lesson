@@ -10,6 +10,6 @@ import type { ModelsBookingId } from './modelsBookingId';
 export interface ModelsAvailableSlotCheckResponse {
   /** スタッフが占有されていないかどうか。予約台帳への作成が、スタッフの占有を理由に断られないこと */
   isAvailable: boolean;
-  /** 希望した時間(スタッフの前後の空け時間を含む)に、施術明細(同じく空け時間を含む)が重なっている予約のID一覧。早く始まる明細の予約から並ぶ。同時に複数の予約を受けられるスタッフでは、重なりがあっても isAvailable が true のことがある。重なりがない場合は空配列 */
+  /** 希望した時間(スタッフの前後の空け時間を含む)に、施術明細(同じく空け時間を含む)が重なっている予約のID一覧。早く始まる明細の予約から並び、1つの予約は1回だけ入る。同時に複数の予約を受けられるスタッフでは、重なりがあっても isAvailable が true のことがある。重なりがない場合は空配列 */
   conflicts: ModelsBookingId[];
 }

@@ -48,6 +48,15 @@ const emailUniqueViolation = uniqueViolation('salons_email_unique')
  * Turns a failed write into a domain error. The unique index on `email`,
  * which covers the salons that are not deleted, is the only expected failure.
  * Anything else is unexpected and keeps a description that is safe to log.
+ *
+ * The index is the check that no other salon has the email. Nothing looks
+ * for the email before the write: between such a look and the write, another
+ * request could take the email. The row of a deleted salon keeps its email,
+ * and the index leaves that row out, so the email is free again.
+ *
+ * `email` is the email the caller is writing, and the error names that
+ * value: nothing is read out of the message of PostgreSQL. A method that
+ * writes no email passes null, and a violation there is no expected failure.
  */
 const toDomainError =
   (message: string, email: string | null) =>
@@ -69,6 +78,11 @@ const toDomainError =
         DomainErrors.database(message, describeDatabaseError(cause)),
       )
 
+/**
+ * Every method runs its queries in here. `Result.fromPromise` is where a
+ * query that was rejected becomes a value, and `toDomainError` says which
+ * failure it is: the class has no `try` and no `catch`.
+ */
 const attempt = async <T>(
   message: string,
   email: string | null,
@@ -105,6 +119,11 @@ const insertOpeningHours = async (
   }
 }
 
+/**
+ * A salon with its calendar as the database holds it. A write reads the
+ * calendar back inside its transaction, so that the answer shows what is
+ * stored: the entries in date order, the times with seconds.
+ */
 const withOpeningHours = async (
   executor: DatabaseExecutor,
   salon: DbSalon,
@@ -184,7 +203,14 @@ export class SalonRepository implements ISalonRepository {
     )
 
     // Keyset pagination on (createdAt, id): the page starts after the row
-    // the cursor names, wherever that row is by now.
+    // the cursor names, wherever that row is by now. An offset would count
+    // rows instead: a salon added while a client walks the list would move
+    // every later page by one. Here it sorts before the pages the client
+    // was given, so no salon is skipped or comes twice. `id` breaks the tie
+    // of salons created in the same instant, so the order is total. The
+    // cursor is looked up without `notDeleted`: it still says where the list
+    // goes on after its salon was deleted. A cursor that names no salon
+    // makes the comparison null, and the page is empty.
     const cursorSalon = alias(salons, 'cursor_salon')
     const afterCursor =
       after === null
@@ -203,10 +229,12 @@ export class SalonRepository implements ISalonRepository {
           .orderBy(desc(salons.createdAt), desc(salons.id))
           // One extra row tells whether another page follows.
           .limit(limit + 1),
+        // Counted without the cursor: the salons that match, on every page.
         this.db.select({ total: count() }).from(salons).where(filters),
       ])
 
       const pageSalons = page.slice(0, limit)
+      // One query for the calendars of all the salons of the page.
       const calendars = Map.groupBy(
         await selectOpeningHours(
           this.db,
@@ -231,6 +259,9 @@ export class SalonRepository implements ISalonRepository {
     changes: DbSalonChanges,
     openingHoursChange: OpeningHoursChange,
   ): Promise<Result<SalonWithOpeningHours | null, DomainError>> {
+    // One transaction for the salon and its calendar: when the email is
+    // taken or the calendar cannot be written, none of the request is
+    // applied.
     return attempt('Failed to update salon', changes.email ?? null, () =>
       this.db.transaction(async (tx) => {
         const [updated] = await tx
@@ -244,6 +275,8 @@ export class SalonRepository implements ISalonRepository {
 
         await match(openingHoursChange)
           .with({ type: 'keep' }, async () => undefined)
+          // The request states the whole calendar: its rows are deleted and
+          // the list is inserted, with no comparison of single entries.
           .with({ type: 'replace' }, async (replacement) => {
             await tx.delete(openingHours).where(eq(openingHours.salonId, id))
             await insertOpeningHours(tx, id, replacement.openingHours)

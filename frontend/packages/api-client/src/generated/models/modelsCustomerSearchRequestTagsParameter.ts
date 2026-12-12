@@ -4,6 +4,6 @@
  */
 
 /**
- * タグによる絞り込み。指定したタグをすべて持つ顧客に一致する
+ * タグによる絞り込み。指定したタグをすべて持つ顧客に一致する。タグは、大文字と小文字も含めて、全体が同じものだけが一致する
  */
 export type ModelsCustomerSearchRequestTagsParameter = string[];

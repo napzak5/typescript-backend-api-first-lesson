@@ -4,11 +4,11 @@
  */
 
 /**
- * 売上取消リクエスト - 売上を取り消す理由を指定する。キーは必須
+ * 売上取消リクエスト - 売上を取り消す理由を指定する
  */
 export interface ModelsSaleVoidRequest {
   /**
-     * 取消理由。空白だけの文字列は指定できない。理由を記録しない場合はnull
+     * 取消理由(空白だけは指定できない)。理由を記録しない場合はnull
      * @nullable
      */
   voidReason: string | null;

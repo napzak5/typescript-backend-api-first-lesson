@@ -6,11 +6,11 @@ import type { ModelsTreatmentPhotoId } from './modelsTreatmentPhotoId';
 import type { ModelsTreatmentPhotoType } from './modelsTreatmentPhotoType';
 
 /**
- * 施術写真レスポンス - treatment_photos テーブルの1行。施術記録に読み取り専用で埋め込む。
- * プロパティ名と null 許可は DB カラムと一致させている。
+ * 施術写真レスポンス - 施術の前、途中、後の髪を撮った写真1枚を表す。施術記録の photos に入る。
+ * 写真のファイルはほかの場所にあり、施術記録はその URL を持つ
  */
 export interface ModelsTreatmentPhotoResponse {
-  /** 写真 ID */
+  /** 写真 ID。写真の削除で指定する */
   id: ModelsTreatmentPhotoId;
   /** 写真の種別 */
   photoType: ModelsTreatmentPhotoType;
@@ -22,7 +22,7 @@ export interface ModelsTreatmentPhotoResponse {
      */
   thumbnailUrl: string | null;
   /**
-     * 撮影アングル。記録しない場合はnull
+     * 撮影アングル（正面、側面など）。記録しない場合はnull
      * @nullable
      */
   angle: string | null;

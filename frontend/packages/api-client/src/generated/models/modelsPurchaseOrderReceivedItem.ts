@@ -5,13 +5,13 @@
 import type { ModelsInventoryId } from './modelsInventoryId';
 
 /**
- * 受領した1件の発注明細
+ * 入荷した明細1件 - 発注の明細のうち、届いたものと、その数量
  */
 export interface ModelsPurchaseOrderReceivedItem {
-  /** 受領した在庫 ID。発注の明細の inventoryId のいずれかを指定する。1つの受領で同じ在庫を2回指定できない */
+  /** 届いた商品を入れる在庫の行の ID。発注の明細の inventoryId のどれかを指定する。1回の入荷で、同じ在庫の行は1回だけ指定できる */
   inventoryId: ModelsInventoryId;
   /**
-     * 受領数量。0より大きく、その明細の発注数量以下、小数第2位まで。発注数量を超えた分は在庫移動(purchase)で記録する
+     * 届いた数量。その明細の発注数量(quantity)以下で、小数第2位まで。発注数量より多く届いた分は、在庫の移動(purchase)で記録する
      * @maximum 99999999.99
      * @exclusiveMinimum 0
      */

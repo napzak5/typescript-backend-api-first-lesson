@@ -13,7 +13,10 @@ import { testApi } from './test-api'
 /**
  * Lets the database refuse `what` on `table` (`'insert'`, `'update'`,
  * `'update of "passwordHash"'`), as a database that fails does: the API
- * answers with an error of the server where it writes so.
+ * answers with an error of the server where it writes so. A write that
+ * fails is arranged with it, not with `takeAway`: a table taken away also
+ * fails what reads it before the write, and `users` or `sessions` taken
+ * away fail the session of the request itself.
  */
 export const refuse = async (what: string, table: string): Promise<void> => {
   await testApi().query(
@@ -97,6 +100,9 @@ export const unreadable = async (
  * the real API then: a change that falls between two reads of a screen.
  * The answers are those of the API; the test fixes only when the database
  * changes. `vi.restoreAllMocks()` after the test takes it away.
+ *
+ * Call it once in a test: a second call would take the stand-in of the
+ * first for the real `fetch`, and the first would then call itself.
  */
 export const whenAskedFor = (
   line: string,

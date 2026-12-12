@@ -4,28 +4,29 @@
  */
 
 /**
- * 仕入れ発注の明細 - 発注レスポンスで使う。商品コード・商品名・単位は、発注を作成した時点の在庫の商品の値
+ * 発注の明細 - 発注のレスポンスの items の要素。何を、いくつ、いくらで頼んだかを表す。
+ * 商品コード、商品名、単位は、発注を作成した時点の、在庫の行の商品の値の写しで、あとで商品を変えても変わらない
  */
 export interface ModelsPurchaseOrderItem {
   /**
-     * 発注した在庫 ID。在庫を削除した場合はnull
+     * 発注した在庫の行の ID。在庫の行を削除したあとは null で、明細は残る
      * @nullable
      */
   inventoryId: string | null;
-  /** 商品コード */
+  /** 商品コード。発注を作成した時点の値 */
   productCode: string;
-  /** 商品名 */
+  /** 商品名。発注を作成した時点の値 */
   productName: string;
   /** 発注数量 */
   quantity: number;
-  /** 数量単位 */
+  /** 数量の単位。発注を作成した時点の値 */
   unit: string;
   /** 単価(円) */
   unitPrice: number;
-  /** 明細の金額(円)。発注数量と単価の積を四捨五入した値 */
+  /** 明細の金額(円)。quantity と unitPrice の積を、円未満で四捨五入した値(0.5 は切り上げ) */
   totalPrice: number;
   /**
-     * 備考メモ。未設定の場合はnull
+     * メモ。ない場合はnull
      * @nullable
      */
   notes: string | null;

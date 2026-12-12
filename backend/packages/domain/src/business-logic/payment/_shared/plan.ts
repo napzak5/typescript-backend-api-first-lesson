@@ -261,6 +261,11 @@ export type RefundPlan =
 /**
  * Plans the refund of `payment`. `others` are the other payments of its
  * sale: the payment status of the sale follows from all of them.
+ *
+ * Whether the sale is void is not asked: giving money back is not refused.
+ * A sale that holds money is not voided, so a void sale has a completed
+ * payment only when its rows were not written through the API. Whether the
+ * payment method is still in use is not asked either.
  */
 export const planRefund = (
   sale: Pick<DbSale, 'totalAmount'>,

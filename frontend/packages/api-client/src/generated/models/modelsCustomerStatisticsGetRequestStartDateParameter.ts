@@ -4,6 +4,6 @@
  */
 
 /**
- * 期間の最初の日。1900-01-01 から 2999-12-31 まで
+ * 期間の最初の日。サロンのタイムゾーンの日付
  */
 export type ModelsCustomerStatisticsGetRequestStartDateParameter = string;

@@ -5,10 +5,9 @@
 import type { ModelsSalonRoleType } from './modelsSalonRoleType';
 
 /**
- * スタッフのアカウントの更新リクエスト - 変えられるのはロールだけ。
- * Update のモデルなのでキーは省略できるが、プロパティが1つもない本文は400
+ * スタッフのアカウントの更新リクエスト - 変えられるのはロールだけ
  */
 export interface ModelsStaffAccountUpdateRequest {
-  /** 新しいロール。owner を指定できるのは admin だけ */
+  /** 新しいロール。owner を指定できるのは管理者だけ */
   role?: ModelsSalonRoleType;
 }

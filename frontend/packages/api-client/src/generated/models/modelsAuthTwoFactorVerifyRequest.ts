@@ -8,7 +8,7 @@
  */
 export interface ModelsAuthTwoFactorVerifyRequest {
   /**
-     * 認証アプリが生成したTOTPコード(6桁の数字)。バックアップコードは指定できない。
+     * 認証アプリが表示したコード。バックアップコードは指定できない。
      * @pattern ^[0-9]{6}$
      */
   code: string;

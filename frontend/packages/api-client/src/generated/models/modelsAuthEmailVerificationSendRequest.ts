@@ -5,7 +5,6 @@
 
 /**
  * メールアドレス確認メールの送信を要求するリクエスト。
- * アカウントの有無やメールアドレスの確認状態にかかわらず同じ応答を返す
  */
 export interface ModelsAuthEmailVerificationSendRequest {
   /**

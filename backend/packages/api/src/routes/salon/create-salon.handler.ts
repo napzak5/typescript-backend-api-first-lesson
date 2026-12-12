@@ -11,6 +11,9 @@ import { type CreateSalonResponse, salonLinks } from './_shared'
 
 /**
  * POST /api/v1/salons - create a salon (administrators)
+ *
+ * The body is `unknown` and is passed on as it came: the use case checks it.
+ * The type of the answer is that of the operation in the contract.
  */
 export const createSalonHandler = (
   dependencies: SalonUseCaseDependencies,

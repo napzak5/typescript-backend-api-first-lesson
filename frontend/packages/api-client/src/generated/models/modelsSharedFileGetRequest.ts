@@ -5,8 +5,7 @@
 
 /**
  * 共有ファイルの取得リクエスト - 共有リンクのトークンと、パスワードを指定する。
- * トークンもパスワードも、URLやアクセスログに残らないように、リクエスト本文で送る。
- * 全項目のキーが必須。パスワードがない場合は null を送る
+ * トークンもパスワードも、URLやアクセスログに残らないように、リクエスト本文で送る
  */
 export interface ModelsSharedFileGetRequest {
   /**
@@ -16,7 +15,7 @@ export interface ModelsSharedFileGetRequest {
      */
   token: string;
   /**
-     * 共有リンクのパスワード(1〜128文字)。パスワードで保護していないリンクでは null
+     * 共有リンクのパスワード。パスワードで保護していないリンクでは null(値を送っても見ない)
      * @minLength 1
      * @maxLength 128
      * @nullable

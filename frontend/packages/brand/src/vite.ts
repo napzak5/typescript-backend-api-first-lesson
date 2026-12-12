@@ -70,6 +70,8 @@ const headOf = (
   meta({ property: 'og:image:width', content: SHARED_IMAGE.width }),
   meta({ property: 'og:image:height', content: SHARED_IMAGE.height }),
   meta({ property: 'og:image:alt', content: SHARED_IMAGE.alt }),
+  // The head is in one language, that of the build: a service that draws the
+  // preview of a link has no choice of a language and no browser to ask
   meta({ property: 'og:locale', content: 'ja_JP' }),
   meta({ name: 'twitter:card', content: 'summary_large_image' }),
 ]

@@ -165,6 +165,8 @@ export class TotpAuthenticator implements ITwoFactorAuthenticator {
       return null
     }
 
+    // node:crypto tells a value that this key did not seal, or that was
+    // altered, by throwing: `Result.fromThrowable` makes that a value.
     const opened = Result.fromThrowable(() => {
       const decipher = createDecipheriv(SCHEME, this.key, iv, {
         authTagLength: TAG_BYTES,

@@ -46,6 +46,8 @@ const loadFile = (
  *
  * The environment is `NODE_ENV`, or `localhost` when that is unset or
  * unknown. `.env` is read when it exists; otherwise `.env.<environment>`.
+ * The directory is a parameter for the tests, which read the files of a
+ * temporary directory and never the `.env` of the repository.
  */
 export const loadEnvFileFrom = (
   directory: string,
@@ -72,7 +74,8 @@ export const loadEnvFile = (variables: Variables): LoadedEnvFile =>
 /**
  * The connection URL of the database commands: `DATABASE_URL`, else one put
  * together from its parts, each of which defaults to the database of local
- * development.
+ * development. A variable that is set to nothing counts as not set: hence
+ * `||`, where a default is otherwise given with `??`.
  */
 export const databaseUrlOf = (variables: Variables): string => {
   const {

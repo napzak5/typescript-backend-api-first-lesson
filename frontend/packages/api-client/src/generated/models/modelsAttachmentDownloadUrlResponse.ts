@@ -4,11 +4,11 @@
  */
 
 /**
- * 添付ファイルをダウンロードするための署名付きURLを返すレスポンス。
+ * ダウンロード用URLの発行の結果 - ファイルを取得するURLと、その有効期限
  */
 export interface ModelsAttachmentDownloadUrlResponse {
-  /** 一時的に有効なダウンロード用URL。 */
+  /** ファイルを GET で取得するURL。送り先は保存先(オブジェクトストレージ)で、API サーバーではない。expiresAt まで有効で、そのあいだ、URLを知っている人は、認証なしでファイルを取得できる。保存先は、添付ファイルの種類(contentType)を Content-Type として返し、元のファイル名を Content-Disposition に2通りで返す(RFC 6266)。ASCII の名前(filename。ASCII でない文字と " と \ と % は _ に置き換える)と、UTF-8 の名前(filename*。RFC 8187) */
   downloadUrl: string;
-  /** 署名付きURLの有効期限。 */
+  /** downloadUrl の有効期限。発行の5分後。共有リンクで発行したURLでは、発行の5分後か、共有リンクの有効期限の、早いほう */
   expiresAt: string;
 }

@@ -8,9 +8,8 @@ import type { ModelsPaymentStatusType } from './modelsPaymentStatusType';
 import type { ModelsSaleId } from './modelsSaleId';
 
 /**
- * 決済取引レスポンス - payment_transactions テーブルの1行。売上に対して受け取った1回の支払いを表す。
- * 決済代行会社の応答(processorResponse)と構造の定まっていない metadata は返さない。
- * プロパティ名と null 許可は DB カラムと一致させている
+ * 決済取引レスポンス - 売上に対して受け取った1回の支払いを表す。
+ * 決済代行会社とは接続していないので、レジが受け取った結果の記録で、通らなかった決済は記録しない
  */
 export interface ModelsPaymentResponse {
   /** 決済取引 ID */
@@ -19,9 +18,9 @@ export interface ModelsPaymentResponse {
   saleId: ModelsSaleId;
   /** 使用した支払い方法の ID */
   paymentMethodId: ModelsPaymentMethodId;
-  /** 取引番号。システムが採番し、すべての決済取引の間で一意 */
+  /** 取引番号。システムが PT-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての決済取引の間で一意 */
   transactionNumber: string;
-  /** 支払金額 */
+  /** 支払金額。売上に充てた金額で、お釣りは含まない */
   amount: number;
   /** 決済の状態。completed は受け取った、refunded は全額を返金した、partial_refund は一部を返金した状態。API が記録する決済取引は、この3つのどれか */
   status: ModelsPaymentStatusType;
@@ -31,12 +30,12 @@ export interface ModelsPaymentResponse {
      */
   processorTransactionId: string | null;
   /**
-     * カード番号の下4桁。カード以外の支払いの場合はnull
+     * カード番号の下4桁。記録していない場合と、カード以外の支払いの場合はnull
      * @nullable
      */
   cardLastFour: string | null;
   /**
-     * カードブランド。カード以外の支払いの場合はnull
+     * カードブランド。記録していない場合と、カード以外の支払いの場合はnull
      * @nullable
      */
   cardBrand: string | null;
@@ -51,7 +50,7 @@ export interface ModelsPaymentResponse {
      */
   errorMessage: string | null;
   /**
-     * 支払いを受け取ったものとして記録した日時。受け取っていない決済取引の場合はnull
+     * 支払いを受け取ったものとして記録した日時。createdAt と同じ時刻で、返金しても変わらない。受け取っていない決済取引の場合はnull
      * @nullable
      */
   processedAt: string | null;

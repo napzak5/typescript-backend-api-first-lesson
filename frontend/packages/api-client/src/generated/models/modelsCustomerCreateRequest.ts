@@ -11,8 +11,8 @@ import type { ModelsMembershipTierType } from './modelsMembershipTierType';
 import type { ModelsScalpConditionType } from './modelsScalpConditionType';
 
 /**
- * 顧客新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * ログインアカウントとの紐づけ、来店回数やポイントなどの集計値は含まない
+ * 顧客新規登録リクエスト - ログインアカウントとの紐づけ(userId)と、予約やポイントの取引が決める値(来店回数、来店日、ポイント)は指定できない。
+ * 文字列は、タグの1つずつも含めて、空白だけにできない
  */
 export interface ModelsCustomerCreateRequest {
   /**
@@ -45,12 +45,12 @@ export interface ModelsCustomerCreateRequest {
      */
   email: string;
   /**
-     * 主要連絡先として利用する電話番号
+     * 主要連絡先として利用する電話番号。数字、空白、-、+、(、) で書き、数字は10桁以上
      * @maxLength 20
      */
   phoneNumber: string;
   /**
-     * 緊急連絡用などの予備電話番号。未登録の場合はnull
+     * 緊急連絡用などの予備電話番号。書き方は phoneNumber と同じ。未登録の場合はnull
      * @maxLength 20
      * @nullable
      */
@@ -86,7 +86,7 @@ export interface ModelsCustomerCreateRequest {
      */
   building: string | null;
   /**
-     * 生年月日。年齢計算や誕生日特典に使用。1900-01-01以降で、未来の日付は指定できない。未登録の場合はnull
+     * 生年月日。今日より後の日付は指定できない。日付はタイムゾーンを持たないため、どのタイムゾーンの今日も指定できるように、UTC の今日の翌日までを受け付ける。未登録の場合はnull
      * @nullable
      */
   birthDate: string | null;

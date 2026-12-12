@@ -7,27 +7,26 @@ import type { ModelsSalonId } from './modelsSalonId';
 import type { ModelsServiceCategoryType } from './modelsServiceCategoryType';
 
 /**
- * サービスカテゴリレスポンス - service_categories テーブルの全カラムを返す。
- * プロパティ名と null 許可は DB カラムと一致させている。
+ * サービスカテゴリーレスポンス - サロンのメニューを分類するカテゴリー 1 件を返す
  */
 export interface ModelsServiceCategoryResponse {
-  /** カテゴリ ID */
+  /** カテゴリー ID */
   id: ModelsCategoryId;
-  /** カテゴリを持つサロン ID */
+  /** カテゴリーを持つサロン ID */
   salonId: ModelsSalonId;
-  /** カテゴリ名 */
+  /** カテゴリー名 */
   name: string;
   /**
-     * カテゴリ説明。未設定の場合はnull
+     * カテゴリーの説明。未設定の場合はnull
      * @nullable
      */
   description: string | null;
   /**
-     * 親カテゴリ ID。最上位カテゴリの場合はnull
+     * 親カテゴリーの ID。最上位のカテゴリーの場合(親のカテゴリーを削除した場合を含む)はnull
      * @nullable
      */
   parentId: string | null;
-  /** サービスカテゴリ区分 */
+  /** サービスカテゴリー区分 */
   category: ModelsServiceCategoryType;
   /** 表示順序 */
   displayOrder: number;

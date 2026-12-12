@@ -19,7 +19,9 @@ import { updateOwnStaffProfileHandler } from './update-own-staff-profile.handler
  * - GET   /:id  get
  *
  * `/me` is registered before `/:id`, which would take it for an ID
- * otherwise.
+ * otherwise. The router is not below a salon, although a staff member
+ * belongs to one: the list goes across the salons, and the salon is one
+ * of its filters.
  */
 export const createStaffProfileRouter = (
   dependencies: StaffProfileUseCaseDependencies,

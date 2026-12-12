@@ -91,17 +91,16 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    サービスオプション - service_options テーブルの1行。サービスに追加できるオプションを表す。
-    サービスのレスポンスでも、登録・更新リクエストでも同じ形を使う。
-    プロパティ名と null 許可は DB カラムと一致させている。
+    サービスオプション - サービスに追加できるオプション 1 件。サービスのレスポンスと、作成・更新リクエストの options の要素。
+    オプションだけを扱うオペレーションはなく、1 件ごとの ID も持たないので、更新は一覧全体を置き換える
     """)
   model ServiceOption {
-    @doc("オプション名")
+    @doc("オプション名。空白だけの文字列は指定できない")
     @minLength(1)
     @maxLength(255)
     name: string;
 
-    @doc("オプションの説明。未設定の場合はnull")
+    @doc("オプションの説明。空白だけの文字列は指定できない。未設定の場合はnull")
     description: string | null;
 
     @doc("オプションの種類")
@@ -130,10 +129,7 @@ namespace BeautySalon.Models {
     isActive: boolean;
   }
 
-  @doc("""
-    サービスレスポンス - services テーブルの公開カラムと、サービスオプション(service_options)を返す。
-    プロパティ名と null 許可は DB カラムと一致させている。
-    """)
+  @doc("サービスレスポンス - サロンのメニューのサービス 1 件を、そのオプションと一緒に返す")
   model ServiceResponse {
     @doc("サービス ID")
     id: ServiceId;
@@ -141,7 +137,7 @@ namespace BeautySalon.Models {
     @doc("サービスを提供するサロン ID")
     salonId: SalonId;
 
-    @doc("所属するサービスカテゴリの ID。カテゴリ未設定、またはカテゴリが削除された場合はnull")
+    @doc("所属するカテゴリーの ID。未分類の場合(カテゴリーを削除した場合を含む)はnull")
     categoryId: CategoryId | null;
 
     @doc("サービス名")
@@ -180,10 +176,10 @@ namespace BeautySalon.Models {
     @doc("1 日あたりの提供上限。日次制限がない場合はnull")
     maxBookingsPerDay: int32 | null;
 
-    @doc("施術前にカウンセリングが必要かどうか")
+    @doc("施術前にカウンセリングが必要かどうか。画面に示すための値で、予約の受け付けは変えない")
     requiresConsultation: boolean;
 
-    @doc("オンライン予約を受け付けるかどうか")
+    @doc("オンライン予約(顧客が自分で入れる予約)を受け付けるかどうか")
     allowOnlineBooking: boolean;
 
     @doc("予約時に必要な要件一覧。特別な要件がない場合は空配列")
@@ -192,7 +188,7 @@ namespace BeautySalon.Models {
     @doc("複数のサービスを組み合わせたパッケージかどうか")
     isPackage: boolean;
 
-    @doc("パッケージに含まれるサービスの ID 一覧。パッケージでない場合は空配列")
+    @doc("パッケージに含まれるサービス(構成サービス)の ID 一覧。指定した順に並ぶ。パッケージでない場合は空配列")
     packageServiceIds: ServiceId[];
 
     @doc("タグ一覧。タグがない場合は空配列")
@@ -201,16 +197,16 @@ namespace BeautySalon.Models {
     @doc("表示順序")
     sortOrder: int32;
 
-    @doc("現在の提供ステータス")
+    @doc("現在の提供ステータス。isActive とは別の値で、どの組み合わせもある")
     serviceStatus: ServiceStatusType;
 
     @doc("提供可能な時期の区分")
     availability: ServiceAvailabilityType;
 
-    @doc("有効フラグ")
+    @doc("有効フラグ。serviceStatus とは別の値で、どの組み合わせもある")
     isActive: boolean;
 
-    @doc("追加オプションの一覧。sortOrderの昇順で並ぶ。オプションがない場合は空配列")
+    @doc("追加オプションの一覧。sortOrder の昇順に並ぶ。sortOrder が同じオプションの順は、リクエストの順とは限らないが、読むたびに同じ。オプションがない場合は空配列")
     options: ServiceOption[];
 
     @doc("レコード作成日時")
@@ -220,27 +216,24 @@ namespace BeautySalon.Models {
     updatedAt: utcDateTime;
   }
 
-  @doc("""
-    サービス新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
-    登録先のサロンはパスの salonId で指定する
-    """)
+  @doc("サービス新規作成リクエスト - 作成先のサロンは、パスの salonId で指定する")
   model ServiceCreateRequest {
-    @doc("所属するサービスカテゴリの ID。同じサロンのカテゴリを指定する。カテゴリに属さない場合はnull")
+    @doc("所属するカテゴリーの ID。パスのサロンのカテゴリーを指定する。未分類の場合はnull")
     categoryId: CategoryId | null;
 
-    @doc("サービス名")
+    @doc("サービス名。空白だけの文字列は指定できない。同じ名前のサービスがあってもよい")
     @minLength(1)
     @maxLength(255)
     name: string;
 
-    @doc("説明文。未設定の場合はnull")
+    @doc("説明文。空白だけの文字列は指定できない。未設定の場合はnull")
     description: string | null;
 
-    @doc("短めの紹介文。詳細説明で十分な場合はnull")
+    @doc("短めの紹介文。空白だけの文字列は指定できない。詳細説明で十分な場合はnull")
     @maxLength(500)
     shortDescription: string | null;
 
-    @doc("施術時間（分）")
+    @doc("施術時間（分）。上限の 1440 分は 1 日")
     @minValue(1)
     @maxValue(1440)
     duration: int32;
@@ -259,11 +252,11 @@ namespace BeautySalon.Models {
     @doc("採用している価格戦略")
     pricingStrategy: PricingStrategyType;
 
-    @doc("画像 URL。画像が登録されていない場合はnull")
+    @doc("画像 URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。画像が登録されていない場合はnull")
     @maxLength(500)
     imageUrl: string | null;
 
-    @doc("サービス画像の URL 一覧。画像がない場合は空配列")
+    @doc("サービス画像の URL 一覧。それぞれ、imageUrl と同じ形の URL に限る。画像がない場合は空配列")
     imageUrls: string[];
 
     @doc("必要なスタッフレベル。全スタッフが対応可能な場合はnull")
@@ -273,10 +266,10 @@ namespace BeautySalon.Models {
     @minValue(1)
     maxBookingsPerDay: int32 | null;
 
-    @doc("施術前にカウンセリングが必要かどうか")
+    @doc("施術前にカウンセリングが必要かどうか。画面に示すための値で、予約の受け付けは変えない")
     requiresConsultation: boolean;
 
-    @doc("オンライン予約を受け付けるかどうか")
+    @doc("オンライン予約(顧客が自分で入れる予約)を受け付けるかどうか")
     allowOnlineBooking: boolean;
 
     @doc("予約時に必要な要件一覧。同じ要件を重ねて指定できない。特別な要件がない場合は空配列")
@@ -285,55 +278,53 @@ namespace BeautySalon.Models {
     @doc("複数のサービスを組み合わせたパッケージかどうか。trueの場合は packageServiceIds に構成サービスを指定する")
     isPackage: boolean;
 
-    @doc("パッケージに含まれるサービスの ID 一覧。isPackage が true の場合は、同じサロンの、パッケージではないサービスを重複なく2件以上20件以下で指定する。false の場合は空配列")
+    @doc("パッケージに含まれるサービス(構成サービス)の ID 一覧。isPackage が true の場合は、パスのサロンの、削除されていない、パッケージではないサービスを、重複なく2件以上指定する。指定した順に保存する。false の場合は空配列")
     @maxItems(20)
     packageServiceIds: ServiceId[];
 
-    @doc("タグ一覧。タグがない場合は空配列")
+    @doc("タグ一覧。空白だけの文字列は指定できない。タグがない場合は空配列")
     tags: string[];
 
     @doc("表示順序")
     @minValue(0)
     sortOrder: int32;
 
-    @doc("現在の提供ステータス")
+    @doc("現在の提供ステータス。isActive とは別の値で、どの組み合わせも指定できる")
     serviceStatus: ServiceStatusType;
 
     @doc("提供可能な時期の区分")
     availability: ServiceAvailabilityType;
 
-    @doc("有効フラグ")
+    @doc("有効フラグ。serviceStatus とは別の値で、どの組み合わせも指定できる")
     isActive: boolean;
 
     @doc("追加オプションの一覧。オプションがない場合は空配列")
     options: ServiceOption[];
   }
 
-  @doc("""
-    サービス部分更新リクエスト - 指定した項目だけを更新する。DB で NULL 許可のカラムは null でクリアできる
-    """)
+  @doc("サービス部分更新リクエスト - 一覧のプロパティは、指定した一覧全体で置き換える。サービスを持つサロンは変更できない")
   model ServiceUpdateRequest {
-    @doc("所属するサービスカテゴリの ID。同じサロンのカテゴリを指定する。nullでクリア")
+    @doc("所属するカテゴリーの ID。パスのサロンのカテゴリーを指定する。nullでクリア（未分類になる）")
     categoryId?: CategoryId | null;
 
-    @doc("サービス名")
+    @doc("サービス名。空白だけの文字列は指定できない。同じ名前のサービスがあってもよい")
     @minLength(1)
     @maxLength(255)
     name?: string;
 
-    @doc("説明文。nullでクリア")
+    @doc("説明文。空白だけの文字列は指定できない。nullでクリア")
     description?: string | null;
 
-    @doc("短めの紹介文。nullでクリア")
+    @doc("短めの紹介文。空白だけの文字列は指定できない。nullでクリア")
     @maxLength(500)
     shortDescription?: string | null;
 
-    @doc("施術時間（分）")
+    @doc("施術時間（分）。上限の 1440 分は 1 日")
     @minValue(1)
     @maxValue(1440)
     duration?: int32;
 
-    @doc("料金。税込かどうかは taxIncluded で示す")
+    @doc("料金。税込かどうかは taxIncluded で示す。保存されている discountPrice より低くするときは、同じリクエストで discountPrice も指定する")
     @minValue(0)
     price?: int32;
 
@@ -347,11 +338,11 @@ namespace BeautySalon.Models {
     @doc("採用している価格戦略")
     pricingStrategy?: PricingStrategyType;
 
-    @doc("画像 URL。nullでクリア")
+    @doc("画像 URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。nullでクリア")
     @maxLength(500)
     imageUrl?: string | null;
 
-    @doc("サービス画像の URL 一覧。指定した場合は一覧全体を置き換える")
+    @doc("サービス画像の URL 一覧。それぞれ、imageUrl と同じ形の URL に限る。空配列でクリア")
     imageUrls?: string[];
 
     @doc("必要なスタッフレベル。nullでクリア（全スタッフが対応可能になる）")
@@ -361,45 +352,43 @@ namespace BeautySalon.Models {
     @minValue(1)
     maxBookingsPerDay?: int32 | null;
 
-    @doc("施術前にカウンセリングが必要かどうか")
+    @doc("施術前にカウンセリングが必要かどうか。画面に示すための値で、予約の受け付けは変えない")
     requiresConsultation?: boolean;
 
-    @doc("オンライン予約を受け付けるかどうか")
+    @doc("オンライン予約(顧客が自分で入れる予約)を受け付けるかどうか")
     allowOnlineBooking?: boolean;
 
-    @doc("予約時に必要な要件一覧。同じ要件を重ねて指定できない。指定した場合は一覧全体を置き換える")
+    @doc("予約時に必要な要件一覧。同じ要件を重ねて指定できない。空配列でクリア")
     bookingRequirements?: BookingRequirementType[];
 
-    @doc("複数のサービスを組み合わせたパッケージかどうか。更新後の isPackage と packageServiceIds の組み合わせで検証する")
+    @doc("複数のサービスを組み合わせたパッケージかどうか。更新後の isPackage と packageServiceIds の組み合わせで確かめる。指定していないプロパティをサーバーが書き換えることはないので、パッケージにするときは true と構成サービスを、パッケージをやめるときは false と packageServiceIds の空配列を、同じリクエストで指定する。ほかのパッケージに含まれているサービスは、true にできない")
     isPackage?: boolean;
 
-    @doc("パッケージに含まれるサービスの ID 一覧。更新後の isPackage が true の場合は、同じサロンの、パッケージではない、このサービス以外のサービスを重複なく2件以上20件以下で指定する。false の場合は空配列")
+    @doc("パッケージに含まれるサービス(構成サービス)の ID 一覧。更新後の isPackage が true の場合は、パスのサロンの、削除されていない、パッケージではない、このサービス以外のサービスを、重複なく2件以上指定する。指定した順に保存する。false の場合は空配列。指定しない場合は、構成サービスを変えず、確かめ直すこともしない")
     @maxItems(20)
     packageServiceIds?: ServiceId[];
 
-    @doc("タグ一覧。指定した場合は一覧全体を置き換える")
+    @doc("タグ一覧。空白だけの文字列は指定できない。空配列でクリア")
     tags?: string[];
 
     @doc("表示順序")
     @minValue(0)
     sortOrder?: int32;
 
-    @doc("現在の提供ステータス")
+    @doc("現在の提供ステータス。isActive とは別の値で、どの組み合わせも指定できる")
     serviceStatus?: ServiceStatusType;
 
     @doc("提供可能な時期の区分")
     availability?: ServiceAvailabilityType;
 
-    @doc("有効フラグ")
+    @doc("有効フラグ。serviceStatus とは別の値で、どの組み合わせも指定できる")
     isActive?: boolean;
 
-    @doc("追加オプションの一覧。指定した場合は一覧全体を置き換える")
+    @doc("追加オプションの一覧。指定した場合は、サービスのオプションをすべて置き換える。空配列ですべて削除。指定しない場合は、オプションを変えない")
     options?: ServiceOption[];
   }
 
-  @doc("""
-    サービス一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。条件はすべて AND で結合する
-    """)
+  @doc("サービス一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びと cursor の扱いは ServiceCrud の list に書く")
   model ServiceSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -412,7 +401,7 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("サービスカテゴリの ID による絞り込み(完全一致)")
+    @doc("カテゴリーの ID による絞り込み(完全一致)。存在しないカテゴリーや、ほかのサロンのカテゴリーを指定した場合は、400ではなく空の一覧を返す")
     categoryId?: CategoryId;
 
     @query
@@ -420,17 +409,14 @@ namespace BeautySalon.Models {
     isActive?: boolean;
   }
 
-  @doc("""
-    サービス一括更新リクエスト - 指定した複数のサービスに同じ更新内容を適用する。
-    すべてのサービスを1つのトランザクションで更新し、1件でも更新できない場合はどのサービスも更新しない
-    """)
+  @doc("サービス一括更新リクエスト - 指定した複数のサービスに、同じ更新内容を適用する。1件でも更新できない場合は、どのサービスも更新しない")
   model ServiceBulkUpdateRequest {
-    @doc("更新対象のサービス ID 一覧。パスの salonId のサロンのサービスを重複なく1件以上100件以下で指定する")
+    @doc("更新対象のサービス ID 一覧。パスのサロンの、削除されていないサービスを指定する。同じ ID の繰り返しは指定できない")
     @minItems(1)
     @maxItems(100)
     serviceIds: ServiceId[];
 
-    @doc("各サービスに適用する更新内容。指定した項目だけを更新する")
+    @doc("各サービスに適用する更新内容。プロパティを1つも書かない場合は400(field は updates、rule は custom)。packageServiceIds に、serviceIds のサービスは指定できない。options を指定した場合は、それぞれのサービスのオプションを、同じ内容で置き換える")
     updates: ServiceUpdateRequest;
   }
 
@@ -440,27 +426,24 @@ namespace BeautySalon.Models {
     updated: ServiceId[];
   }
 
-  @doc("""
-    サービスカテゴリレスポンス - service_categories テーブルの全カラムを返す。
-    プロパティ名と null 許可は DB カラムと一致させている。
-    """)
+  @doc("サービスカテゴリーレスポンス - サロンのメニューを分類するカテゴリー 1 件を返す")
   model ServiceCategoryResponse {
-    @doc("カテゴリ ID")
+    @doc("カテゴリー ID")
     id: CategoryId;
 
-    @doc("カテゴリを持つサロン ID")
+    @doc("カテゴリーを持つサロン ID")
     salonId: SalonId;
 
-    @doc("カテゴリ名")
+    @doc("カテゴリー名")
     name: string;
 
-    @doc("カテゴリ説明。未設定の場合はnull")
+    @doc("カテゴリーの説明。未設定の場合はnull")
     description: string | null;
 
-    @doc("親カテゴリ ID。最上位カテゴリの場合はnull")
+    @doc("親カテゴリーの ID。最上位のカテゴリーの場合(親のカテゴリーを削除した場合を含む)はnull")
     parentId: CategoryId | null;
 
-    @doc("サービスカテゴリ区分")
+    @doc("サービスカテゴリー区分")
     category: ServiceCategoryType;
 
     @doc("表示順序")
@@ -482,30 +465,27 @@ namespace BeautySalon.Models {
     updatedAt: utcDateTime;
   }
 
-  @doc("""
-    サービスカテゴリ新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
-    カテゴリを持つサロンはパスの salonId で指定する
-    """)
+  @doc("サービスカテゴリー新規作成リクエスト - カテゴリーを持つサロンは、パスの salonId で指定する")
   model ServiceCategoryCreateRequest {
-    @doc("カテゴリ名")
+    @doc("カテゴリー名。空白だけの文字列は指定できない。カテゴリーは ID で区別するので、同じ名前のカテゴリーがあってもよい")
     @minLength(1)
     @maxLength(100)
     name: string;
 
-    @doc("カテゴリ説明。未設定の場合はnull")
+    @doc("カテゴリーの説明。空白だけの文字列は指定できない。未設定の場合はnull")
     description: string | null;
 
-    @doc("親カテゴリ ID。同じサロンのカテゴリを指定する。最上位カテゴリの場合はnull")
+    @doc("親カテゴリーの ID。パスのサロンのカテゴリーを指定する。階層の深さに上限はない。最上位のカテゴリーの場合はnull")
     parentId: CategoryId | null;
 
-    @doc("サービスカテゴリ区分")
+    @doc("サービスカテゴリー区分。親のカテゴリーと同じでなくてもよい")
     category: ServiceCategoryType;
 
     @doc("表示順序")
     @minValue(0)
     displayOrder: int32;
 
-    @doc("アイコン画像の URL。未設定の場合はnull")
+    @doc("アイコン画像の URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。未設定の場合はnull")
     @maxLength(500)
     iconUrl: string | null;
 
@@ -518,30 +498,27 @@ namespace BeautySalon.Models {
     isActive: boolean;
   }
 
-  @doc("""
-    サービスカテゴリ部分更新リクエスト - 指定した項目だけを更新する。DB で NULL 許可のカラムは null でクリアできる。
-    カテゴリを持つサロンは変更できない
-    """)
+  @doc("サービスカテゴリー部分更新リクエスト - カテゴリーを持つサロンは変更できない")
   model ServiceCategoryUpdateRequest {
-    @doc("カテゴリ名")
+    @doc("カテゴリー名。空白だけの文字列は指定できない。同じ名前のカテゴリーがあってもよい")
     @minLength(1)
     @maxLength(100)
     name?: string;
 
-    @doc("カテゴリ説明。nullでクリア")
+    @doc("カテゴリーの説明。空白だけの文字列は指定できない。nullでクリア")
     description?: string | null;
 
-    @doc("親カテゴリ ID。同じサロンのカテゴリを指定する。nullでクリア（最上位カテゴリになる）")
+    @doc("親カテゴリーの ID。パスのサロンのカテゴリーを指定する。このカテゴリー自身と、その子孫は指定できない。子のカテゴリーは、このカテゴリーと一緒に移る。nullでクリア（最上位のカテゴリーになる）")
     parentId?: CategoryId | null;
 
-    @doc("サービスカテゴリ区分")
+    @doc("サービスカテゴリー区分。親のカテゴリーと同じでなくてもよい")
     category?: ServiceCategoryType;
 
     @doc("表示順序")
     @minValue(0)
     displayOrder?: int32;
 
-    @doc("アイコン画像の URL。nullでクリア")
+    @doc("アイコン画像の URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。nullでクリア")
     @maxLength(500)
     iconUrl?: string | null;
 
@@ -554,9 +531,7 @@ namespace BeautySalon.Models {
     isActive?: boolean;
   }
 
-  @doc("""
-    サービスカテゴリ一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。条件はすべて AND で結合する
-    """)
+  @doc("サービスカテゴリー一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びと cursor の扱いは ServiceCategoryCrud の list に書く")
   model ServiceCategorySearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -569,7 +544,7 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("有効フラグによる絞り込み。指定しない場合は無効なカテゴリも返す")
+    @doc("有効フラグによる絞り込み。指定しない場合は無効なカテゴリーも返す")
     isActive?: boolean;
   }
 }

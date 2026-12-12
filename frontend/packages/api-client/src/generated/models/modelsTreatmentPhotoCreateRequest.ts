@@ -5,41 +5,41 @@
 import type { ModelsTreatmentPhotoType } from './modelsTreatmentPhotoType';
 
 /**
- * 施術写真登録リクエスト - treatment_photos テーブルに1行を追加する。全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * 写真を追加する施術記録はパスの id で指定する
+ * 施術写真登録リクエスト - 施術記録に追加する写真1枚。写真を追加する施術記録はパスの id で指定する。
+ * 写真のファイルは受け取らない。保存先に置いたファイルの URL を指定する
  */
 export interface ModelsTreatmentPhotoCreateRequest {
   /** 写真の種別 */
   photoType: ModelsTreatmentPhotoType;
   /**
-     * 写真の URL(http または https、500文字まで)。1つの施術記録に同じURLの写真は1枚だけ
+     * 写真の URL(http または https)。1つの施術記録に同じURLの写真は1枚だけ
      * @minLength 1
      * @maxLength 500
      */
   photoUrl: string;
   /**
-     * サムネイル画像の URL(http または https、500文字まで)。サムネイルを作成していない場合はnull
+     * サムネイル画像の URL(http または https)。サムネイルを作成していない場合はnull
      * @maxLength 500
      * @nullable
      */
   thumbnailUrl: string | null;
   /**
-     * 撮影アングル。空白だけの文字列は指定できない。記録しない場合はnull
+     * 撮影アングル（正面、側面など。空白だけは指定できない）。記録しない場合はnull
      * @maxLength 50
      * @nullable
      */
   angle: string | null;
   /**
-     * 写真の説明。空白だけの文字列は指定できない。説明がない場合はnull
+     * 写真の説明（空白だけは指定できない）。説明がない場合はnull
      * @nullable
      */
   description: string | null;
-  /** サロン外（ポートフォリオ等）に公開してよい写真かどうか。true にできるのは customerConsent が true の写真だけ */
+  /** サロン外（ポートフォリオ等）に公開してよい写真かどうか。顧客の同意のない写真は公開できないので、true にできるのは customerConsent が true の写真だけ */
   isPublic: boolean;
   /** 顧客が写真の撮影・利用に同意しているかどうか */
   customerConsent: boolean;
   /**
-     * 表示順序。小さい順に並び、同じ値の写真は先に追加した写真が先に並ぶ。1回の追加のなかで同じ値は指定できない
+     * 表示順序。小さい順に並び、同じ値の写真は先に追加した写真が先に並ぶ。1回の追加の写真は同じ時刻に追加するので、並びが sortOrder だけで決まるように、1回の追加のなかで同じ値は指定できない
      * @minimum 0
      */
   sortOrder: number;

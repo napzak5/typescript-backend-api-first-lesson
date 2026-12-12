@@ -11,7 +11,8 @@ import { match, P } from 'ts-pattern'
  * the share link stands for the right to see it, and its password, when it
  * has one, is asked for on top. Both go in the body of the request, never
  * in an address. The file itself comes from the object storage, at a URL
- * the API signs, which the browser calls without the API.
+ * the API signs, which the browser calls without the API: the bucket has to
+ * allow a `GET` from the origin of the portal (CORS).
  */
 
 const PASSWORD_REFUSED: PasswordRefused = { type: 'passwordRefused' }

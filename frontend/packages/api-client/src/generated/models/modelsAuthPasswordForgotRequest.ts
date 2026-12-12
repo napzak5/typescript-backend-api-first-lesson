@@ -5,7 +5,6 @@
 
 /**
  * パスワード再設定メールの送信を要求するリクエスト。
- * アカウントの有無にかかわらず同じ応答を返す
  */
 export interface ModelsAuthPasswordForgotRequest {
   /**

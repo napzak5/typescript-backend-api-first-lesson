@@ -8,13 +8,13 @@
  */
 export interface ModelsAuthTwoFactorDisableRequest {
   /**
-     * 本人確認のための現在パスワード。128文字以下。
+     * 本人を確かめるための、現在のパスワード。
      * @minLength 1
      * @maxLength 128
      */
   password: string;
   /**
-     * 認証アプリが生成したTOTPコード(6桁の数字)、またはバックアップコード。
+     * 認証アプリが表示したコード(6桁の数字)か、バックアップコード。確かめ方は、ログインの twoFactorCode と同じ。
      * @minLength 1
      * @maxLength 64
      */

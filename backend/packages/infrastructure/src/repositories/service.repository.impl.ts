@@ -92,6 +92,8 @@ const withOptions = async (
  *
  * A write takes this lock before it locks services: deleting a category
  * holds the category and then takes its services out of it, in that order.
+ * Taken in the other order, the two would each wait for a row the other
+ * holds.
  */
 const lockCategory = async (
   executor: DatabaseExecutor,

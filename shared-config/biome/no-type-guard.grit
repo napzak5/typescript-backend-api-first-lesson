@@ -1,6 +1,9 @@
 language js
 
 // CLAUDE.md, absolute rules: no type guards (`value is T`, `asserts value`).
+// The compiler takes such a predicate at its word: it does not check that the
+// body tests what the predicate claims. What the language narrows by itself
+// (`typeof`, `instanceof`, a comparison with `null`) is no type guard.
 or {
   TsPredicateReturnType(),
   TsAssertsReturnType()

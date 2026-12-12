@@ -4,12 +4,12 @@
  */
 
 /**
- * 顧客ステータス区分 - 顧客アカウントの活動状態や利用可否を表す区分
+ * 顧客ステータス区分 - サロンが、顧客の登録と更新で決める、顧客の状態。inactive と blacklisted の顧客は、自分では予約を入れられず、自分の予約の日時も変えられない(自分の予約を読むことと、キャンセルすることはできる)。サロンが予約台帳に入れる予約は、妨げない
  *
- * active: アクティブ - 通常利用可能な状態
- * inactive: 休眠中 - 長期間利用がないがアカウントは維持されている状態
- * vip: VIP - 特別な対応が必要な重要顧客として扱う状態
- * blacklisted: ブラックリスト - 利用を禁止された状態
+ * active: アクティブ - 通常の顧客
+ * inactive: 休眠中 - 長期間利用のない顧客
+ * vip: VIP - 特別な対応が必要な重要顧客
+ * blacklisted: ブラックリスト - サロンが、本人からの予約を受けないことにした顧客
  */
 export type ModelsCustomerStatusType = typeof ModelsCustomerStatusType[keyof typeof ModelsCustomerStatusType];
 

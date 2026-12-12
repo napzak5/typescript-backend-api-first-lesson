@@ -8,20 +8,20 @@ import type { ModelsReviewId } from './modelsReviewId';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * レビューレスポンス - reviews テーブルの全カラムを返す。施術後の顧客体験を定量・定性的に記録し、サロン品質の改善と信頼性向上に活用する。
- * プロパティ名と null 許可は DB カラムと一致させている。評価値はすべて1〜5の整数
+ * レビューレスポンス - 顧客が、1回の来店(1件の予約)について書いた評価とコメントを返す。
+ * サロンからの返信と、参考になった数、未処理の通報の件数も持つ
  */
 export interface ModelsReviewResponse {
   /** レビューを一意に識別するID */
   id: ModelsReviewId;
   /** レビュー対象のサロンID */
   salonId: ModelsSalonId;
-  /** レビューを投稿した顧客ID */
+  /** レビューを投稿した顧客ID。顧客が削除されても、そのまま残る */
   customerId: ModelsCustomerId;
   /** 紐づく来店予約ID。1件の予約につきレビューは1件 */
   bookingId: ModelsBookingId;
   /**
-     * 評価対象のスタッフID。予約を担当したスタッフ(予約の担当者か施術明細のスタッフ)。スタッフを評価しないレビューの場合はnull
+     * 評価対象のスタッフID。予約を担当したスタッフ(予約の担当者か施術明細のスタッフ)。スタッフが削除されても、そのまま残る。スタッフを評価しないレビューの場合はnull
      * @nullable
      */
   staffId: string | null;
@@ -66,9 +66,9 @@ export interface ModelsReviewResponse {
   imageUrls: string[];
   /** 実来店が確認済みかを表す検証フラグ。システムが設定する。完了した予約のレビューだけを受け付けるので、APIで投稿したレビューはtrue */
   isVerified: boolean;
-  /** レビューを「参考になった」と評価した顧客の数。1人1回で、評価したトランザクションが数え直す */
+  /** レビューを「参考になった」と評価した顧客の数。1人の顧客は1回だけ数える。誰が評価したかは返さない */
   helpfulCount: number;
-  /** 未処理(pending)の通報の件数。通報したトランザクションと却下したトランザクションが、通報の行から数え直す。運営が却下した通報は数えない */
+  /** 未処理(pending)の通報の件数。運営が却下した通報は数えない。誰が通報したかは返さない */
   reportCount: number;
   /**
      * サロンからの返信。レビューのサロンの owner・manager が書く。返信のないレビューと、返信を取り下げたレビューの場合はnull
@@ -76,12 +76,12 @@ export interface ModelsReviewResponse {
      */
   ownerResponse: string | null;
   /**
-     * サロンが返信を書いた日時 (UTC)。返信を書き換えると変わり、同じ返信をもう一度指定しても変わらない。返信のないレビューの場合はnull
+     * サロンが返信を書いた日時。返信を書き換えると変わり、同じ返信をもう一度指定しても変わらない。返信のないレビューの場合はnull
      * @nullable
      */
   ownerRespondedAt: string | null;
   /** レコード作成日時（レビュー投稿日時） */
   createdAt: string;
-  /** 顧客がレビューを投稿または修正した日時。参考になった数、通報の件数、サロンからの返信が変わっても変わらない */
+  /** 顧客がレビューを投稿または修正した日時。参考になった、通報、通報の却下、サロンからの返信は、レビューの内容を変えないので、この日時を変えない */
   updatedAt: string;
 }

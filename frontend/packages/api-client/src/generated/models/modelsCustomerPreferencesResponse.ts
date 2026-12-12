@@ -7,8 +7,8 @@ import type { ModelsStylePreference } from './modelsStylePreference';
 import type { ModelsTimeSlot } from './modelsTimeSlot';
 
 /**
- * 顧客の好み設定レスポンス - customer_preferences テーブルの1行。顧客ごとに最大1行。
- * プロパティ名と null 許可は DB カラムと一致させている。行のない顧客の好み設定は、一覧が空配列で、ほかは null
+ * 顧客の好み設定レスポンス - 予約や接客のときに参考にする、顧客の希望。顧客ごとに1つで、スタッフ専用の項目はなく、台帳と顧客本人に同じものを返す。
+ * 何も設定していない顧客の好み設定は、一覧が空配列で、ほかは null。一覧は null にならない
  */
 export interface ModelsCustomerPreferencesResponse {
   /**
@@ -16,7 +16,7 @@ export interface ModelsCustomerPreferencesResponse {
      * @nullable
      */
   preferredStaffId: string | null;
-  /** 希望する時間帯の一覧。希望がない場合は空配列 */
+  /** 希望する時間帯の一覧。時間帯は曜日を持たず、どの日でもこの時間帯がよい、という意味。希望がない場合は空配列 */
   preferredTimeSlots: ModelsTimeSlot[];
   /** 避けたいスタッフのIDの一覧。ない場合は空配列。保存したあとで削除されたスタッフのIDも、そのまま返す */
   avoidStaffIds: ModelsStaffId[];

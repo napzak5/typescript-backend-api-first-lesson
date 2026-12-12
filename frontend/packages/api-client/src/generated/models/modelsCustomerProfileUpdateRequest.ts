@@ -6,8 +6,8 @@ import type { ModelsCustomerBasicPreferences } from './modelsCustomerBasicPrefer
 import type { ModelsCustomerGenderType } from './modelsCustomerGenderType';
 
 /**
- * 顧客本人のプロフィールの部分更新リクエスト - 指定した項目だけを更新する。DB で NULL 許可のカラムは null でクリアできる。
- * メールアドレス、会員ランク、スタッフ用の項目は変更できない
+ * 顧客本人のプロフィールの部分更新リクエスト - メールアドレス、会員ランク、ポイント、スタッフ用の項目は変更できない。
+ * 項目の規則は、台帳の顧客の更新(CustomerUpdateRequest)と同じ
  */
 export interface ModelsCustomerProfileUpdateRequest {
   /**
@@ -35,12 +35,12 @@ export interface ModelsCustomerProfileUpdateRequest {
      */
   lastNameKana?: string | null;
   /**
-     * 主要連絡先として利用する電話番号
+     * 主要連絡先として利用する電話番号。数字、空白、-、+、(、) で書き、数字は10桁以上
      * @maxLength 20
      */
   phoneNumber?: string;
   /**
-     * 緊急連絡用などの予備電話番号。未登録の場合はnull
+     * 緊急連絡用などの予備電話番号。書き方は phoneNumber と同じ。未登録の場合はnull
      * @maxLength 20
      * @nullable
      */
@@ -76,7 +76,7 @@ export interface ModelsCustomerProfileUpdateRequest {
      */
   building?: string | null;
   /**
-     * 生年月日。1900-01-01以降で、未来の日付は指定できない。未登録の場合はnull
+     * 生年月日。今日より後の日付は指定できない(UTC の今日の翌日までを受け付ける)。未登録の場合はnull
      * @nullable
      */
   birthDate?: string | null;

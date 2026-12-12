@@ -167,7 +167,9 @@ type StepProps = {
 /**
  * The first step: the customer the booking is for, found by a keyword.
  * Each search is a place to come back to, and so is the choice: the way
- * back from the form leads to the customers that were found.
+ * back from the form leads to the customers that were found. Without a
+ * keyword nobody is searched for: the step is not a list of everybody in
+ * the ledger.
  */
 const CustomerStep = ({ salon, choice }: StepProps) => {
   const say = useSay()

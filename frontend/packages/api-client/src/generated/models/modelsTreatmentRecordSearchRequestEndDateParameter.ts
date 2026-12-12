@@ -4,6 +4,6 @@
  */
 
 /**
- * レコード作成日時(createdAt)がこの日時以前の施術記録に一致する
+ * レコード作成日時(createdAt)がこの日時以前の施術記録に一致する。startDate より前にはできない
  */
 export type ModelsTreatmentRecordSearchRequestEndDateParameter = string;

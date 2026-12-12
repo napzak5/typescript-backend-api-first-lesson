@@ -1,4 +1,9 @@
-/** How the application treats the network in front of it and where its users find it. */
+/**
+ * How the application treats the network in front of it and where its users
+ * find it. Plain values: the server maps its parsed configuration onto them,
+ * so the API package does not depend on the configuration package, and a
+ * test builds the application with values of its own.
+ */
 export type AppSettings = {
   /**
    * Reverse proxies between the clients and the server. The client address,

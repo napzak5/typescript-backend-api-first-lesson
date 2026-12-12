@@ -7,7 +7,7 @@ import type { ModelsSaleBreakdownResponse } from './modelsSaleBreakdownResponse'
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 会計金額の試算結果 - 売上を登録する前の請求金額の見積もり。何も記録しない
+ * 会計金額の試算結果 - 売上を登録する前の請求金額の見積もり
  */
 export interface ModelsSaleCalculateResponse {
   /** 試算の対象となるサロン ID */
@@ -19,6 +19,6 @@ export interface ModelsSaleCalculateResponse {
   bookingId: string | null;
   /** 請求金額の内訳 */
   breakdown: ModelsSaleBreakdownResponse;
-  /** 合計金額を1回の支払いで受け取れる支払い方法区分の一覧。サロンの有効な支払い方法のうち、合計金額が minimumAmount 以上 maximumAmount 以下のものの区分を、sortOrder とIDの順に、同じ区分は1回だけ並べる。合計金額が0の場合は空 */
+  /** 合計金額を1回の支払いで受け取れる支払い方法区分の一覧。サロンの支払い方法のうち、使っていて(isActive が true)、合計金額が minimumAmount 以上 maximumAmount 以下のものの区分を、sortOrder とIDの順に、同じ区分は1回だけ並べる。isOnlineEnabled と isOfflineEnabled は問わない。合計金額が0の場合は、受け取る支払いがないので空 */
   recommendedMethods: ModelsPaymentMethodType[];
 }

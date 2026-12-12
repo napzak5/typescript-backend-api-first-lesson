@@ -3,4 +3,7 @@ emit:
 
 options:
   "@typespec/openapi3":
+    # Everything after the contract reads this one document at this path: the
+    # API client (orval), the backend types, `pnpm check:api-db`, the API
+    # reference and the artifact of CI. A move of it moves each of them
     output-file: "generated/openapi.yaml"

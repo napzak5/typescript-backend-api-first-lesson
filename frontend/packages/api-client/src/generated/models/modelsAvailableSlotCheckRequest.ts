@@ -6,7 +6,7 @@ import type { ModelsServiceId } from './modelsServiceId';
 import type { ModelsStaffId } from './modelsStaffId';
 
 /**
- * 空き状況確認リクエスト - 希望する日時・スタッフ・施術メニューの組み合わせを受け取る。キーは必須。
+ * 空き状況確認リクエスト - 希望する日時・スタッフ・施術メニューの組み合わせを受け取る。
  * 希望する時間は、startTime から、サービスの施術時間(duration)のあいだ
  */
 export interface ModelsAvailableSlotCheckRequest {

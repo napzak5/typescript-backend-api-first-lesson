@@ -123,6 +123,9 @@ export type DbCustomerProfileChanges = Partial<DbCustomerProfile>
 /**
  * What the creation of a profile writes. The email is missing from both
  * parts: it is the account's, which the repository reads with the account.
+ * There are two parts because only the repository learns which applies:
+ * whether the ledger has an entry with that email is known in its
+ * transaction.
  */
 export type CustomerProfileWrite = {
   /** The row, when the ledger has no entry for the account's email. */

@@ -8,7 +8,7 @@
  */
 export interface ModelsCustomerDeletionRequestCreateRequest {
   /**
-     * 依頼の理由(本人が述べた理由など)。1〜1,000文字で、空白だけの文字列は指定できない
+     * 依頼の理由(本人が述べた理由など)。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 1000
      */

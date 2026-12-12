@@ -6,11 +6,20 @@ import type { ModelRule } from './api-consistency'
  * Every rule lists the columns its model leaves out (`omittedColumns`), so
  * that every column is either exposed or deliberately hidden. A property
  * that has only some of the values of the enum type of its column is listed
- * too (`narrowed`). Salon is the reference. A model that is not backed by
- * a table (computed reports, action requests, features whose tables do not
- * exist yet) has no rule, unless its values are those of columns of a row
- * that is not written yet: then it has the rule of that table, and leaves
- * out every other column.
+ * too (`narrowed`). Salon is the reference.
+ *
+ * A model that reads or writes the columns of a row has a rule: a response,
+ * a create or an update request, an action request that adds a row (as
+ * `create`, leaving out the columns the server decides), the row of a child
+ * table embedded in its parent, a part of a row shown or written alone, and
+ * a model whose values are those of columns of a row that is not written
+ * yet (it leaves out every other column). A model that is no row has none:
+ * a search request, a request that changes some columns of an existing row
+ * or names what decides a row rather than its columns, a request with a
+ * secret or a password that the table keeps as a hash, a report or a figure
+ * worked out from rows, an object stored inside a `jsonb` column, and an
+ * answer that wraps row models, which their own rules compare. Such a model
+ * still takes the names and the nullability of the columns it stands for.
  */
 
 /** Columns of `salons` that a request never writes. */
@@ -99,6 +108,9 @@ const serviceRules: ModelRule[] = [
     embedded: ['options'],
     omittedColumns: serviceManagedColumns,
   },
+  // An option is the same in a request and in a response, so the check of
+  // a response is the one that fits both. A request states the options of
+  // a service as a whole, so an option has no ID.
   {
     model: 'Models.ServiceOption',
     table: 'serviceOptions',

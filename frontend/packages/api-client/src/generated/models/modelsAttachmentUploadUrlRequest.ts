@@ -5,12 +5,11 @@
 import type { ModelsAttachmentContentType } from './modelsAttachmentContentType';
 
 /**
- * アップロード用URLの発行リクエスト - アップロードするファイルの名前、種類、サイズを申告する。
- * 全項目のキーが必須。null を指定できる項目は null を送る
+ * アップロード用URLの発行リクエスト - アップロードするファイルの名前、種類、サイズと、ファイルが属するサロンを申告する
  */
 export interface ModelsAttachmentUploadUrlRequest {
   /**
-     * アップロードするファイルの名前(1〜255文字)。制御文字と / と \ を含められない。拡張子は、種類(contentType)に対応するものに限る(大文字と小文字は区別しない)
+     * アップロードするファイルの名前。制御文字(C0、DEL、C1)と / と \ を含められない。種類(contentType)に対応する拡張子で終わり(大文字と小文字は区別しない)、拡張子の前に1文字以上が要る。拡張子は名前の最後だけを見るので、a.png.html は、種類が image/png でも受け付けない。保存先での場所には使わず、ダウンロードするときの名前にだけ使う
      * @minLength 1
      * @maxLength 255
      */
@@ -18,13 +17,13 @@ export interface ModelsAttachmentUploadUrlRequest {
   /** アップロードするファイルの種類 */
   contentType: ModelsAttachmentContentType;
   /**
-     * アップロードするファイルのサイズ(バイト)。1〜10,485,760(10 MiB)
+     * アップロードするファイルのサイズ(バイト)。上限は 10 MiB。アップロードする本文は、このサイズちょうどでなければならない
      * @minimum 1
      * @maximum 10485760
      */
   size: number;
   /**
-     * ファイルが属するサロンの ID。サロンに属さないファイル(admin だけが作れる)はnull
+     * ファイルが属するサロンの ID。サロンに属さないファイル(管理者だけが作れる)はnull
      * @nullable
      */
   salonId: string | null;

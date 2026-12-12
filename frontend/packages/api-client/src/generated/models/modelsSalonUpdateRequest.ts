@@ -6,66 +6,65 @@ import type { ModelsBusinessHours } from './modelsBusinessHours';
 import type { ModelsOpeningHours } from './modelsOpeningHours';
 
 /**
- * サロン部分更新リクエスト - 指定した項目だけを更新する。DB で NULL 許可のカラムは null でクリアできる。
- * openingHours を指定した場合は営業日カレンダー全体を置き換える
+ * サロン部分更新リクエスト - 値の規則は、新規登録と同じ。一覧の項目(URL、タグ、businessHours、openingHours)は、指定した一覧全体で置き換える。評価(rating)とレビューの件数(reviewCount)は指定できない
  */
 export interface ModelsSalonUpdateRequest {
   /**
-     * 公式名称またはブランド名称
+     * 公式名称またはブランド名称。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 255
      */
   name?: string;
   /**
-     * 名称のカナ表記。nullでクリア
+     * 名称のカナ表記。空文字と空白だけの文字列は指定できない。nullでクリア
      * @maxLength 255
      * @nullable
      */
   nameKana?: string | null;
   /**
-     * サロン紹介文。nullでクリア
+     * サロン紹介文。空文字と空白だけの文字列は指定できない。nullでクリア
      * @nullable
      */
   description?: string | null;
   /**
-     * 郵便番号。nullでクリア
+     * 郵便番号。空文字と空白だけの文字列は指定できない。nullでクリア
      * @maxLength 10
      * @nullable
      */
   postalCode?: string | null;
   /**
-     * 都道府県名
+     * 都道府県名。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 50
      */
   prefecture?: string;
   /**
-     * 市区町村名
+     * 市区町村名。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 100
      */
   city?: string;
   /**
-     * 町名・番地
+     * 町名・番地。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 255
      */
   address?: string;
   /**
-     * 建物名・部屋番号。nullでクリア
+     * 建物名・部屋番号。空文字と空白だけの文字列は指定できない。nullでクリア
      * @maxLength 255
      * @nullable
      */
   building?: string | null;
   /**
-     * 緯度(十進度)。nullでクリア
+     * 緯度(十進度)。小数第8位までを保存する。nullでクリア
      * @minimum -90
      * @maximum 90
      * @nullable
      */
   latitude?: number | null;
   /**
-     * 経度(十進度)。nullでクリア
+     * 経度(十進度)。小数第8位までを保存する。nullでクリア
      * @minimum -180
      * @maximum 180
      * @nullable
@@ -83,30 +82,30 @@ export interface ModelsSalonUpdateRequest {
      */
   alternativePhone?: string | null;
   /**
-     * 問い合わせ用メールアドレス。削除されていないサロンの間で一意
+     * 問い合わせ用メールアドレス。削除されていないサロンの間で一意(大文字と小文字は区別する)。そのサロンのいまのアドレスと、削除されたサロンのアドレスは指定できる
      * @maxLength 255
      */
   email?: string;
   /**
-     * 公式サイトのURL。nullでクリア
+     * 公式サイトのURL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア
      * @maxLength 500
      * @nullable
      */
   websiteUrl?: string | null;
   /**
-     * ロゴ画像のURL。nullでクリア
+     * ロゴ画像のURL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア
      * @maxLength 500
      * @nullable
      */
   logoUrl?: string | null;
-  /** 店舗写真や内装画像のURL一覧 */
+  /** 店舗写真や内装画像のURL(http か https で、ホスト名がドメイン名の URL に限る)の一覧。指定した場合は全件を置き換える。空配列でクリア */
   imageUrls?: string[];
-  /** サービスやこだわりポイント等の特徴タグ一覧 */
+  /** サービスやこだわりポイント等の特徴タグ一覧(空白だけの文字列は指定できない)。指定した場合は全件を置き換える。空配列でクリア */
   features?: string[];
-  /** Wi-Fi・駐車場などの設備タグ一覧 */
+  /** Wi-Fi・駐車場などの設備タグ一覧(空白だけの文字列は指定できない)。指定した場合は全件を置き換える。空配列でクリア */
   amenities?: string[];
   /**
-     * 曜日別の通常営業時間。nullでクリア
+     * 曜日ごとの通常の営業時間。指定した場合は全件を置き換える。値の規則は、新規登録と同じ。nullでクリア
      * @nullable
      */
   businessHours?: ModelsBusinessHours[] | null;
@@ -116,20 +115,20 @@ export interface ModelsSalonUpdateRequest {
      */
   timezone?: string;
   /**
-     * 料金表示に使用する通貨コード(ISO 4217)。英大文字3文字
+     * 料金表示に使用する通貨コード(ISO 4217)。形だけを確かめ、実在する通貨のコードかどうかは確かめない
      * @minLength 3
      * @maxLength 3
      * @pattern ^[A-Z]{3}$
      */
   currency?: string;
   /**
-     * 消費税率(%)
+     * 消費税率(%)。小数は2桁まで。変更しても、すでに算出した予約と売上の金額は変わらない
      * @minimum 0
      * @maximum 100
      */
   taxRate?: number;
-  /** 予約受付中かどうか */
+  /** 顧客からの予約を受け付けるかどうか */
   isActive?: boolean;
-  /** 日付単位の営業日カレンダー。指定した場合は全件を置き換える */
+  /** 日付ごとの営業時間(営業日カレンダー)。指定した場合は全件を置き換える。値の規則は、新規登録と同じ。空配列でクリア */
   openingHours?: ModelsOpeningHours[];
 }

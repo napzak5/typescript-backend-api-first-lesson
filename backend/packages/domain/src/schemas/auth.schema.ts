@@ -84,6 +84,10 @@ export const authPasswordResetConfirmRequestSchema = z.strictObject({
   newPassword: newPasswordSchema,
 }) satisfies z.ZodType<ApiAuthPasswordResetConfirmRequest>
 
+// The three requests of whoever holds the token of a staff invitation are
+// here, with the rules of a mailed token and of a new password that they
+// share with the requests above; the request that invites is in
+// `staff-invitation.schema.ts`.
 export const authStaffInvitationVerifyRequestSchema = z.strictObject({
   token: mailedTokenSchema,
 }) satisfies z.ZodType<ApiAuthStaffInvitationVerifyRequest>

@@ -5,7 +5,7 @@
 import type { ModelsServiceId } from './modelsServiceId';
 
 /**
- * サービスごとの施術件数 - 施術記録の services に含まれるサービスごとに合わせる。削除したサービスも載る
+ * サービスごとの施術件数 - 施術記録の services に含まれるサービスごとに合わせる。施術記録の services に残るので、削除したサービスも、取り扱いをやめたサービスも数える
  */
 export interface ModelsTreatmentsByServiceResponse {
   /** サービス ID */

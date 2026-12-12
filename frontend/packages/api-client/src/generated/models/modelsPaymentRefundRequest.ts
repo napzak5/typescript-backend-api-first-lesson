@@ -4,7 +4,7 @@
  */
 
 /**
- * 決済取引の返金リクエスト - 返金額と理由を指定する。全項目のキーが必須
+ * 決済取引の返金リクエスト - 返金額と理由を指定する
  */
 export interface ModelsPaymentRefundRequest {
   /**
@@ -13,7 +13,8 @@ export interface ModelsPaymentRefundRequest {
      */
   refundAmount: number;
   /**
-     * 返金理由。空白だけの文字列は指定できない。理由を記録しない場合はnull
+     * 返金理由。空文字と、空白だけの文字列(全角の空白を含む)は指定できない。理由を記録しない場合はnull
+     * @minLength 1
      * @nullable
      */
   refundReason: string | null;

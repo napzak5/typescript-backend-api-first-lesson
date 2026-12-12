@@ -4,13 +4,13 @@
  */
 
 /**
- * レビュー通報理由区分 - レビューを通報する理由を表す。運営が理由で絞り込み、集計する
+ * レビュー通報理由区分 - レビューを通報する理由を表す
  *
  * inappropriate: 不適切な表現 - 暴言、差別的な表現、わいせつな内容
  * false_information: 事実と違う内容 - 施術や来店の事実と違う記述
  * personal_information: 個人情報 - スタッフやほかの顧客の氏名・連絡先などの記述
  * spam: 宣伝・無関係 - 宣伝や、来店と関係のない内容
- * other: その他 - ほかのどれにも当たらない理由。details に内容を書く
+ * other: その他 - ほかのどれにも当たらない理由。何が問題かを details に書く
  */
 export type ModelsReviewReportReasonType = typeof ModelsReviewReportReasonType[keyof typeof ModelsReviewReportReasonType];
 

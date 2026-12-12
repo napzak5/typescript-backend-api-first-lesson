@@ -137,7 +137,8 @@ test.describe('the preferences of a customer, in a browser', () => {
     await chooseWithTheKeyboard(box(page, named(MIKA)))
 
     // Act: a row for a time slot, by the Enter key on the button. The
-    // focus goes to the row that is new
+    // focus goes to the row that is new. A time is filled, not typed: the
+    // keys a time control takes depend on the language of the browser
     await pressWithTheKeyboard(addButton(page))
     await expect(time(page, '時間帯 1 の開始')).toBeFocused()
     await time(page, '時間帯 1 の開始').fill('10:00')

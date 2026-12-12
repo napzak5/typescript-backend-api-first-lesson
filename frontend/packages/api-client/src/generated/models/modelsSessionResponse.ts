@@ -6,10 +6,8 @@ import type { ModelsSessionId } from './modelsSessionId';
 import type { ModelsUserId } from './modelsUserId';
 
 /**
- * セッションレスポンス - sessions テーブルの公開カラムと、計算値 current を返す。
- * トークンのハッシュは返さない。サーバーはトークンそのものを保存しないので、
- * トークンは発行したログイン・トークン再発行のレスポンスでのみ返す。
- * current 以外のプロパティ名と null 許可は DB カラムと一致させている。
+ * セッションレスポンス - ログインして始まり、ログアウト、無効化、有効期限で終わる、1つのログインを表す。
+ * トークンは含まない。トークンを返すのは、発行したログインとトークン再発行のレスポンスだけ
  */
 export interface ModelsSessionResponse {
   /** セッションを一意に識別するID。 */
@@ -26,14 +24,14 @@ export interface ModelsSessionResponse {
      * @nullable
      */
   userAgent: string | null;
-  /** 現在のアクセストークンの有効期限。発行から15分。 */
+  /** 現在のアクセストークンの有効期限。発行から15分後で、セッションの有効期限(refreshExpiresAt)が先に来る場合は、その日時。 */
   expiresAt: string;
   /** セッションそのものの有効期限。ログイン時に決まり(通常は8時間後、rememberMe を指定した場合は30日後)、トークンを再発行しても延びない。この日時を過ぎると再発行できない。 */
   refreshExpiresAt: string;
-  /** 最後にトークンを発行した(ログインまたは再発行した)日時。 */
+  /** 最後にトークンを発行した(ログインまたは再発行した)日時。リクエストのたびには変わらない。 */
   lastActivityAt: string;
   /** セッション作成日時(ログインした日時)。 */
   createdAt: string;
-  /** このリクエストを認証したセッションかどうか。DB のカラムではなく、リクエストごとに決まる。 */
+  /** このリクエストを認証したセッションなら true。クライアントはセッションの ID を知らないので、画面は、この値で「この端末」を示す。 */
   current: boolean;
 }

@@ -4,7 +4,7 @@
  */
 
 /**
- * 支払いステータス区分 - 決済取引(payment_transactions.status)と売上(sales.paymentStatus)の支払いの進行状態を表す区分
+ * 支払いステータス区分 - 決済取引の状態(status)と、売上の支払い状態(paymentStatus)を表す区分
  *
  * pending: 支払い待ち - 売上では、何も受け取っていない状態
  * processing: 処理中 - 売上では、合計金額の一部を受け取った状態
@@ -13,7 +13,7 @@
  * refunded: 返金済み - 決済取引では、全額を返金した状態。売上では、受け取った全額を返金した状態
  * partial_refund: 部分返金 - 決済取引では、一部を返金した状態。売上では、受け取った金額の一部を返金した状態
  *
- * API が決済取引に書くのは completed・refunded・partial_refund だけで、売上に failed は書かない
+ * 決済代行会社とは接続していないので、通らなかった決済は記録しない。記録した決済取引の状態は completed・refunded・partial_refund のどれかで、売上の支払い状態は failed にならない
  */
 export type ModelsPaymentStatusType = typeof ModelsPaymentStatusType[keyof typeof ModelsPaymentStatusType];
 

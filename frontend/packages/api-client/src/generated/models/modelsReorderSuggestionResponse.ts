@@ -5,8 +5,8 @@
 import type { ModelsProductId } from './modelsProductId';
 
 /**
- * 発注提案 - 在庫と発注中の数量の和が発注点以下の商品と、推奨する発注数量を、商品ごとに返す。
- * 発注点は商品の reorderPoint、ない場合は minimumStock。推奨する発注数量は、maximumStock(ない場合は発注点)から在庫と発注中の数量の和を引いた値
+ * 発注提案 - サロンが次に頼むとよい商品1件と、その数量を表す。読むたびに、商品、在庫の行、発注から求める。
+ * 在庫数と発注中の数量の和が発注点以下の商品について、最大在庫数(ない場合は発注点)に届くまでの数量を推奨する
  */
 export interface ModelsReorderSuggestionResponse {
   /** 商品 ID */
@@ -18,25 +18,25 @@ export interface ModelsReorderSuggestionResponse {
   /** 単位 */
   unit: string;
   /**
-     * 商品の仕入先名。仕入先が登録されていない場合はnull
+     * 商品の仕入先の名前。ない場合はnull
      * @nullable
      */
   supplier: string | null;
-  /** サロンにあるその商品の在庫の currentStock の合計 */
+  /** 在庫数。サロンにある、その商品のすべての在庫の行の currentStock の和 */
   currentStock: number;
-  /** 発注中の数量。draft・pending・approved・ordered・shipped の発注の、その商品の在庫の明細の quantity の合計 */
+  /** 発注中の数量。サロンの、ステータスが draft・pending・approved・ordered・shipped の発注の、その商品の在庫の行の明細の quantity の和。頼むつもりの数量を二重に頼まないように、下書きと承認待ちの発注も数える。在庫の行を削除した明細は、どの商品にも数えない */
   onOrderQuantity: number;
   /** 使った発注点。商品の reorderPoint、ない場合は minimumStock */
   reorderPoint: number;
   /**
-     * 商品の最大在庫数。最大在庫数がない場合はnull
+     * 商品の最大在庫数。ない場合はnull
      * @nullable
      */
   maximumStock: number | null;
-  /** 推奨する発注数量。0より大きい */
+  /** 推奨する発注数量。maximumStock(ない場合は発注点)から、currentStock と onOrderQuantity の和を引いた値。0より大きい */
   suggestedQuantity: number;
   /**
-     * その商品の在庫を含む、キャンセルしていない発注の最新の発注日時。ない場合はnull
+     * サロンの、取り消していない発注のうち、その商品の在庫の行の明細を含むものの、最新の発注日時(orderDate)。ない場合はnull
      * @nullable
      */
   lastOrderDate: string | null;

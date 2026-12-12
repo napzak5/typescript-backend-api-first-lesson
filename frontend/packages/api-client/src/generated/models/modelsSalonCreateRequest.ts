@@ -6,65 +6,65 @@ import type { ModelsBusinessHours } from './modelsBusinessHours';
 import type { ModelsOpeningHours } from './modelsOpeningHours';
 
 /**
- * サロン新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる
+ * サロン新規登録リクエスト - 評価(rating)とレビューの件数(reviewCount)は、レビューから数える値で、指定できない
  */
 export interface ModelsSalonCreateRequest {
   /**
-     * 公式名称またはブランド名称
+     * 公式名称またはブランド名称。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 255
      */
   name: string;
   /**
-     * 名称のカナ表記。未設定の場合はnull
+     * 名称のカナ表記。空文字と空白だけの文字列は指定できない。未設定の場合はnull
      * @maxLength 255
      * @nullable
      */
   nameKana: string | null;
   /**
-     * サロン紹介文。未設定の場合はnull
+     * サロン紹介文。空文字と空白だけの文字列は指定できない。未設定の場合はnull
      * @nullable
      */
   description: string | null;
   /**
-     * 郵便番号。未設定の場合はnull
+     * 郵便番号。空文字と空白だけの文字列は指定できない。未設定の場合はnull
      * @maxLength 10
      * @nullable
      */
   postalCode: string | null;
   /**
-     * 都道府県名
+     * 都道府県名。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 50
      */
   prefecture: string;
   /**
-     * 市区町村名
+     * 市区町村名。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 100
      */
   city: string;
   /**
-     * 町名・番地
+     * 町名・番地。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 255
      */
   address: string;
   /**
-     * 建物名・部屋番号。未設定の場合はnull
+     * 建物名・部屋番号。空文字と空白だけの文字列は指定できない。未設定の場合はnull
      * @maxLength 255
      * @nullable
      */
   building: string | null;
   /**
-     * 緯度(十進度)。未設定の場合はnull
+     * 緯度(十進度)。小数第8位までを保存する。未設定の場合はnull
      * @minimum -90
      * @maximum 90
      * @nullable
      */
   latitude: number | null;
   /**
-     * 経度(十進度)。未設定の場合はnull
+     * 経度(十進度)。小数第8位までを保存する。未設定の場合はnull
      * @minimum -180
      * @maximum 180
      * @nullable
@@ -82,53 +82,53 @@ export interface ModelsSalonCreateRequest {
      */
   alternativePhone: string | null;
   /**
-     * 問い合わせ用メールアドレス。削除されていないサロンの間で一意
+     * 問い合わせ用メールアドレス。削除されていないサロンの間で一意(大文字と小文字は区別する)。削除されたサロンのアドレスは指定できる
      * @maxLength 255
      */
   email: string;
   /**
-     * 公式サイトのURL。未設定の場合はnull
+     * 公式サイトのURL(http か https で、ホスト名がドメイン名の URL に限る)。未設定の場合はnull
      * @maxLength 500
      * @nullable
      */
   websiteUrl: string | null;
   /**
-     * ロゴ画像のURL。未設定の場合はnull
+     * ロゴ画像のURL(http か https で、ホスト名がドメイン名の URL に限る)。未設定の場合はnull
      * @maxLength 500
      * @nullable
      */
   logoUrl: string | null;
-  /** 店舗写真や内装画像のURL一覧 */
+  /** 店舗写真や内装画像のURL(http か https で、ホスト名がドメイン名の URL に限る)の一覧。指定した順に保存する。ない場合は空配列 */
   imageUrls: string[];
-  /** サービスやこだわりポイント等の特徴タグ一覧 */
+  /** サービスやこだわりポイント等の特徴タグ一覧(空白だけの文字列は指定できない)。指定した順に保存する。ない場合は空配列 */
   features: string[];
-  /** Wi-Fi・駐車場などの設備タグ一覧 */
+  /** Wi-Fi・駐車場などの設備タグ一覧(空白だけの文字列は指定できない)。指定した順に保存する。ない場合は空配列 */
   amenities: string[];
   /**
-     * 曜日別の通常営業時間。未設定の場合はnull
+     * 曜日ごとの通常の営業時間。同じ曜日は1件まで。時間帯(operatingSlots、breakSlots)は、終了時刻が開始時刻より後でなければならない(日付をまたぐ営業は書けない)。休業(isClosed が true)の曜日は operatingSlots を空配列にする。effectivePeriod の終了日時は、開始日時以降。未設定の場合はnull
      * @nullable
      */
   businessHours: ModelsBusinessHours[] | null;
   /**
-     * 営業時間と、予約の来店日の基準となるIANAタイムゾーンID(例: Asia/Tokyo)。タイムゾーンの名前として認識できない値と、+09:00 のようなオフセットは400
+     * 営業時間と、予約の来店日の基準となるIANAタイムゾーンID(例: Asia/Tokyo)。タイムゾーンの名前として認識できない値と、+09:00 のようなオフセットは400。オフセットは、いまの時計のずれを表すだけで、夏時間のある地域では季節によって変わるため
      * @maxLength 50
      */
   timezone: string;
   /**
-     * 料金表示に使用する通貨コード(ISO 4217)。英大文字3文字
+     * 料金表示に使用する通貨コード(ISO 4217)。形だけを確かめ、実在する通貨のコードかどうかは確かめない
      * @minLength 3
      * @maxLength 3
      * @pattern ^[A-Z]{3}$
      */
   currency: string;
   /**
-     * 消費税率(%)
+     * 消費税率(%)。小数は2桁まで
      * @minimum 0
      * @maximum 100
      */
   taxRate: number;
-  /** 予約受付中かどうか */
+  /** 顧客からの予約を受け付けるかどうか */
   isActive: boolean;
-  /** 日付単位の営業日カレンダー */
+  /** 日付ごとの営業時間(営業日カレンダー)。同じ日付は1件まで。閉店時刻は、開店時刻より後でなければならない(日付をまたぐ営業は書けない)。指定した順によらず、日付の昇順に返す。ない場合は空配列 */
   openingHours: ModelsOpeningHours[];
 }

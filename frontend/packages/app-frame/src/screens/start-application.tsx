@@ -15,8 +15,11 @@ const ROOT_ID = 'root'
  * the theme.
  *
  * - What was read is kept for five minutes before it is read anew, and for
- *   ten after the last screen that showed it; a read that failed is tried
- *   three times more, and coming back to the window reads nothing.
+ *   ten after the last screen that showed it; a read whose function
+ *   rejects (the user of `useSession`, when no answer comes) is tried three
+ *   times more, and coming back to the window reads nothing. The functions
+ *   of the screens never reject: what they could not read is a value, and
+ *   the screen offers to read it again.
  * - What was read for one user is not shown to the next
  *   (`keepQueriesOfOneUser`).
  * - The addresses are those of the browser (`BrowserRouter`).

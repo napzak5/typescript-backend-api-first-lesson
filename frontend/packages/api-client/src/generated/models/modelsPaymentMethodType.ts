@@ -4,7 +4,7 @@
  */
 
 /**
- * 支払い方法区分 - サロンで利用可能な決済手段の種類
+ * 支払い方法区分 - サロンが会計で受け付ける支払いの手段の種類
  *
  * cash: 現金 - 現金による支払い
  * credit_card: クレジットカード - クレジットカードによる支払い
@@ -12,7 +12,7 @@
  * e_money: 電子マネー - Suica、PASMO等の電子マネーによる支払い
  * qr_payment: QRコード決済 - PayPay、LINE Pay等のQRコード決済
  * bank_transfer: 銀行振込 - 銀行口座への振込による支払い
- * point: ポイント - サロンのポイントを使用した支払い
+ * point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、顧客のポイントの残高は変わらない
  */
 export type ModelsPaymentMethodType = typeof ModelsPaymentMethodType[keyof typeof ModelsPaymentMethodType];
 

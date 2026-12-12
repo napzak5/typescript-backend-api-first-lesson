@@ -30,6 +30,14 @@ import {
  * Validation of salon requests. The shapes are checked against the generated
  * API types, the length limits are those of the database columns, and the
  * remaining rules are business rules.
+ *
+ * - `satisfies z.ZodType<...>` ties a schema to its generated type: a
+ *   property that the contract adds or retypes does not compile until the
+ *   schema follows.
+ * - A request is a strict object: a property the model does not have
+ *   (`rating`) is refused and named, never dropped in silence.
+ * - A rule across properties is a `.check()` that reports under the path of
+ *   the property to correct.
  */
 
 const openingHoursSchema = z
@@ -88,7 +96,11 @@ const openingHoursSchema = z
     }
   })
 
-/** The calendar holds one entry per date. */
+/**
+ * The calendar holds one entry per date: the table keeps one row for a date
+ * of a salon (a unique index), and what is worked out for a day, the
+ * available slots for one, reads the row of that date.
+ */
 const openingHoursListSchema = z.array(openingHoursSchema).check((context) => {
   const seen = new Set<string>()
   context.value.forEach((entry, index) => {
@@ -111,7 +123,14 @@ const dateRangeSchema = z.strictObject({
 
 /**
  * Shape of the `businessHours` JSON column. Stored values are checked against
- * it when they are read, because the database cannot enforce it.
+ * it when they are read, because the database cannot enforce it. It is the
+ * shape without the rules of a request: the schema of a request extends it
+ * with them (below), and the read mapper uses it as it is. It is strict: a
+ * stored value with a key the model does not have is a salon that cannot be
+ * read, so a property that leaves the model leaves the stored values in a
+ * migration of the same change. A day has no time zone of its own: its slots
+ * are times in the `timezone` of the salon, as the times of a calendar row
+ * are, so the hours and the salon cannot disagree.
  */
 export const storedBusinessHoursSchema = z.strictObject({
   dayOfWeek: DayOfWeekTypeSchema,
@@ -189,6 +208,10 @@ export const salonCreateRequestSchema = z.strictObject({
   openingHours: openingHoursListSchema,
 }) satisfies z.ZodType<ApiSalonCreateRequest>
 
+/**
+ * Derived from the schema of the create: every property may be absent, and
+ * one that is present is checked by the same rule as on a create.
+ */
 export const salonUpdateRequestSchema = salonCreateRequestSchema
   .exactPartial()
   .check(atLeastOneProperty) satisfies z.ZodType<ApiSalonUpdateRequest>

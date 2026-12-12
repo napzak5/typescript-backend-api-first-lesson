@@ -6,20 +6,19 @@ import type { ModelsInventoryStockCountItem } from './modelsInventoryStockCountI
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 棚卸リクエスト - 数えた在庫数量を登録する。全項目のキーが必須。
- * すべての在庫を1つのトランザクションで処理し、1件でも処理できない場合はどの在庫も更新しない
+ * 棚卸リクエスト - 数えた在庫数量を登録する。文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
  */
 export interface ModelsInventoryStockCountRequest {
   /** 棚卸を行うサロン ID */
   salonId: ModelsSalonId;
   /**
-     * 棚卸した在庫の一覧。salonId のサロンの在庫を1件以上500件以下で、同じ在庫を重複せずに指定する
+     * 棚卸した在庫の一覧。salonId のサロンの在庫を、同じ在庫を重複せずに指定する。サロンのすべての在庫を指定する必要はない
      * @minItems 1
      * @maxItems 500
      */
   items: ModelsInventoryStockCountItem[];
   /**
-     * 棚卸の補足。空白だけの文字列は指定できない。差異を調整する在庫移動の reason に記録する。補足がない場合はnullで、在庫移動の reason には「棚卸しの差異」を記録する
+     * 棚卸の補足。差異を調整する在庫移動の reason に記録する。補足がない場合はnullで、調整の在庫移動には理由が必要なため、在庫移動の reason には「棚卸しの差異」を記録する
      * @nullable
      */
   reason: string | null;

@@ -8,7 +8,8 @@ import type { DatabaseExecutor } from '../../database/index'
  * reviews, as they are after the review just written, changed or removed:
  * the average of the overall ratings rounded to two decimals, and no
  * rating without reviews. The salon is written only when a figure
- * changes.
+ * changes, so a change of a review that keeps the figures leaves the
+ * `updatedAt` of the salon.
  */
 export const countReviewsOf = async (
   tx: DatabaseExecutor,

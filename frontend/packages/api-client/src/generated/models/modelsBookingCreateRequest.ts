@@ -8,7 +8,7 @@ import type { ModelsSalonId } from './modelsSalonId';
 import type { ModelsStaffId } from './modelsStaffId';
 
 /**
- * 予約新規作成リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
+ * 予約新規作成リクエスト - 誰の予約か、どのサービスをいつ始めるかを指定する。
  * 作成した予約のステータスは pending になる。予約番号、日時・所要時間、金額は、システムが採番・算出する
  */
 export interface ModelsBookingCreateRequest {
@@ -16,7 +16,7 @@ export interface ModelsBookingCreateRequest {
   salonId: ModelsSalonId;
   /** 予約を申し込む顧客ID */
   customerId: ModelsCustomerId;
-  /** 予約の担当スタッフのID。salonId のサロンのスタッフを指定する */
+  /** 予約の担当スタッフのID。salonId のサロンのスタッフを指定する。施術明細の担当スタッフ(services の staffId)とは別の値で、どの明細も担当しないスタッフも指定できる */
   staffId: ModelsStaffId;
   /**
      * 事前に受領する内金・デポジット金額。未設定の場合はnull
@@ -25,23 +25,23 @@ export interface ModelsBookingCreateRequest {
      */
   depositAmount: number | null;
   /**
-     * 顧客からの要望や特記事項。要望がない場合はnull
+     * 顧客からの要望や特記事項（空白だけは指定できない）。要望がない場合はnull
      * @nullable
      */
   customerRequest: string | null;
   /**
-     * サロン内で共有するメモ。メモがない場合はnull
+     * サロン内で共有するメモ（空白だけは指定できない）。メモがない場合はnull
      * @nullable
      */
   internalNotes: string | null;
   /**
-     * 予約の受付経路（例: online、phone）。未設定の場合はnull
+     * 予約の受付経路（例: online、phone。空白だけは指定できない）。未設定の場合はnull
      * @maxLength 50
      * @nullable
      */
   source: string | null;
   /**
-     * 施術明細の一覧。1件以上20件以下で指定する。指定した順に sortOrder を振る。どの明細も、最も早い明細の開始から24時間以内に始める
+     * 施術明細の一覧。1件以上20件以下で指定する。指定した順に sortOrder を0から振り、開始日時の順でなくてもよい。予約は1回の来店なので、どの明細も、最も早い明細の開始から24時間以内に始める(1日後に始まる明細は、日付の打ち間違いとして断る)
      * @minItems 1
      * @maxItems 20
      */

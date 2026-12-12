@@ -4,6 +4,6 @@
  */
 
 /**
- * 有効フラグによる絞り込み。指定しない場合は無効な支払い方法も返す
+ * 使っているかによる絞り込み。true は使っている支払い方法に、false は使っていない支払い方法に一致する。指定しない場合は、どちらも返す
  */
 export type ModelsPaymentMethodSearchRequestIsActiveParameter = boolean;

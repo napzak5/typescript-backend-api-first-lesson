@@ -14,24 +14,24 @@ import type { ModelsMembershipTierType } from './modelsMembershipTierType';
 import type { ModelsScalpConditionType } from './modelsScalpConditionType';
 
 /**
- * 顧客の版 - customer_versions の 1 行。その版の時点の、顧客台帳の 30 項目の値。
- * 来店回数やポイントなど、予約やポイントが変える値と、アカウントとの紐づけは、台帳の項目ではないので含まない
+ * 顧客の版 - 顧客台帳への 1 回の書き込みのあとの、台帳の 30 項目(顧客の登録リクエストの項目)の値。
+ * 来店回数やポイントなど、予約やポイントが変える値と、アカウントとの紐づけ(userId)は、台帳の項目ではないので含まず、それらが変わっても版はできない。断った書き込みも、版を作らない
  */
 export interface ModelsCustomerVersionResponse {
   /** 版の ID */
   id: ModelsCustomerVersionId;
   /** 顧客 ID */
   customerId: ModelsCustomerId;
-  /** 版の番号。顧客ごとに 1 から数える */
+  /** 版の番号。顧客ごとに 1 から、書き込んだ順に、欠けも重なりもなく数える */
   version: number;
   /** 版を作った操作 */
   operation: ModelsCustomerVersionOperationType;
   /**
-     * 操作したユーザーの ID。記録を始める前の値(baseline)の場合はnull
+     * 操作したユーザーの ID。顧客本人がプロフィールを作成・更新した版では、本人のアカウント。記録を始める前の値(baseline)の場合はnull
      * @nullable
      */
   changedBy: string | null;
-  /** 操作した日時 */
+  /** 操作した日時。書き込んだあとの顧客の updatedAt と同じで、版の番号の順と日時の順は一致する */
   changedAt: string;
   /** 名 */
   firstName: string;
@@ -47,12 +47,12 @@ export interface ModelsCustomerVersionResponse {
      * @nullable
      */
   lastNameKana: string | null;
-  /** 主要連絡先として利用するメールアドレス。小文字で保存され、削除されていない顧客の間で一意 */
+  /** 主要連絡先として利用するメールアドレス。小文字で保存され、削除されていない顧客の間で一意。削除した顧客のメールアドレスは、同じ人がもう一度登録できるように、別の顧客が使える */
   email: string;
-  /** 主要連絡先として利用する電話番号 */
+  /** 主要連絡先として利用する電話番号。数字、空白、-、+、(、) で書き、数字は10桁以上 */
   phoneNumber: string;
   /**
-     * 緊急連絡用などの予備電話番号。未登録の場合はnull
+     * 緊急連絡用などの予備電話番号。書き方は phoneNumber と同じ。未登録の場合はnull
      * @nullable
      */
   alternativePhone: string | null;
@@ -113,12 +113,12 @@ export interface ModelsCustomerVersionResponse {
   /** 分類用タグ。顧客をグループ化するためのラベル。タグがない場合は空配列 */
   tags: string[];
   /**
-     * 紹介元顧客ID。紹介元の顧客があとで削除されても値は残る。紹介ではない場合はnull
+     * 紹介元顧客ID。登録や更新の時点の事実として保存するので、紹介元の顧客があとで削除されても値は残る。2人が互いを紹介元にするような循環は確かめない。紹介ではない場合はnull
      * @nullable
      */
   referredBy: string | null;
   /**
-     * この顧客が他の顧客を紹介するときに使う紹介コード。削除済みを含むすべての顧客の間で一意。未発行の場合はnull
+     * この顧客が他の顧客を紹介するときに使う紹介コード。削除された顧客を含む、すべての顧客の間で一意。人に配ったあとも出回るので、顧客を削除しても、別の顧客には使えない。未発行の場合はnull
      * @nullable
      */
   referralCode: string | null;
@@ -128,7 +128,7 @@ export interface ModelsCustomerVersionResponse {
   allowSms: boolean;
   /** メールでの連絡を許可するかどうか */
   allowEmail: boolean;
-  /** アクティブな顧客かどうか */
+  /** アクティブな顧客かどうか。customerStatus とは独立した値。false の顧客は、customerStatus が inactive・blacklisted の顧客と同じく、自分では予約を入れられない */
   isActive: boolean;
   /** 髪質タイプ。髪のクセや形状の分類。未登録の場合はnull */
   hairType: ModelsHairType | null;

@@ -4,6 +4,6 @@
  */
 
 /**
- * 予約受付中かどうかによる絞り込み
+ * 顧客からの予約を受け付けているかどうか(isActive)による絞り込み
  */
 export type ModelsSalonSearchRequestIsActiveParameter = boolean;

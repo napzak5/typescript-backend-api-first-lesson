@@ -11,12 +11,11 @@ using TypeSpec.OpenAPI;
 using BeautySalon.Models;
 
 namespace BeautySalon.Operations {
-  @doc("来店ごとの会計(売上)と明細を登録・更新・検索し、支払い・取消・レシート発行・請求額の試算を行うAPI操作群です。ここに定義した操作はすべて実装済みで、定義と実装は一致しています。")
   @route("/api/v1/sales")
   @tag("Sales")
   namespace SaleOperations {
     interface SaleCrud {
-      @doc("絞り込み条件とページネーションを指定して、売上を会計日時(saleTime)の新しい順に一覧取得します。取り消した売上も含みます。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。顧客の支払い履歴は customerId で絞り込みます。salonId に自分のサロン以外を指定した場合は403を、cursor が取得できる売上を指していない場合や、endDate が startDate より前の場合は400を返します。")
+      @doc("絞り込み条件とページネーションを指定して、売上を一覧取得します。会計日時(saleTime)の新しい順(同時刻はIDの降順)に返します。台帳は取り消しも記録として持つので、取り消した売上も含みます。それぞれの売上は、1件の取得(get)と同じ内容です。ページと件数は、同じ時点の値です。実行できるのは、管理者と、サロンのメンバー(owner・manager・staff)です(顧客のアカウントは403)。管理者はすべてのサロンの売上を、サロンのメンバーは自分のサロンの売上を取得できます。サロンのメンバーが salonId にほかのサロンを指定した場合は403を返します。salonId・customerId・bookingId が指すものがなくても400にはせず、一致する売上のない一覧を返します。cursor は、利用者が取得できる売上であれば、絞り込みに一致しない売上を指していてもよく、その売上の位置よりあとを返します。endDate が startDate より前の場合は400を返します。")
       @summary("List sales")
       @get
       list(...SaleSearchRequest):
@@ -27,7 +26,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<400>
         | CommonErrors;
 
-      @doc("来店1回分の会計を売上として登録します。管理者と、salonId のサロンのメンバーが実行できます。売上番号・売上日・小計・値引額・消費税額・合計金額はシステムが設定し、paymentStatus は pending で登録します。予約に対する会計は bookingId を指定します。salonId のサロンが存在しない場合や、customerId・staffId・bookingId・明細の staffId・明細の itemId に存在しないIDまたは salonId のサロンのものではないIDを指定した場合、bookingId の予約の顧客が customerId と異なる場合、金額の合計が integer の上限を超える場合は400を返します。サロンのタイムゾーンが不明で売上日を決められない場合と、bookingId の予約に取り消していない売上がすでにある場合は409を返します。")
+      @doc("1回の会計を、売上として登録します。予約の会計は、bookingId を指定します。売上番号・売上日・小計・値引額・消費税額・合計金額はシステムが決め、支払い状態(paymentStatus)は pending、決済取引(payments)は空で登録します。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。スタッフ・予約・サービス・商品は salonId のサロンのものでなければ、予約は customerId の顧客のものでなければ、ないものと同じです。サロンがない場合は、そのサロンのものかを確かめられないので、salonId と customerId だけを確かめます。サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約に取り消していない売上がすでにある場合は409を返します。links.self は登録した売上を、links.list は売上の一覧を指します。")
       @summary("Create a sale")
       @post
       create(@body request: SaleCreateRequest):
@@ -41,7 +40,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("IDを指定して売上を1件取得します。明細と決済取引を含みます。管理者と、売上のサロンのメンバーが実行できます。ほかのサロンの売上は、存在しない売上と同じく404を返します。")
+      @doc("IDを指定して売上を1件取得します。明細と決済取引を含み、売上・明細・決済取引は、同じ時点の値です(支払い状態と決済取引が食い違うことはありません)。取り消した売上も取得できます。実行できるのは、管理者と、売上のサロンのメンバーです(顧客のアカウントは403)。links.self は売上を、links.list は売上の一覧を指します。")
       @summary("Get a sale")
       @get
       get(@path id: SaleId):
@@ -53,7 +52,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | CommonErrors;
 
-      @doc("指定した項目だけを更新します。管理者と、売上のサロンのメンバーが実行できます。details を指定した場合は明細全体を置き換え、小計・値引額・消費税額・合計金額を再計算します。saleTime を指定した場合は売上日も決め直します。更新後の売上が、登録と同じ規則を満たすことを確かめます。項目を1つも指定しない場合、customerId・staffId・bookingId・明細の staffId・明細の itemId に存在しないIDまたは売上のサロンのものではないIDを指定した場合、更新後の売上の予約の顧客が売上の顧客と異なる場合、顧客のいない売上にポイントが残る場合、金額の合計が integer の上限を超える場合は400を返します。取消済みの売上、paymentStatus が pending ではない売上に details を指定した場合、サロンのタイムゾーンが不明で売上日を決められない場合、bookingId の予約にほかの取り消していない売上がある場合は409を返します。")
+      @doc("売上を更新します。details を指定した場合は、明細の全体を置き換え、小計・値引額・消費税額・合計金額を新しい明細から計算し直します。指定しなければ、明細も金額も変わりません。saleTime を指定した場合は、売上日を、サロンのいまのタイムゾーンで決め直します。売上はほかのサロンに移らないので、サロンは変えられません。値が変わらない更新も、updatedAt を書き換えます。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上は、取り消しの記録なので変えられず、409を返します。支払い状態が pending でない売上に details を指定した場合も409を返します(支払いが始まった売上の金額は、返金と取り消しで扱います)。明細でない項目は、支払い状態にかかわらず変えられます。指すものがあるかを確かめるのは、リクエストに書いた ID だけで、値がいまと同じでも確かめます。書かなかった項目はいまの値のまま、更新後の売上が登録と同じ規則に合うことを確かめます。customerId・staffId・bookingId・明細の staffId・明細の itemId が指すものがない場合、更新後の売上の予約が、売上のサロンの、更新後の売上の顧客の予約でない場合、更新後の売上が顧客を持たずにポイントを持つ場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。saleTime を指定したときに、サロンのタイムゾーンが読めず、売上日を決められない場合と、bookingId の予約にほかの取り消していない売上がある場合は409を返します。links は、取得(get)と同じです。")
       @summary("Update a sale")
       @patch
       update(@path id: SaleId, @body request: SaleUpdateRequest):
@@ -67,7 +66,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("売上を取り消します。管理者と、売上のサロンのオーナー・マネージャーが実行できます。isVoid を true にし、voidedAt と voidReason を記録します。明細・金額・支払い状態は変えません。取り消した売上の予約は、もう一度会計できます。取消済みの売上、または返金していない支払い(status が completed または partial_refund の決済取引)がある売上は409を返します。")
+      @doc("売上を取り消します。isVoid を true にし、取り消した日時(voidedAt)と理由(voidReason)を記録します。明細・金額・支払い状態・予約の参照は変えません。取り消した売上は台帳に残り、取得と一覧で読めます。取り消した売上の予約は、もう一度会計できます。売上をサロンの売上から外し、予約をもう一度会計できるようにする操作なので、実行できるのは、管理者と、売上のサロンの owner・manager です(staff と顧客のアカウントは403)。取り消した売上は、もう一度取り消せず、409を返します(最初の取り消しの日時と理由は変わりません)。返金していない支払いのある売上(status が completed か partial_refund の決済取引がある売上)も409を返します。売上の paymentStatus ではなく、決済取引で確かめます。links は、取得(get)と同じです。")
       @summary("Void a sale")
       @route("/{id}/void")
       @post
@@ -82,7 +81,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("売上に対して受け取った1回の支払いを、status が completed の決済取引として記録します。管理者と、売上のサロンのメンバーが実行できます。決済代行会社とは接続していないので、支払いを受け取ったあとに呼び出します。支払いは分けて記録でき、amount は未払い残額(totalAmount から、これまでに受け取った金額を引いた額。返金しても増えない)以下で指定します。取消済みの売上、支払いが済んだ売上、返金のある売上は409を返します。paymentMethodId に売上のサロンの有効な支払い方法ではないIDを指定した場合、amount が未払い残額を超える場合、amount が支払い方法の minimumAmount 未満または maximumAmount 超の場合、区分が credit_card でも debit_card でもない支払い方法に cardLastFour または cardBrand を指定した場合は400を返します。売上の paymentStatus は、受け取った金額の合計が totalAmount に達すると completed に、達しなければ processing になります。")
+      @doc("売上に対して受け取った1回の支払いを、status が completed の決済取引として記録します。管理者と、売上のサロンのメンバーが実行できます。決済代行会社とは接続していないので、支払いを受け取ったあとに呼び出します。支払いは分けて記録でき、amount は未払い残額(totalAmount から、これまでに受け取った金額を引いた額。返金しても増えない)以下で指定します。取消済みの売上、返金のある売上、未払い残額のない売上(支払いが済んだ売上と、合計金額が 0 の売上)は409を返します。この3つは、支払い方法と金額の400より先に確かめます。paymentMethodId に売上のサロンの有効な支払い方法ではないIDを指定した場合、amount が未払い残額を超える場合、amount が支払い方法の minimumAmount 未満または maximumAmount 超の場合、区分が credit_card でも debit_card でもない支払い方法に cardLastFour または cardBrand を指定した場合は400を返します。売上の paymentStatus は、受け取った金額の合計が totalAmount に達すると completed に、達しなければ processing になります。links.sale が、支払いを受けた売上を指します。")
       @summary("Record a payment for a sale")
       @route("/{id}/process")
       @post
@@ -97,7 +96,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("売上のレシートを、明細と決済取引を含めて作成します。管理者と、売上のサロンのメンバーが実行できます。レシートは記録せず、呼び出すたびに同じ売上から作り直します(再発行)。レシート番号は売上番号です。取消済みの売上と、受け取った金額(status が completed・partial_refund・refunded の決済取引の amount の合計)が totalAmount に達していない売上は409を返します。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。ほかのサロンの売上は、存在しない売上と同じく404を返します。")
+      @doc("支払いを受け取った売上のレシートを、明細と決済取引を含めて作成します。レシートは保存せず、呼び出すたびに、その時点の売上から作ります(再発行も、同じ呼び出しです)。実行できるのは、売上の取得(get)と同じ利用者です。取り消した売上と、受け取った金額が合計金額(totalAmount)に達していない売上は409を返します。受け取った金額は、status が completed・partial_refund・refunded の決済取引の amount の合計で、売上の paymentStatus ではなく、決済取引で確かめます。返金は差し引かないので、全額を受け取ったあとに返金した売上も、レシートを作成できます(返金の金額と日時は、sale.payments にあります)。totalAmount が0の売上は、支払いがなくてもレシートを作成できます。links.self はレシートを、links.sale は売上を指します。")
       @summary("Get the receipt of a sale")
       @route("/{id}/receipt")
       @get
@@ -111,7 +110,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<409>
         | CommonErrors;
 
-      @doc("売上を登録する前に、予約のサービス明細と、加えるサービスから、請求金額を試算します。何も記録しません。管理者と、salonId のサロンのメンバーが実行できます。予約のサービス明細は明細に写した価格で、加えるサービスはいまのメニューの価格で数え、消費税はサロンのいまの税率で、税込みでない明細の割引後の金額の合計に対して1回だけ計算します(1円未満は切り捨て)。salonId のサロンが存在しない場合、bookingId に salonId のサロンの予約ではないIDを指定した場合、services に salonId のサロンの削除されていないサービスではないIDを指定した場合、予約のサービス明細と services を合わせて1件もない場合、金額の合計が integer の上限を超える場合は400を返します。")
+      @doc("売上を登録する前に、予約の施術明細と、加えるサービスから、請求金額を試算します。何も記録しません。読み取りと同じく、進行中の書き込みを待たず、確定している値で計算します。予約の施術明細は、予約のときに写した金額で、加えるサービスは、いまのメニューの金額で数えます。消費税は、サロンのいまの税率で、税込みでない明細の割引後の金額の合計に対して1回だけ計算します(1円未満は切り捨て)。予約のステータス、サービスが有効かどうか(isActive)、予約がすでに会計されているかは確かめません。売上の登録は、試算の結果と比べません。実行できるのは、管理者と、salonId のサロンのメンバーです(顧客のアカウントは403)。salonId のサロンがない場合、bookingId が salonId のサロンの予約でない場合、services に salonId のサロンの削除されていないサービスでない ID がある場合、予約の施術明細と services を合わせて1件もない場合、小計か合計金額が 2,147,483,647 を超える場合は400を返します。サロンがない場合は、そのサロンのものかを確かめられないので、salonId だけを確かめます。試算には自分の URL がないので、links.self はこのオペレーションを、links.list は売上の一覧を指します。")
       @summary("Calculate the amount of a sale")
       @route("/calculate")
       @post
@@ -126,12 +125,11 @@ namespace BeautySalon.Operations {
     }
   }
 
-  @doc("サロンが会計で使う支払い方法を登録・取得・更新・削除するAPI操作群です。ここに定義した操作はすべて実装済みで、定義と実装は一致しています。一覧と1件の取得は admin と、そのサロンの owner / manager / staff が実行できます。登録・更新・削除は admin と、そのサロンの owner / manager が実行できます。それ以外のアカウント(ほかのサロンのメンバー、顧客)には、パスの salonId だけで判断して403を返します。サロンが存在しない場合は404を返します。")
   @route("/api/v1/salons/{salonId}/payment-methods")
   @tag("Payment Methods")
   namespace PaymentMethodOperations {
     interface PaymentMethodCrud {
-      @doc("サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に並びます。cursorがそのサロンの支払い方法を指していない場合(削除された場合を含む)は400を返します。")
+      @doc("サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。")
       @summary("List payment methods")
       @get
       list(@path salonId: SalonId, ...PaymentMethodSearchRequest):
@@ -143,7 +141,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | CommonErrors;
 
-      @doc("サロンに支払い方法を登録します。同じ支払い方法区分(method)の支払い方法をいくつでも登録できます。minimumAmount が maximumAmount を超える場合は400を返します。")
+      @doc("サロンに支払い方法を登録します。実行できるのは admin と、パスのサロンの owner / manager です(staff には403を返します)。カード端末が2台あるサロンや、決済代行会社を2社使うサロンのために、区分(method)、表示名、表示順が同じ支払い方法を、いくつでも登録できます。minimumAmount が maximumAmount を超える場合は400を返します。")
       @summary("Create payment method")
       @post
       create(
@@ -160,7 +158,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("サロンの支払い方法を1件取得します。無効な支払い方法も取得できます。支払い方法がそのサロンのものでない場合は404を返します。")
+      @doc("サロンの支払い方法を1件取得します。実行できるのは、支払い方法の一覧と同じ利用者です。使っていない支払い方法(isActive が false)も取得できます。")
       @summary("Get payment method")
       @get
       get(@path salonId: SalonId, @path id: PaymentMethodId):
@@ -172,7 +170,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | CommonErrors;
 
-      @doc("支払い方法の指定した項目だけを更新します。支払い方法区分(method)は変更できません。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます)。支払い方法がそのサロンのものでない場合は404を返します。")
+      @doc("支払い方法を更新します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も、決済取引が指している支払い方法も更新できます。区分(method)は変更できません。決済取引は支払い方法を指して記録するので、区分を変えると、すでに受け取った支払いの区分も変わってしまうためです。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます)。値が変わらない更新でも、updatedAt は更新した時刻になります。")
       @summary("Update payment method")
       @patch
       update(
@@ -189,7 +187,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("支払い方法を削除します。決済取引が指している支払い方法は削除できず、409を返します(使わなくなった支払い方法は isActive を false にします)。支払い方法がそのサロンのものでない場合は404を返します。")
+      @doc("支払い方法を削除します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も削除できます。決済取引が指している支払い方法は削除できず、409を返します。決済取引は、どの手段で支払ったかの記録なので、その状態は問いません。支払いに使った支払い方法をやめるときは、削除せずに isActive を false にします。")
       @summary("Delete payment method")
       @delete
       delete(@path salonId: SalonId, @path id: PaymentMethodId):
@@ -203,12 +201,11 @@ namespace BeautySalon.Operations {
     }
   }
 
-  @doc("売上に対する決済取引を返金するAPI操作群です。ここに定義した操作は実装済みで、定義と実装は一致しています。決済取引は売上の支払いの記録(SaleCrud の process)で作り、売上のレスポンスの payments で読みます。")
   @route("/api/v1/payments")
   @tag("Payments")
   namespace PaymentOperations {
     interface PaymentCrud {
-      @doc("決済取引を返金します。管理者と、決済取引の売上のサロンのオーナー・マネージャーが実行できます。返金できるのは status が completed の決済取引だけで、それ以外(返金済みを含む)は409を返します。1つの決済取引に対する返金は1回だけです。refundAmount が amount を超える場合は400を返します。返金後の決済取引の status は全額返金なら refunded、部分返金なら partial_refund になります。売上の paymentStatus は、受け取った全額を返金していれば refunded に、そうでなければ partial_refund になります。決済取引が存在しない場合と、ほかのサロンの売上のものである場合は404を返します。")
+      @doc("決済取引を返金します。決済代行会社とは接続していないので、お金を返したあとに呼び出します。決済取引は、売上の支払いの記録で作ったもので、その ID は売上の payments にあります。お金を返す操作なので、売上の取り消しと同じく、実行できるのは admin と、決済取引の売上のサロンの owner / manager です(staff と顧客には403を返します)。返金できるのは status が completed の決済取引だけで、それ以外(返金済みを含む)は409を返します。1つの決済取引に対する返金は1回だけで、一部を返金した決済取引の残りは返金できません。取り消した売上の決済取引も、使うのをやめた支払い方法で受け取った決済取引も返金できます。refundAmount が amount を超える場合は400を返します。返金後の決済取引の status は全額返金なら refunded、部分返金なら partial_refund になり、amount と processedAt は変わりません。売上の paymentStatus は、受け取った全額を返金していれば refunded に、そうでなければ partial_refund になります。決済取引を1件取得するオペレーションはないため、links.sale が、その売上を指します。")
       @summary("Refund a payment")
       @route("/{id}/refund")
       @post

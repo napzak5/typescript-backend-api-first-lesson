@@ -6,7 +6,7 @@ import type { ModelsStaffId } from './modelsStaffId';
 
 /**
  * 空き枠レスポンス - 1人のスタッフがサービスを始められる開始日時と、その施術が終わる日時を表す。
- * テーブルには保存せず、予約・スタッフのスケジュール・営業時間から算出する
+ * 保存した値ではなく、リクエストのたびに、営業時間・スタッフの勤務スケジュール・予約から算出する
  */
 export interface ModelsAvailableSlotResponse {
   /** 対象スタッフのID */

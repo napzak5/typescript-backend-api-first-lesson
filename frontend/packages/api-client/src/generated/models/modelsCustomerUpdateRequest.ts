@@ -11,8 +11,8 @@ import type { ModelsMembershipTierType } from './modelsMembershipTierType';
 import type { ModelsScalpConditionType } from './modelsScalpConditionType';
 
 /**
- * 顧客部分更新リクエスト - 指定した項目だけを更新する。DB で NULL 許可のカラムは null でクリアできる。
- * ログインアカウントとの紐づけ、来店回数やポイントなどの集計値は変更できない
+ * 顧客部分更新リクエスト - ログインアカウントとの紐づけ(userId)と、予約やポイントの取引が決める値(来店回数、来店日、ポイント)は変更できない。
+ * 文字列は、タグの1つずつも含めて、空白だけにできない
  */
 export interface ModelsCustomerUpdateRequest {
   /**
@@ -45,12 +45,12 @@ export interface ModelsCustomerUpdateRequest {
      */
   email?: string;
   /**
-     * 主要連絡先として利用する電話番号
+     * 主要連絡先として利用する電話番号。数字、空白、-、+、(、) で書き、数字は10桁以上
      * @maxLength 20
      */
   phoneNumber?: string;
   /**
-     * 緊急連絡用などの予備電話番号。nullでクリア
+     * 緊急連絡用などの予備電話番号。書き方は phoneNumber と同じ。nullでクリア
      * @maxLength 20
      * @nullable
      */
@@ -86,7 +86,7 @@ export interface ModelsCustomerUpdateRequest {
      */
   building?: string | null;
   /**
-     * 生年月日。年齢計算や誕生日特典に使用。1900-01-01以降で、未来の日付は指定できない。nullでクリア
+     * 生年月日。今日より後の日付は指定できない(UTC の今日の翌日までを受け付ける)。nullでクリア
      * @nullable
      */
   birthDate?: string | null;
@@ -101,7 +101,7 @@ export interface ModelsCustomerUpdateRequest {
   /** 会員ランク。顧客の現在のメンバーシップレベル */
   membershipTier?: ModelsMembershipTierType;
   /**
-     * 顧客の好みや要望。nullでクリア
+     * 顧客の好みや要望。指定すると丸ごと置き換える。nullでクリア
      * @nullable
      */
   preferences?: ModelsCustomerBasicPreferences | null;

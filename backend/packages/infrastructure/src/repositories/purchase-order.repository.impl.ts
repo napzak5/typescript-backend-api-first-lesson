@@ -162,6 +162,9 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
                 eq(inventory.salonId, order.salonId),
               ),
             )
+            // Held in the order of their IDs, as a stock count and a receipt
+            // hold the rows: a creation and one of those never wait for
+            // each other.
             .orderBy(asc(inventory.id))
             .for('key share')
           const byId = new Map(rows.map((row) => [row.id, row]))
@@ -551,7 +554,8 @@ export class PurchaseOrderRepository implements IPurchaseOrderRepository {
           .as('stock')
         // What the open orders of the salon bring of each product, by the
         // stock rows of their items; an item whose row was deleted is of
-        // no product any more.
+        // no product any more. A draft and a pending order count as well:
+        // what a salon is about to order is not suggested a second time.
         const onOrder = tx
           .select({
             productId: inventory.productId,

@@ -761,6 +761,9 @@ export class CustomerRepository implements ICustomerRepository {
             entry === undefined ? 'create' : 'update',
             userId,
           )
+          // The other side of the link, in the same transaction:
+          // `customers.userId` has no foreign key (migration
+          // `202611151500`), so nothing but this keeps the two in step.
           await tx
             .update(users)
             .set({ customerId: profile.id, updatedAt: CLOCK })

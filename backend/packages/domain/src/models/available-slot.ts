@@ -7,6 +7,10 @@ import type { DbStaff } from './staff'
  * The available slots of a salon: the times at which a staff member can
  * begin a service. No table holds them; they are worked out from the hours
  * of the salon, the schedules of its staff and the bookings there are.
+ *
+ * So there is no row type of their own: the types below pick, from the
+ * rows of the other domains, the columns the rules read. A rule cannot
+ * read a column the repository did not select.
  */
 
 // API types, generated from TypeSpec

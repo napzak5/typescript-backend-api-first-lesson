@@ -7,6 +7,8 @@ export default defineConfig({
         '../../../specs/tsp-output/@typespec/openapi3/generated/openapi.yaml',
     },
     output: {
+      // Both folders are emptied before they are written: what leaves the
+      // contract leaves the client
       clean: true,
       mode: 'tags-split',
       target: './src/generated/endpoints',

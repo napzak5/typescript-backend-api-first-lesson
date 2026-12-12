@@ -297,6 +297,8 @@ const Sessions = ({ timeZone }: PartProps) => {
     shownBefore.current = shown
   }, [shown])
 
+  // Not asked about first, unlike signing out everywhere: a device that was
+  // signed out signs in again and is back
   const end = useMutation({
     mutationFn: ({ id }: ModelsSessionResponse) => endSession(id),
     onSuccess: (outcome, { id }) =>

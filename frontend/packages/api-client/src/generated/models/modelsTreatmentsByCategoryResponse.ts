@@ -5,7 +5,9 @@
 import type { ModelsServiceCategoryType } from './modelsServiceCategoryType';
 
 /**
- * サービスのカテゴリーの区分ごとの施術件数 - 施術記録の services のサービスを、カテゴリーの区分(service_categories.category のいまの値)ごとに合わせる。カテゴリーのないサービスは other。1つの施術記録が同じ区分のサービスを2つ含んでも1件と数える
+ * サービスのカテゴリーの区分ごとの施術件数 - 施術記録の services のサービスを、そのサービスがいま属するカテゴリーの区分ごとに合わせる。
+ * カテゴリーのないサービスは other で、区分が other のカテゴリーのサービスと合わせる。
+ * 1つの施術記録が同じ区分のサービスを2つ含んでも1件と数え、違う区分のサービスを含めば区分ごとに1件と数える。区分ごとの件数の合計は、施術記録の件数より多いことがある
  */
 export interface ModelsTreatmentsByCategoryResponse {
   /** サービスカテゴリ区分 */

@@ -133,7 +133,7 @@ export const getTreatmentRecordCrudListUrl = (params?: TreatmentRecordCrudListPa
 }
 
 /**
- * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。
+ * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。どの施術記録も、使用商材と施術写真を含みます。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。startDate と endDate は、作成日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その施術記録も一致します。ページと件数は、同じ時点の値です。削除されたサロンの施術記録は含みません。実行できるのは admin と、サロンの owner / manager / staff です。admin にはすべてのサロンの施術記録を、サロンのメンバーには所属するサロンの施術記録だけを返します。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。顧客は、自分の施術の記録も一覧できません。endDate が startDate より前の場合は400を返します。
  * @summary List treatment records
  */
 export const treatmentRecordCrudList = async (params?: TreatmentRecordCrudListParams, options?: RequestInit): Promise<treatmentRecordCrudListResponse> => {
@@ -181,7 +181,7 @@ export type TreatmentRecordCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。
+ * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。どの施術記録も、使用商材と施術写真を含みます。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。startDate と endDate は、作成日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その施術記録も一致します。ページと件数は、同じ時点の値です。削除されたサロンの施術記録は含みません。実行できるのは admin と、サロンの owner / manager / staff です。admin にはすべてのサロンの施術記録を、サロンのメンバーには所属するサロンの施術記録だけを返します。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。顧客は、自分の施術の記録も一覧できません。endDate が startDate より前の場合は400を返します。
  * @summary List treatment records
  */
 export function useTreatmentRecordCrudList<TData = Awaited<ReturnType<typeof treatmentRecordCrudList>>, TError = ModelsProblemDetails>(
@@ -195,7 +195,7 @@ export function useTreatmentRecordCrudList<TData = Awaited<ReturnType<typeof tre
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。
+ * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。どの施術記録も、使用商材と施術写真を含みます。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。startDate と endDate は、作成日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その施術記録も一致します。ページと件数は、同じ時点の値です。削除されたサロンの施術記録は含みません。実行できるのは admin と、サロンの owner / manager / staff です。admin にはすべてのサロンの施術記録を、サロンのメンバーには所属するサロンの施術記録だけを返します。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。顧客は、自分の施術の記録も一覧できません。endDate が startDate より前の場合は400を返します。
  * @summary List treatment records
  */
 export function useTreatmentRecordCrudList<TData = Awaited<ReturnType<typeof treatmentRecordCrudList>>, TError = ModelsProblemDetails>(
@@ -209,7 +209,7 @@ export function useTreatmentRecordCrudList<TData = Awaited<ReturnType<typeof tre
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。
+ * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。どの施術記録も、使用商材と施術写真を含みます。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。startDate と endDate は、作成日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その施術記録も一致します。ページと件数は、同じ時点の値です。削除されたサロンの施術記録は含みません。実行できるのは admin と、サロンの owner / manager / staff です。admin にはすべてのサロンの施術記録を、サロンのメンバーには所属するサロンの施術記録だけを返します。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。顧客は、自分の施術の記録も一覧できません。endDate が startDate より前の場合は400を返します。
  * @summary List treatment records
  */
 export function useTreatmentRecordCrudList<TData = Awaited<ReturnType<typeof treatmentRecordCrudList>>, TError = ModelsProblemDetails>(
@@ -217,7 +217,7 @@ export function useTreatmentRecordCrudList<TData = Awaited<ReturnType<typeof tre
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。
+ * 絞り込み条件とページネーションを指定して施術記録を一覧取得します。作成日時の新しい順(同時刻はIDの降順)に返します。どの施術記録も、使用商材と施術写真を含みます。顧客別の施術履歴やスタッフ別の施術一覧は customerId・staffId で絞り込みます。startDate と endDate は、作成日時(createdAt)を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その施術記録も一致します。ページと件数は、同じ時点の値です。削除されたサロンの施術記録は含みません。実行できるのは admin と、サロンの owner / manager / staff です。admin にはすべてのサロンの施術記録を、サロンのメンバーには所属するサロンの施術記録だけを返します。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。顧客本人(ロール customer)を含め、それ以外のユーザーには403を返します。顧客は、自分の施術の記録も一覧できません。endDate が startDate より前の場合は400を返します。
  * @summary List treatment records
  */
 export function useTreatmentRecordCrudList<TData = Awaited<ReturnType<typeof treatmentRecordCrudList>>, TError = ModelsProblemDetails>(
@@ -300,7 +300,7 @@ export const getTreatmentRecordCrudCreateUrl = () => {
 }
 
 /**
- * 施術記録を新規登録します。bookingId・customerId・staffId・services・nextRecommendedServices・materialsのproductIdに存在しないIDや削除済みのもの、予約と別のサロンのものを指定した場合、customerIdが予約の顧客と一致しない場合、nextRecommendedDateが予約の日より前の場合、およびロット番号が商品のロット管理と合わない場合は400を返します。予約が施術中（in_progress）でも完了（completed）でもない場合と、予約に施術記録がすでにある場合は409を返します。
+ * 予約の施術記録を新規登録します。実行できるのは admin と、bookingId の予約のサロンの owner / manager / staff です(顧客のアカウントは403)。bookingId が、存在しない予約、サロンのメンバーにとってほかのサロンの予約、削除されたサロンの予約を指す場合は400を返します。customerId が予約の顧客でない場合や削除された顧客の場合、staffId・services・nextRecommendedServices・materials の productId に、予約のサロンのものでない ID や削除済みのものを指定した場合、nextRecommendedDate が予約の日より前の場合、ロット番号が商品のロット管理と合わない場合も400を返し、errors は、リクエストのモデルのプロパティの順に並びます。予約が施術中(in_progress)でも完了(completed)でもない場合は409を返します。始まっていない予約にも、取り消した予約や来店のなかった予約にも、施術がないからです。予約に施術記録がすでにある場合も409を返します。書き直すときは、更新するか、削除してから登録します。施術写真は、登録のあとで addPhotos で追加します。
  * @summary Create a treatment record
  */
 export const treatmentRecordCrudCreate = async (modelsTreatmentRecordCreateRequest: ModelsTreatmentRecordCreateRequest, options?: RequestInit): Promise<treatmentRecordCrudCreateResponse> => {
@@ -353,7 +353,7 @@ const {mutation: mutationOptions} = options ?
     export type TreatmentRecordCrudCreateMutationVariables = {data: ModelsTreatmentRecordCreateRequest}
 
     /**
- * 施術記録を新規登録します。bookingId・customerId・staffId・services・nextRecommendedServices・materialsのproductIdに存在しないIDや削除済みのもの、予約と別のサロンのものを指定した場合、customerIdが予約の顧客と一致しない場合、nextRecommendedDateが予約の日より前の場合、およびロット番号が商品のロット管理と合わない場合は400を返します。予約が施術中（in_progress）でも完了（completed）でもない場合と、予約に施術記録がすでにある場合は409を返します。
+ * 予約の施術記録を新規登録します。実行できるのは admin と、bookingId の予約のサロンの owner / manager / staff です(顧客のアカウントは403)。bookingId が、存在しない予約、サロンのメンバーにとってほかのサロンの予約、削除されたサロンの予約を指す場合は400を返します。customerId が予約の顧客でない場合や削除された顧客の場合、staffId・services・nextRecommendedServices・materials の productId に、予約のサロンのものでない ID や削除済みのものを指定した場合、nextRecommendedDate が予約の日より前の場合、ロット番号が商品のロット管理と合わない場合も400を返し、errors は、リクエストのモデルのプロパティの順に並びます。予約が施術中(in_progress)でも完了(completed)でもない場合は409を返します。始まっていない予約にも、取り消した予約や来店のなかった予約にも、施術がないからです。予約に施術記録がすでにある場合も409を返します。書き直すときは、更新するか、削除してから登録します。施術写真は、登録のあとで addPhotos で追加します。
  * @summary Create a treatment record
  */
 export const useTreatmentRecordCrudCreate = <TError = ModelsProblemDetails,
@@ -421,7 +421,7 @@ export const getTreatmentRecordCrudGetStatisticsUrl = (params: TreatmentRecordCr
 }
 
 /**
- * サロンの施術記録を集計した統計を取得します。salonIdのサロンが存在しない場合と削除されている場合は400を、サロンのメンバーがほかのサロンのsalonIdを指定した場合は403を返します。
+ * サロンの施術記録を集計した統計を取得します。統計は保存せず、リクエストのたびに、salonId のサロンの予約の施術記録のうち、作成日時が期間内のものを数えます。startDate と endDate は、施術記録の一覧と同じ比べ方で、両端を含み、指定しない側は限りません。どの値も、同じ時点の施術記録から数えます。期間に施術記録がない場合は、totalTreatments は0、2つの一覧は空配列、averageProcessingTime は null です。実行できるのは、施術記録の一覧と同じ利用者です。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。salonId のサロンが存在しない場合と削除されている場合、endDate が startDate より前の場合は400を返します。links.self は、リクエストのパスとクエリを、指定したとおりに返します。
  * @summary Get treatment statistics
  */
 export const treatmentRecordCrudGetStatistics = async (params: TreatmentRecordCrudGetStatisticsParams, options?: RequestInit): Promise<treatmentRecordCrudGetStatisticsResponse> => {
@@ -469,7 +469,7 @@ export type TreatmentRecordCrudGetStatisticsQueryError = ModelsProblemDetails
 
 
 /**
- * サロンの施術記録を集計した統計を取得します。salonIdのサロンが存在しない場合と削除されている場合は400を、サロンのメンバーがほかのサロンのsalonIdを指定した場合は403を返します。
+ * サロンの施術記録を集計した統計を取得します。統計は保存せず、リクエストのたびに、salonId のサロンの予約の施術記録のうち、作成日時が期間内のものを数えます。startDate と endDate は、施術記録の一覧と同じ比べ方で、両端を含み、指定しない側は限りません。どの値も、同じ時点の施術記録から数えます。期間に施術記録がない場合は、totalTreatments は0、2つの一覧は空配列、averageProcessingTime は null です。実行できるのは、施術記録の一覧と同じ利用者です。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。salonId のサロンが存在しない場合と削除されている場合、endDate が startDate より前の場合は400を返します。links.self は、リクエストのパスとクエリを、指定したとおりに返します。
  * @summary Get treatment statistics
  */
 export function useTreatmentRecordCrudGetStatistics<TData = Awaited<ReturnType<typeof treatmentRecordCrudGetStatistics>>, TError = ModelsProblemDetails>(
@@ -483,7 +483,7 @@ export function useTreatmentRecordCrudGetStatistics<TData = Awaited<ReturnType<t
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの施術記録を集計した統計を取得します。salonIdのサロンが存在しない場合と削除されている場合は400を、サロンのメンバーがほかのサロンのsalonIdを指定した場合は403を返します。
+ * サロンの施術記録を集計した統計を取得します。統計は保存せず、リクエストのたびに、salonId のサロンの予約の施術記録のうち、作成日時が期間内のものを数えます。startDate と endDate は、施術記録の一覧と同じ比べ方で、両端を含み、指定しない側は限りません。どの値も、同じ時点の施術記録から数えます。期間に施術記録がない場合は、totalTreatments は0、2つの一覧は空配列、averageProcessingTime は null です。実行できるのは、施術記録の一覧と同じ利用者です。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。salonId のサロンが存在しない場合と削除されている場合、endDate が startDate より前の場合は400を返します。links.self は、リクエストのパスとクエリを、指定したとおりに返します。
  * @summary Get treatment statistics
  */
 export function useTreatmentRecordCrudGetStatistics<TData = Awaited<ReturnType<typeof treatmentRecordCrudGetStatistics>>, TError = ModelsProblemDetails>(
@@ -497,7 +497,7 @@ export function useTreatmentRecordCrudGetStatistics<TData = Awaited<ReturnType<t
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの施術記録を集計した統計を取得します。salonIdのサロンが存在しない場合と削除されている場合は400を、サロンのメンバーがほかのサロンのsalonIdを指定した場合は403を返します。
+ * サロンの施術記録を集計した統計を取得します。統計は保存せず、リクエストのたびに、salonId のサロンの予約の施術記録のうち、作成日時が期間内のものを数えます。startDate と endDate は、施術記録の一覧と同じ比べ方で、両端を含み、指定しない側は限りません。どの値も、同じ時点の施術記録から数えます。期間に施術記録がない場合は、totalTreatments は0、2つの一覧は空配列、averageProcessingTime は null です。実行できるのは、施術記録の一覧と同じ利用者です。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。salonId のサロンが存在しない場合と削除されている場合、endDate が startDate より前の場合は400を返します。links.self は、リクエストのパスとクエリを、指定したとおりに返します。
  * @summary Get treatment statistics
  */
 export function useTreatmentRecordCrudGetStatistics<TData = Awaited<ReturnType<typeof treatmentRecordCrudGetStatistics>>, TError = ModelsProblemDetails>(
@@ -505,7 +505,7 @@ export function useTreatmentRecordCrudGetStatistics<TData = Awaited<ReturnType<t
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの施術記録を集計した統計を取得します。salonIdのサロンが存在しない場合と削除されている場合は400を、サロンのメンバーがほかのサロンのsalonIdを指定した場合は403を返します。
+ * サロンの施術記録を集計した統計を取得します。統計は保存せず、リクエストのたびに、salonId のサロンの予約の施術記録のうち、作成日時が期間内のものを数えます。startDate と endDate は、施術記録の一覧と同じ比べ方で、両端を含み、指定しない側は限りません。どの値も、同じ時点の施術記録から数えます。期間に施術記録がない場合は、totalTreatments は0、2つの一覧は空配列、averageProcessingTime は null です。実行できるのは、施術記録の一覧と同じ利用者です。サロンのメンバーがほかのサロンの salonId を指定した場合は403を返します。salonId のサロンが存在しない場合と削除されている場合、endDate が startDate より前の場合は400を返します。links.self は、リクエストのパスとクエリを、指定したとおりに返します。
  * @summary Get treatment statistics
  */
 export function useTreatmentRecordCrudGetStatistics<TData = Awaited<ReturnType<typeof treatmentRecordCrudGetStatistics>>, TError = ModelsProblemDetails>(
@@ -578,7 +578,7 @@ export const getTreatmentRecordCrudGetUrl = (id: ModelsTreatmentRecordId,) => {
 }
 
 /**
- * IDを指定して施術記録を1件取得します。使用商材と施術写真を含みます。
+ * IDを指定して施術記録を1件取得します。使用商材と施術写真を含み、どれも同じ時点の値です。実行できるのは、施術記録の一覧と同じ利用者です。削除されたサロンの施術記録は404を返します。
  * @summary Get a treatment record
  */
 export const treatmentRecordCrudGet = async (id: ModelsTreatmentRecordId, options?: RequestInit): Promise<treatmentRecordCrudGetResponse> => {
@@ -626,7 +626,7 @@ export type TreatmentRecordCrudGetQueryError = ModelsProblemDetails
 
 
 /**
- * IDを指定して施術記録を1件取得します。使用商材と施術写真を含みます。
+ * IDを指定して施術記録を1件取得します。使用商材と施術写真を含み、どれも同じ時点の値です。実行できるのは、施術記録の一覧と同じ利用者です。削除されたサロンの施術記録は404を返します。
  * @summary Get a treatment record
  */
 export function useTreatmentRecordCrudGet<TData = Awaited<ReturnType<typeof treatmentRecordCrudGet>>, TError = ModelsProblemDetails>(
@@ -640,7 +640,7 @@ export function useTreatmentRecordCrudGet<TData = Awaited<ReturnType<typeof trea
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定して施術記録を1件取得します。使用商材と施術写真を含みます。
+ * IDを指定して施術記録を1件取得します。使用商材と施術写真を含み、どれも同じ時点の値です。実行できるのは、施術記録の一覧と同じ利用者です。削除されたサロンの施術記録は404を返します。
  * @summary Get a treatment record
  */
 export function useTreatmentRecordCrudGet<TData = Awaited<ReturnType<typeof treatmentRecordCrudGet>>, TError = ModelsProblemDetails>(
@@ -654,7 +654,7 @@ export function useTreatmentRecordCrudGet<TData = Awaited<ReturnType<typeof trea
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定して施術記録を1件取得します。使用商材と施術写真を含みます。
+ * IDを指定して施術記録を1件取得します。使用商材と施術写真を含み、どれも同じ時点の値です。実行できるのは、施術記録の一覧と同じ利用者です。削除されたサロンの施術記録は404を返します。
  * @summary Get a treatment record
  */
 export function useTreatmentRecordCrudGet<TData = Awaited<ReturnType<typeof treatmentRecordCrudGet>>, TError = ModelsProblemDetails>(
@@ -662,7 +662,7 @@ export function useTreatmentRecordCrudGet<TData = Awaited<ReturnType<typeof trea
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定して施術記録を1件取得します。使用商材と施術写真を含みます。
+ * IDを指定して施術記録を1件取得します。使用商材と施術写真を含み、どれも同じ時点の値です。実行できるのは、施術記録の一覧と同じ利用者です。削除されたサロンの施術記録は404を返します。
  * @summary Get a treatment record
  */
 export function useTreatmentRecordCrudGet<TData = Awaited<ReturnType<typeof treatmentRecordCrudGet>>, TError = ModelsProblemDetails>(
@@ -745,7 +745,7 @@ export const getTreatmentRecordCrudUpdateUrl = (id: ModelsTreatmentRecordId,) =>
 }
 
 /**
- * 指定した項目だけを更新します。materialsを指定した場合は使用商材の一覧全体を置き換えます。services・nextRecommendedServices・materialsのproductIdに存在しないIDや削除済みのもの、予約と別のサロンのものを指定した場合、nextRecommendedDateが予約の日より前の場合、およびロット番号が商品のロット管理と合わない場合は400を返します。
+ * 施術記録の指定した項目だけを更新します。実行できるのは、施術記録の一覧と同じ利用者です。予約・顧客・担当スタッフは変更できません。違う予約に登録した施術記録は、削除してから登録し直します。本文に指定した services・nextRecommendedDate・nextRecommendedServices・materials だけを、登録と同じ規則で、予約と予約のサロンに照らし、合わない場合は400を返します。指定しない項目は確かめないので、施術記録のサービスがあとで削除されていても、ほかの項目は更新できます。予約のステータスも確かめません。施術記録のある予約は施術中か完了で、完了した予約のステータスは変わらないからです。削除されたサロンの施術記録は404を返します。
  * @summary Update a treatment record
  */
 export const treatmentRecordCrudUpdate = async (id: ModelsTreatmentRecordId,
@@ -799,7 +799,7 @@ const {mutation: mutationOptions} = options ?
     export type TreatmentRecordCrudUpdateMutationVariables = {id: ModelsTreatmentRecordId;data: ModelsTreatmentRecordUpdateRequest}
 
     /**
- * 指定した項目だけを更新します。materialsを指定した場合は使用商材の一覧全体を置き換えます。services・nextRecommendedServices・materialsのproductIdに存在しないIDや削除済みのもの、予約と別のサロンのものを指定した場合、nextRecommendedDateが予約の日より前の場合、およびロット番号が商品のロット管理と合わない場合は400を返します。
+ * 施術記録の指定した項目だけを更新します。実行できるのは、施術記録の一覧と同じ利用者です。予約・顧客・担当スタッフは変更できません。違う予約に登録した施術記録は、削除してから登録し直します。本文に指定した services・nextRecommendedDate・nextRecommendedServices・materials だけを、登録と同じ規則で、予約と予約のサロンに照らし、合わない場合は400を返します。指定しない項目は確かめないので、施術記録のサービスがあとで削除されていても、ほかの項目は更新できます。予約のステータスも確かめません。施術記録のある予約は施術中か完了で、完了した予約のステータスは変わらないからです。削除されたサロンの施術記録は404を返します。
  * @summary Update a treatment record
  */
 export const useTreatmentRecordCrudUpdate = <TError = ModelsProblemDetails,
@@ -865,7 +865,7 @@ export const getTreatmentRecordCrudDeleteUrl = (id: ModelsTreatmentRecordId,) =>
 }
 
 /**
- * 施術記録を削除します。施術記録の使用商材と施術写真も削除されます。削除できるのは管理者と、サロンのオーナー・マネージャーです（スタッフは403）。施術記録を削除すると、予約を削除できるようになります。
+ * 施術記録を削除します。施術記録の使用商材と施術写真も削除し、元には戻せません。実行できるのは admin と、施術記録のサロンの owner / manager です。使用商材と写真も消すので、予約の削除と同じく、staff には403を返します。施術記録を削除すると、ほかに予約を参照する売上やレビューがなければ、予約を削除できるようになります。削除されたサロンの施術記録は404を返します。
  * @summary Delete a treatment record
  */
 export const treatmentRecordCrudDelete = async (id: ModelsTreatmentRecordId, options?: RequestInit): Promise<treatmentRecordCrudDeleteResponse> => {
@@ -918,7 +918,7 @@ const {mutation: mutationOptions} = options ?
     export type TreatmentRecordCrudDeleteMutationVariables = {id: ModelsTreatmentRecordId}
 
     /**
- * 施術記録を削除します。施術記録の使用商材と施術写真も削除されます。削除できるのは管理者と、サロンのオーナー・マネージャーです（スタッフは403）。施術記録を削除すると、予約を削除できるようになります。
+ * 施術記録を削除します。施術記録の使用商材と施術写真も削除し、元には戻せません。実行できるのは admin と、施術記録のサロンの owner / manager です。使用商材と写真も消すので、予約の削除と同じく、staff には403を返します。施術記録を削除すると、ほかに予約を参照する売上やレビューがなければ、予約を削除できるようになります。削除されたサロンの施術記録は404を返します。
  * @summary Delete a treatment record
  */
 export const useTreatmentRecordCrudDelete = <TError = ModelsProblemDetails,
@@ -999,7 +999,7 @@ export const getTreatmentRecordCrudAddPhotosUrl = (id: ModelsTreatmentRecordId,)
 }
 
 /**
- * 施術記録に写真を追加します。すべての写真を1つのトランザクションで追加し、1件でも追加できない場合はどの写真も追加しません。顧客の同意(customerConsent)のない写真をisPublicにした場合と、リクエストのなかで同じphotoUrlかsortOrderを繰り返した場合は400を返します。施術記録の写真が追加済みのものと合わせて20枚を超える場合と、施術記録に同じphotoUrlの写真がすでにある場合は409を返します。追加した写真は個別のURLを持たないため、Locationヘッダーは返しません。追加した写真は施術記録の取得結果のphotosに含まれ、施術記録のupdatedAtが更新されます。
+ * 施術記録に写真を追加します。実行できるのは、施術記録の一覧と同じ利用者です。写真は、すべて追加するか、1枚も追加しません。顧客の同意(customerConsent)のない写真を isPublic にした場合と、リクエストのなかで同じ photoUrl か sortOrder を繰り返した場合は400を返します。施術記録に同じ photoUrl の写真がすでにある場合は409を返すので、同じリクエストを2回送っても、写真は2回追加されません。ほかの施術記録の写真と同じ photoUrl は指定できます。施術記録の写真が、追加済みのものと合わせて20枚を超える場合も409を返します。施術記録の取得と一覧が、写真をすべて返すからです。data.created に、追加した写真を、リクエストの順に ID を付けて返します。追加した写真は、施術記録の photos にも入ります。写真を1枚取得するオペレーションはないため、Locationヘッダーは返さず、links.record が施術記録を指します。追加すると、施術記録の updatedAt が追加した時刻になります。削除されたサロンの施術記録は404を返します。
  * @summary Add photos to a treatment record
  */
 export const treatmentRecordCrudAddPhotos = async (id: ModelsTreatmentRecordId,
@@ -1053,7 +1053,7 @@ const {mutation: mutationOptions} = options ?
     export type TreatmentRecordCrudAddPhotosMutationVariables = {id: ModelsTreatmentRecordId;data: ModelsTreatmentPhotoBulkCreateRequest}
 
     /**
- * 施術記録に写真を追加します。すべての写真を1つのトランザクションで追加し、1件でも追加できない場合はどの写真も追加しません。顧客の同意(customerConsent)のない写真をisPublicにした場合と、リクエストのなかで同じphotoUrlかsortOrderを繰り返した場合は400を返します。施術記録の写真が追加済みのものと合わせて20枚を超える場合と、施術記録に同じphotoUrlの写真がすでにある場合は409を返します。追加した写真は個別のURLを持たないため、Locationヘッダーは返しません。追加した写真は施術記録の取得結果のphotosに含まれ、施術記録のupdatedAtが更新されます。
+ * 施術記録に写真を追加します。実行できるのは、施術記録の一覧と同じ利用者です。写真は、すべて追加するか、1枚も追加しません。顧客の同意(customerConsent)のない写真を isPublic にした場合と、リクエストのなかで同じ photoUrl か sortOrder を繰り返した場合は400を返します。施術記録に同じ photoUrl の写真がすでにある場合は409を返すので、同じリクエストを2回送っても、写真は2回追加されません。ほかの施術記録の写真と同じ photoUrl は指定できます。施術記録の写真が、追加済みのものと合わせて20枚を超える場合も409を返します。施術記録の取得と一覧が、写真をすべて返すからです。data.created に、追加した写真を、リクエストの順に ID を付けて返します。追加した写真は、施術記録の photos にも入ります。写真を1枚取得するオペレーションはないため、Locationヘッダーは返さず、links.record が施術記録を指します。追加すると、施術記録の updatedAt が追加した時刻になります。削除されたサロンの施術記録は404を返します。
  * @summary Add photos to a treatment record
  */
 export const useTreatmentRecordCrudAddPhotos = <TError = ModelsProblemDetails,
@@ -1120,7 +1120,7 @@ export const getTreatmentRecordCrudRemovePhotoUrl = (id: ModelsTreatmentRecordId
 }
 
 /**
- * 施術記録から写真を1枚削除します。誤って追加した写真を、施術記録を残したまま外すための操作です。削除すると施術記録のupdatedAtが更新されます。写真が施術記録のものでない場合は404を返します。
+ * 施術記録から写真を1枚削除します。誤って追加した写真を、施術記録を残したまま外すための操作で、削除した写真は元に戻せません。実行できるのは、施術記録の一覧と同じ利用者です。写真がその施術記録のものでない場合は404を返します。ほかの施術記録の写真も、存在しない写真と区別しません。削除すると施術記録の updatedAt が削除した時刻になり、残った写真の sortOrder は変わりません。削除されたサロンの施術記録は404を返します。
  * @summary Remove a photo from a treatment record
  */
 export const treatmentRecordCrudRemovePhoto = async (id: ModelsTreatmentRecordId,
@@ -1174,7 +1174,7 @@ const {mutation: mutationOptions} = options ?
     export type TreatmentRecordCrudRemovePhotoMutationVariables = {id: ModelsTreatmentRecordId;photoId: ModelsTreatmentPhotoId}
 
     /**
- * 施術記録から写真を1枚削除します。誤って追加した写真を、施術記録を残したまま外すための操作です。削除すると施術記録のupdatedAtが更新されます。写真が施術記録のものでない場合は404を返します。
+ * 施術記録から写真を1枚削除します。誤って追加した写真を、施術記録を残したまま外すための操作で、削除した写真は元に戻せません。実行できるのは、施術記録の一覧と同じ利用者です。写真がその施術記録のものでない場合は404を返します。ほかの施術記録の写真も、存在しない写真と区別しません。削除すると施術記録の updatedAt が削除した時刻になり、残った写真の sortOrder は変わりません。削除されたサロンの施術記録は404を返します。
  * @summary Remove a photo from a treatment record
  */
 export const useTreatmentRecordCrudRemovePhoto = <TError = ModelsProblemDetails,

@@ -170,7 +170,9 @@ test.describe('the share links of a file, in a browser', () => {
     await expect(page.getByText('共有リンクはありません')).toBeVisible()
     expect(await storedLinksOf(api, file.attachmentId)).toEqual([])
 
-    // Act: the link is opened again, in a tab of its own
+    // Act: the link is opened again, in a tab of its own. Opened again in
+    // the tab that holds it, only its fragment would change, and the page
+    // would keep what it showed
     const again = await page.context().newPage()
     await again.goto(given)
 

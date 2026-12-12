@@ -5,10 +5,10 @@
 import type { ModelsSalonRoleType } from './modelsSalonRoleType';
 
 /**
- * スタッフ招待作成リクエスト - 全項目のキーが必須。
- * 宛先は台帳のメールアドレス(staff.email)で、リクエストでは指定できない
+ * スタッフ招待作成リクエスト - 宛先は、スタッフ台帳のメールアドレス(スタッフの email)で、リクエストでは指定できない。
+ * 招待のロールを変えるときは、招待し直す
  */
 export interface ModelsStaffInvitationCreateRequest {
-  /** 招待を受け入れて作られるアカウントのロール。owner を指定できるのは admin だけ */
+  /** 招待を受け入れるか、招待に参加したアカウントが持つロール。owner を指定できるのは管理者だけ */
   role: ModelsSalonRoleType;
 }

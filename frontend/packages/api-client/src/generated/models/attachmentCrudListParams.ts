@@ -13,7 +13,7 @@ export type AttachmentCrudListParams = {
    * @maximum 100
    */
   limit?: ModelsAttachmentSearchRequestLimitParameter;
-  /** 取得開始位置を示すカーソル。同じ絞り込み条件で取得した前回レスポンスの `meta.nextCursor` を指定する。一覧に出る添付ファイルのIDでない場合は検証エラー */
+  /** 取得開始位置を示すカーソル */
   cursor?: ModelsAttachmentSearchRequestCursorParameter;
   /** サロン (店舗) の ID。 */
   salonId?: ModelsAttachmentSearchRequestSalonIdParameter;

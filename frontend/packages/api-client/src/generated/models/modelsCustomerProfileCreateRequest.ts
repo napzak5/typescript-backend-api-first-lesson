@@ -6,9 +6,9 @@ import type { ModelsCustomerBasicPreferences } from './modelsCustomerBasicPrefer
 import type { ModelsCustomerGenderType } from './modelsCustomerGenderType';
 
 /**
- * 顧客本人のプロフィールの作成リクエスト - ログインしているアカウントの顧客レコードを作る。
+ * 顧客本人のプロフィールの作成リクエスト - ログインしているアカウントの、台帳の顧客を作る。
  * メールアドレスはアカウントのものを使うので、リクエストには含めない。
- * 会員ランクやスタッフ用の項目は指定できない
+ * 会員ランク、ポイント、スタッフ用の項目は指定できない。項目の規則は、台帳の顧客の登録(CustomerCreateRequest)と同じ
  */
 export interface ModelsCustomerProfileCreateRequest {
   /**
@@ -36,12 +36,12 @@ export interface ModelsCustomerProfileCreateRequest {
      */
   lastNameKana: string | null;
   /**
-     * 主要連絡先として利用する電話番号
+     * 主要連絡先として利用する電話番号。数字、空白、-、+、(、) で書き、数字は10桁以上
      * @maxLength 20
      */
   phoneNumber: string;
   /**
-     * 緊急連絡用などの予備電話番号。未登録の場合はnull
+     * 緊急連絡用などの予備電話番号。書き方は phoneNumber と同じ。未登録の場合はnull
      * @maxLength 20
      * @nullable
      */
@@ -77,7 +77,7 @@ export interface ModelsCustomerProfileCreateRequest {
      */
   building: string | null;
   /**
-     * 生年月日。1900-01-01以降で、未来の日付は指定できない。未登録の場合はnull
+     * 生年月日。今日より後の日付は指定できない(UTC の今日の翌日までを受け付ける)。未登録の場合はnull
      * @nullable
      */
   birthDate: string | null;

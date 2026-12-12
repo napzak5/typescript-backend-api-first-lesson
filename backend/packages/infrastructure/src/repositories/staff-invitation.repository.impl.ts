@@ -293,7 +293,9 @@ export class StaffInvitationRepository implements IStaffInvitationRepository {
         }
         // The address is unique among the users that are not deleted. An
         // account that never confirmed it is made this account; any other
-        // one stays as it is, and no row comes back.
+        // one stays as it is, and no row comes back. The statement itself
+        // tells these from an address without an account: after a lookup,
+        // a registration that arrives together could still take the address.
         const [created] = await tx
           .insert(users)
           .values({ email: invitation.email, ...account })
@@ -398,7 +400,10 @@ export class StaffInvitationRepository implements IStaffInvitationRepository {
         }
         // A staff member the account names and that was not locked is one
         // it was linked to a moment ago, by a request that arrived
-        // together with this one.
+        // together with this one. The joining is refused then, also when
+        // that staff member is inactive: writing a row of the ledger that
+        // is not locked could wait for an unlinking of it, which waits for
+        // the user this transaction holds.
         const leaves =
           account.staffId === null ||
           locked.some((member) => member.id === account.staffId)

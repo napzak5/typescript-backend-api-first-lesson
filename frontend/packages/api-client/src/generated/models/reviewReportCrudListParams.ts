@@ -15,13 +15,13 @@ export type ReviewReportCrudListParams = {
    * @maximum 100
    */
   limit?: ModelsReviewReportSearchRequestLimitParameter;
-  /** 取得開始位置を示すカーソル。同じ絞り込み条件で取得した前回レスポンスの `meta.nextCursor` を指定する。一覧に出る通報のIDでない場合は検証エラー */
+  /** 取得開始位置を示すカーソル */
   cursor?: ModelsReviewReportSearchRequestCursorParameter;
   /**
    * レビュー通報状態区分 - 通報の処理状態を表す
    *
    * pending: 未処理 - 運営がまだ確かめていない通報。レビューの reportCount が数える
-   * dismissed: 却下 - 運営が確かめ、レビューに問題がないと判断した通報
+   * dismissed: 却下 - 運営が確かめ、レビューに問題がないと判断した通報。未処理には戻らない
    */
   status?: ModelsReviewReportSearchRequestStatusParameter;
   /** レビューの ID。 */

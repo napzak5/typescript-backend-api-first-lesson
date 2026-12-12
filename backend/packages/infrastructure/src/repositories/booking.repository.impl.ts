@@ -425,6 +425,11 @@ const writePlanned = async (
  * The salon is held shared in the same statement, as for a booking that is
  * entered: its time zone does not change while the day of the visit is
  * told by it. Null when no booking within the reach has the ID.
+ *
+ * Whatever changes a booking that exists (a move, a change of its lines)
+ * holds the booking first, then its salon, then what the request refers
+ * to. A booking that is entered holds no booking, so the two never wait
+ * for each other.
  */
 const heldForMove = async (
   tx: DatabaseExecutor,
@@ -524,6 +529,12 @@ const writtenWhereMoved = async (
  * it wants them: the service lines other bookings have for a staff member
  * around those times are read, and the rule decides. A booking that is
  * moved names itself: the lines it has where it was are not in its way.
+ *
+ * No constraint of the database says this rule: how many bookings a staff
+ * member takes at once, and the time before and after each, differ from
+ * one staff member to the next. What keeps it is that whoever asks holds
+ * the staff members first, so no other booking of theirs is written
+ * between this reading and the write that follows it.
  */
 const occupiedAmong = async (
   tx: DatabaseExecutor,
@@ -586,6 +597,10 @@ const linesOf = (
  * The salon is held shared in the statement that holds the booking, as for
  * a booking that is entered: neither changes while the booking is summed
  * up by it. Null when no booking within the reach has the ID.
+ *
+ * That the times and the amounts of a booking are those of its lines is a
+ * rule across two tables, which no constraint says: the booking is held
+ * while its lines change, so every change sums up the lines that are there.
  */
 const heldForLines = async (
   tx: DatabaseExecutor,
@@ -728,6 +743,8 @@ export class BookingRepository implements IBookingRepository {
       () =>
         this.db.transaction(
           async (tx): Promise<BookingStatusChange | null> => {
+            // No staff member is held: a change of the status takes no time
+            // of anybody, and a cancellation only frees it.
             const holding = tx
               .select({
                 customerId: bookings.customerId,
@@ -802,6 +819,9 @@ export class BookingRepository implements IBookingRepository {
               bookingId: id,
               createdAt: CLOCK,
             })
+            // The customer is held after the booking, here as in the delete:
+            // always in that order, so two changes of bookings never wait
+            // for each other.
             if (write.countsCustomer) {
               await countBookingsOf(tx, held.customerId)
             }
@@ -1018,6 +1038,10 @@ export class BookingRepository implements IBookingRepository {
             return { type: 'notFound' }
           }
 
+          // What refers to the booking is looked for before the delete, so
+          // the refusal is an answer of its own and not a violated foreign
+          // key. A review is looked for although its foreign key cascades:
+          // without the look it would go with the booking.
           const [sale] = await tx
             .select({ id: sales.id })
             .from(sales)
@@ -1193,6 +1217,7 @@ export class BookingRepository implements IBookingRepository {
           if (held === null) {
             return { type: 'notFound' }
           }
+          // No staff member is held: a removal only frees time.
           const plan = planServiceRemoval(held.booking, serviceId, held.salon)
           if (plan.type !== 'planned') {
             return plan

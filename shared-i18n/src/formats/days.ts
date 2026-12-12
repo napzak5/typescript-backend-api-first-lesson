@@ -26,7 +26,12 @@ const weekdayIn = (language: Locale, day: string): string =>
 export const dayOf = (day: string): LocalizedText =>
   inEachLanguage((language) => written(language, day, { dateStyle: 'long' }))
 
-/** A day with its day of the week: 「2026年11月20日（金）」, "Fri, November 20, 2026". */
+/**
+ * A day with its day of the week: 「2026年11月20日（金）」, "Fri, November 20, 2026".
+ * Japanese puts the day of the week in full-width brackets, where `Intl`
+ * writes half-width ones: a format with a day of the week is put together
+ * language by language.
+ */
 export const dayWithWeekdayOf = (day: string): LocalizedText => ({
   en: written('en', day, {
     weekday: 'short',

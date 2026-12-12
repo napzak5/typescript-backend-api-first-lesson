@@ -153,6 +153,7 @@ export const CustomerRecord = ({
           ]}
         />
       </Card>
+      {/* The chart is led to from a card of its own: the head of the card of the ledger holds two buttons at most, as many as fit beside its heading on a narrow screen */}
       <Card
         title={say(chart.title)}
         actions={<ButtonLink href={chartHref}>{say(chart.open)}</ButtonLink>}

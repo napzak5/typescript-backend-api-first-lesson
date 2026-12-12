@@ -4,6 +4,6 @@
  */
 
 /**
- * 検索対象期間の終了日時。発注日(orderDate)がこの日時以前(この日時を含む)の発注に一致する
+ * 発注日時(orderDate)の範囲の終わり。この日時以前(この日時を含む)の発注に一致する。比べ方は startDate と同じ。startDate より前の日時は指定できない
  */
 export type ModelsPurchaseOrderSearchRequestEndDateParameter = string;

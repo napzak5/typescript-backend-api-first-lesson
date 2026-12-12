@@ -19,7 +19,9 @@ export class UpdateSalonUseCase {
    * Changes the properties present in the request and leaves the others as
    * they are. `openingHours`, when present, replaces the whole calendar.
    * Whether the actor may is decided from the ID alone, before the request
-   * is read and before the salon is looked up.
+   * is read and before the salon is looked up. A salon is public, so a
+   * refusal need not depend on whether the salon exists: the owner of
+   * another salon is refused for every ID but that of their own salon.
    */
   async execute(
     actor: Actor,

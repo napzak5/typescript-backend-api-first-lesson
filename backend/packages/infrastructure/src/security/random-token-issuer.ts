@@ -1,7 +1,10 @@
 import { hash, randomBytes } from 'node:crypto'
 import type { IssuedToken, ITokenIssuer } from '@beauty-salon-backend/domain'
 
-/** 256 bits from the system's CSPRNG; a session ID needs at least 64 bits of entropy. */
+/**
+ * 256 bits from the system's CSPRNG; a session ID needs at least 64 bits of
+ * entropy (OWASP Session Management Cheat Sheet).
+ */
 const TOKEN_BYTES = 32
 
 /**

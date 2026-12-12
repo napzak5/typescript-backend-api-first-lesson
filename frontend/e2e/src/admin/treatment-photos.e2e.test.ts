@@ -20,7 +20,11 @@ import { enterCredentials, heading } from '../support/sign-in'
  * photos, which are shown on a screen as narrow as a phone.
  */
 
-/** The photo of the test, and the image the browser shows for it */
+/**
+ * The photo of the test, and the image the browser shows for it. The API
+ * takes addresses of domain names only, so no address of this machine will
+ * do: the browser of the test answers this one itself (`page.route`)
+ */
 const PHOTO = 'https://photos.example.com/sakura/after.svg'
 const IMAGE =
   '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30"/></svg>'

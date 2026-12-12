@@ -11,12 +11,11 @@ using TypeSpec.OpenAPI;
 using BeautySalon.Models;
 
 namespace BeautySalon.Operations {
-  @doc("各サロンが提供する施術メニューを管理し、価格や所要時間などの情報を一元化するAPI操作群です。ここに定義した操作はすべて実装済みで、定義と実装は一致しています。一覧と1件の取得は、予約前の閲覧のために認証なしで呼び出せます。作成・更新・一括更新・削除は admin と、そのサロンの owner / manager が実行でき、ほかのサロンの owner / manager には403を返します。サロンが存在しない場合は404を返します。")
   @route("/api/v1/salons/{salonId}/services")
   @tag("Services")
   namespace ServiceOperations {
     interface ServiceCrud {
-      @doc("サロン内の提供メニューを、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順に並びます。削除済みのサービスは含みません。cursorがそのサロンのサービスを指していない場合は400を返します。")
+      @doc("サロンのサービスを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、sortOrder の昇順、同じ sortOrder ならIDの昇順に返します。それぞれのサービスに、そのオプションを付けて返します。無効なサービス(isActive が false)も、どの serviceStatus のサービスも含みます。メニューは、サロンと同じ公開の情報で、予約の前に見られるように、認証は要りません。削除されたサービスは含みませんが、削除されたサービスを指す cursor は、そのサービスがあった位置の次から返します。前のページの最後のサービスが削除されても、次のページを読めます。")
       @summary("List salon services")
       @useAuth(NoAuth)
       @get
@@ -29,7 +28,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | PublicErrors;
 
-      @doc("新しい施術メニューを登録し、価格・施術時間・提供条件・追加オプションを設定します。categoryIdに同じサロンのものではないカテゴリを指定した場合と、packageServiceIdsに同じサロンの、削除されていない、パッケージではないサービス以外を指定した場合は400を返します。")
+      @doc("パスのサロンのメニューに、サービスを、そのオプションと一緒に作成します。メニューはサロンを預かる人が決めるので、実行できるのは admin と、パスのサロンの owner / manager です。それ以外のユーザー(パスのサロンの staff、ほかのサロンのメンバー、顧客)には403を返します。discountPrice が price を超える場合、isPackage と packageServiceIds の組み合わせが合わない場合、categoryId がパスのサロンのカテゴリーを指していない場合、packageServiceIds にパスのサロンの、削除されていない、パッケージではないサービス以外を指定した場合は400を返します。")
       @summary("Create service")
       @post
       create(@path salonId: SalonId, @body request: ServiceCreateRequest):
@@ -43,7 +42,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("特定メニューの詳細情報を取得し、予約システムやスタッフ教育に必要な内容を確認します。サービスがそのサロンのものでない場合と、削除済みの場合は404を返します。")
+      @doc("サロンのサービスを、そのオプションと一緒に1件取得します。サービスの一覧と同じく、認証は要りません。無効なサービスも、どの serviceStatus のサービスも取得できます。サービスがパスのサロンのものでない場合と、削除されている場合は404を返します。")
       @summary("Get service")
       @useAuth(NoAuth)
       @get
@@ -56,7 +55,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | PublicErrors;
 
-      @doc("既存メニューの指定した項目だけを更新し、料金改定や提供条件の変更に対応します。複数の項目にまたがる規則(discountPriceとprice、isPackageとpackageServiceIds)は、更新後の値の組み合わせで検証します。categoryIdに同じサロンのものではないカテゴリを指定した場合、packageServiceIdsに同じサロンの、削除されていない、パッケージではない、このサービス以外のサービス以外を指定した場合、ほかのパッケージに含まれているサービスをパッケージにしようとした場合は400を返します。")
+      @doc("サービスを更新します。実行できるのは、サービスの作成と同じ利用者です。複数のプロパティにまたがる規則(discountPrice と price、isPackage と packageServiceIds)は、更新後の値の組み合わせで確かめます。リクエストにないプロパティは、保存されている値です。サービスがパスのサロンのものでない場合と、削除されている場合は404を返します。更新後の値の組み合わせが規則に合わない場合、categoryId がパスのサロンのカテゴリーを指していない場合、packageServiceIds にこのサービス自身や、パスのサロンの、削除されていない、パッケージではないサービス以外を指定した場合、ほかのパッケージに含まれているサービスをパッケージにする場合は400を返します。400を返すときは、ほかのプロパティもオプションも変えません。")
       @summary("Update service")
       @patch
       update(
@@ -73,7 +72,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("提供終了となったメニューを論理削除し、予約導線から除外します。削除後は一覧・取得の対象外になります。パッケージに含まれているサービスは削除できず、409を返します。先にパッケージの構成から外してください。終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)の施術明細にあるサービスも削除できず、409を返します。先に予約を完了、キャンセル、または削除してください。")
+      @doc("サービスをメニューから削除します。実行できるのは、サービスの作成と同じ利用者です。サービスがパスのサロンのものでない場合と、すでに削除されている場合は404を返します。パッケージに含まれているサービスは削除できず、409を返します。先に、パッケージの構成サービスから外すか、パッケージを削除します。終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)の施術明細にあるサービスも削除できず、409を返します。先に、予約を完了、キャンセル、または削除するか、その明細を予約から削除します。終わった予約(completed・cancelled・no_show)の明細は、削除を妨げません。パッケージは、構成サービスがあっても削除でき、構成サービスは残ります。すでにある予約の明細は、削除しても変わりません。")
       @summary("Delete service")
       @delete
       delete(@path salonId: SalonId, @path id: ServiceId):
@@ -85,7 +84,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<409>
         | CommonErrors;
 
-      @doc("複数メニューの共通項目を一括更新し、季節キャンペーンや価格調整を効率化します。すべてのサービスを1つのトランザクションで更新します。指定したサービスのいずれかがサロンに存在しない場合は404を、更新後の値がいずれかのサービスで規則に反する場合は400を返し、どのサービスも更新しません。")
+      @doc("serviceIds のすべてのサービスに、同じ updates を適用します。すべてに適用するか、どれにも適用しないかのどちらかです。実行できるのは、サービスの作成と同じ利用者です。serviceIds のサービスが1件でもパスのサロンにない場合(存在しない、ほかのサロンのもの、削除されている)は、400ではなく404を返します。この404は、serviceIds の順で最初に見つからなかったサービスを示します。規則はサービスの更新と同じで、サービスごとに、更新後の値の組み合わせで確かめ、1件でも合わなければ400を返します。links.list が、サロンのサービスの一覧を指します。")
       @summary("Bulk update services")
       @route("/bulk")
       @patch
@@ -104,12 +103,11 @@ namespace BeautySalon.Operations {
     }
   }
 
-  @doc("サロンごとに施術メニューのカテゴリ体系を整備し、顧客が選びやすい構造を提供するAPI操作群です。ここに定義した操作はすべて実装済みで、定義と実装は一致しています。一覧と1件の取得は、予約前の閲覧のために認証なしで呼び出せます。作成・更新・削除は admin と、そのサロンの owner / manager が実行でき、ほかのサロンの owner / manager には403を返します。サロンが存在しない場合は404を返します。")
   @route("/api/v1/salons/{salonId}/service-categories")
   @tag("Services")
   namespace ServiceCategoryOperations {
     interface ServiceCategoryCrud {
-      @doc("サロンのカテゴリを、絞り込み条件とページネーションを指定して一覧取得します。表示順(displayOrder)の昇順に並びます。cursorがそのサロンのカテゴリを指していない場合(削除された場合を含む)は400を返します。")
+      @doc("サロンのカテゴリーを、絞り込み条件とページネーションを指定して一覧取得します。メニューに表示する順に、displayOrder の昇順、同じ displayOrder ならIDの昇順に返します。無効なカテゴリー(isActive が false)も含みます。サービスの一覧と同じく、認証は要りません。サービスの一覧と違い、削除されたカテゴリーを指す cursor には400を返します。削除したカテゴリーは残らないので、どこから続けるかが分からず、空のページを返すと、一覧の終わりと区別できないからです。最初のページから読み直します。")
       @summary("List service categories")
       @useAuth(NoAuth)
       @get
@@ -122,7 +120,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | PublicErrors;
 
-      @doc("サロンに新しい施術カテゴリを作成し、階層構造や表示順を定義します。parentIdに同じサロンのものではないカテゴリを指定した場合は400を返します。")
+      @doc("パスのサロンのメニューに、カテゴリーを作成します。実行できるのは、サービスの作成と同じ利用者です。parentId がパスのサロンのカテゴリーを指していない場合は400を返します。")
       @summary("Create service category")
       @post
       create(
@@ -139,7 +137,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("特定カテゴリの詳細情報を取得し、名称や親子関係、表示順を確認します。カテゴリがそのサロンのものでない場合は404を返します。")
+      @doc("サロンのカテゴリーを1件取得します。サービスの一覧と同じく、認証は要りません。無効なカテゴリーも取得できます。カテゴリーがパスのサロンのものでない場合は404を返します。")
       @summary("Get service category")
       @useAuth(NoAuth)
       @get
@@ -152,7 +150,7 @@ namespace BeautySalon.Operations {
         | ProblemResponse<404>
         | PublicErrors;
 
-      @doc("既存カテゴリの指定した項目だけを更新し、名称や表示順、親子関係を調整します。parentIdに同じサロンのものではないカテゴリや、自身または子孫のカテゴリを指定した場合は400を返します。カテゴリがそのサロンのものでない場合は404を返します。")
+      @doc("カテゴリーを更新します。実行できるのは、サービスの作成と同じ利用者です。カテゴリーがパスのサロンのものでない場合は404を返します。parentId がパスのサロンのカテゴリーを指していない場合と、このカテゴリー自身か、その子孫を指している場合は400を返します。親をたどって自分に戻る循環を作らないためです。400を返すときは、ほかのプロパティも変えません。")
       @summary("Update service category")
       @patch
       update(
@@ -169,7 +167,7 @@ namespace BeautySalon.Operations {
         | RequestBodyErrors
         | CommonErrors;
 
-      @doc("利用されなくなったカテゴリを削除し、メニュー構成を整理します。このカテゴリに属するサービスのcategoryIdと、子カテゴリのparentIdはnullになります。カテゴリがそのサロンのものでない場合は404を返します。")
+      @doc("カテゴリーをメニューから削除します。実行できるのは、サービスの作成と同じ利用者です。子のカテゴリーは残り、最上位になります(parentId が null)。このカテゴリーのサービスも残り、未分類になります(categoryId が null)。カテゴリーがパスのサロンのものでない場合と、すでに削除されている場合は404を返します。")
       @summary("Delete service category")
       @delete
       delete(@path salonId: SalonId, @path id: CategoryId):

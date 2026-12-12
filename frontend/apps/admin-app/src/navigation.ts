@@ -13,7 +13,11 @@ export const SALON_ENTRY_PATH = '/salons/new'
 /** The screen an administrator runs the platform with: the state of the system, and the operations run by hand. */
 export const OPERATIONS_PATH = '/operations'
 
-/** The account a user signs in with, for an administrator: its state, its lock lifted, its second factor reset. */
+/**
+ * The account a user signs in with, for an administrator: its state, its lock lifted, its second factor reset.
+ * The API searches no users, so the screens that hold the ID of an account lead to it: the page of a
+ * customer and the account of a member of the staff.
+ */
 export const userAccountHrefOf = (userId: string): string => `/users/${userId}`
 
 /** The bookings of a salon: where its screens begin. */

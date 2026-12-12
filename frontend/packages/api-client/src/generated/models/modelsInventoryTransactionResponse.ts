@@ -8,8 +8,7 @@ import type { ModelsProductId } from './modelsProductId';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 在庫移動レスポンス - inventory_transactions テーブルの全カラムを返す。1行は在庫数を増減させた1回の操作を表し、作成後は変更されない。
- * プロパティ名と null 許可は DB カラムと一致させている
+ * 在庫移動レスポンス - 在庫数を増減させた1回の操作を表す。記録したあとは変わらず、対象在庫を削除しても残る
  */
 export interface ModelsInventoryTransactionResponse {
   /** 在庫移動 ID */
@@ -67,7 +66,7 @@ export interface ModelsInventoryTransactionResponse {
      */
   reason: string | null;
   /**
-     * 操作したアカウントのスタッフ ID。管理者の操作と、マイグレーションとシードが書いた開始の在庫移動ではnull
+     * 操作したアカウントのスタッフ ID。スタッフのアカウントによる操作でない場合(管理者の操作など)はnull
      * @nullable
      */
   performedBy: string | null;

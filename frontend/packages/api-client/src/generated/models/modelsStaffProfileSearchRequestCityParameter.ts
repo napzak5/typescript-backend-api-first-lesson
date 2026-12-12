@@ -4,6 +4,6 @@
  */
 
 /**
- * 所属サロンの市区町村名による絞り込み(完全一致)
+ * 所属サロンの市区町村名(サロンの city)による絞り込み(完全一致。空白だけは指定できない)
  */
 export type ModelsStaffProfileSearchRequestCityParameter = string;

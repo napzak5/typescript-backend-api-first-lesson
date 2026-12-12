@@ -198,6 +198,8 @@ const PasswordGate = ({
         pending={opening.isPending}
         onSubmit={submit}
       >
+        {/* The password of a link, not of an account: a password manager
+            is not to keep it */}
         <PasswordField
           label={say(passwordWords.label)}
           name='password'

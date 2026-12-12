@@ -12,8 +12,7 @@ import type { ModelsServiceStatusType } from './modelsServiceStatusType';
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * サービスレスポンス - services テーブルの公開カラムと、サービスオプション(service_options)を返す。
- * プロパティ名と null 許可は DB カラムと一致させている。
+ * サービスレスポンス - サロンのメニューのサービス 1 件を、そのオプションと一緒に返す
  */
 export interface ModelsServiceResponse {
   /** サービス ID */
@@ -21,7 +20,7 @@ export interface ModelsServiceResponse {
   /** サービスを提供するサロン ID */
   salonId: ModelsSalonId;
   /**
-     * 所属するサービスカテゴリの ID。カテゴリ未設定、またはカテゴリが削除された場合はnull
+     * 所属するカテゴリーの ID。未分類の場合(カテゴリーを削除した場合を含む)はnull
      * @nullable
      */
   categoryId: string | null;
@@ -64,27 +63,27 @@ export interface ModelsServiceResponse {
      * @nullable
      */
   maxBookingsPerDay: number | null;
-  /** 施術前にカウンセリングが必要かどうか */
+  /** 施術前にカウンセリングが必要かどうか。画面に示すための値で、予約の受け付けは変えない */
   requiresConsultation: boolean;
-  /** オンライン予約を受け付けるかどうか */
+  /** オンライン予約(顧客が自分で入れる予約)を受け付けるかどうか */
   allowOnlineBooking: boolean;
   /** 予約時に必要な要件一覧。特別な要件がない場合は空配列 */
   bookingRequirements: ModelsBookingRequirementType[];
   /** 複数のサービスを組み合わせたパッケージかどうか */
   isPackage: boolean;
-  /** パッケージに含まれるサービスの ID 一覧。パッケージでない場合は空配列 */
+  /** パッケージに含まれるサービス(構成サービス)の ID 一覧。指定した順に並ぶ。パッケージでない場合は空配列 */
   packageServiceIds: ModelsServiceId[];
   /** タグ一覧。タグがない場合は空配列 */
   tags: string[];
   /** 表示順序 */
   sortOrder: number;
-  /** 現在の提供ステータス */
+  /** 現在の提供ステータス。isActive とは別の値で、どの組み合わせもある */
   serviceStatus: ModelsServiceStatusType;
   /** 提供可能な時期の区分 */
   availability: ModelsServiceAvailabilityType;
-  /** 有効フラグ */
+  /** 有効フラグ。serviceStatus とは別の値で、どの組み合わせもある */
   isActive: boolean;
-  /** 追加オプションの一覧。sortOrderの昇順で並ぶ。オプションがない場合は空配列 */
+  /** 追加オプションの一覧。sortOrder の昇順に並ぶ。sortOrder が同じオプションの順は、リクエストの順とは限らないが、読むたびに同じ。オプションがない場合は空配列 */
   options: ModelsServiceOption[];
   /** レコード作成日時 */
   createdAt: string;

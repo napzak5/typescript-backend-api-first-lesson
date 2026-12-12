@@ -83,6 +83,8 @@ export class UpdateProductUseCase {
         Result.error(
           DomainErrors.validation(
             MESSAGE,
+            // The levels the request named are those among the changes: the
+            // checked request went to its write mapper and nowhere else.
             stockLevelIssues(
               broken,
               (level) => changes[level] !== undefined,

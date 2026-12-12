@@ -80,7 +80,8 @@ type ReviewActionsProps = {
  * What the customer does with one review. Every review has the same
  * buttons, so each is named by the review it belongs to, and the name ends
  * with the text that is seen. A review is found helpful once: the button
- * then says that it is pressed, and pressing it again asks for nothing.
+ * then says that it is pressed, and pressing it again asks for nothing. It
+ * is not disabled: a disabled button would lose the focus that is on it.
  */
 const ReviewActions = ({ review, timezone, customer }: ReviewActionsProps) => {
   const say = useSay()

@@ -126,6 +126,13 @@ const toTally = ({
  * reviews of one salon one after the other: the review the salon is
  * counted again with, and a second review of the same booking, see what
  * the one before them wrote. Null when there is no booking with the ID.
+ *
+ * The booking is held first and the salon after it, the order in which a
+ * change of a booking holds them. Neither is held more strongly than the
+ * review needs: `FOR SHARE` lets what holds the booking the same way go on
+ * (points earned or used for it), and `FOR NO KEY UPDATE` lets what writes
+ * a row that refers to the salon go on, whose foreign key holds the salon
+ * `FOR KEY SHARE`.
  */
 const heldBookingOf = async (
   tx: DatabaseExecutor,
@@ -185,6 +192,11 @@ const heldBookingOf = async (
  * is written holds it: the reviews of one salon are written, changed and
  * removed one after the other. Null when there is no review with the ID,
  * or its salon is deleted.
+ *
+ * The salon is the last row held here, as it is where a review is written
+ * (the booking, then the salon), so the two wait for each other without a
+ * deadlock. A change or a removal that waits for its review holds no salon
+ * yet, and the reviews of the salon go on being written meanwhile.
  */
 const heldReviewOf = async (
   tx: DatabaseExecutor,
@@ -224,6 +236,12 @@ const heldReviewOf = async (
  * The review is read whole, as it is when it is held: a response that
  * writes nothing answers with it. Null when there is no review with the
  * ID, or its salon is deleted.
+ *
+ * The review is the only row held, so a mark, a report or a response
+ * cannot be part of a deadlock, and goes on while a review that is being
+ * written holds the salon. `FOR NO KEY UPDATE` is enough for what they
+ * write, and lets what writes a row that refers to the review go on, whose
+ * foreign key holds the review `FOR KEY SHARE`.
  */
 const notedReviewOf = async (
   tx: DatabaseExecutor,
@@ -411,6 +429,12 @@ export class ReviewRepository implements IReviewRepository {
         // The time is read when the row is written, not when the
         // transaction began: a review that waited for the salon is
         // later than the one it waited for.
+        //
+        // A second review of the booking was refused by the plan, which saw
+        // the first once the salon was held. The unique constraint of the
+        // booking decides for a review written without the salon held: the
+        // one that meets it writes nothing and is answered as a booking
+        // reviewed already, not as a failure of the database.
         const [review] = await tx
           .with(CLOCK_ONCE)
           .insert(reviews)

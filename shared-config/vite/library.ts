@@ -103,7 +103,9 @@ const importsOwnStyles = (): Plugin => ({
 /**
  * The declarations of the package, emitted by `tsc` from
  * `tsconfig.build.json` once the modules are written: Vite emits none. A
- * package whose types are wrong is not built.
+ * package whose types are wrong is not built. The build info of `tsc` lies
+ * in `dist` (`tsBuildInfoFile` of the package): Vite empties `dist` before it
+ * writes, and with the build info gone `tsc` emits every declaration again.
  */
 const emitsDeclarations = (root: string): Plugin => ({
   name: 'emits-declarations',

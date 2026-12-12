@@ -6,65 +6,64 @@ import type { ModelsServiceId } from './modelsServiceId';
 import type { ModelsTreatmentMaterial } from './modelsTreatmentMaterial';
 
 /**
- * 施術記録部分更新リクエスト - 指定した項目だけを更新する。DB で NULL 許可のカラムは null でクリアできる。
- * materials を指定した場合は使用商材の一覧全体を置き換える。予約・顧客・担当スタッフは変更できない
+ * 施術記録部分更新リクエスト - 予約・顧客・担当スタッフは変更できない。値の規則は、登録と同じ
  */
 export interface ModelsTreatmentRecordUpdateRequest {
   /**
-     * 施術で提供したサービス ID 一覧。予約と同じサロンの、削除されていないサービスを1件以上20件以下で指定する。同じサービスの繰り返しは指定できない
+     * 施術で提供したサービス ID 一覧。予約と同じサロンの、削除されていないサービスを指定する。同じサービスの繰り返しは指定できない
      * @minItems 1
      * @maxItems 20
      */
   services?: ModelsServiceId[];
   /**
-     * 施術で使った技法の名称の一覧（100文字まで）。20件まで。同じ名称の繰り返しは指定できない。空配列でクリア
+     * 施術で使った技法の名称の一覧（名称は100文字まで。空白だけは指定できない）。同じ名称の繰り返しは指定できない（大文字と小文字は区別する）。空配列でクリア
      * @maxItems 20
      */
   techniques?: string[];
   /**
-     * 施術前のカウンセリング内容のメモ。nullでクリア
+     * 施術前のカウンセリング内容のメモ（空白だけは指定できない）。nullでクリア
      * @nullable
      */
   consultationNotes?: string | null;
   /**
-     * 施術のときの頭皮の状態。nullでクリア
+     * 施術のときの頭皮の状態（空白だけは指定できない）。nullでクリア
      * @nullable
      */
   scalpCondition?: string | null;
   /**
-     * 施術のときの毛髪の状態。nullでクリア
+     * 施術のときの毛髪の状態（空白だけは指定できない）。nullでクリア
      * @nullable
      */
   hairCondition?: string | null;
   /**
-     * カラー剤の配合。nullでクリア
+     * カラー剤の配合（空白だけは指定できない）。nullでクリア
      * @nullable
      */
   colorFormula?: string | null;
   /**
-     * 施術の処理時間（分）。nullでクリア
+     * 施術にかかった時間（分）。nullでクリア
      * @minimum 0
      * @maximum 1440
      * @nullable
      */
   processingTime?: number | null;
   /**
-     * 施術結果のメモ。nullでクリア
+     * 施術結果のメモ（空白だけは指定できない）。nullでクリア
      * @nullable
      */
   resultNotes?: string | null;
   /**
-     * 次回来店の推奨日。予約の日より前の日は指定できない。nullでクリア
+     * 次回来店の推奨日。予約の日か、それより後の日を指定する。nullでクリア
      * @nullable
      */
   nextRecommendedDate?: string | null;
   /**
-     * 次回来店時に推奨するサービス ID の一覧。予約と同じサロンの、削除されていないサービスを20件まで指定する。同じサービスの繰り返しは指定できない。空配列でクリア
+     * 次回来店時に推奨するサービス ID の一覧。予約と同じサロンの、削除されていないサービスを指定する。同じサービスの繰り返しは指定できない。空配列でクリア
      * @maxItems 20
      */
   nextRecommendedServices?: ModelsServiceId[];
   /**
-     * ホームケアの提案内容。nullでクリア
+     * ホームケアの提案内容（空白だけは指定できない）。nullでクリア
      * @nullable
      */
   homeCareSuggestions?: string | null;
@@ -76,12 +75,12 @@ export interface ModelsTreatmentRecordUpdateRequest {
      */
   customerSatisfaction?: number | null;
   /**
-     * 担当スタッフによる施術の自己評価・申し送り。nullでクリア
+     * 担当スタッフによる施術の自己評価・申し送り（空白だけは指定できない）。nullでクリア
      * @nullable
      */
   staffEvaluation?: string | null;
   /**
-     * 施術で使用した商材の一覧。50件まで。指定した場合は全件を、指定した順に置き換える
+     * 施術で使用した商材の一覧。指定した場合は、使用商材の一覧全体を、指定した順に置き換える。空配列で使用商材をなくす。指定しない場合は変わらない
      * @maxItems 50
      */
   materials?: ModelsTreatmentMaterial[];

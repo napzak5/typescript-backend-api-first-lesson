@@ -7,23 +7,22 @@ import type { ModelsShareLinkId } from './modelsShareLinkId';
 import type { ModelsUserId } from './modelsUserId';
 
 /**
- * 共有リンク - share_links の行。アップロード済みの添付ファイルを、アカウントを持たない人に、期限まで見せるためのリンク。
- * トークンとパスワードは、ハッシュだけを保存していて、レスポンスに含めない(トークンが出るのは、発行のレスポンスの1度だけ)。
- * すべてのプロパティがあり、値がないものは null
+ * 共有リンク - アップロード済みの添付ファイルを、アカウントを持たない人に、期限まで見せるためのリンク。
+ * トークンとパスワードは含まない(トークンが出るのは、発行のレスポンスの1度だけ)。パスワードの誤りの回数と、ロックされているかも含まない
  */
 export interface ModelsShareLinkResponse {
-  /** 共有リンクの ID */
+  /** 共有リンクの ID。トークンではない */
   id: ModelsShareLinkId;
   /** 共有する添付ファイルの ID */
   attachmentId: ModelsAttachmentId;
-  /** 共有リンクの有効期限。この日時を過ぎると、リンクは使えない */
+  /** 共有リンクの有効期限。この日時から、リンクは使えない */
   expiresAt: string;
   /**
      * ダウンロード用URLを発行できる回数の上限。制限なしの場合はnull
      * @nullable
      */
   maxDownloads: number | null;
-  /** これまでにダウンロード用URLを発行した回数。上限に達すると、リンクは使えない */
+  /** これまでにダウンロード用URLを発行した回数。保存先からファイルを実際に取得したかは、サーバーからは見えないので、数えない。上限に達すると、リンクは使えない */
   downloadCount: number;
   /** パスワードで保護しているか */
   hasPassword: boolean;
