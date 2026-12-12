@@ -134,7 +134,7 @@ of the [API reference](https://napzak5.github.io/typescript-backend-api-first-le
 - End-to-end coverage of the critical paths: the API integration tests drive the production app over HTTP, the server tests start the real server, and the browser tests (`pnpm test:e2e`) drive the built frontend applications against that app and a real PostgreSQL
 - Frontend code that calls the API is tested against that production app on a real PostgreSQL with the seed data, without a stub (`*.integration.test.tsx`, through the test server of the backend)
 - Minimum 5 error scenarios per endpoint
-- Coverage is measured over the unit and the integration tests of a package together (`pnpm test:coverage`), with 100% as the bar: a package that is there says `full: true` in its `vitest.config.ts`, and CI fails it below
+- Coverage is measured over the unit and the integration tests of a package together (`pnpm test:coverage`), and every package is at 100% of its statements, branches, functions and lines: a run that covers less fails, the job Coverage of CI tells a pull request every package with what changed since `main`, and a pull request whose run of that job did not pass cannot be merged
 
 ### Test Structure
 A test arranges, acts and asserts, in that order, and its name is a sentence
@@ -371,7 +371,7 @@ pnpm test:integration # Tests against PostgreSQL, an SMTP server and an object s
                       # SMTP and the storage: a Mailpit and a SeaweedFS container (testcontainers),
                       # so Docker is needed
 pnpm test:coverage    # Unit and integration tests of every package in one run each, and their
-                      # coverage together; a package with `full: true` fails below 100%
+                      # coverage together; a package fails below 100%
 pnpm test:e2e         # Browser tests (frontend/e2e, *.e2e.test.ts): Playwright on the built frontend
                       # applications, the real API and PostgreSQL; builds the frontend packages first.
                       # `pnpm test:e2e:install` installs its browser, once

@@ -245,7 +245,7 @@ describe('sharedTests', () => {
 })
 
 describe('the coverage', () => {
-  it('should measure the sources with v8, without the test material', () => {
+  it('should measure the sources with v8, without the test material, and fail a run that covers less than everything', () => {
     // Act
     const configs = [
       backendTests({ unit: {} }),
@@ -259,7 +259,8 @@ describe('the coverage', () => {
         provider: 'v8',
         include: ['src/**/*.{ts,tsx}'],
         exclude: TEST_MATERIAL,
-        reporter: [['text', { skipFull: true }], 'html'],
+        reporter: [['text', { skipFull: true }], 'html', 'json-summary'],
+        thresholds: { 100: true },
       })
     }
   })
@@ -275,21 +276,5 @@ describe('the coverage', () => {
     expect(config.test?.coverage).toMatchObject({
       exclude: [...TEST_MATERIAL, 'src/generated/**'],
     })
-  })
-
-  it('should fail a run that covers less than everything, for a package that says its tests cover all of it', () => {
-    // Act
-    const configs = [
-      backendTests({ unit: {}, full: true }),
-      frontendTests({ unit: {}, full: true }),
-      sharedTests({ full: true }),
-    ]
-
-    // Assert
-    for (const config of configs) {
-      expect(config.test?.coverage).toMatchObject({
-        thresholds: { 100: true },
-      })
-    }
   })
 })

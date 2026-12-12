@@ -12,7 +12,7 @@ push するところまでです。環境変数の設定、データベースの
 flowchart TD
     pr["プルリクエスト"] --> ci["ci.yml：チェック、テスト、カバレッジ、ブラウザーのテスト、4 つの環境のビルド、監査"]
     pr -->|"Dockerfile かソースを変えるとき"| docker["docker-validation.yml：4 つのイメージをビルドし、起動して確かめる。push はしない"]
-    ci --> merge["main にマージ"]
+    ci -->|"ジョブ Coverage が通ったら"| merge["main にマージ"]
     merge --> ciMain["main の ci.yml"]
     ciMain -->|"監査（security）以外のジョブが通ったら"| staging["publish-images.yml：staging のイメージ"]
     merge -->|"specs/ などを変えたとき"| pages["api-reference.yml：API リファレンスを GitHub Pages に公開"]
@@ -20,6 +20,12 @@ flowchart TD
     staging --> operator["運用者の作業"]
     chosen --> operator
 ```
+
+プルリクエストは、`ci.yml` のジョブ Coverage が通らなければ、`main` にマージできません（リポジトリの
+ルールセット `main-protection`）。このジョブは、テストが通ったあと、テストしたパッケージの
+カバレッジを測り、どれかが 100% に届かなければ失敗します。結果は、プルリクエストのコメントに
+書きます。パッケージごとの表で、`main` での前回の計測との差が付きます。マージしたブランチは、
+GitHub が消します。
 
 ## 運用者が行う作業
 

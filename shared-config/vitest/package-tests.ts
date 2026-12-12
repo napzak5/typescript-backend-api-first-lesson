@@ -4,8 +4,10 @@
  * two projects of one configuration, `unit` and `integration`: they run
  * apart (`vitest run --project unit`, as `test` and `test:integration` do)
  * or together (`vitest run --coverage`, as `test:coverage` does), and the
- * coverage is measured over both. A package names the tests it has and
- * what is its own; what every package of its side shares is written here.
+ * coverage is measured over both: every statement, branch, function and
+ * line of a package is covered, and a run that covers less fails. A package
+ * names the tests it has and what is its own; what every package of its
+ * side shares is written here.
  */
 import { defaultClientConditions, defaultServerConditions } from 'vite'
 import {
@@ -18,11 +20,6 @@ import { NOT_BUILT } from '../vite/library.ts'
 
 /** What a package says of its coverage. */
 interface Coverage {
-  /**
-   * Every statement, branch, function and line is covered, and a run that
-   * covers less fails. A package says so once its tests cover all of it.
-   */
-  full?: true
   /** Sources that are not measured, beyond what is test material: generated code. */
   unmeasured?: string[]
 }
@@ -120,7 +117,7 @@ const configured = (
   resolved: ViteUserConfig,
   projects: TestProjectInlineConfiguration[],
   sources: string[],
-  { full, unmeasured = [] }: Coverage,
+  { unmeasured = [] }: Coverage,
 ): ViteUserConfig =>
   defineConfig({
     ...resolved,
@@ -131,10 +128,13 @@ const configured = (
         provider: 'v8',
         include: sources.map((source) => `${source}/**/*.{ts,tsx}`),
         exclude: [...TEST_MATERIAL, ...unmeasured],
-        // The files that are not fully covered, and a page of each file
-        // in `coverage/`
-        reporter: [['text', { skipFull: true }], 'html'],
-        ...(full ? { thresholds: { 100: true } } : {}),
+        // The files that are not fully covered, a page of each file in
+        // `coverage/`, and the counts that the report of a pull request
+        // is made from (`coverage/coverage-summary.json`)
+        reporter: [['text', { skipFull: true }], 'html', 'json-summary'],
+        // No package opts out: what is not measured is named in
+        // `unmeasured`, where a review sees it
+        thresholds: { 100: true },
       },
     },
   })
