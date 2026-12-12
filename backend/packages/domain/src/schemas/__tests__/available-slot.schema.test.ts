@@ -171,13 +171,13 @@ describe('availableSlotSearchRequestSchema', () => {
     [
       'a cursor of another list',
       searching({ cursor: STAFF_MEMBER_ID }),
-      ['cursor:custom'],
+      ['cursor:invalid_format'],
     ],
-    ['an empty cursor', searching({ cursor: '' }), ['cursor:custom']],
+    ['an empty cursor', searching({ cursor: '' }), ['cursor:invalid_format']],
     [
       'a cursor with a third part',
       searching({ cursor: `${CURSOR}_1` }),
-      ['cursor:custom'],
+      ['cursor:invalid_format'],
     ],
     [
       'a cursor that is given twice',
@@ -199,7 +199,7 @@ describe('availableSlotSearchRequestSchema', () => {
       { serviceId: 'cut', date: 'today', limit: 0, duration: 0, cursor: '-' },
       [
         'limit:too_small',
-        'cursor:custom',
+        'cursor:invalid_format',
         'serviceId:invalid_format',
         'date:invalid_format',
         'duration:too_small',

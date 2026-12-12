@@ -1,5 +1,6 @@
 import type { PaymentMethodUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { createPaymentMethodHandler } from './create-payment-method.handler'
 import { deletePaymentMethodHandler } from './delete-payment-method.handler'
@@ -26,9 +27,17 @@ export const createPaymentMethodRouter = (
   const router = Router({ mergeParams: true })
 
   router.get('/', listPaymentMethodsHandler(dependencies, authenticated))
-  router.post('/', createPaymentMethodHandler(dependencies, authenticated))
+  router.post(
+    '/',
+    jsonBody,
+    createPaymentMethodHandler(dependencies, authenticated),
+  )
   router.get('/:id', getPaymentMethodHandler(dependencies, authenticated))
-  router.patch('/:id', updatePaymentMethodHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updatePaymentMethodHandler(dependencies, authenticated),
+  )
   router.delete('/:id', deletePaymentMethodHandler(dependencies, authenticated))
 
   return router

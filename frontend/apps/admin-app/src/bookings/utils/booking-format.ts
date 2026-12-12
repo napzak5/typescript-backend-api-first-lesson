@@ -15,7 +15,6 @@ export const statusNameOf = (status: ModelsBookingStatusType): LocalizedText =>
   STATUS_NAMES[status]
 
 const STATUS_TONES: Record<ModelsBookingStatusType, BadgeTone> = {
-  draft: 'neutral',
   pending: 'warning',
   confirmed: 'success',
   in_progress: 'info',

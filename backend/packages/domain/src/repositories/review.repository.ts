@@ -46,7 +46,6 @@ export type ReviewListCriteria = {
   staffId: StaffId | null
   customerId: CustomerId | null
   bookingId: BookingId | null
-  isVerified: boolean | null
   /** The lowest overall rating listed, or null. */
   minRating: number | null
   /** The highest overall rating listed, or null. */

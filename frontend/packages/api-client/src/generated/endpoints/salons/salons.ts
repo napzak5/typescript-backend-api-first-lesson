@@ -126,7 +126,7 @@ export const getSalonCrudListUrl = (params?: SalonCrudListParams,) => {
 }
 
 /**
- * 絞り込み条件とページネーションを指定してサロンを一覧取得します。予約の前にサロンを探せるように、認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。cursor がどのサロンも指さない場合は、400ではなく、空のページを返します(meta.total は、条件に合うサロンの件数のままです)。
+ * 絞り込み条件とページネーションを指定してサロンを一覧取得します。認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。
  * @summary List salons
  */
 export const salonCrudList = async (params?: SalonCrudListParams, options?: RequestInit): Promise<salonCrudListResponse> => {
@@ -174,7 +174,7 @@ export type SalonCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * 絞り込み条件とページネーションを指定してサロンを一覧取得します。予約の前にサロンを探せるように、認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。cursor がどのサロンも指さない場合は、400ではなく、空のページを返します(meta.total は、条件に合うサロンの件数のままです)。
+ * 絞り込み条件とページネーションを指定してサロンを一覧取得します。認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。
  * @summary List salons
  */
 export function useSalonCrudList<TData = Awaited<ReturnType<typeof salonCrudList>>, TError = ModelsProblemDetails>(
@@ -188,7 +188,7 @@ export function useSalonCrudList<TData = Awaited<ReturnType<typeof salonCrudList
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定してサロンを一覧取得します。予約の前にサロンを探せるように、認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。cursor がどのサロンも指さない場合は、400ではなく、空のページを返します(meta.total は、条件に合うサロンの件数のままです)。
+ * 絞り込み条件とページネーションを指定してサロンを一覧取得します。認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。
  * @summary List salons
  */
 export function useSalonCrudList<TData = Awaited<ReturnType<typeof salonCrudList>>, TError = ModelsProblemDetails>(
@@ -202,7 +202,7 @@ export function useSalonCrudList<TData = Awaited<ReturnType<typeof salonCrudList
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定してサロンを一覧取得します。予約の前にサロンを探せるように、認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。cursor がどのサロンも指さない場合は、400ではなく、空のページを返します(meta.total は、条件に合うサロンの件数のままです)。
+ * 絞り込み条件とページネーションを指定してサロンを一覧取得します。認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。
  * @summary List salons
  */
 export function useSalonCrudList<TData = Awaited<ReturnType<typeof salonCrudList>>, TError = ModelsProblemDetails>(
@@ -210,7 +210,7 @@ export function useSalonCrudList<TData = Awaited<ReturnType<typeof salonCrudList
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定してサロンを一覧取得します。予約の前にサロンを探せるように、認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。cursor がどのサロンも指さない場合は、400ではなく、空のページを返します(meta.total は、条件に合うサロンの件数のままです)。
+ * 絞り込み条件とページネーションを指定してサロンを一覧取得します。認証は要りません。予約の受け付けを止めているサロン(isActive が false)も含みます。作成日時の新しい順(同時刻はIDの降順)に返します。削除されたサロンは含まず、件数にも数えません。cursor が削除されたサロンを指す場合は、そのサロンがあった位置の次から返します。
  * @summary List salons
  */
 export function useSalonCrudList<TData = Awaited<ReturnType<typeof salonCrudList>>, TError = ModelsProblemDetails>(
@@ -293,7 +293,7 @@ export const getSalonCrudCreateUrl = () => {
 }
 
 /**
- * サロンを、営業日カレンダー(openingHours)と一緒に新規登録します。admin だけが実行できます(サロンのメンバーと顧客には403を返します)。email を、削除されていないほかのサロンが使っている場合は409を返します。削除されたサロンのメールアドレスは使えます。rating は null、reviewCount は 0 で始まります。links.self は登録したサロンを、links.list はサロンの一覧を指します。
+ * サロンを、営業日カレンダー(openingHours)と一緒に新規登録します。admin だけが実行できます(サロンのメンバーと顧客には403を返します)。email を、削除されていないほかのサロンが使っている場合は409を返します。rating は null、reviewCount は 0 で始まります。links.self は登録したサロンを、links.list はサロンの一覧を指します。
  * @summary Create a salon
  */
 export const salonCrudCreate = async (modelsSalonCreateRequest: ModelsSalonCreateRequest, options?: RequestInit): Promise<salonCrudCreateResponse> => {
@@ -346,7 +346,7 @@ const {mutation: mutationOptions} = options ?
     export type SalonCrudCreateMutationVariables = {data: ModelsSalonCreateRequest}
 
     /**
- * サロンを、営業日カレンダー(openingHours)と一緒に新規登録します。admin だけが実行できます(サロンのメンバーと顧客には403を返します)。email を、削除されていないほかのサロンが使っている場合は409を返します。削除されたサロンのメールアドレスは使えます。rating は null、reviewCount は 0 で始まります。links.self は登録したサロンを、links.list はサロンの一覧を指します。
+ * サロンを、営業日カレンダー(openingHours)と一緒に新規登録します。admin だけが実行できます(サロンのメンバーと顧客には403を返します)。email を、削除されていないほかのサロンが使っている場合は409を返します。rating は null、reviewCount は 0 で始まります。links.self は登録したサロンを、links.list はサロンの一覧を指します。
  * @summary Create a salon
  */
 export const useSalonCrudCreate = <TError = ModelsProblemDetails,
@@ -574,7 +574,7 @@ export const getSalonCrudUpdateUrl = (id: ModelsSalonId,) => {
 }
 
 /**
- * サロンを更新します。openingHours を指定した場合は、営業日カレンダー全体を置き換えます(空配列でクリア)。指定しない場合、カレンダーは変わりません。admin と、そのサロンの owner / manager が実行できます(そのサロンの staff、ほかのサロンのメンバー、顧客には403を返します)。サロンが存在しないか削除されている場合は404を、email を削除されていないほかのサロンが使っている場合は409を返します。そのサロンのいまのメールアドレスと、削除されたサロンのメールアドレスは指定できます。値が変わらない更新でも、updatedAt は更新した時刻になります。links は、登録と同じです。
+ * サロンを更新します。openingHours を指定した場合は、営業日カレンダー全体を置き換えます(空配列でクリア)。指定しない場合、カレンダーは変わりません。admin と、そのサロンの owner / manager が実行できます(そのサロンの staff、ほかのサロンのメンバー、顧客には403を返します)。サロンが存在しないか削除されている場合は404を、email を削除されていないほかのサロンが使っている場合は409を返します。値が変わらない更新でも、updatedAt は更新した時刻になります。links は、登録と同じです。
  * @summary Update a salon
  */
 export const salonCrudUpdate = async (id: ModelsSalonId,
@@ -628,7 +628,7 @@ const {mutation: mutationOptions} = options ?
     export type SalonCrudUpdateMutationVariables = {id: ModelsSalonId;data: ModelsSalonUpdateRequest}
 
     /**
- * サロンを更新します。openingHours を指定した場合は、営業日カレンダー全体を置き換えます(空配列でクリア)。指定しない場合、カレンダーは変わりません。admin と、そのサロンの owner / manager が実行できます(そのサロンの staff、ほかのサロンのメンバー、顧客には403を返します)。サロンが存在しないか削除されている場合は404を、email を削除されていないほかのサロンが使っている場合は409を返します。そのサロンのいまのメールアドレスと、削除されたサロンのメールアドレスは指定できます。値が変わらない更新でも、updatedAt は更新した時刻になります。links は、登録と同じです。
+ * サロンを更新します。openingHours を指定した場合は、営業日カレンダー全体を置き換えます(空配列でクリア)。指定しない場合、カレンダーは変わりません。admin と、そのサロンの owner / manager が実行できます(そのサロンの staff、ほかのサロンのメンバー、顧客には403を返します)。サロンが存在しないか削除されている場合は404を、email を削除されていないほかのサロンが使っている場合は409を返します。値が変わらない更新でも、updatedAt は更新した時刻になります。links は、登録と同じです。
  * @summary Update a salon
  */
 export const useSalonCrudUpdate = <TError = ModelsProblemDetails,
@@ -699,7 +699,7 @@ export const getSalonCrudDeleteUrl = (id: ModelsSalonId,) => {
 }
 
 /**
- * サロンを削除します。削除したサロンは、一覧にも取得にも現れません。admin と、そのサロンの owner が実行できます(そのサロンの manager / staff、ほかのサロンのメンバー、顧客には403を返します)。サロンが存在しないか、すでに削除されている場合は404を返します。終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)があるサロンは削除できず、409を返します。来店が、まだそのサロンを必要とするからです。先に予約を完了、キャンセル、または削除してください。
+ * サロンを削除します。削除したサロンは、一覧にも取得にも現れません。admin と、そのサロンの owner が実行できます(そのサロンの manager / staff、ほかのサロンのメンバー、顧客には403を返します)。サロンが存在しないか、すでに削除されている場合は404を返します。終わっていない予約(ステータスが pending・confirmed・in_progress の予約)があるサロンは削除できず、409を返します。来店が、まだそのサロンを必要とするからです。先に予約を完了、キャンセル、または削除してください。
  * @summary Delete a salon
  */
 export const salonCrudDelete = async (id: ModelsSalonId, options?: RequestInit): Promise<salonCrudDeleteResponse> => {
@@ -752,7 +752,7 @@ const {mutation: mutationOptions} = options ?
     export type SalonCrudDeleteMutationVariables = {id: ModelsSalonId}
 
     /**
- * サロンを削除します。削除したサロンは、一覧にも取得にも現れません。admin と、そのサロンの owner が実行できます(そのサロンの manager / staff、ほかのサロンのメンバー、顧客には403を返します)。サロンが存在しないか、すでに削除されている場合は404を返します。終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)があるサロンは削除できず、409を返します。来店が、まだそのサロンを必要とするからです。先に予約を完了、キャンセル、または削除してください。
+ * サロンを削除します。削除したサロンは、一覧にも取得にも現れません。admin と、そのサロンの owner が実行できます(そのサロンの manager / staff、ほかのサロンのメンバー、顧客には403を返します)。サロンが存在しないか、すでに削除されている場合は404を返します。終わっていない予約(ステータスが pending・confirmed・in_progress の予約)があるサロンは削除できず、409を返します。来店が、まだそのサロンを必要とするからです。先に予約を完了、キャンセル、または削除してください。
  * @summary Delete a salon
  */
 export const useSalonCrudDelete = <TError = ModelsProblemDetails,

@@ -295,8 +295,6 @@ export async function seedProducts(
         salonId: salons.tokyo.id,
         productId,
         currentStock: '20.00',
-        availableStock: '20.00',
-        reservedStock: '0.00',
         lotNumber,
         expiryDate: '2025-12-31',
         location: 'Storage Room A',
@@ -329,7 +327,7 @@ export async function seedProducts(
  * Two orders of the salon of the first stock rows, entered by an
  * administrator: one waiting for approval and one placed with the supplier.
  * The amounts are worked out as the server does: each item at its quantity
- * times the purchase price, rounded to the yen, and 10% of tax.
+ * times the purchase price, rounded to a whole amount, and 10% of tax.
  */
 const seedPurchaseOrders = async (
   db: PostgresJsDatabase<typeof schema>,

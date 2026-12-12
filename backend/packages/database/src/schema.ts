@@ -22,9 +22,7 @@ import {
 export const accountStatus = pgEnum('account_status', [
   'active',
   'unverified',
-  'inactive',
   'locked',
-  'suspended',
   'deleted',
 ])
 
@@ -64,7 +62,6 @@ export const bookingRequirement = pgEnum('booking_requirement', [
 ])
 
 export const bookingStatus = pgEnum('booking_status', [
-  'draft',
   'pending',
   'confirmed',
   'in_progress',
@@ -173,7 +170,6 @@ export const paymentStatus = pgEnum('payment_status', [
   'pending',
   'processing',
   'completed',
-  'failed',
   'refunded',
   'partial_refund',
 ])
@@ -447,12 +443,15 @@ export const bookingStatusHistories = pgTable(
     toStatus: bookingStatus().notNull(),
     changedBy: uuid(),
     reason: text(),
-    metadata: jsonb(),
     createdAt: timestamp({ withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
   },
   (table) => [
+    check(
+      'booking_status_histories_changes_status',
+      sql`"fromStatus" IS DISTINCT FROM "toStatus"`,
+    ),
     foreignKey({
       columns: [table.bookingId],
       foreignColumns: [bookings.id],
@@ -487,16 +486,11 @@ export const bookings = pgTable(
     taxAmount: integer().default(0).notNull(),
     totalAmount: integer().notNull(),
     depositAmount: integer(),
-    pointsUsed: integer(),
-    pointsEarned: integer(),
     customerRequest: text(),
     internalNotes: text(),
-    reminderSent: boolean().default(false).notNull(),
-    reminderSentAt: timestamp({ withTimezone: true, mode: 'string' }),
     cancelledAt: timestamp({ withTimezone: true, mode: 'string' }),
     cancelledBy: uuid(),
     cancellationReason: text(),
-    cancellationFee: integer(),
     completedAt: timestamp({ withTimezone: true, mode: 'string' }),
     actualStartTime: timestamp({ withTimezone: true, mode: 'string' }),
     actualEndTime: timestamp({ withTimezone: true, mode: 'string' }),
@@ -517,11 +511,11 @@ export const bookings = pgTable(
     ),
     check(
       'bookings_amounts_not_negative',
-      sql`(subtotal >= 0) AND ("discountAmount" >= 0) AND ("taxAmount" >= 0) AND ("totalAmount" >= 0) AND (("depositAmount" IS NULL) OR ("depositAmount" >= 0)) AND (("pointsUsed" IS NULL) OR ("pointsUsed" >= 0)) AND (("pointsEarned" IS NULL) OR ("pointsEarned" >= 0)) AND (("cancellationFee" IS NULL) OR ("cancellationFee" >= 0))`,
+      sql`(subtotal >= 0) AND ("discountAmount" >= 0) AND ("taxAmount" >= 0) AND ("totalAmount" >= 0) AND (("depositAmount" IS NULL) OR ("depositAmount" >= 0))`,
     ),
     check(
       'bookings_cancellation_only_when_cancelled',
-      sql`(status = 'cancelled'::booking_status) OR (("cancelledBy" IS NULL) AND ("cancellationReason" IS NULL) AND ("cancellationFee" IS NULL))`,
+      sql`(status = 'cancelled'::booking_status) OR (("cancelledBy" IS NULL) AND ("cancellationReason" IS NULL))`,
     ),
     check(
       'bookings_cancelled_has_time',
@@ -992,8 +986,6 @@ export const inventory = pgTable(
     salonId: uuid().notNull(),
     productId: uuid().notNull(),
     currentStock: numeric({ precision: 10, scale: 2 }).notNull(),
-    availableStock: numeric({ precision: 10, scale: 2 }).notNull(),
-    reservedStock: numeric({ precision: 10, scale: 2 }).default('0').notNull(),
     lotNumber: varchar({ length: 100 }),
     expiryDate: date(),
     location: varchar({ length: 100 }),
@@ -1009,10 +1001,7 @@ export const inventory = pgTable(
       .notNull(),
   },
   (table) => [
-    check(
-      'inventory_stock',
-      sql`("currentStock" >= (0)::numeric) AND ("reservedStock" >= (0)::numeric) AND ("reservedStock" <= "currentStock") AND ("availableStock" = ("currentStock" - "reservedStock"))`,
-    ),
+    check('inventory_stock', sql`"currentStock" >= (0)::numeric`),
     foreignKey({
       columns: [table.productId],
       foreignColumns: [products.id],
@@ -1328,18 +1317,11 @@ export const paymentTransactions = pgTable(
     transactionNumber: varchar({ length: 100 }).notNull(),
     amount: integer().notNull(),
     status: paymentStatus().notNull(),
-    processorTransactionId: varchar({ length: 255 }),
-    processorResponse: jsonb(),
     cardLastFour: varchar({ length: 4 }),
     cardBrand: varchar({ length: 50 }),
-    errorCode: varchar({ length: 100 }),
-    errorMessage: text(),
-    processedAt: timestamp({ withTimezone: true, mode: 'string' }),
-    failedAt: timestamp({ withTimezone: true, mode: 'string' }),
     refundedAt: timestamp({ withTimezone: true, mode: 'string' }),
     refundAmount: integer(),
     refundReason: text(),
-    metadata: jsonb(),
     createdAt: timestamp({ withTimezone: true, mode: 'string' })
       .defaultNow()
       .notNull(),
@@ -1354,20 +1336,16 @@ export const paymentTransactions = pgTable(
       sql`("cardLastFour" IS NULL) OR (("cardLastFour")::text ~ '^[0-9]{4}$'::text)`,
     ),
     check(
-      'payment_transactions_failure_of_failed',
-      sql`((status = 'failed'::payment_status) = ("failedAt" IS NOT NULL)) AND ((status = 'failed'::payment_status) OR (("errorCode" IS NULL) AND ("errorMessage" IS NULL)))`,
-    ),
-    check(
-      'payment_transactions_received_has_time',
-      sql`(status = ANY (ARRAY['completed'::payment_status, 'refunded'::payment_status, 'partial_refund'::payment_status])) = ("processedAt" IS NOT NULL)`,
-    ),
-    check(
       'payment_transactions_refund_amount',
       sql`((status <> 'refunded'::payment_status) OR ("refundAmount" = amount)) AND ((status <> 'partial_refund'::payment_status) OR (("refundAmount" >= 1) AND ("refundAmount" < amount)))`,
     ),
     check(
       'payment_transactions_refund_of_refunded',
       sql`((status = ANY (ARRAY['refunded'::payment_status, 'partial_refund'::payment_status])) = ("refundedAt" IS NOT NULL)) AND ((status = ANY (ARRAY['refunded'::payment_status, 'partial_refund'::payment_status])) = ("refundAmount" IS NOT NULL)) AND ((status = ANY (ARRAY['refunded'::payment_status, 'partial_refund'::payment_status])) OR ("refundReason" IS NULL))`,
+    ),
+    check(
+      'payment_transactions_status_received',
+      sql`status = ANY (ARRAY['completed'::payment_status, 'refunded'::payment_status, 'partial_refund'::payment_status])`,
     ),
     foreignKey({
       columns: [table.paymentMethodId],
@@ -1684,7 +1662,6 @@ export const reviews = pgTable(
     title: varchar({ length: 255 }),
     comment: text(),
     imageUrls: jsonb().default([]).notNull(),
-    isVerified: boolean().default(false).notNull(),
     helpfulCount: integer().default(0).notNull(),
     reportCount: integer().default(0).notNull(),
     ownerResponse: text(),
@@ -2171,7 +2148,7 @@ export const sessions = pgTable(
     userId: uuid().notNull(),
     tokenHash: text().notNull(),
     refreshTokenHash: text().notNull(),
-    ipAddress: varchar({ length: 50 }),
+    ipAddress: varchar({ length: 50 }).notNull(),
     userAgent: text(),
     expiresAt: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
     refreshExpiresAt: timestamp({
@@ -2644,6 +2621,10 @@ export const users = pgTable(
       'users_backup_codes_match_status',
       sql`("twoFactorStatus" = 'disabled'::two_factor_status) = ("backupCodes" IS NULL)`,
     ),
+    check(
+      'users_deleted_has_time',
+      sql`(status = 'deleted'::account_status) = ("deletedAt" IS NOT NULL)`,
+    ),
     check('users_email_lower_case', sql`(email)::text = lower((email)::text)`),
     check(
       'users_email_verification_token_complete',
@@ -2656,6 +2637,10 @@ export const users = pgTable(
     check(
       'users_staff_needs_salon_role',
       sql`("staffId" IS NULL) OR (role = ANY (ARRAY['owner'::user_role, 'manager'::user_role, 'staff'::user_role]))`,
+    ),
+    check(
+      'users_staff_not_unverified',
+      sql`("staffId" IS NULL) OR (status <> 'unverified'::account_status)`,
     ),
     check(
       'users_two_factor_secret_matches_status',

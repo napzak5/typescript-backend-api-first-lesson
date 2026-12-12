@@ -12,7 +12,7 @@ export interface ModelsSaleProcessRequest {
   /** 支払い方法の ID。売上と同じサロンの有効な支払い方法を指定する */
   paymentMethodId: ModelsPaymentMethodId;
   /**
-     * 支払金額。売上の未払い残額以下で、支払い方法に minimumAmount・maximumAmount がある場合はその範囲内
+     * 支払金額。売上の未払い残額以下で、支払い方法に minimumAmount・maximumAmount がある場合はその範囲内(未払い残額の全部を払う支払いも、minimumAmount 以上)
      * @minimum 1
      */
   amount: number;

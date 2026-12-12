@@ -66,7 +66,6 @@ describe('countStock', () => {
       () => problem(400, [{ field: 'reason', rule: 'too_big' }]),
       { type: 'invalid', values: [{ field: 'reason', rule: 'too_big' }] },
     ],
-    ['stock reserved meanwhile', () => problem(409), { type: 'belowReserved' }],
     ['the account', () => problem(403), { type: 'forbidden' }],
     ['a body that is too large', () => problem(413), { type: 'failed' }],
     ['a body of another type', () => problem(415), { type: 'failed' }],
@@ -116,6 +115,11 @@ describe('readValueReport', () => {
   it.each<[string, Answer, string]>([
     ['the account', () => problem(403), 'forbidden'],
     ['a salon removed meanwhile', () => problem(400), 'failed'],
+    [
+      'a value above what a number of the report holds exactly',
+      () => problem(409),
+      'beyondNumber',
+    ],
     ...UNREAD,
   ])('should read no value after %s', async (_, given, type) => {
     // Arrange

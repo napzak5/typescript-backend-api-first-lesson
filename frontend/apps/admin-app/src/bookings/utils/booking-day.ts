@@ -22,7 +22,6 @@ export const STATUSES: readonly ModelsBookingStatusType[] = [
   'completed',
   'cancelled',
   'no_show',
-  'draft',
 ]
 
 const idSchema = z.uuid()

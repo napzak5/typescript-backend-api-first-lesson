@@ -24,7 +24,7 @@ import {
   adminSaleMessages,
 } from '@beauty-salon-shared/i18n/messages/admin'
 import { match, P } from 'ts-pattern'
-import { yenOf } from '../../bookings/utils/booking-entry'
+import { wholeAmountOf } from '../../bookings/utils/booking-entry'
 import { CARD_METHODS, whyNoPayment } from './sale-format'
 
 /*
@@ -144,7 +144,7 @@ export const readPayment = (
   const method = methods.find(
     ({ id }) => id === textOf(values, 'paymentMethodId'),
   )
-  const amount = yenOf(textOf(values, 'amount'))
+  const amount = wholeAmountOf(textOf(values, 'amount'))
   const card = method !== undefined && takesCard(method)
   const lastFour = card
     ? textOrNull(textOf(values, 'cardLastFour').normalize('NFKC'))

@@ -541,10 +541,9 @@ describe('RescheduleBookingUseCase', () => {
       {
         type: 'statusDoesNotAllow',
         status: 'in_progress',
-        allowed: ['draft', 'pending', 'confirmed'],
+        allowed: ['pending', 'confirmed'],
       },
       bookingMessages.cannotBeRescheduled('in_progress', [
-        'draft',
         'pending',
         'confirmed',
       ]),

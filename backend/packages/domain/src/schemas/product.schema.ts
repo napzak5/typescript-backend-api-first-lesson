@@ -12,7 +12,12 @@ import {
   type ApiProductUpdateRequest,
   productIdSchema,
 } from '../models/product'
-import { atLeastOneProperty, MAX_INTEGER, nonBlankText } from './rules'
+import {
+  atLeastOneProperty,
+  MAX_INTEGER,
+  nonBlankText,
+  webAddressUpTo,
+} from './rules'
 
 /**
  * Validation of product requests. The shapes are checked against the
@@ -23,14 +28,14 @@ import { atLeastOneProperty, MAX_INTEGER, nonBlankText } from './rules'
  * request that states it is refused as a property that is not known.
  */
 
-/** A price in yen; null is no price noted. */
+/** A price, a whole amount; null is no price noted. */
 const price = z.number().int().min(0).max(MAX_INTEGER).nullable()
 
 /** A stock level, as a `numeric(10, 2)` column holds it. */
 const stockLevel = z.number().min(0).max(99_999_999.99).multipleOf(0.01)
 
 /** The address of a page or a file on the web. */
-const webAddress = z.httpUrl().max(500).nullable()
+const webAddress = webAddressUpTo(500).nullable()
 
 const STOCK_LEVELS: PropertyKey[] = [
   'minimumStock',

@@ -1,5 +1,6 @@
 import {
   CUSTOMER,
+  KENJI,
   OPERATOR,
   OWNER,
   TOKYO,
@@ -13,6 +14,7 @@ import {
 } from '../support/applications'
 import { HIROSHI, salonId, serviceId, staffId } from '../support/bookings'
 import { edgesOf, expectSoundLayout } from '../support/checks'
+import { PDF, shareThroughApi } from '../support/files'
 import { expect, type TestApi, test } from '../support/fixtures'
 import { sellACutToday } from '../support/sales'
 import { part } from '../support/screen'
@@ -41,6 +43,9 @@ const UNBROKEN = `Salon${'a'.repeat(90)}`
 
 /** The address of a screen below where its application or its salon is, and its heading */
 type Screen = [path: string, heading: string]
+
+/** A file of the salon that is shared, and its heading */
+const SHARED = '同意書_320.pdf'
 
 /** The ID of the one row of the seed data that a statement finds. */
 const idOf = async (
@@ -96,15 +101,44 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
 
   test('should keep every screen of the portal as wide as the window', async ({
     page,
+    request,
     api,
   }) => {
     // Arrange
     const [salon, service] = await Promise.all([salonId(api), serviceId(api)])
-    const booking = await idOf(
-      api,
-      'select id::text from bookings where "bookingNumber" = $1',
-      'BK-SEED-0001',
-    )
+    const [booking, upcoming, visit, review, shared] = await Promise.all([
+      idOf(
+        api,
+        'select id::text from bookings where "bookingNumber" = $1',
+        'BK-SEED-0001',
+      ),
+      idOf(
+        api,
+        `select bookings.id::text from bookings join customers on customers.id = bookings."customerId"
+         where customers.email = $1 and bookings.status in ('pending', 'confirmed')
+         order by bookings."startTime" limit 1`,
+        CUSTOMER,
+      ),
+      idOf(
+        api,
+        `select bookings.id::text from bookings join customers on customers.id = bookings."customerId"
+         where customers.email = $1 and bookings.status = 'completed'
+         order by bookings."startTime" desc limit 1`,
+        CUSTOMER,
+      ),
+      idOf(
+        api,
+        `select reviews.id::text from reviews join customers on customers.id = reviews."customerId"
+         where customers.email = $1 order by reviews."createdAt" limit 1`,
+        CUSTOMER,
+      ),
+      shareThroughApi(
+        request,
+        api,
+        { name: SHARED, mimeType: 'application/pdf', buffer: PDF },
+        null,
+      ),
+    ])
 
     // Act and assert: what everybody sees
     await measureScreens(page, PORTAL, '', [
@@ -112,6 +146,13 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
       [`/salons/${salon}`, TOKYO],
       ['/register', 'アカウントの登録'],
       ['/forgot-password', 'パスワードの再設定'],
+      // The screens a mailed link opens, without the token of a mail
+      ['/verify-email', 'メールアドレスの確認'],
+      ['/reset-password', 'このリンクは使えません'],
+      ['/accept-staff-invitation', 'このリンクは使えません'],
+      [shared.address.replace(PORTAL.origin, ''), SHARED],
+      ['/no-such-page', 'ページが見つかりません'],
+      // Last: the customer signs in there
       ['/sign-in', 'サインイン'],
     ])
 
@@ -122,12 +163,16 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
       [`/salons/${salon}/services/${service}/booking`, '予約する'],
       ['/bookings', '予約の一覧'],
       [`/bookings/${booking}`, '予約の内容'],
+      [`/bookings/${upcoming}/reschedule`, '日時の変更'],
+      [`/bookings/${visit}/review`, 'レビューを書く'],
       ['/mypage', 'マイページ'],
       ['/mypage/profile', 'お客様の情報'],
       ['/mypage/preferences', '好みの設定'],
       ['/mypage/reviews', '自分のレビュー'],
+      [`/mypage/reviews/${review}`, 'レビューを変更する'],
       ['/mypage/security', 'アカウントの安全'],
       ['/mypage/security/password', 'パスワードを変更する'],
+      ['/mypage/security/two-factor', '2 要素認証を設定する'],
     ])
   })
 
@@ -137,7 +182,7 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
   }) => {
     // Arrange
     await sellACutToday(api)
-    const [booking, sale] = await Promise.all([
+    const [booking, upcoming, visit, sale] = await Promise.all([
       idOf(
         api,
         'select id::text from bookings where "bookingNumber" = $1',
@@ -145,8 +190,36 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
       ),
       idOf(
         api,
+        `select bookings.id::text from bookings join salons on salons.id = bookings."salonId"
+         where salons.name = $1 and bookings.status in ('pending', 'confirmed')
+         order by bookings."startTime" limit 1`,
+        TOKYO,
+      ),
+      // A visit that was not billed yet
+      idOf(
+        api,
+        `select bookings.id::text from bookings join salons on salons.id = bookings."salonId"
+         where salons.name = $1 and bookings.status = 'completed'
+           and not exists (select from sales where sales."bookingId" = bookings.id)
+         order by bookings."startTime" desc limit 1`,
+        TOKYO,
+      ),
+      idOf(
+        api,
         'select id::text from sales where "saleNumber" = $1',
         'S-E2E-REPORT',
+      ),
+    ])
+    const [line, payment] = await Promise.all([
+      idOf(
+        api,
+        'select id::text from booking_services where "bookingId" = $1 limit 1',
+        upcoming,
+      ),
+      idOf(
+        api,
+        'select id::text from payment_transactions where "saleId" = $1',
+        sale,
       ),
     ])
 
@@ -156,22 +229,56 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
       ['/bookings/new', '予約を入れる'],
       [`/bookings/${booking}`, '予約の内容'],
       [`/bookings/${booking}/edit`, '要望とメモを変える'],
+      [`/bookings/${upcoming}/reschedule`, '日時と担当を変える'],
+      [`/bookings/${upcoming}/services/new`, '施術明細を追加する'],
+      [`/bookings/${upcoming}/services/${line}`, '施術明細の内容'],
+      [`/bookings/${visit}/checkout`, '会計を入れる'],
+      [`/bookings/${visit}/treatment/new`, '施術記録を書く'],
       ['/sales', '売上台帳'],
       [`/sales/${sale}`, '売上の内容'],
       [`/sales/${sale}/receipt`, 'レシート'],
+      [`/sales/${sale}/edit`, '売上を直す'],
+      [`/sales/${sale}/payments/new`, '支払いを記録する'],
+      [`/sales/${sale}/payments/${payment}/refund`, '返金する'],
     ])
   })
 
   test('should keep the screens of the customers and their records in the admin application as wide as the window', async ({
     page,
+    request,
     api,
   }) => {
     // Arrange
-    const customer = await idOf(
+    const [customer, uncharted, treatment, review, shared] = await Promise.all([
+      idOf(api, 'select id::text from customers where email = $1', CUSTOMER),
+      // The seed data gives this customer no chart
+      idOf(api, 'select id::text from customers where email = $1', KENJI.email),
+      idOf(
+        api,
+        `select treatment_records.id::text from treatment_records
+         join bookings on bookings.id = treatment_records."bookingId"
+         join salons on salons.id = bookings."salonId"
+         where salons.name = $1 order by treatment_records."createdAt" limit 1`,
+        TOKYO,
+      ),
+      idOf(
+        api,
+        'select id::text from reviews where title = $1',
+        'Excellent service!',
+      ),
+      shareThroughApi(
+        request,
+        api,
+        { name: SHARED, mimeType: 'application/pdf', buffer: PDF },
+        null,
+      ),
+    ])
+    const allergy = await idOf(
       api,
-      'select id::text from customers where email = $1',
-      CUSTOMER,
+      'select id::text from customer_allergies where "customerId" = $1 limit 1',
+      customer,
     )
+    const file = `/files/${shared.attachmentId}`
 
     // Act and assert
     await measureScreens(page, ADMIN, await openTheSalon(page, api), [
@@ -182,14 +289,32 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
       [`/customers/${customer}/edit`, '台帳を直す'],
       [`/customers/${customer}/preferences`, '好み設定を直す'],
       [`/customers/${customer}/history`, '変更履歴'],
+      [`/customers/${customer}/history/1`, '台帳の版'],
+      [`/customers/${customer}/merge`, 'ほかのお客様とまとめる'],
       [`/customers/${customer}/points`, 'ポイント'],
+      [`/customers/${customer}/points/new`, 'ポイントを記録する'],
       [`/customers/${customer}/chart`, 'カルテ'],
+      [`/customers/${customer}/chart/edit`, 'カルテを直す'],
+      [`/customers/${customer}/chart/allergies/new`, 'アレルギーを記録する'],
+      [
+        `/customers/${customer}/chart/allergies/${allergy}/edit`,
+        'アレルギーの記録を直す',
+      ],
+      [`/customers/${uncharted}/chart/new`, 'カルテを作る'],
       ['/customers/charts', 'カルテを探す'],
       ['/treatments', '施術記録'],
       ['/treatments/statistics', '施術の統計'],
+      [`/treatments/${treatment}`, '施術記録の内容'],
+      [`/treatments/${treatment}/edit`, '施術記録を直す'],
+      [`/treatments/${treatment}/photos/new`, '施術写真を足す'],
       ['/reviews', 'レビュー'],
       ['/reviews/reports', 'レビューへの通報'],
+      [`/reviews/${review}`, 'Excellent service!'],
+      [`/reviews/${review}/response`, 'レビューに返信する'],
       ['/files', 'ファイル'],
+      [file, SHARED],
+      [`${file}/share-links/new`, '共有リンクを発行する'],
+      [`${file}/share-links/${shared.id}`, '共有リンク'],
     ])
   })
 
@@ -198,30 +323,55 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
     api,
   }) => {
     // Arrange
-    const staff = await staffId(api, HIROSHI)
+    const [staff, service, category, method] = await Promise.all([
+      staffId(api, HIROSHI),
+      serviceId(api),
+      idOf(
+        api,
+        `select service_categories.id::text from service_categories
+         join salons on salons.id = service_categories."salonId"
+         where salons.name = $1 order by service_categories."displayOrder" limit 1`,
+        TOKYO,
+      ),
+      idOf(
+        api,
+        `select payment_methods.id::text from payment_methods
+         join salons on salons.id = payment_methods."salonId"
+         where salons.name = $1 and payment_methods.method = 'cash'`,
+        TOKYO,
+      ),
+    ])
 
     // Act and assert
     await measureScreens(page, ADMIN, await openTheSalon(page, api), [
       ['/staff', 'スタッフ'],
       ['/staff/new', 'スタッフを登録する'],
       [`/staff/${staff}`, 'スタッフの内容'],
+      [`/staff/${staff}/edit`, 'スタッフ情報を直す'],
+      [`/staff/${staff}/account`, 'ログインアカウント'],
       ['/shifts', 'シフト'],
       [`/shifts/${staff}`, '勤務スケジュール'],
       [`/shifts/${staff}/edit`, '勤務スケジュールを直す'],
       ['/menu', 'メニュー'],
       ['/menu/services/new', 'サービスを足す'],
       ['/menu/services/bulk', 'サービスをまとめて変える'],
+      [`/menu/services/${service}`, 'サービスの内容'],
+      [`/menu/services/${service}/edit`, 'サービスを直す'],
       ['/menu/categories/new', 'カテゴリーを足す'],
+      [`/menu/categories/${category}/edit`, 'カテゴリーを直す'],
       ['/settings', 'サロンの設定'],
       ['/settings/edit', 'サロンの情報を直す'],
       ['/settings/hours', '営業時間を直す'],
       ['/settings/payment-methods', '支払い方法'],
       ['/settings/payment-methods/new', '支払い方法を足す'],
+      [`/settings/payment-methods/${method}`, '支払い方法の内容'],
+      [`/settings/payment-methods/${method}/edit`, '支払い方法を直す'],
     ])
     await measureScreens(page, ADMIN, '/account', [
       ['/profile', 'プロフィール'],
       ['/security', 'アカウントの安全'],
       ['/security/password', 'パスワードを変更する'],
+      ['/security/two-factor', '2 要素認証を設定する'],
     ])
   })
 
@@ -230,7 +380,7 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
     api,
   }) => {
     // Arrange
-    const [product, order] = await Promise.all([
+    const [product, stock, order, ordered] = await Promise.all([
       idOf(
         api,
         'select id::text from products where "productCode" = $1',
@@ -238,8 +388,21 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
       ),
       idOf(
         api,
+        `select inventory.id::text from inventory
+         join products on products.id = inventory."productId"
+         where products."productCode" = $1`,
+        'COLOR001',
+      ),
+      idOf(
+        api,
         'select id::text from purchase_orders where "orderNumber" = $1',
         'PO-SEED-0001',
+      ),
+      // An order that was placed: its goods are received
+      idOf(
+        api,
+        'select id::text from purchase_orders where "orderNumber" = $1',
+        'PO-SEED-0002',
       ),
     ])
 
@@ -248,15 +411,22 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
       ['/products', '商品台帳'],
       ['/products/new', '商品を足す'],
       [`/products/${product}`, '商品の内容'],
+      [`/products/${product}/edit`, '商品を直す'],
       ['/inventory', '在庫'],
       ['/inventory/new', '在庫の行を足す'],
       ['/inventory/count', '棚卸し'],
       ['/inventory/value', '在庫評価額'],
       ['/inventory/alerts', '在庫のアラート'],
+      [`/inventory/${stock}`, '在庫の行'],
+      [`/inventory/${stock}/edit`, '在庫の行を直す'],
+      [`/inventory/${stock}/movements`, '在庫の移動'],
+      [`/inventory/${stock}/movements/new`, '在庫の移動を記録する'],
       ['/purchase-orders', '発注'],
       ['/purchase-orders/new', '発注を作る'],
       ['/purchase-orders/suggestions', '発注の提案'],
       [`/purchase-orders/${order}`, '発注'],
+      [`/purchase-orders/${order}/edit`, '発注を直す'],
+      [`/purchase-orders/${ordered}/receive`, '入荷を記録する'],
     ])
   })
 
@@ -300,7 +470,7 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
     await expect(heading(page, 'お客様の台帳')).toBeVisible()
 
     // Assert
-    const ledger = page.getByRole('region', { name: '台帳', exact: true })
+    const ledger = part(page, '台帳', { exact: true })
     const card = await edgesOf(ledger)
     for (const name of ['予約を入れる', '台帳を直す']) {
       const button = ledger.getByRole('link', { name })
@@ -379,6 +549,11 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
     api,
   }) => {
     // Arrange
+    const user = await idOf(
+      api,
+      'select id::text from users where email = $1',
+      CUSTOMER,
+    )
     await page.goto(ADMIN.origin)
     await enterCredentials(page, OPERATOR, api.seedPassword)
     await expect(heading(page, 'サロンを選ぶ')).toBeVisible()
@@ -387,6 +562,8 @@ test.describe('the screens, on a screen 320 pixels wide', () => {
     await measureScreens(page, ADMIN, '', [
       ['/', 'サロンを選ぶ'],
       ['/operations', '運用'],
+      ['/salons/new', 'サロンを登録する'],
+      [`/users/${user}`, 'ログインアカウント'],
     ])
   })
 

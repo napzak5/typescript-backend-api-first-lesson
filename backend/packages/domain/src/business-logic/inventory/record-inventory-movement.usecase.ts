@@ -34,9 +34,9 @@ export class RecordInventoryMovementUseCase {
 
   /**
    * Records a movement of the stock of a row, and moves the stock by it.
-   * The stock stays at or above what is reserved of it and at or below what
-   * a row holds; a movement that would take it out of that is refused and
-   * nothing is written.
+   * The stock stays at or above 0 and at or below what a row holds; a
+   * movement that would take it out of that is refused and nothing is
+   * written.
    *
    * Whether the actor reads stock is decided before the request is looked
    * at, and whether the actor records the kind of movement it names once
@@ -89,10 +89,8 @@ export class RecordInventoryMovementUseCase {
           ]),
         ),
       )
-      .with({ type: 'belowReserved' }, () =>
-        Result.error(
-          DomainErrors.conflict(inventoryMessages.stockBelowReserved),
-        ),
+      .with({ type: 'belowZero' }, () =>
+        Result.error(DomainErrors.conflict(inventoryMessages.stockBelowZero)),
       )
       .with({ type: 'overLimit' }, () =>
         Result.error(DomainErrors.conflict(inventoryMessages.stockAboveLimit)),

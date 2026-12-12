@@ -16,7 +16,7 @@ export type AvailableSlotCrudListParams = {
    * @maximum 100
    */
   limit?: ModelsAvailableSlotSearchRequestLimitParameter;
-  /** 取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor` を指定する。枠にはIDがないので、ページの最後の枠を表す `<startTime>_<staffId>` の形で、その枠より後の枠から返す。その枠が、前のページを読んだあとに埋まっていても、続きを返す。この形でない値は400(`custom`) */
+  /** 取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor` を指定する。枠にはIDがないので、ページの最後の枠の位置を `<startTime>_<staffId>` の形で表し、その位置より後の枠から返す。位置は、枠でなくてもよい(前のページを読んだあとに埋まった枠も、ほかの日も、ほかのサロンのスタッフも、枠の刻みにない時刻も、そのまま位置として読む)。この形でない値は400(`invalid_format`) */
   cursor?: ModelsAvailableSlotSearchRequestCursorParameter;
   /** スタッフの ID。 */
   staffId?: ModelsAvailableSlotSearchRequestStaffIdParameter;

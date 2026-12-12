@@ -20,7 +20,7 @@ describe('ReviewContent', () => {
 
     // Assert
     expect(said()).toEqual([
-      '5.02026年11月10日来店確認済み',
+      '5.02026年11月10日',
       '思ったとおりの色になりました',
       '写真を見せて相談したら、髪の状態に合わせた染め方を提案してくれました。色もちもよいです。',
       'サービス 5・スタッフ 5・雰囲気 4・清潔さ 5・価格 4',
@@ -121,7 +121,6 @@ describe('ReviewContent on a page in English', () => {
 
     // Assert
     expect(screen.getByText('November 10, 2026')).toBeVisible()
-    expect(screen.getByText('Verified visit')).toBeVisible()
     expect(said()).toContain(
       'Service 5 · Staff 5 · Atmosphere 4 · Cleanliness 5 · Value 4',
     )

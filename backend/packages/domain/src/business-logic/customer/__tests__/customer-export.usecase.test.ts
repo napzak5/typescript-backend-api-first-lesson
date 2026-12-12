@@ -460,6 +460,21 @@ describe('ExportCustomersUseCase', () => {
     },
   )
 
+  it.each([
+    ['an apostrophe', "'abc", "''abc"],
+    ['the mark of a formula', "'=A1", "''=A1"],
+  ])(
+    'puts an apostrophe before a text that begins with %s too, so that one taken off gives the text again',
+    async (_case, notes, cell) => {
+      const result = await exportOf(
+        exportingWith({ type: 'exported', customers: [dbCustomer({ notes })] }),
+        {},
+      )
+
+      expect(contentOf(result)).toContain(`}",${cell},カラー剤`)
+    },
+  )
+
   it('leaves a text that has a formula sign only after its start as it is, and marks a phone number that begins with +', async () => {
     const result = await exportOf(
       exportingWith({

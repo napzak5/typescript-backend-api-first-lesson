@@ -91,8 +91,8 @@ export type InventoryMovementRecording =
   | { type: 'recorded'; transaction: DbInventoryTransaction }
   /** No such row within the reach, or it was deleted. */
   | { type: 'notFound' }
-  /** The stock would fall below what is reserved of it (0 when nothing is). */
-  | { type: 'belowReserved' }
+  /** The stock would fall below 0. */
+  | { type: 'belowZero' }
   /** The stock would go above what a row holds, 99999999.99. */
   | { type: 'overLimit' }
 
@@ -131,14 +131,12 @@ export type InventoryStockCount =
     }
   /** The positions in the count of the rows that are not of the salon. */
   | { type: 'rowsNotFound'; indexes: number[] }
-  /** What was counted of this row is below what is reserved of it. */
-  | { type: 'belowReserved'; inventoryId: string }
 
 /** One category of the value of the stock of a salon, as summed. */
 export type DbInventoryValueCategory = {
   /** null for the products without a category. */
   category: string | null
-  /** Stock times purchase price, summed and rounded to the yen, as text. */
+  /** Stock times purchase price, summed and rounded to a whole amount, as text. */
   value: string
   /** The products of the category that have stock. */
   itemCount: number
@@ -168,8 +166,9 @@ export type InventoryRemoval =
 
 /**
  * Persistence of the stock rows of salons. A row outside the reach of the
- * reader is a row that does not exist. Whether the salon of a request
- * exists is not looked at here.
+ * reader is a row that does not exist, and so is a row of a deleted salon:
+ * a deleted salon is as if it were not there, and so is its stock. Whether
+ * the salon a request names exists is not looked at here.
  *
  * A stock row is one lot of one product of a salon: a create or a change
  * that would repeat the salon, the product and the lot number of another
@@ -191,7 +190,8 @@ export interface IInventoryRepository {
 
   /**
    * In the order of the product codes, then of the lot numbers (a row
-   * without one first), then of the IDs. Resolves to null when the cursor
+   * without one first), both by their code points, then of the IDs. The
+   * page and the count are of one moment. Resolves to null when the cursor
    * (`after`) names no row within the reach.
    */
   list(
@@ -201,7 +201,8 @@ export interface IInventoryRepository {
   /**
    * The rows of the products of the salon that are active and whose stock
    * at the salon, summed over their rows, is at or below the threshold. In
-   * the order of the list; null for a cursor that names no row of the salon.
+   * the order of the list, the page and the count of one moment; null for a
+   * cursor that names no row of the salon.
    */
   listLowStock(
     criteria: InventoryLowStockCriteria,
@@ -209,8 +210,9 @@ export interface IInventoryRepository {
 
   /**
    * The rows of the salon with stock whose expiry date is on or before the
-   * last day, earliest first, then in the order of the IDs; null for a
-   * cursor that names no row of the salon with an expiry date.
+   * last day, earliest first, then in the order of the IDs, the page and
+   * the count of one moment; null for a cursor that names no row of the
+   * salon with an expiry date.
    */
   listExpiring(
     criteria: InventoryExpiringCriteria,
@@ -232,10 +234,9 @@ export interface IInventoryRepository {
   /**
    * Moves the stock of the row by the quantity of the movement, and writes
    * the movement with the row's salon, product, lot and expiry date, and
-   * the stock before and after it. The current and the available stock
-   * move together; what is reserved stays. Holds the row while it decides,
-   * so movements of a row, and its removal and changes, take turns, and
-   * each is decided on the stock the one before it left.
+   * the stock before and after it. Holds the row while it decides, so
+   * movements of a row, and its removal and changes, take turns, and each
+   * is decided on the stock the one before it left.
    */
   recordMovement(
     reach: LedgerReach,
@@ -261,8 +262,8 @@ export interface IInventoryRepository {
 
   /**
    * The value of the stock of a salon by the category of its products,
-   * in the order of value, then of category with none last. A category
-   * given limits it to that category.
+   * in the order of value, then of category by its code points with none
+   * last. A category given limits it to that category.
    */
   valueReport(
     salonId: SalonId,

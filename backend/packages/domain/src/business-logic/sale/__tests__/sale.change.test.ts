@@ -29,11 +29,10 @@ const OTHER_CUSTOMER_ID = '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f0c09'
 /** Another booking than the one of the sale. */
 const OTHER_BOOKING_ID = '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f1b09'
 
-const PAYMENT_STATUSES: DbPaymentTransaction['status'][] = [
+const PAYMENT_STATUSES: DbSale['paymentStatus'][] = [
   'pending',
   'processing',
   'completed',
-  'failed',
   'refunded',
   'partial_refund',
 ]
@@ -934,23 +933,18 @@ describe('refusalOfVoid', () => {
     },
   )
 
-  it.each(PAYMENT_STATUSES.filter((status) => !HOLDING.includes(status)))(
-    'lets a sale with a payment that is %s be voided: it holds nothing',
-    (status) => {
-      expect(refusalOfVoid(dbSale(), payments(status))).toBeNull()
-    },
-  )
+  it('lets a sale whose payments were all given back be voided: they hold nothing', () => {
+    expect(refusalOfVoid(dbSale(), payments('refunded'))).toBeNull()
+    expect(refusalOfVoid(dbSale(), payments('refunded', 'refunded'))).toBeNull()
+  })
 
   it('refuses a sale one of whose payments holds money, wherever it stands among them', () => {
     expect(
-      refusalOfVoid(dbSale(), payments('failed', 'refunded', 'completed')),
+      refusalOfVoid(dbSale(), payments('refunded', 'refunded', 'completed')),
     ).toEqual({ type: 'paid' })
     expect(
-      refusalOfVoid(dbSale(), payments('partial_refund', 'failed')),
+      refusalOfVoid(dbSale(), payments('partial_refund', 'refunded')),
     ).toEqual({ type: 'paid' })
-    expect(
-      refusalOfVoid(dbSale(), payments('failed', 'refunded', 'pending')),
-    ).toBeNull()
   })
 
   it('does not go by the payment status of the sale, which follows from the payments', () => {

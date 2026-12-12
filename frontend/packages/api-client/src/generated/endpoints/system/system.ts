@@ -196,7 +196,7 @@ export const getSystemOperationsHealthUrl = () => {
 }
 
 /**
- * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。3 秒待っても応答しない依存先があるときは 503 です。
+ * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 です。
  * @summary Check API health
  */
 export const systemOperationsHealth = async ( options?: RequestInit): Promise<systemOperationsHealthResponse> => {
@@ -244,7 +244,7 @@ export type SystemOperationsHealthQueryError = ModelsHealthStatus
 
 
 /**
- * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。3 秒待っても応答しない依存先があるときは 503 です。
+ * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 です。
  * @summary Check API health
  */
 export function useSystemOperationsHealth<TData = Awaited<ReturnType<typeof systemOperationsHealth>>, TError = ModelsHealthStatus>(
@@ -258,7 +258,7 @@ export function useSystemOperationsHealth<TData = Awaited<ReturnType<typeof syst
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。3 秒待っても応答しない依存先があるときは 503 です。
+ * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 です。
  * @summary Check API health
  */
 export function useSystemOperationsHealth<TData = Awaited<ReturnType<typeof systemOperationsHealth>>, TError = ModelsHealthStatus>(
@@ -272,7 +272,7 @@ export function useSystemOperationsHealth<TData = Awaited<ReturnType<typeof syst
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。3 秒待っても応答しない依存先があるときは 503 です。
+ * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 です。
  * @summary Check API health
  */
 export function useSystemOperationsHealth<TData = Awaited<ReturnType<typeof systemOperationsHealth>>, TError = ModelsHealthStatus>(
@@ -280,7 +280,7 @@ export function useSystemOperationsHealth<TData = Awaited<ReturnType<typeof syst
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。3 秒待っても応答しない依存先があるときは 503 です。
+ * 依存先 (データベース) が応答するかを確かめ、依存先ごとの結果を返します。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 です。
  * @summary Check API health
  */
 export function useSystemOperationsHealth<TData = Awaited<ReturnType<typeof systemOperationsHealth>>, TError = ModelsHealthStatus>(
@@ -328,7 +328,7 @@ export const getSystemOperationsReadyUrl = () => {
 }
 
 /**
- * リクエストを処理できる状態かを答えます。3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
+ * リクエストを処理できる状態かを答えます。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
  * @summary Check API readiness
  */
 export const systemOperationsReady = async ( options?: RequestInit): Promise<systemOperationsReadyResponse> => {
@@ -376,7 +376,7 @@ export type SystemOperationsReadyQueryError = ModelsSystemReadyResponse
 
 
 /**
- * リクエストを処理できる状態かを答えます。3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
+ * リクエストを処理できる状態かを答えます。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
  * @summary Check API readiness
  */
 export function useSystemOperationsReady<TData = Awaited<ReturnType<typeof systemOperationsReady>>, TError = ModelsSystemReadyResponse>(
@@ -390,7 +390,7 @@ export function useSystemOperationsReady<TData = Awaited<ReturnType<typeof syste
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * リクエストを処理できる状態かを答えます。3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
+ * リクエストを処理できる状態かを答えます。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
  * @summary Check API readiness
  */
 export function useSystemOperationsReady<TData = Awaited<ReturnType<typeof systemOperationsReady>>, TError = ModelsSystemReadyResponse>(
@@ -404,7 +404,7 @@ export function useSystemOperationsReady<TData = Awaited<ReturnType<typeof syste
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * リクエストを処理できる状態かを答えます。3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
+ * リクエストを処理できる状態かを答えます。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
  * @summary Check API readiness
  */
 export function useSystemOperationsReady<TData = Awaited<ReturnType<typeof systemOperationsReady>>, TError = ModelsSystemReadyResponse>(
@@ -412,7 +412,7 @@ export function useSystemOperationsReady<TData = Awaited<ReturnType<typeof syste
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * リクエストを処理できる状態かを答えます。3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
+ * リクエストを処理できる状態かを答えます。失敗した依存先か、3 秒待っても応答しない依存先があるときは 503 で、リクエストを振り分けないでください。
  * @summary Check API readiness
  */
 export function useSystemOperationsReady<TData = Awaited<ReturnType<typeof systemOperationsReady>>, TError = ModelsSystemReadyResponse>(

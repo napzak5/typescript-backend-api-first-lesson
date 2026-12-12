@@ -16,18 +16,18 @@ export interface ModelsSalonCreateRequest {
      */
   name: string;
   /**
-     * 名称のカナ表記。空文字と空白だけの文字列は指定できない。未設定の場合はnull
+     * 名称のカナ表記。空白だけの文字列は指定できない。未設定の場合はnull
      * @maxLength 255
      * @nullable
      */
   nameKana: string | null;
   /**
-     * サロン紹介文。空文字と空白だけの文字列は指定できない。未設定の場合はnull
+     * サロン紹介文。空白だけの文字列は指定できない。未設定の場合はnull
      * @nullable
      */
   description: string | null;
   /**
-     * 郵便番号。空文字と空白だけの文字列は指定できない。未設定の場合はnull
+     * 郵便番号。空白だけの文字列は指定できない。未設定の場合はnull
      * @maxLength 10
      * @nullable
      */
@@ -51,7 +51,7 @@ export interface ModelsSalonCreateRequest {
      */
   address: string;
   /**
-     * 建物名・部屋番号。空文字と空白だけの文字列は指定できない。未設定の場合はnull
+     * 建物名・部屋番号。空白だけの文字列は指定できない。未設定の場合はnull
      * @maxLength 255
      * @nullable
      */
@@ -87,18 +87,18 @@ export interface ModelsSalonCreateRequest {
      */
   email: string;
   /**
-     * 公式サイトのURL(http か https で、ホスト名がドメイン名の URL に限る)。未設定の場合はnull
+     * 公式サイトのURL。未設定の場合はnull
      * @maxLength 500
      * @nullable
      */
   websiteUrl: string | null;
   /**
-     * ロゴ画像のURL(http か https で、ホスト名がドメイン名の URL に限る)。未設定の場合はnull
+     * ロゴ画像のURL。未設定の場合はnull
      * @maxLength 500
      * @nullable
      */
   logoUrl: string | null;
-  /** 店舗写真や内装画像のURL(http か https で、ホスト名がドメイン名の URL に限る)の一覧。指定した順に保存する。ない場合は空配列 */
+  /** 店舗写真や内装画像のURLの一覧。指定した順に保存する。ない場合は空配列 */
   imageUrls: string[];
   /** サービスやこだわりポイント等の特徴タグ一覧(空白だけの文字列は指定できない)。指定した順に保存する。ない場合は空配列 */
   features: string[];

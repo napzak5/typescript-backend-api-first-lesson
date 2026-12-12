@@ -171,6 +171,32 @@ test.describe('the security of the account of a customer, in a browser', () => {
   })
 })
 
+test.describe('the security of the account, in a browser in another time zone', () => {
+  // Honolulu is ten hours behind UTC, and nineteen behind Tokyo
+  test.use({ timezoneId: 'Pacific/Honolulu' })
+
+  test('should say when the password was changed on the clock of the device', async ({
+    page,
+    api,
+  }) => {
+    // Arrange: 9:05 of November 20 in Tokyo
+    await api.query(
+      `update users set "lastPasswordChange" = '2026-11-20T00:05:00Z' where email = $1`,
+      [CUSTOMER],
+    )
+    await page.goto(SECURITY)
+
+    // Act
+    await enterCredentials(page, CUSTOMER, api.seedPassword)
+
+    // Assert
+    await expect(heading(page, 'アカウントの安全')).toBeFocused()
+    await expect(
+      part(page, 'パスワード', { exact: true }).getByRole('definition'),
+    ).toHaveText('2026年11月19日 14:05')
+  })
+})
+
 test.describe('the security of the account, on a screen as narrow as a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 

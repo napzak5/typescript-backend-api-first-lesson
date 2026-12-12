@@ -115,7 +115,7 @@ const fillIn = async (
   for (const [product, quantity] of quantities) {
     await user.type(ofRow(product, '数量'), quantity)
   }
-  await user.type(screen.getByRole('textbox', { name: '税額（円）' }), '0')
+  await user.type(screen.getByRole('textbox', { name: '税額（日本円）' }), '0')
 }
 
 describe('the screens of the purchase orders', () => {
@@ -376,8 +376,8 @@ describe('the screens of the purchase orders', () => {
     await user.click(screen.getByRole('link', { name: ENTRY }))
     await openedEntry()
     expect(firstSight()[0]).toBe(purchaseOrderEntryHrefOf(salonId))
-    expect(ofRow(POWDER, '単価（円）')).toHaveValue('1200')
-    expect(ofRow(COLOUR, '単価（円）')).toHaveValue('800')
+    expect(ofRow(POWDER, '単価（日本円）')).toHaveValue('1200')
+    expect(ofRow(COLOUR, '単価（日本円）')).toHaveValue('800')
     expect(ofRow(COLOUR, '数量')).toHaveAccessibleDescription('在庫数 20 tube')
 
     // Act
@@ -391,14 +391,20 @@ describe('the screens of the purchase orders', () => {
     // Assert
     expect(screen.getByText('小計 ￥17,000')).toBeVisible()
     expect(
-      screen.getByRole('textbox', { name: '税額（円）' }),
+      screen.getByRole('textbox', { name: '税額（日本円）' }),
     ).toHaveAccessibleDescription(
-      '仕入先の請求に合わせて入力します。小計の 10% は ￥1,700 です（円未満切り捨て）。',
+      '仕入先の請求に合わせて入力します。小計の 10% は ￥1,700 です（小数は切り捨て）。',
     )
 
     // Act
-    await user.type(screen.getByRole('textbox', { name: '税額（円）' }), '1700')
-    await user.type(screen.getByRole('textbox', { name: '送料（円）' }), '500')
+    await user.type(
+      screen.getByRole('textbox', { name: '税額（日本円）' }),
+      '1700',
+    )
+    await user.type(
+      screen.getByRole('textbox', { name: '送料（日本円）' }),
+      '500',
+    )
     await user.type(screen.getByLabelText('納品予定日'), delivery)
     await user.type(
       screen.getByRole('textbox', { name: '支払条件' }),
@@ -487,7 +493,7 @@ describe('the screens of the purchase orders', () => {
     await openedEntry()
 
     // Act
-    await user.clear(ofRow(SHAMPOO, '単価（円）'))
+    await user.clear(ofRow(SHAMPOO, '単価（日本円）'))
     await user.click(screen.getByRole('button', { name: ENTRY }))
 
     // Assert
@@ -501,7 +507,7 @@ describe('the screens of the purchase orders', () => {
       '在庫数 20 box 発注する行がありません。発注する行に、数量を入力してください。',
     )
     expect(
-      screen.getByRole('textbox', { name: '税額（円）' }),
+      screen.getByRole('textbox', { name: '税額（日本円）' }),
     ).toHaveAccessibleDescription(
       /税額を入力してください。税がかからなければ 0 にします。$/,
     )
@@ -510,7 +516,10 @@ describe('the screens of the purchase orders', () => {
     await user.type(screen.getByRole('textbox', { name: '仕入先' }), 'X')
     await user.type(ofRow(COLOUR, '数量'), '0')
     await user.type(ofRow(SHAMPOO, '数量'), '1')
-    await user.type(screen.getByRole('textbox', { name: '税額（円）' }), '0')
+    await user.type(
+      screen.getByRole('textbox', { name: '税額（日本円）' }),
+      '0',
+    )
     await user.click(screen.getByRole('button', { name: ENTRY }))
 
     // Assert
@@ -518,14 +527,14 @@ describe('the screens of the purchase orders', () => {
       '在庫数 20 tube 数量は、0 より大きく 99,999,999.99 までの数（小数は 2 桁まで）で入力してください。',
     )
     expect(ofRow(COLOUR, '数量')).toHaveFocus()
-    expect(ofRow(SHAMPOO, '単価（円）')).toHaveAccessibleDescription(
-      '単価は、0 以上の円の整数で入力してください。',
+    expect(ofRow(SHAMPOO, '単価（日本円）')).toHaveAccessibleDescription(
+      '単価は、0 以上の整数で入力してください。',
     )
 
     // Act: two items, each of ￥1,500,000,000
     await user.clear(ofRow(COLOUR, '数量'))
     await user.clear(ofRow(SHAMPOO, '数量'))
-    await user.type(ofRow(SHAMPOO, '単価（円）'), '1000')
+    await user.type(ofRow(SHAMPOO, '単価（日本円）'), '1000')
     await user.type(ofRow(SHAMPOO, '数量'), '1500000')
     await user.type(ofRow(POWDER, '数量'), '1250000')
     await user.click(screen.getByRole('button', { name: ENTRY }))
@@ -819,18 +828,21 @@ describe('the screens of the purchase orders on a page in English', () => {
       'In stock: 20 box No row is ordered. Enter a quantity in the rows to order.',
     )
     expect(
-      screen.getByRole('textbox', { name: 'Tax (yen)' }),
+      screen.getByRole('textbox', { name: 'Tax (Japanese Yen)' }),
     ).toHaveAccessibleDescription(
       /Enter the tax\. Enter 0 when there is none\.$/,
     )
 
     // Act: two items, each of ¥1,500,000,000
     await user.type(screen.getByRole('textbox', { name: 'Supplier' }), 'X')
-    await user.clear(row(SHAMPOO, 'Unit price (yen)'))
-    await user.type(row(SHAMPOO, 'Unit price (yen)'), '1000')
+    await user.clear(row(SHAMPOO, 'Unit price (Japanese Yen)'))
+    await user.type(row(SHAMPOO, 'Unit price (Japanese Yen)'), '1000')
     await user.type(row(SHAMPOO, 'Quantity'), '1500000')
     await user.type(row(POWDER, 'Quantity'), '1250000')
-    await user.type(screen.getByRole('textbox', { name: 'Tax (yen)' }), '0')
+    await user.type(
+      screen.getByRole('textbox', { name: 'Tax (Japanese Yen)' }),
+      '0',
+    )
     await user.click(
       screen.getByRole('button', { name: 'Create a purchase order' }),
     )

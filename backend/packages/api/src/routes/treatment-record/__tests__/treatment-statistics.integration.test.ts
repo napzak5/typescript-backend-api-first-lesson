@@ -299,6 +299,21 @@ describe('Treatment statistics API', () => {
       expect(response.body.data).toEqual(NOTHING)
     })
 
+    it('averages the records of no processing time with the others, and leaves out those that state none', async () => {
+      const service = await insertService()
+      await insertRecord({ services: [service], processingTime: 0 })
+      await insertRecord({ services: [service], processingTime: 45 })
+      await insertRecord({ services: [service], processingTime: null })
+
+      const response = await statistics()
+
+      expect(response.status).toBe(200)
+      expect(response.body.data).toMatchObject({
+        totalTreatments: 3,
+        averageProcessingTime: 22.5,
+      })
+    })
+
     it('lists the ten services of the most records, those of the same count in the order of their IDs', async () => {
       const ids: string[] = []
       for (let last = 12; last >= 1; last -= 1) {
@@ -429,6 +444,31 @@ describe('Treatment statistics API', () => {
         expectProblem(
           await statistics({ salonId, startDate: 'yesterday' }, authorization),
           badRequest,
+        )
+      },
+    )
+
+    it.each<[string, () => Promise<string>]>([
+      ['that is not there', async () => idOf(999)],
+      [
+        'that was deleted',
+        async () => {
+          const gone = await insertSalon(db)
+          await db
+            .update(salons)
+            .set({ deletedAt: '2026-11-01T00:00:00.000Z' })
+            .where(eq(salons.id, gone))
+          return gone
+        },
+      ],
+    ])(
+      'refuses a member of the salon who names a salon %s, as a salon of another',
+      async (_case, salonOf) => {
+        const authorization = await member('owner')()
+
+        expectProblem(
+          await statistics({ salonId: await salonOf() }, authorization),
+          forbidden,
         )
       },
     )

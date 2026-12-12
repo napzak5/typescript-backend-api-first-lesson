@@ -12,7 +12,7 @@ export type SalesReportCrudGetTrendsParams = {
   salonId: ModelsSalesReportGetRequestSalonIdParameter;
   /** 期間の最初の売上日(saleDate) */
   startDate: ModelsSalesReportGetRequestStartDateParameter;
-  /** 期間の最後の売上日(saleDate)。startDate 以降で、期間は startDate を含めて366日まで */
+  /** 期間の最後の売上日(saleDate)。startDate 以降で、期間は startDate を含めて366日(うるう年の1年が入る長さ)まで */
   endDate: ModelsSalesReportGetRequestEndDateParameter;
   /**
    * 売上推移区切り区分 - 売上推移の期間を区切る単位

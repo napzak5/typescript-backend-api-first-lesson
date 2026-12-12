@@ -19,7 +19,7 @@ import {
   STYLIST,
   TOKYO,
 } from '@beauty-salon-frontend/testing/seed'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openAs, renderAt } from '../../__tests__/screens'
@@ -284,7 +284,7 @@ describe('the settings of a salon, against the API', () => {
     await user.click(save())
 
     // Assert
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(text('メールアドレス')).toHaveAccessibleDescription(
         expect.stringContaining(
           'このメールアドレスは、ほかのサロンが使っています。',

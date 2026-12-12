@@ -186,7 +186,7 @@ describe('the staff ledger, against the API', () => {
     await user.type(text('役職'), 'Stylist')
     await user.type(text('雇用形態'), '正社員')
     await user.type(screen.getByLabelText('入社日'), '2027-04-01')
-    await user.type(text('基本給（円）'), '250,000')
+    await user.type(text('基本給'), '250,000')
     await user.type(text('歩合率（%）'), '10.5')
     await user.type(text('専門'), 'カット、カラー')
     await user.type(text('資格'), '美容師免許')
@@ -536,7 +536,7 @@ describe('the staff ledger, against the API', () => {
 
     // Assert
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Hiroshi Tanaka さんは、終わっていない予約（下書き、確定待ち、確定、施術中）を担当しているため、削除できません。',
+      'Hiroshi Tanaka さんは、終わっていない予約（確定待ち、確定、施術中）を担当しているため、削除できません。',
     )
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(await storedMemberOf(STYLIST)).toMatchObject({
@@ -757,7 +757,7 @@ describe('the staff ledger on a page in English', () => {
 
     // Assert
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Hiroshi Tanaka is assigned to bookings that are not finished (Draft, Awaiting confirmation, Confirmed, In progress), so they cannot be removed.',
+      'Hiroshi Tanaka is assigned to bookings that are not finished (Awaiting confirmation, Confirmed, In progress), so they cannot be removed.',
     )
   })
 

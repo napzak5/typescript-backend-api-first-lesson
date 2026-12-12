@@ -28,7 +28,9 @@ export class ListPurchaseOrdersUseCase {
    * at, which is why the query arrives as the caller decoded it. A member
    * of a salon is listed the orders of that salon and is refused when the
    * query names another; an administrator is listed those of every salon,
-   * or of the one the query names.
+   * or of the one the query names. That salon is not looked up: the filter
+   * selects among the orders, and a salon that is not there, or that is
+   * deleted, has none to list.
    */
   async execute(
     actor: Actor,

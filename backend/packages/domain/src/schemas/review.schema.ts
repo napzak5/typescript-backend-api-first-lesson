@@ -13,7 +13,12 @@ import {
 } from '../models/review'
 import { salonIdSchema } from '../models/salon'
 import { staffIdSchema } from '../models/staff'
-import { atLeastOneProperty, nonBlankText, noRepeatedEntries } from './rules'
+import {
+  atLeastOneProperty,
+  nonBlankText,
+  noRepeatedEntries,
+  webAddressUpTo,
+} from './rules'
 
 /**
  * Validation of the requests of the reviews. The shapes are checked
@@ -63,7 +68,7 @@ const saidInReview = {
   valueRating: rating.nullable(),
   title: nonBlankText.max(255).nullable(),
   comment: nonBlankText.nullable(),
-  imageUrls: z.array(z.httpUrl().max(500)).max(10).check(noRepeatedEntries),
+  imageUrls: z.array(webAddressUpTo(500)).max(10).check(noRepeatedEntries),
 }
 
 export const reviewCreateRequestSchema = z
@@ -105,7 +110,6 @@ export const reviewSearchRequestSchema = z
     staffId: staffIdSchema.exactOptional(),
     customerId: customerIdSchema.exactOptional(),
     bookingId: bookingIdSchema.exactOptional(),
-    isVerified: z.boolean().exactOptional(),
     minRating: rating.exactOptional(),
     maxRating: rating.exactOptional(),
     sortBy: ReviewSortTypeSchema.exactOptional(),

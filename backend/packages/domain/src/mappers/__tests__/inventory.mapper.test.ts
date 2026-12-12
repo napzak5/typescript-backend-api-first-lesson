@@ -21,7 +21,7 @@ import { InventoryReadMapper } from '../read/inventory.mapper'
 import { InventoryWriteMapper } from '../write/inventory.mapper'
 
 describe('InventoryReadMapper', () => {
-  it('names every column as it is, the stock figures as numbers and the times in ISO 8601', () => {
+  it('names every column as it is, the stock as a number and the times in ISO 8601', () => {
     expect(InventoryReadMapper.toApiInventory(dbInventory())).toEqual({
       type: 'success',
       data: {
@@ -29,8 +29,6 @@ describe('InventoryReadMapper', () => {
         salonId: SALON_ID,
         productId: PRODUCT_ID,
         currentStock: 12.5,
-        availableStock: 10.5,
-        reservedStock: 2,
         lotNumber: 'LOT-2026-001',
         expiryDate: '2027-03-31',
         location: '倉庫 A',
@@ -44,12 +42,10 @@ describe('InventoryReadMapper', () => {
     })
   })
 
-  it('keeps null for what is not set, and the largest figures a row holds', () => {
+  it('keeps null for what is not set, and the largest stock a row holds', () => {
     const mapped = InventoryReadMapper.toApiInventory(
       dbInventory({
         currentStock: '99999999.99',
-        availableStock: '99999999.99',
-        reservedStock: '0.00',
         lotNumber: null,
         expiryDate: null,
         location: null,
@@ -62,8 +58,6 @@ describe('InventoryReadMapper', () => {
       type: 'success',
       data: {
         currentStock: 99_999_999.99,
-        availableStock: 99_999_999.99,
-        reservedStock: 0,
         lotNumber: null,
         expiryDate: null,
         location: null,

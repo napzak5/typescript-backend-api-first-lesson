@@ -18,11 +18,18 @@ import { toApiPage } from './page'
  * and of the time, from PostgreSQL's text format to ISO 8601. The expiry
  * date is a `date`, read and returned as `YYYY-MM-DD`.
  *
+ * A movement is read with the stock row it moved: the one it was just
+ * written for, or the one whose movements are listed. Its `inventoryId`,
+ * which the database sets to null once the row is removed, is checked all
+ * the same: a movement without it is a `database` error, not a response
+ * the contract does not allow.
+ *
  * Every property is named: a column added to the table is not shown by
  * itself.
  */
 
 const convertedColumnsSchema = z.object({
+  inventoryId: z.string(),
   quantity: numericSchema,
   balanceBefore: numericSchema,
   balanceAfter: numericSchema,
@@ -30,7 +37,7 @@ const convertedColumnsSchema = z.object({
 }) satisfies z.ZodType<
   Pick<
     ApiInventoryTransactionResponse,
-    'quantity' | 'balanceBefore' | 'balanceAfter' | 'createdAt'
+    'inventoryId' | 'quantity' | 'balanceBefore' | 'balanceAfter' | 'createdAt'
   >
 >
 
@@ -47,7 +54,7 @@ const toApiInventoryTransaction = (
       id: row.id,
       salonId: row.salonId,
       productId: row.productId,
-      inventoryId: row.inventoryId,
+      inventoryId: converted.inventoryId,
       transactionType: row.transactionType,
       quantity: converted.quantity,
       balanceBefore: converted.balanceBefore,

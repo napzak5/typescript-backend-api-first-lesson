@@ -130,7 +130,7 @@ first test with the reason above the error.
 - What waits its turn, or an `Alert`, is found by its role on the element around the text, or by its text (`getByText(…)`, `toHaveRole('status')`): the frame keeps an empty `status` region in `main`.
 - Two answers come in either order: wait for each part that is asserted, and find a link of the header of a page shown without a session before pressing it.
 - A wait for a text waits for the whole text: `toHaveTextContent` takes a part, so wait with `findByText` or compare `textContent` with `toBe`.
-- The waits and timeouts of these tests are set in `api/setup.ts`; `vi.waitFor` does not read them and gives up after one second.
+- The waits and timeouts of these tests are set in `api/setup.ts`. Wait with `findBy…` and `waitFor` of Testing Library, never with `vi.waitFor`: it reads none of these settings and gives up after one second, which a request to the real API can take on a busy machine.
 - A request may be watched (`vi.spyOn(globalThis, 'fetch')`, which calls the real one) and read with `asked` and `sent`, also to show that opening a screen asks for nothing; it is never answered by the test. The test keeps the lines it is about with `filter`, and a file that keeps the same lines more than once names its filter (`ofThePreferences`).
 - An area whose texts are messages has one `describe` of its integration tests on a page in English (`frontend/apps/portal-app/src/bookings/screens/bookings.integration.test.tsx`): English is chosen before the page is drawn and `signInAs(email, 'en')` signs in on it (`frontend/apps/dashboard-app/src/App.integration.test.tsx`), or chosen inside `act` after the sign-in (`frontend/apps/admin-app/src/App.integration.test.tsx`).
 - What only a role is refused is asserted at its address too (`frontend/apps/admin-app/src/sales/screens/sale-changes.integration.test.tsx`).
@@ -197,7 +197,7 @@ the job keeps the report and the traces of a failed run.
 1. The file is `frontend/e2e/src/<folder>/<subject>.e2e.test.ts`, in `admin/`, `dashboard/` or `portal/` for the screens of that application, `applications/` for what is asked of each, `layout/` for the shared parts. A test that ends in another application is with the screens it is about.
 2. `test` and `expect` come from `src/support/fixtures.ts`, never from `@playwright/test`.
 3. Arrange with the fixture `api` (what `testApi()` is in jsdom), or with the `request` fixture and a Zod schema; a statement for what neither a screen nor the API does.
-4. Work the page with the locators and steps of `src/support/` (`screen.ts`, `sign-in.ts`): a test writes no `focus()` and key of its own, and no `getByRole('region')`.
+4. Work the page with the locators and steps of `src/support/` (`screen.ts`, `sign-in.ts`): a control is worked with a step of `screen.ts`, and a part of the page is found with `part`, never with `getByRole('region')`. A test presses a key of its own only when the key is its subject (the order of Tab, Escape, the arrows).
 5. Assert with the assertions that wait; never wait for an amount of time. Check every screen reached with `expectSoundPage(page)`, and add a new screen to `src/layout/narrow-screens.e2e.test.ts`.
 
 - The browser is set to Japanese (`locale` in `playwright.config.ts`). A page in English is opened with `openInLanguage(page, 'en')`, or chosen in an open page with `chooseLanguage` (`src/support/language.ts`).

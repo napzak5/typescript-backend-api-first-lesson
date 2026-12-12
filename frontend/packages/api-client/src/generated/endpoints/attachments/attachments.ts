@@ -136,7 +136,7 @@ export const getAttachmentCrudListUrl = (params?: AttachmentCrudListParams,) => 
 }
 
 /**
- * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイルと、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。管理者が salonId に存在しないサロンを指定した場合は、400ではなく、空の一覧を返します。
+ * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイル(削除されたサロンのものを含む)と、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。削除した添付ファイルを指す cursor は、purge で消えるまでは、その位置の次から返し、消えたあとは400を返します。
  * @summary List attachments
  */
 export const attachmentCrudList = async (params?: AttachmentCrudListParams, options?: RequestInit): Promise<attachmentCrudListResponse> => {
@@ -184,7 +184,7 @@ export type AttachmentCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイルと、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。管理者が salonId に存在しないサロンを指定した場合は、400ではなく、空の一覧を返します。
+ * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイル(削除されたサロンのものを含む)と、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。削除した添付ファイルを指す cursor は、purge で消えるまでは、その位置の次から返し、消えたあとは400を返します。
  * @summary List attachments
  */
 export function useAttachmentCrudList<TData = Awaited<ReturnType<typeof attachmentCrudList>>, TError = ModelsProblemDetails>(
@@ -198,7 +198,7 @@ export function useAttachmentCrudList<TData = Awaited<ReturnType<typeof attachme
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイルと、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。管理者が salonId に存在しないサロンを指定した場合は、400ではなく、空の一覧を返します。
+ * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイル(削除されたサロンのものを含む)と、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。削除した添付ファイルを指す cursor は、purge で消えるまでは、その位置の次から返し、消えたあとは400を返します。
  * @summary List attachments
  */
 export function useAttachmentCrudList<TData = Awaited<ReturnType<typeof attachmentCrudList>>, TError = ModelsProblemDetails>(
@@ -212,7 +212,7 @@ export function useAttachmentCrudList<TData = Awaited<ReturnType<typeof attachme
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイルと、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。管理者が salonId に存在しないサロンを指定した場合は、400ではなく、空の一覧を返します。
+ * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイル(削除されたサロンのものを含む)と、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。削除した添付ファイルを指す cursor は、purge で消えるまでは、その位置の次から返し、消えたあとは400を返します。
  * @summary List attachments
  */
 export function useAttachmentCrudList<TData = Awaited<ReturnType<typeof attachmentCrudList>>, TError = ModelsProblemDetails>(
@@ -220,7 +220,7 @@ export function useAttachmentCrudList<TData = Awaited<ReturnType<typeof attachme
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイルと、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。管理者が salonId に存在しないサロンを指定した場合は、400ではなく、空の一覧を返します。
+ * アップロード済み(uploaded)の添付ファイルを、アップロードを確かめた日時(uploadedAt)の新しい順(同時刻はIDの降順)に一覧します。アップロード待ち(pending)のものは含みません。管理者には、すべてのサロンのファイル(削除されたサロンのものを含む)と、サロンに属さないファイルを返します。サロンの owner・manager・staff には、自分のサロンのファイルだけを返し、salonId にほかのサロンを指定した場合は403を返します(顧客のアカウントは403)。削除した添付ファイルを指す cursor は、purge で消えるまでは、その位置の次から返し、消えたあとは400を返します。
  * @summary List attachments
  */
 export function useAttachmentCrudList<TData = Awaited<ReturnType<typeof attachmentCrudList>>, TError = ModelsProblemDetails>(
@@ -283,7 +283,7 @@ export const getAttachmentCrudPurgeUrl = () => {
 }
 
 /**
- * 要らなくなった添付ファイルを、保存先にファイルが残っていればそれも含めて消し、消した件数を返します。消すのは、削除した添付ファイルのうち、アップロード用URLの有効期限を過ぎたものと、アップロード待ち(pending)のまま、URLの有効期限から24時間を過ぎたものです。どちらも、URLの有効期限を過ぎてから消します。期限の前は、そのURLでファイルが置かれるかもしれないためです。添付ファイルを消すと、その共有リンクも消えます。すべてのサロンのファイルをまとめて消すので、管理者だけが実行できます(サロンのメンバーと顧客のアカウントは403)。保存先のファイルを消せなかった場合は、そこで止めて500を返します(それまでの分は消してあり、もう一度実行すると、残りを消します)。links は null です。
+ * 要らなくなった添付ファイルを、保存先にファイルが残っていればそれも含めて消し、消した件数を返します。消すのは、削除した添付ファイルのうち、アップロード用URLの有効期限を過ぎたものと、アップロード待ち(pending)のまま、URLの有効期限から24時間を過ぎたものです。どちらも、URLの有効期限を過ぎてから消します。期限の前は、そのURLでファイルが置かれるかもしれないためです。添付ファイルを消すと、その共有リンクも消えます。管理者だけが実行できます(サロンのメンバーと顧客のアカウントは403)。保存先のファイルを消せなかった場合は、そこで止めて500を返します(それまでの分は消してあり、もう一度実行すると、残りを消します)。links は null です。
  * @summary Purge unfinished uploads and deleted attachments
  */
 export const attachmentCrudPurge = async ( options?: RequestInit): Promise<attachmentCrudPurgeResponse> => {
@@ -336,7 +336,7 @@ const {mutation: mutationOptions} = options ?
 
 
     /**
- * 要らなくなった添付ファイルを、保存先にファイルが残っていればそれも含めて消し、消した件数を返します。消すのは、削除した添付ファイルのうち、アップロード用URLの有効期限を過ぎたものと、アップロード待ち(pending)のまま、URLの有効期限から24時間を過ぎたものです。どちらも、URLの有効期限を過ぎてから消します。期限の前は、そのURLでファイルが置かれるかもしれないためです。添付ファイルを消すと、その共有リンクも消えます。すべてのサロンのファイルをまとめて消すので、管理者だけが実行できます(サロンのメンバーと顧客のアカウントは403)。保存先のファイルを消せなかった場合は、そこで止めて500を返します(それまでの分は消してあり、もう一度実行すると、残りを消します)。links は null です。
+ * 要らなくなった添付ファイルを、保存先にファイルが残っていればそれも含めて消し、消した件数を返します。消すのは、削除した添付ファイルのうち、アップロード用URLの有効期限を過ぎたものと、アップロード待ち(pending)のまま、URLの有効期限から24時間を過ぎたものです。どちらも、URLの有効期限を過ぎてから消します。期限の前は、そのURLでファイルが置かれるかもしれないためです。添付ファイルを消すと、その共有リンクも消えます。管理者だけが実行できます(サロンのメンバーと顧客のアカウントは403)。保存先のファイルを消せなかった場合は、そこで止めて500を返します(それまでの分は消してあり、もう一度実行すると、残りを消します)。links は null です。
  * @summary Purge unfinished uploads and deleted attachments
  */
 export const useAttachmentCrudPurge = <TError = ModelsProblemDetails,
@@ -959,7 +959,7 @@ export const getAttachmentCrudDeleteUrl = (attachmentId: ModelsAttachmentId,) =>
 }
 
 /**
- * 添付ファイルを削除します。保存先のファイルを消してから、添付ファイルを削除済みにします。アップロード待ち(pending)のものも削除できます。削除した添付ファイルは、管理者にも、どのオペレーションからも見えず、その共有リンクは、すぐに使えなくなります。管理者と、添付ファイルのサロンの owner・manager が実行できます。アップロードした本人(uploadedBy)も、その添付ファイルを扱えるあいだは、削除できます。サロンの staff が、ほかの人がアップロードしたものを指定した場合は403を返します(顧客のアカウントも403)。保存先のファイルを消せなかった場合は、何も変えずに500を返します(もう一度実行できます)。
+ * 添付ファイルを削除します。保存先のファイルを消してから、添付ファイルを削除済みにします。アップロード待ち(pending)のものも削除できます。管理者と、添付ファイルのサロンの owner・manager が実行できます(削除されたサロンの添付ファイルは管理者だけ)。アップロードした本人(uploadedBy)も、その添付ファイルを扱えるあいだは、削除できます。サロンの staff が、ほかの人がアップロードしたものを指定した場合は403を返します(顧客のアカウントも403)。保存先のファイルを消せなかった場合は、何も変えずに500を返します(もう一度実行できます)。
  * @summary Delete an attachment
  */
 export const attachmentCrudDelete = async (attachmentId: ModelsAttachmentId, options?: RequestInit): Promise<attachmentCrudDeleteResponse> => {
@@ -1012,7 +1012,7 @@ const {mutation: mutationOptions} = options ?
     export type AttachmentCrudDeleteMutationVariables = {attachmentId: ModelsAttachmentId}
 
     /**
- * 添付ファイルを削除します。保存先のファイルを消してから、添付ファイルを削除済みにします。アップロード待ち(pending)のものも削除できます。削除した添付ファイルは、管理者にも、どのオペレーションからも見えず、その共有リンクは、すぐに使えなくなります。管理者と、添付ファイルのサロンの owner・manager が実行できます。アップロードした本人(uploadedBy)も、その添付ファイルを扱えるあいだは、削除できます。サロンの staff が、ほかの人がアップロードしたものを指定した場合は403を返します(顧客のアカウントも403)。保存先のファイルを消せなかった場合は、何も変えずに500を返します(もう一度実行できます)。
+ * 添付ファイルを削除します。保存先のファイルを消してから、添付ファイルを削除済みにします。アップロード待ち(pending)のものも削除できます。管理者と、添付ファイルのサロンの owner・manager が実行できます(削除されたサロンの添付ファイルは管理者だけ)。アップロードした本人(uploadedBy)も、その添付ファイルを扱えるあいだは、削除できます。サロンの staff が、ほかの人がアップロードしたものを指定した場合は403を返します(顧客のアカウントも403)。保存先のファイルを消せなかった場合は、何も変えずに500を返します(もう一度実行できます)。
  * @summary Delete an attachment
  */
 export const useAttachmentCrudDelete = <TError = ModelsProblemDetails,
@@ -1083,7 +1083,7 @@ export const getAttachmentCrudCompleteUrl = (attachmentId: ModelsAttachmentId,) 
 }
 
 /**
- * 保存先のファイルを確かめて、添付ファイルをアップロード済み(uploaded)にします。一覧に出て、ダウンロードと共有ができるのは、ここからです。種類は、クライアントが言う値なので、それだけでは信用しません(保存先が持つ種類も、クライアントが送った値です)。保存先のファイルのサイズが申告と同じで、先頭の12バイトが、申告した種類の形式であることを確かめます。保存先にファイルがない場合は409を返します(アップロード待ちのままなので、アップロードしてから、もう一度実行できます)。サイズや形式が申告と違う場合も409を返し、その添付ファイルを削除して、保存先のファイルを消します(アップロード用URLの発行からやり直します)。すでにアップロード済みの添付ファイルは、保存先を見ずに、そのまま200で返します(応答を受け取れなかったクライアントが、もう一度実行できます)。アップロード用URLの有効期限を過ぎていても、ファイルが保存先にあれば、掃除(purge)が消すまでは完了できます(期限の前に送り終えたアップロードを、期限のあとに完了させることがあるためです)。保存先を読めなかった場合は、何も変えずに500を返します(もう一度実行できます)。申告と違うファイルを保存先から消せなかった場合も500を返し、添付ファイルは削除したままで、残ったファイルは掃除が消します。管理者と、添付ファイルのサロンの owner・manager・staff が実行できます(顧客のアカウントは403)。サロンに属さない添付ファイルは、管理者だけが扱えます。
+ * 保存先のファイルを確かめて、添付ファイルをアップロード済み(uploaded)にします。種類は、クライアントが言う値なので、それだけでは信用しません(保存先が持つ種類も、クライアントが送った値です)。保存先のファイルのサイズが申告と同じで、先頭の12バイトが、申告した種類の形式であることを確かめます。保存先にファイルがない場合は409を返します(アップロード待ちのままなので、アップロードしてから、もう一度実行できます)。サイズや形式が申告と違う場合も409を返し、その添付ファイルを削除して、保存先のファイルを消します(アップロード用URLの発行からやり直します)。すでにアップロード済みの添付ファイルは、保存先を見ずに、そのまま200で返します(応答を受け取れなかったクライアントが、もう一度実行できます)。アップロード用URLの有効期限を過ぎていても、ファイルが保存先にあれば、掃除(purge)が消すまでは完了できます。保存先を読めなかった場合は、何も変えずに500を返します(もう一度実行できます)。申告と違うファイルを保存先から消せなかった場合も500を返し、添付ファイルは削除したままで、残ったファイルは掃除が消します。管理者と、添付ファイルのサロンの owner・manager・staff が実行できます(顧客のアカウントは403)。サロンに属さない添付ファイルと、削除されたサロンの添付ファイルは、管理者だけが扱えます。
  * @summary Complete an upload
  */
 export const attachmentCrudComplete = async (attachmentId: ModelsAttachmentId, options?: RequestInit): Promise<attachmentCrudCompleteResponse> => {
@@ -1136,7 +1136,7 @@ const {mutation: mutationOptions} = options ?
     export type AttachmentCrudCompleteMutationVariables = {attachmentId: ModelsAttachmentId}
 
     /**
- * 保存先のファイルを確かめて、添付ファイルをアップロード済み(uploaded)にします。一覧に出て、ダウンロードと共有ができるのは、ここからです。種類は、クライアントが言う値なので、それだけでは信用しません(保存先が持つ種類も、クライアントが送った値です)。保存先のファイルのサイズが申告と同じで、先頭の12バイトが、申告した種類の形式であることを確かめます。保存先にファイルがない場合は409を返します(アップロード待ちのままなので、アップロードしてから、もう一度実行できます)。サイズや形式が申告と違う場合も409を返し、その添付ファイルを削除して、保存先のファイルを消します(アップロード用URLの発行からやり直します)。すでにアップロード済みの添付ファイルは、保存先を見ずに、そのまま200で返します(応答を受け取れなかったクライアントが、もう一度実行できます)。アップロード用URLの有効期限を過ぎていても、ファイルが保存先にあれば、掃除(purge)が消すまでは完了できます(期限の前に送り終えたアップロードを、期限のあとに完了させることがあるためです)。保存先を読めなかった場合は、何も変えずに500を返します(もう一度実行できます)。申告と違うファイルを保存先から消せなかった場合も500を返し、添付ファイルは削除したままで、残ったファイルは掃除が消します。管理者と、添付ファイルのサロンの owner・manager・staff が実行できます(顧客のアカウントは403)。サロンに属さない添付ファイルは、管理者だけが扱えます。
+ * 保存先のファイルを確かめて、添付ファイルをアップロード済み(uploaded)にします。種類は、クライアントが言う値なので、それだけでは信用しません(保存先が持つ種類も、クライアントが送った値です)。保存先のファイルのサイズが申告と同じで、先頭の12バイトが、申告した種類の形式であることを確かめます。保存先にファイルがない場合は409を返します(アップロード待ちのままなので、アップロードしてから、もう一度実行できます)。サイズや形式が申告と違う場合も409を返し、その添付ファイルを削除して、保存先のファイルを消します(アップロード用URLの発行からやり直します)。すでにアップロード済みの添付ファイルは、保存先を見ずに、そのまま200で返します(応答を受け取れなかったクライアントが、もう一度実行できます)。アップロード用URLの有効期限を過ぎていても、ファイルが保存先にあれば、掃除(purge)が消すまでは完了できます。保存先を読めなかった場合は、何も変えずに500を返します(もう一度実行できます)。申告と違うファイルを保存先から消せなかった場合も500を返し、添付ファイルは削除したままで、残ったファイルは掃除が消します。管理者と、添付ファイルのサロンの owner・manager・staff が実行できます(顧客のアカウントは403)。サロンに属さない添付ファイルと、削除されたサロンの添付ファイルは、管理者だけが扱えます。
  * @summary Complete an upload
  */
 export const useAttachmentCrudComplete = <TError = ModelsProblemDetails,
@@ -1394,7 +1394,7 @@ export const getShareLinkCrudCreateUrl = (attachmentId: ModelsAttachmentId,) => 
 }
 
 /**
- * アップロード済みの添付ファイルを、アカウントを持たない人(顧客、取引先)に見せるための共有リンクを発行します。リンクのトークンは、このレスポンスにだけ含まれます(サーバーはハッシュだけを保存するので、あとから読むことはできません)。1つの添付ファイルに、いくつでも発行できます。相手ごとに発行すると、相手ごとに失効できます。サロンの外にファイルを出すので、管理者と、添付ファイルのサロンの owner・manager だけが実行でき、staff には、自分がアップロードしたファイルでも403を返します(顧客のアカウントも403)。サロンに属さない添付ファイルの共有リンクを扱えるのは、管理者だけです。アップロード待ち(pending)の添付ファイルは409を返します。レスポンスは Cache-Control: no-store です。links.list は、その添付ファイルの共有リンクの一覧を、links.attachment は添付ファイルを指します。
+ * アップロード済みの添付ファイルを、アカウントを持たない人(顧客、取引先)に見せるための共有リンクを発行します。リンクのトークンは、このレスポンスにだけ含まれます(サーバーはハッシュだけを保存するので、あとから読むことはできません)。1つの添付ファイルに、いくつでも発行できます。相手ごとに発行すると、相手ごとに失効できます。管理者と、添付ファイルのサロンの owner・manager だけが実行でき、staff には、自分がアップロードしたファイルでも403を返します(顧客のアカウントも403)。サロンに属さない添付ファイルと、削除されたサロンの添付ファイルの共有リンクを扱えるのは、管理者だけです。アップロード待ち(pending)の添付ファイルは409を返します。レスポンスは Cache-Control: no-store です。links.list は、その添付ファイルの共有リンクの一覧を、links.attachment は添付ファイルを指します。
  * @summary Create a share link
  */
 export const shareLinkCrudCreate = async (attachmentId: ModelsAttachmentId,
@@ -1448,7 +1448,7 @@ const {mutation: mutationOptions} = options ?
     export type ShareLinkCrudCreateMutationVariables = {attachmentId: ModelsAttachmentId;data: ModelsShareLinkCreateRequest}
 
     /**
- * アップロード済みの添付ファイルを、アカウントを持たない人(顧客、取引先)に見せるための共有リンクを発行します。リンクのトークンは、このレスポンスにだけ含まれます(サーバーはハッシュだけを保存するので、あとから読むことはできません)。1つの添付ファイルに、いくつでも発行できます。相手ごとに発行すると、相手ごとに失効できます。サロンの外にファイルを出すので、管理者と、添付ファイルのサロンの owner・manager だけが実行でき、staff には、自分がアップロードしたファイルでも403を返します(顧客のアカウントも403)。サロンに属さない添付ファイルの共有リンクを扱えるのは、管理者だけです。アップロード待ち(pending)の添付ファイルは409を返します。レスポンスは Cache-Control: no-store です。links.list は、その添付ファイルの共有リンクの一覧を、links.attachment は添付ファイルを指します。
+ * アップロード済みの添付ファイルを、アカウントを持たない人(顧客、取引先)に見せるための共有リンクを発行します。リンクのトークンは、このレスポンスにだけ含まれます(サーバーはハッシュだけを保存するので、あとから読むことはできません)。1つの添付ファイルに、いくつでも発行できます。相手ごとに発行すると、相手ごとに失効できます。管理者と、添付ファイルのサロンの owner・manager だけが実行でき、staff には、自分がアップロードしたファイルでも403を返します(顧客のアカウントも403)。サロンに属さない添付ファイルと、削除されたサロンの添付ファイルの共有リンクを扱えるのは、管理者だけです。アップロード待ち(pending)の添付ファイルは409を返します。レスポンスは Cache-Control: no-store です。links.list は、その添付ファイルの共有リンクの一覧を、links.attachment は添付ファイルを指します。
  * @summary Create a share link
  */
 export const useShareLinkCrudCreate = <TError = ModelsProblemDetails,
@@ -1522,7 +1522,7 @@ export const getShareLinkCrudListUrl = (attachmentId: ModelsAttachmentId,
 }
 
 /**
- * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。実行できるのは、共有リンクの発行と同じ利用者です。
+ * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。失効した共有リンクは残らないので、それを指す cursor には400を返します。実行できるのは、共有リンクの発行と同じ利用者です。
  * @summary List share links
  */
 export const shareLinkCrudList = async (attachmentId: ModelsAttachmentId,
@@ -1573,7 +1573,7 @@ export type ShareLinkCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。実行できるのは、共有リンクの発行と同じ利用者です。
+ * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。失効した共有リンクは残らないので、それを指す cursor には400を返します。実行できるのは、共有リンクの発行と同じ利用者です。
  * @summary List share links
  */
 export function useShareLinkCrudList<TData = Awaited<ReturnType<typeof shareLinkCrudList>>, TError = ModelsProblemDetails>(
@@ -1588,7 +1588,7 @@ export function useShareLinkCrudList<TData = Awaited<ReturnType<typeof shareLink
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。実行できるのは、共有リンクの発行と同じ利用者です。
+ * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。失効した共有リンクは残らないので、それを指す cursor には400を返します。実行できるのは、共有リンクの発行と同じ利用者です。
  * @summary List share links
  */
 export function useShareLinkCrudList<TData = Awaited<ReturnType<typeof shareLinkCrudList>>, TError = ModelsProblemDetails>(
@@ -1603,7 +1603,7 @@ export function useShareLinkCrudList<TData = Awaited<ReturnType<typeof shareLink
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。実行できるのは、共有リンクの発行と同じ利用者です。
+ * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。失効した共有リンクは残らないので、それを指す cursor には400を返します。実行できるのは、共有リンクの発行と同じ利用者です。
  * @summary List share links
  */
 export function useShareLinkCrudList<TData = Awaited<ReturnType<typeof shareLinkCrudList>>, TError = ModelsProblemDetails>(
@@ -1612,7 +1612,7 @@ export function useShareLinkCrudList<TData = Awaited<ReturnType<typeof shareLink
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。実行できるのは、共有リンクの発行と同じ利用者です。
+ * 添付ファイルの共有リンクを、発行の新しい順(createdAt の降順。同時刻はIDの降順)に一覧します。何を、いつまで共有したかを確かめられるように、有効期限を過ぎたものと、ダウンロード回数の上限に達したものも含みます(失効したものは含みません)。アップロード待ち(pending)の添付ファイルには、空の一覧を返します。失効した共有リンクは残らないので、それを指す cursor には400を返します。実行できるのは、共有リンクの発行と同じ利用者です。
  * @summary List share links
  */
 export function useShareLinkCrudList<TData = Awaited<ReturnType<typeof shareLinkCrudList>>, TError = ModelsProblemDetails>(

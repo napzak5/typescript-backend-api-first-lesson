@@ -1,10 +1,12 @@
 import {
   inventory,
   inventoryTransactions,
+  salons,
 } from '@beauty-salon-backend/database'
 import {
   type DbNewInventory,
   type DbNewInventoryMovement,
+  type InventoryId,
   type InventoryListCriteria,
   type InventoryStockCountCriteria,
   inventoryIdSchema,
@@ -145,8 +147,6 @@ describe('InventoryRepository.create', () => {
     const expected = {
       ...row,
       currentStock: '0.00',
-      availableStock: '0.00',
-      reservedStock: '0.00',
       lastCountedAt: null,
     }
     expect(created).toMatchObject({
@@ -584,6 +584,54 @@ describe('InventoryRepository.list', () => {
     // Assert
     expect(listed).toEqual({ type: 'success', data: null })
   })
+
+  it('should order the product codes and the lot numbers by their code points, and page by them, whatever the collation of the columns', async () => {
+    // Arrange
+    await databases.collatedByLanguage(
+      'products.productCode',
+      'inventory.lotNumber',
+    )
+    const salonId = await storedSalon()
+    const rowOfCode = async (productCode: string) =>
+      storedRow(salonId, (await storedProduct(salonId, { productCode })).id)
+    const dashed = await rowOfCode('a-1')
+    const upper = await rowOfCode('A10')
+    const plain = await rowOfCode('a2')
+    const lots = await storedProduct(salonId, { productCode: 'b' })
+    const rowOfLot = (lotNumber: string) =>
+      storedRow(salonId, lots.id, { lotNumber })
+    const dashedLot = await rowOfLot('a-1')
+    const upperLot = await rowOfLot('A10')
+    const plainLot = await rowOfLot('a2')
+    const reach = reachOf(salonId)
+
+    // Act
+    const listed = await repository().list(listOf({ reach }))
+    const afterUpper = await repository().list(
+      listOf({ reach, limit: 2, after: upper.id }),
+    )
+    const afterUpperLot = await repository().list(
+      listOf({ reach, after: upperLot.id }),
+    )
+
+    // Assert
+    expect(listed).toEqual({
+      type: 'success',
+      data: {
+        rows: [upper, dashed, plain, upperLot, dashedLot, plainLot],
+        total: 6,
+        hasMore: false,
+      },
+    })
+    expect(afterUpper).toEqual({
+      type: 'success',
+      data: { rows: [dashed, plain], total: 6, hasMore: true },
+    })
+    expect(afterUpperLot).toEqual({
+      type: 'success',
+      data: { rows: [dashedLot, plainLot], total: 6, hasMore: false },
+    })
+  })
 })
 
 /**
@@ -612,7 +660,6 @@ const storedLowShelf = async () => {
   const elsewhere = await storedProduct(other, { ...minimum })
   const stock = (amount: string) => ({
     currentStock: amount,
-    availableStock: amount,
   })
   const lowSecond = await storedRow(salonId, low.id, {
     id: idOf(2),
@@ -745,7 +792,6 @@ const storedExpiringShelf = async () => {
       lotNumber: `L-${place}`,
       expiryDate,
       currentStock: stock,
-      availableStock: stock,
     })
   const last = await lot(12, '2026-12-20')
   const sameDayLater = await lot(13, '2026-12-10')
@@ -839,6 +885,164 @@ describe('InventoryRepository.listExpiring', () => {
     // Assert
     expect(listed).toEqual({ type: 'success', data: null })
   })
+})
+
+describe('InventoryRepository lists', () => {
+  it.each<
+    [string, (salonId: SalonId) => ReturnType<InventoryRepository['list']>]
+  >([
+    [
+      'the stock rows',
+      (salonId) => repository().list(listOf({ reach: reachOf(salonId) })),
+    ],
+    [
+      'the low stock',
+      (salonId) =>
+        repository().listLowStock({
+          salonId,
+          limit: 20,
+          after: null,
+          threshold: 100,
+        }),
+    ],
+    [
+      'the expiring stock',
+      (salonId) =>
+        repository().listExpiring({
+          salonId,
+          limit: 20,
+          after: null,
+          until: '2026-12-31',
+        }),
+    ],
+  ])(
+    'should read the page and the count of %s at one moment: a row written while the list waits is in neither',
+    async (_case, listed) => {
+      // Arrange
+      const { salonId, product, row } = await storedStock({
+        lotNumber: 'L-1',
+        expiryDate: '2026-12-01',
+      })
+
+      // Act
+      const page = await databases.whileHeld(
+        (held) => held`lock table inventory in access exclusive mode`,
+        (held) =>
+          held`insert into inventory ("salonId", "productId", "lotNumber", "currentStock", "expiryDate") values (${salonId}, ${product.id}, 'L-2', 1, '2026-12-01')`,
+        () => listed(salonId),
+      )
+
+      // Assert
+      expect(page).toEqual({
+        type: 'success',
+        data: { rows: [row], total: 1, hasMore: false },
+      })
+    },
+  )
+})
+
+/** Deletes the salon, as its deletion does: its stock rows stay. */
+const deleteSalon = (salonId: SalonId) =>
+  databases
+    .database()
+    .update(salons)
+    .set({ deletedAt: '2026-12-05T00:00:00Z' })
+    .where(eq(salons.id, salonId))
+
+describe('InventoryRepository and a deleted salon', () => {
+  it('should find no row of a deleted salon, for a reader of every salon', async () => {
+    // Arrange
+    const { salonId, row } = await storedStock()
+    await deleteSalon(salonId)
+
+    // Act
+    const found = await repository().findById(EVERY_SALON, row.id)
+
+    // Assert
+    expect(found).toEqual({ type: 'success', data: null })
+  })
+
+  it('should list no row of a deleted salon, none for a filter by it, and no page after one', async () => {
+    // Arrange
+    const { other, rows } = await storedShelf()
+    await deleteSalon(other)
+
+    // Act
+    const listed = await repository().list(listOf())
+    const ofDeleted = await repository().list(listOf({ salonId: other }))
+    const after = await repository().list(listOf({ after: rows.away.id }))
+
+    // Assert
+    expect(listed).toEqual({
+      type: 'success',
+      data: {
+        rows: [rows.plain, rows.unlotted, rows.first, rows.second],
+        total: 4,
+        hasMore: false,
+      },
+    })
+    expect(ofDeleted).toEqual({
+      type: 'success',
+      data: { rows: [], total: 0, hasMore: false },
+    })
+    expect(after).toEqual({ type: 'success', data: null })
+  })
+
+  it.each<[string, (id: InventoryId) => Promise<unknown>, unknown]>([
+    [
+      'change',
+      (id) => repository().update(EVERY_SALON, id, { notes: '棚の奥' }),
+      { type: 'notFound' },
+    ],
+    [
+      'change the lot number of',
+      (id) => repository().update(EVERY_SALON, id, { lotNumber: null }),
+      { type: 'notFound' },
+    ],
+    [
+      'delete',
+      (id) => repository().delete(EVERY_SALON, id),
+      { type: 'notFound' },
+    ],
+    [
+      'move the stock of',
+      (id) =>
+        repository().recordMovement(EVERY_SALON, id, {
+          ...USE,
+          transactionType: 'purchase',
+          quantity: '3.00',
+        }),
+      { type: 'notFound' },
+    ],
+    [
+      'list the movements of',
+      (id) =>
+        repository().listMovements(EVERY_SALON, {
+          inventoryId: id,
+          limit: 20,
+          after: null,
+          transactionType: null,
+          startDate: null,
+          endDate: null,
+        }),
+      { type: 'inventoryNotFound' },
+    ],
+  ])(
+    'should %s no row of a deleted salon, for a reader of every salon, and leave it as it was',
+    async (_case, call, expected) => {
+      // Arrange
+      const { salonId, row } = await storedStock({ currentStock: '0.00' })
+      await deleteSalon(salonId)
+
+      // Act
+      const answered = await call(row.id)
+
+      // Assert
+      expect(answered).toEqual({ type: 'success', data: expected })
+      expect(await storedOf(row.id)).toEqual(row)
+      expect(await movementsOf(row.id)).toEqual([])
+    },
+  )
 })
 
 describe('InventoryRepository.update', () => {
@@ -1027,12 +1231,10 @@ describe('InventoryRepository.delete', () => {
     // Arrange
     const { salonId, product, row } = await storedStock({
       currentStock: '0.00',
-      availableStock: '0.00',
     })
     const other = await storedRow(salonId, product.id, {
       lotNumber: 'L-001',
       currentStock: '0.00',
-      availableStock: '0.00',
     })
 
     // Act
@@ -1060,14 +1262,13 @@ describe('InventoryRepository.delete', () => {
     // Arrange
     const { salonId, row } = await storedStock({
       currentStock: '0.00',
-      availableStock: '0.00',
     })
 
     // Act
     const deleted = await databases.whileHeld(
       (held) => held`select id from inventory where id = ${row.id} for update`,
       (held) =>
-        held`update inventory set "currentStock" = 2, "availableStock" = 2 where id = ${row.id}`,
+        held`update inventory set "currentStock" = 2 where id = ${row.id}`,
       () => repository().delete(reachOf(salonId), row.id),
     )
 
@@ -1078,9 +1279,7 @@ describe('InventoryRepository.delete', () => {
   it.each<[string, () => Promise<string>]>([
     [
       'row of another salon',
-      async () =>
-        (await storedStock({ currentStock: '0.00', availableStock: '0.00' }))
-          .row.id,
+      async () => (await storedStock({ currentStock: '0.00' })).row.id,
     ],
     ['row of an ID that names none', async () => UNKNOWN_ID],
   ])('should delete no %s', async (_case, idOfRow) => {
@@ -1097,13 +1296,11 @@ describe('InventoryRepository.delete', () => {
 })
 
 describe('InventoryRepository.recordMovement', () => {
-  it('should move the stock and what is available, and record the movement with the row and its balances', async () => {
+  it('should move the stock, and record the movement with the row and its balances', async () => {
     // Arrange
     const { salonId, product, row } = await storedStock({
       lotNumber: null,
       expiryDate: '2027-01-31',
-      reservedStock: '2.00',
-      availableStock: '8.00',
       updatedAt: '2020-01-01T00:00:00Z',
     })
 
@@ -1129,24 +1326,17 @@ describe('InventoryRepository.recordMovement', () => {
       type: 'success',
       data: { type: 'recorded', transaction: movement },
     })
-    expect(await storedOf(row.id)).toMatchObject({
-      currentStock: '7.00',
-      availableStock: '5.00',
-      reservedStock: '2.00',
-    })
+    expect(await storedOf(row.id)).toMatchObject({ currentStock: '7.00' })
     expect((await storedOf(row.id))?.updatedAt).not.toBe(row.updatedAt)
     expect(await movementsOf(row.id)).toMatchObject([movement])
   })
 
   it.each([
-    ['down to what is reserved', '-8.00', '2.00'],
+    ['down to nothing', '-10.00', '0.00'],
     ['up to the most a row holds', '99999989.99', '99999999.99'],
   ])('should record a movement %s', async (_case, quantity, after) => {
     // Arrange
-    const { salonId, row } = await storedStock({
-      reservedStock: '2.00',
-      availableStock: '8.00',
-    })
+    const { salonId, row } = await storedStock({})
 
     // Act
     const recorded = await repository().recordMovement(
@@ -1168,14 +1358,11 @@ describe('InventoryRepository.recordMovement', () => {
   })
 
   it.each([
-    ['below what is reserved', '-8.01', 'belowReserved'],
+    ['below nothing', '-10.01', 'belowZero'],
     ['above the most a row holds', '99999990.00', 'overLimit'],
   ])('should record no movement %s', async (_case, quantity, refused) => {
     // Arrange
-    const { salonId, row } = await storedStock({
-      reservedStock: '2.00',
-      availableStock: '8.00',
-    })
+    const { salonId, row } = await storedStock({})
 
     // Act
     const recorded = await repository().recordMovement(
@@ -1222,7 +1409,7 @@ describe('InventoryRepository.recordMovement', () => {
     const recorded = await databases.whileHeld(
       (held) => held`select id from inventory where id = ${row.id} for update`,
       (held) =>
-        held`update inventory set "currentStock" = 4, "availableStock" = 4 where id = ${row.id}`,
+        held`update inventory set "currentStock" = 4 where id = ${row.id}`,
       () => repository().recordMovement(reachOf(salonId), row.id, USE),
     )
 
@@ -1513,8 +1700,8 @@ describe('InventoryRepository.listMovements', () => {
 
 /**
  * Three rows of a salon, whose IDs are in another order than the count
- * names them: the first holds 10 with 1 reserved, the second 5 and the
- * third 3, of a lot that expires.
+ * names them: the first holds 10, the second 5 and the third 3, of a lot
+ * that expires.
  */
 const storedCount = async () => {
   const salonId = await storedSalon()
@@ -1522,21 +1709,17 @@ const storedCount = async () => {
   const first = await storedRow(salonId, product.id, {
     id: idOf(33),
     lotNumber: 'L-1',
-    reservedStock: '1.00',
-    availableStock: '9.00',
   })
   const second = await storedRow(salonId, product.id, {
     id: idOf(31),
     lotNumber: 'L-2',
     currentStock: '5.00',
-    availableStock: '5.00',
   })
   const third = await storedRow(salonId, product.id, {
     id: idOf(32),
     lotNumber: 'L-3',
     expiryDate: '2027-02-28',
     currentStock: '3.00',
-    availableStock: '3.00',
   })
   return { salonId, product, rows: { first, second, third } }
 }
@@ -1620,8 +1803,6 @@ describe('InventoryRepository.performStockCount', () => {
     const first = await storedOf(rows.first.id)
     expect(first).toMatchObject({
       currentStock: '7.00',
-      availableStock: '6.00',
-      reservedStock: '1.00',
       lastCountedBy: COUNTER,
     })
     expect(first?.lastCountedAt).not.toBeNull()
@@ -1632,7 +1813,6 @@ describe('InventoryRepository.performStockCount', () => {
     })
     expect(await storedOf(rows.third.id)).toMatchObject({
       currentStock: '6.00',
-      availableStock: '6.00',
       lastCountedAt: first?.lastCountedAt,
     })
     expect(
@@ -1686,26 +1866,6 @@ describe('InventoryRepository.performStockCount', () => {
     expect(await storedOf(away.id)).toEqual(away)
   })
 
-  it('should count no row below what is reserved of it, and write nothing', async () => {
-    // Arrange
-    const { salonId, rows } = await storedCount()
-
-    // Act
-    const counted = await repository().performStockCount(
-      countOf(salonId, [
-        { inventoryId: rows.second.id, countedQuantity: '4.00' },
-        { inventoryId: rows.first.id, countedQuantity: '0.99' },
-      ]),
-    )
-
-    // Assert
-    expect(counted).toEqual({
-      type: 'success',
-      data: { type: 'belowReserved', inventoryId: rows.first.id },
-    })
-    expect(await storedOf(rows.second.id)).toEqual(rows.second)
-  })
-
   it('should compare what was counted with the stock the movement it waited for left', async () => {
     // Arrange
     const { salonId, rows } = await storedCount()
@@ -1715,7 +1875,7 @@ describe('InventoryRepository.performStockCount', () => {
       (held) =>
         held`select id from inventory where id = ${rows.second.id} for update`,
       (held) =>
-        held`update inventory set "currentStock" = 4, "availableStock" = 4 where id = ${rows.second.id}`,
+        held`update inventory set "currentStock" = 4 where id = ${rows.second.id}`,
       () =>
         repository().performStockCount(
           countOf(salonId, [
@@ -1798,7 +1958,6 @@ describe('InventoryRepository.valueReport', () => {
       storedRow(salonId, productId, {
         lotNumber,
         currentStock: amount,
-        availableStock: amount,
       })
     const shampoo = await product({
       category: 'hair_care',
@@ -1844,6 +2003,32 @@ describe('InventoryRepository.valueReport', () => {
         { category: null, value: '300', itemCount: 1 },
         { category: 'tools', value: '0', itemCount: 1 },
       ],
+    })
+  })
+
+  it('should order the categories of one value by their code points, whatever the collation of the column', async () => {
+    // Arrange
+    await databases.collatedByLanguage('products.category')
+    const salonId = await storedSalon()
+    for (const category of ['a-1', 'A10', 'a2']) {
+      const product = await storedProduct(salonId, {
+        category,
+        purchasePrice: 100,
+      })
+      await storedRow(salonId, product.id, { currentStock: '1.00' })
+    }
+
+    // Act
+    const report = await repository().valueReport(salonId, null)
+
+    // Assert
+    expect(report).toEqual({
+      type: 'success',
+      data: ['A10', 'a-1', 'a2'].map((category) => ({
+        category,
+        value: '100',
+        itemCount: 1,
+      })),
     })
   })
 

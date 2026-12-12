@@ -129,8 +129,8 @@ const MADE: [string, LocalizedText, LocalizedText][] = [
     'adminStaffMessages.removal.busy',
     removal.busy(NAME),
     {
-      en: '田中 美咲 is assigned to bookings that are not finished (Draft, Awaiting confirmation, Confirmed, In progress), so they cannot be removed. Complete or cancel those bookings, or give them to another staff member by changing their date and time, then remove the staff member.',
-      ja: '田中 美咲 さんは、終わっていない予約（下書き、確定待ち、確定、施術中）を担当しているため、削除できません。予約を完了するか、キャンセルするか、日時の変更で担当をほかのスタッフに替えてから、削除してください。',
+      en: '田中 美咲 is assigned to bookings that are not finished (Awaiting confirmation, Confirmed, In progress), so they cannot be removed. Complete or cancel those bookings, or give them to another staff member by changing their date and time, then remove the staff member.',
+      ja: '田中 美咲 さんは、終わっていない予約（確定待ち、確定、施術中）を担当しているため、削除できません。予約を完了するか、キャンセルするか、日時の変更で担当をほかのスタッフに替えてから、削除してください。',
     },
   ],
 ]

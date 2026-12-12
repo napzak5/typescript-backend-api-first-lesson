@@ -25,7 +25,7 @@ export type PaymentMethodCrudListParams = {
    * e_money: 電子マネー - Suica、PASMO等の電子マネーによる支払い
    * qr_payment: QRコード決済 - PayPay、LINE Pay等のQRコード決済
    * bank_transfer: 銀行振込 - 銀行口座への振込による支払い
-   * point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、顧客のポイントの残高は変わらない
+   * point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、返金しても、顧客のポイントの残高は変わらない
    */
   method?: ModelsPaymentMethodSearchRequestMethodParameter;
   /** 使っているかによる絞り込み。true は使っている支払い方法に、false は使っていない支払い方法に一致する。指定しない場合は、どちらも返す */

@@ -22,7 +22,8 @@ export const Success: Story = {
 export const Warning: Story = {
   args: {
     tone: 'warning',
-    children: '開始まで 24 時間を切っているため、キャンセル料がかかります。',
+    children:
+      'この予約は確定しています。日時を変更すると「確定待ち」に戻り、サロンが内容を確認すると、あらためて確定します。',
   },
 }
 

@@ -56,11 +56,13 @@ export class BulkCreateCustomersUseCase {
       )
       .with({ type: 'referrersNotFound' }, ({ missing }) =>
         Result.error(
-          referrersNotFound(
+          DomainErrors.validation(
             MESSAGE,
-            customers.map(({ referredBy }) => referredBy),
-            missing,
-            (index) => `items.${index}`,
+            referrersNotFound(
+              customers.map(({ referredBy }) => referredBy),
+              missing,
+              (index) => `items.${index}`,
+            ),
           ),
         ),
       )

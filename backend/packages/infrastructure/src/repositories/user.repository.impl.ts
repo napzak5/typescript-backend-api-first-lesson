@@ -96,8 +96,8 @@ export class UserRepository implements IUserRepository {
         .set({
           failedLoginAttempts: sql`${users.failedLoginAttempts} + 1`,
           lockedUntil: sql`case when ${reachesThreshold} then ${lockedUntil}::timestamptz else ${users.lockedUntil} end`,
-          // Only an active account becomes locked: a suspended one stays
-          // suspended when its lock runs out.
+          // Only an active account becomes locked: an unverified one stays
+          // unverified when its lock runs out.
           status: sql`case when ${reachesThreshold} and ${users.status} = 'active' then 'locked' else ${users.status} end`,
           updatedAt: CLOCK,
         })
@@ -439,7 +439,7 @@ export class UserRepository implements IUserRepository {
         .set({
           failedLoginAttempts: 0,
           lockedUntil: null,
-          // A suspended account whose guesses ran out stays suspended.
+          // An unverified account whose guesses ran out stays unverified.
           status: sql`case when ${users.status} = 'locked' then 'active' else ${users.status} end`,
           updatedAt: CLOCK,
         })

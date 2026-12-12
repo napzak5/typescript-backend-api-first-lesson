@@ -93,7 +93,7 @@ export interface ModelsCustomerProfileResponse {
      * @nullable
      */
   birthDate: string | null;
-  /** 性別。未登録または非公開の場合はnull */
+  /** 性別。未登録の場合はnull(回答しない場合は prefer_not_to_say) */
   gender: ModelsCustomerGenderType | null;
   /**
      * 職業。未登録の場合はnull

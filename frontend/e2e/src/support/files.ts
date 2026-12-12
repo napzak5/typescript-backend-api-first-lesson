@@ -1,7 +1,11 @@
-import type { AttachmentCrudGetUploadUrl201 } from '@beauty-salon-frontend/api-client'
+import type {
+  AttachmentCrudGetUploadUrl201,
+  ShareLinkCrudCreate201,
+} from '@beauty-salon-frontend/api-client'
 import { OWNER } from '@beauty-salon-frontend/testing/seed'
 import type { APIRequestContext } from '@playwright/test'
 import * as z from 'zod'
+import { PORTAL } from './applications'
 import { salonId } from './bookings'
 import { expect, type TestApi } from './fixtures'
 import { accessTokenOf } from './sign-in'
@@ -10,7 +14,8 @@ import { accessTokenOf } from './sign-in'
  * The files of the browser tests, and a file the tests of the share links
  * begin with: the owner of the salon in Tokyo uploads it as the screen of
  * the files does, through the API and the object storage of the test
- * server. The seed data has no file.
+ * server, and a link that shares such a file. The seed data has no file
+ * and no share link.
  */
 
 /** A PDF of one empty page */
@@ -25,7 +30,7 @@ export const PNG = Buffer.from(
 )
 
 /** The headers of a request in the name of the owner of the salon in Tokyo */
-export const asTheOwner = async (
+const asTheOwner = async (
   request: APIRequestContext,
   api: TestApi,
 ): Promise<{ Authorization: string }> => ({
@@ -86,4 +91,49 @@ export const uploadThroughApi = async (
   expect(completed.status()).toBe(200)
 
   return attachment.id
+}
+
+type Shared = ShareLinkCrudCreate201['data']
+
+/** What a test reads of a link it made: the link and its token */
+const sharedSchema = z.object({
+  data: z.object({
+    shareLink: z.object({ id: z.string() }),
+    token: z.string(),
+  }),
+}) satisfies z.ZodType<{
+  data: Pick<Shared, 'token'> & { shareLink: Pick<Shared['shareLink'], 'id'> }
+}>
+
+/**
+ * A file the owner of the salon in Tokyo uploads and shares for a day, as
+ * the screens of the salon do it, through the API and the storage: the ID
+ * of the link and of its file, and the address of the portal it is given as.
+ */
+export const shareThroughApi = async (
+  request: APIRequestContext,
+  api: TestApi,
+  file: { name: string; mimeType: string; buffer: Buffer },
+  password: string | null,
+): Promise<{ id: string; attachmentId: string; address: string }> => {
+  const attachmentId = await uploadThroughApi(request, api, file)
+  const shared = await request.post(
+    `${api.origin}/api/v1/attachments/${attachmentId}/share-links`,
+    {
+      headers: await asTheOwner(request, api),
+      data: {
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        maxDownloads: 3,
+        password,
+      },
+    },
+  )
+  expect(shared.status()).toBe(201)
+  const { shareLink, token } = sharedSchema.parse(await shared.json()).data
+
+  return {
+    id: shareLink.id,
+    attachmentId,
+    address: `${PORTAL.origin}/share#token=${token}`,
+  }
 }

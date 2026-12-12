@@ -4,14 +4,34 @@ import type {
   operations,
   PointMovementReferenceType,
 } from '@beauty-salon-backend/generated'
-import type { DeepRequired } from '@beauty-salon-backend/utility'
-import type { z } from 'zod'
-import { uuidSchema } from '../shared'
-import type { CustomerId } from './customer'
+import { type DeepRequired, Result } from '@beauty-salon-backend/utility'
+import { customerMessages } from '@beauty-salon-shared/i18n/messages/api'
+import { z } from 'zod'
+import { type DomainError, parseWith, uuidSchema } from '../shared'
+import { type CustomerId, customerIdSchema } from './customer'
 
 // ID: a UUID that has been checked.
 export const pointTransactionIdSchema = uuidSchema.brand<'PointTransactionId'>()
 export type PointTransactionId = z.infer<typeof pointTransactionIdSchema>
+
+const pointCustomerParameterSchema = z.object({ customerId: customerIdSchema })
+
+/**
+ * The customer in the path of a route of the points of a customer
+ * (`/points/customer/{customerId}/...`); a failure is reported under
+ * `customerId`, the name of the parameter.
+ */
+export const parsePointCustomerId = (
+  customerId: unknown,
+): Result<CustomerId, DomainError> =>
+  Result.map(
+    parseWith(
+      pointCustomerParameterSchema,
+      { customerId },
+      customerMessages.invalidCustomerId,
+    ),
+    (parameters) => parameters.customerId,
+  )
 
 // API types, generated from TypeSpec
 export type ApiPointTransactionResponse =

@@ -10,7 +10,7 @@ import type { ModelsStaffId } from './modelsStaffId';
 
 /**
  * 顧客本人に返す予約 - 予約のうち、顧客に見せる項目と、施術明細を返す。値は BookingResponse の同じ名前のプロパティと同じ。
- * サロン内のメモ(internalNotes)、サロンの記録(source、reminderSent、reminderSentAt、actualStartTime、actualEndTime)、
+ * サロン内のメモ(internalNotes)、サロンの記録(source、actualStartTime、actualEndTime)、
  * 誰がキャンセルしたかとその理由(cancelledBy、cancellationReason)は返さない。スタッフが書いた理由は、顧客に向けた文とは限らないためで、
  * 顧客が自分で書いた理由も返さない。customerId は、本人のものなので返さない
  */
@@ -47,16 +47,6 @@ export interface ModelsCustomerBookingResponse {
      */
   depositAmount: number | null;
   /**
-     * この予約の支払いで利用したポイント数。未設定の場合はnull
-     * @nullable
-     */
-  pointsUsed: number | null;
-  /**
-     * この予約で獲得したポイント数。未設定の場合はnull
-     * @nullable
-     */
-  pointsEarned: number | null;
-  /**
      * 予約のときに伝えた要望や特記事項。要望がない場合はnull
      * @nullable
      */
@@ -66,11 +56,6 @@ export interface ModelsCustomerBookingResponse {
      * @nullable
      */
   cancelledAt: string | null;
-  /**
-     * キャンセル料。キャンセルされていない場合はnull。キャンセルされた予約では、料金を決める規則が未定義のため常に0
-     * @nullable
-     */
-  cancellationFee: number | null;
   /**
      * 予約の施術が完了した日時。完了していない場合はnull
      * @nullable

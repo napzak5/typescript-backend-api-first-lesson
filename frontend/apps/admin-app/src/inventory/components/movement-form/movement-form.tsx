@@ -58,8 +58,8 @@ const wayDescriptionOf = (
 /**
  * A movement of the stock of a row: its kind, and for a kind that moves
  * either way, which way; the quantity, as it is counted, in the unit of
- * the product; what one unit cost; and why. The stock the row has, and
- * what of it may be taken out, are said above.
+ * the product; what one unit cost; and why. The stock the row has is
+ * said above.
  */
 export const MovementForm = ({
   row,
@@ -73,7 +73,6 @@ export const MovementForm = ({
   const said = useSaidForm(message, errors)
   const [chosen, setChosen] = useState('')
   const type = movementTypeIn(chosen)
-  const available = Math.max(row.currentStock - row.reservedStock, 0)
 
   return (
     <Form {...form} message={said.message} errors={errors}>
@@ -83,7 +82,6 @@ export const MovementForm = ({
           words.about(
             stockRowNameOf(row, product),
             quantityNameOf(row.currentStock, product),
-            quantityNameOf(available, product),
           ),
         )}
       >

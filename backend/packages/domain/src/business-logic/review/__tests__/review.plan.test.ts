@@ -42,7 +42,7 @@ const rulesOf = (plan: ReviewPlan): string[] =>
     : []
 
 describe('planReview', () => {
-  it('writes the review of the customer as one that is verified', () => {
+  it('writes the review of the customer', () => {
     expect(planOf(request(), reviewedBooking())).toEqual({
       type: 'planned',
       write: {
@@ -59,7 +59,6 @@ describe('planReview', () => {
         title: '丁寧なカット',
         comment: '仕上がりに満足しています。',
         imageUrls: reviewCreateRequest().imageUrls,
-        isVerified: true,
       },
     })
   })
@@ -180,7 +179,6 @@ describe('planReview', () => {
   })
 
   it.each<DbBooking['status']>([
-    'draft',
     'pending',
     'confirmed',
     'in_progress',

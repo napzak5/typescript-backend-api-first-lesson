@@ -90,7 +90,7 @@ export interface ModelsCustomerCreateRequest {
      * @nullable
      */
   birthDate: string | null;
-  /** 顧客の性別。未登録または非公開の場合はnull */
+  /** 顧客の性別。未登録の場合はnull(回答しない場合は prefer_not_to_say) */
   gender: ModelsCustomerGenderType | null;
   /**
      * 職業。未登録の場合はnull

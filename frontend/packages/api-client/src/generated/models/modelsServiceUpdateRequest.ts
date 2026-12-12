@@ -11,7 +11,7 @@ import type { ModelsServiceStatusType } from './modelsServiceStatusType';
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * サービス部分更新リクエスト - 一覧のプロパティは、指定した一覧全体で置き換える。サービスを持つサロンは変更できない
+ * サービス部分更新リクエスト - 一覧のプロパティは、指定した一覧全体で置き換える
  */
 export interface ModelsServiceUpdateRequest {
   /**
@@ -58,17 +58,17 @@ export interface ModelsServiceUpdateRequest {
   /** 採用している価格戦略 */
   pricingStrategy?: ModelsPricingStrategyType;
   /**
-     * 画像 URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。nullでクリア
+     * 画像 URL。nullでクリア
      * @maxLength 500
      * @nullable
      */
   imageUrl?: string | null;
   /** サービス画像の URL 一覧。それぞれ、imageUrl と同じ形の URL に限る。空配列でクリア */
   imageUrls?: string[];
-  /** 必要なスタッフレベル。nullでクリア（全スタッフが対応可能になる） */
+  /** 必要なスタッフレベル。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。nullでクリア（全スタッフが対応可能になる） */
   requiredStaffLevel?: ModelsStaffLevelType | null;
   /**
-     * 1 日あたりの提供上限。nullでクリア（日次制限なし）
+     * 1 日あたりの提供上限。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。nullでクリア（日次制限なし）
      * @minimum 1
      * @nullable
      */
@@ -79,7 +79,7 @@ export interface ModelsServiceUpdateRequest {
   allowOnlineBooking?: boolean;
   /** 予約時に必要な要件一覧。同じ要件を重ねて指定できない。空配列でクリア */
   bookingRequirements?: ModelsBookingRequirementType[];
-  /** 複数のサービスを組み合わせたパッケージかどうか。更新後の isPackage と packageServiceIds の組み合わせで確かめる。指定していないプロパティをサーバーが書き換えることはないので、パッケージにするときは true と構成サービスを、パッケージをやめるときは false と packageServiceIds の空配列を、同じリクエストで指定する。ほかのパッケージに含まれているサービスは、true にできない */
+  /** 複数のサービスを組み合わせたパッケージかどうか。指定していないプロパティをサーバーが書き換えることはないので、パッケージにするときは true と構成サービスを、パッケージをやめるときは false と packageServiceIds の空配列を、同じリクエストで指定する */
   isPackage?: boolean;
   /**
      * パッケージに含まれるサービス(構成サービス)の ID 一覧。更新後の isPackage が true の場合は、パスのサロンの、削除されていない、パッケージではない、このサービス以外のサービスを、重複なく2件以上指定する。指定した順に保存する。false の場合は空配列。指定しない場合(パッケージの料金だけを変える更新など)は、構成サービスを変えず、確かめ直すこともしない
@@ -99,6 +99,6 @@ export interface ModelsServiceUpdateRequest {
   availability?: ModelsServiceAvailabilityType;
   /** 有効フラグ。serviceStatus とは別の値で、どの組み合わせも指定できる */
   isActive?: boolean;
-  /** 追加オプションの一覧。指定した場合は、サービスのオプションをすべて置き換える。空配列ですべて削除。指定しない場合は、オプションを変えない */
+  /** 追加オプションの一覧。空配列ですべて削除。指定しない場合は、オプションを変えない */
   options?: ModelsServiceOption[];
 }

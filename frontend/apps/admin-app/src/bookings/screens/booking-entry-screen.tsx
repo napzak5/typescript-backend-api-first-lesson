@@ -1,5 +1,6 @@
 import {
   cursorAfter,
+  FAILED,
   firstCursor,
   listingOf,
   UNREAD_TYPES,
@@ -18,6 +19,7 @@ import {
   keywordOf,
   WithSalon,
 } from '@beauty-salon-frontend/salon-screens'
+import { NoSalonNotice } from '@beauty-salon-frontend/session'
 import {
   Alert,
   ButtonLink,
@@ -98,7 +100,11 @@ type CustomerResultsProps = {
   entryHref: string
 }
 
-/** The customers of the ledger that have the keyword, to choose from. */
+/**
+ * The customers of the ledger that have the keyword, to choose from. A
+ * member of any salon reads the ledger: an account the API refuses belongs
+ * to no salon any more, and is told so in place of the customers.
+ */
 const CustomerResults = ({
   choice,
   keyword,
@@ -113,9 +119,20 @@ const CustomerResults = ({
     // Customers are registered at every salon of the platform
     staleTime: 0,
   })
+  const pages = found.data?.pages ?? []
+
+  if (pages[0]?.type === 'forbidden') {
+    return <NoSalonNotice />
+  }
 
   return match(
-    found.data === undefined ? undefined : listingOf(found.data.pages),
+    found.data === undefined
+      ? undefined
+      : listingOf(
+          // A page after the first is refused only when the account left
+          // its salon meanwhile: it ends the list there
+          pages.map((page) => (page.type === 'forbidden' ? FAILED : page)),
+        ),
   )
     .with(undefined, () => <LoadingIndicator label={say(CUSTOMER.searching)} />)
     .with({ type: 'unread' }, ({ reason }) => (
@@ -316,7 +333,9 @@ const Entry = ({ salon, choice, customer, staff, services }: EntryProps) => {
 /**
  * The second step: the customer of the address, and what the form offers
  * (the staff and the services of the salon), read as one. The form opens
- * when all of them are there, and nothing is read behind it.
+ * when all of them are there, and nothing is read behind it. An account
+ * the API refuses the customer belongs to no salon any more, and is told
+ * so in place of the form.
  */
 const EntryStep = ({
   salon,
@@ -354,6 +373,7 @@ const EntryStep = ({
         <ButtonLink href={againHref}>{say(CUSTOMER.chooseAgain)}</ButtonLink>
       </>
     ))
+    .with([{ type: 'forbidden' }, P._, P._], () => <NoSalonNotice />)
     .with(
       [{ type: 'found' }, { type: 'found' }, { type: 'found' }],
       ([ofCustomer, ofStaff, ofServices]) =>

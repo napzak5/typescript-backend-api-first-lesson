@@ -64,6 +64,7 @@ export async function seed(
   const visits = await seedBookings(db, {
     salons,
     customers,
+    users,
     staff,
     services,
   })

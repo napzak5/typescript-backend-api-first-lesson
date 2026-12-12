@@ -3,6 +3,7 @@ import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import {
   bookingMessages,
   entityMessages,
+  ruleMessages,
   salonMessages,
 } from '@beauty-salon-shared/i18n/messages/api'
 import { describe, expect, it } from 'vitest'
@@ -312,6 +313,23 @@ describe('ListSalonsUseCase', () => {
     expect(result).toMatchObject({
       type: 'success',
       data: { data: [], meta: { total: 0, hasMore: false, nextCursor: null } },
+    })
+  })
+
+  it('refuses a cursor that names no salon', async () => {
+    const salonRepository = repositoryWith({
+      list: async () => Result.success(null),
+    })
+
+    const result = await new ListSalonsUseCase({ salonRepository }).execute({
+      cursor: OTHER_SALON_ID,
+    })
+
+    expect(result).toEqual({
+      type: 'error',
+      error: DomainErrors.validation(salonMessages.invalidSalonSearch, [
+        { field: 'cursor', rule: 'not_found', message: ruleMessages.aSalon },
+      ]),
     })
   })
 

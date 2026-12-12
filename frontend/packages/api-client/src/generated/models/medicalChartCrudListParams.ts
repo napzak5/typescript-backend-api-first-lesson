@@ -17,7 +17,7 @@ export type MedicalChartCrudListParams = {
   /** 取得開始位置を示すカーソル */
   cursor?: ModelsMedicalChartSearchRequestCursorParameter;
   /**
-   * 持病・体調、メモ、好みの商材と避ける商材の名前に対する部分一致キーワード（大文字と小文字を区別しない。% と _ は、ただの文字として扱う）。過去の施術のサロン名とメモは検索しない
+   * 持病・体調、メモ、好みの商材と避ける商材の名前に対する部分一致キーワード（空白だけは指定できない。大文字と小文字を区別しない。% と _ は、ただの文字として扱う）。過去の施術のサロン名とメモは検索しない
    * @minLength 1
    * @maxLength 100
    */

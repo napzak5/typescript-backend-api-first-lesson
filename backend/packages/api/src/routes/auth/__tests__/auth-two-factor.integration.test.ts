@@ -1457,10 +1457,7 @@ describe('Two-factor authentication', () => {
         { status: 'locked', lockedUntil: null },
       ],
       ['an unverified account', { status: 'unverified' }],
-      ['an inactive account', { status: 'inactive' }],
-      ['a suspended account', { status: 'suspended' }],
-      ['an account with the status deleted', { status: 'deleted' }],
-      ['a deleted user', { deletedAt: minutesFromNow(-1) }],
+      ['a deleted user', { status: 'deleted', deletedAt: minutesFromNow(-1) }],
     ])(
       'refuses %s with the 401 of every failed login though password and code are right, and uses no code up',
       async (_case, state) => {
@@ -3300,7 +3297,10 @@ describe('Two-factor authentication', () => {
         const [hash = ''] = await backupCodeHashes()
         const deleted = await insertUser(
           db,
-          await twoFactorUser(status, { deletedAt: minutesFromNow(-1) }),
+          await twoFactorUser(status, {
+            status: 'deleted',
+            deletedAt: minutesFromNow(-1),
+          }),
         )
         const live = await insertUser(db, await twoFactorUser(status))
         const before = await userRow(deleted.id)

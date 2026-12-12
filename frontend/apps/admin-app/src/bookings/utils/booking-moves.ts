@@ -46,11 +46,7 @@ type Errors = FormErrors<LocalizedText>
  */
 
 /** The states of a booking that is moved: not begun, not closed */
-const MOVABLE: readonly ModelsBookingStatusType[] = [
-  'draft',
-  'pending',
-  'confirmed',
-]
+const MOVABLE: readonly ModelsBookingStatusType[] = ['pending', 'confirmed']
 
 /** The states of a booking whose lines are changed: not finished. A treatment that began gets lines still */
 const UNFINISHED: readonly ModelsBookingStatusType[] = [

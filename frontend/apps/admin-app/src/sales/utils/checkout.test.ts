@@ -39,13 +39,6 @@ const line = (net: number, taxIncluded = false): BillLine => ({
 describe('whyNoCheckout', () => {
   it.each<[ModelsBookingStatusType, LocalizedText | undefined]>([
     [
-      'draft',
-      {
-        en: 'A booking can be checked out once its treatment has begun.',
-        ja: '会計は、施術を始めると入れられます。',
-      },
-    ],
-    [
       'pending',
       {
         en: 'A booking can be checked out once its treatment has begun.',
@@ -196,7 +189,7 @@ describe('taxSharesOf', () => {
       [600, 300],
     ],
     [
-      'the yen left given one each to the first lines',
+      'what is left given one each to the first lines',
       [line(1000), line(1000), line(1000)],
       200,
       [67, 67, 66],
@@ -208,7 +201,7 @@ describe('taxSharesOf', () => {
       [0, 300],
     ],
     [
-      'no yen left to a line that costs nothing',
+      'nothing left to a line that costs nothing',
       [line(0), line(1001), line(1001)],
       201,
       [0, 101, 100],
@@ -470,8 +463,8 @@ describe('afterCheckout', () => {
       {
         type: 'again',
         message: {
-          en: 'The time zone of the salon is not valid, so the date of the sale could not be set and the sale was not entered. Correct the settings of the salon.',
-          ja: 'サロンのタイムゾーンが正しくないため、会計日を決められず、会計を入れられませんでした。サロンの設定を直してください。',
+          en: 'The time zone of the salon is not valid, so the date of the sale could not be set and the sale was not entered. The time zone cannot be corrected on the settings screen: tell the team that runs the site.',
+          ja: 'サロンのタイムゾーンが正しくないため、会計日を決められず、会計を入れられませんでした。タイムゾーンは、設定の画面では直せないので、運営に知らせてください。',
         },
         errors: {},
       },

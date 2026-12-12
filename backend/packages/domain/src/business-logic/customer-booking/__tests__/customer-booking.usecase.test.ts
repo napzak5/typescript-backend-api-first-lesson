@@ -785,9 +785,9 @@ describe('CancelCustomerBookingUseCase', () => {
       ['cancellationReason:invalid_format'],
     ],
     [
-      'a fee',
-      { cancellationReason: null, cancellationFee: 0 },
-      ['cancellationFee:unrecognized_keys'],
+      'the time of the cancellation',
+      { cancellationReason: null, cancelledAt: '2026-11-20T01:00:00Z' },
+      ['cancelledAt:unrecognized_keys'],
     ],
     ['null for a body', null, [':invalid_type']],
   ])('refuses a request with %s', async (_case, body, rules) => {
@@ -815,10 +815,9 @@ describe('CancelCustomerBookingUseCase', () => {
         type: 'statusDoesNotAllow',
         action: 'cancelAsCustomer',
         status: 'completed',
-        allowed: ['draft', 'pending', 'confirmed'],
+        allowed: ['pending', 'confirmed'],
       },
       bookingMessages.statusDoesNotAllow('cancelAsCustomer', 'completed', [
-        'draft',
         'pending',
         'confirmed',
       ]),
@@ -988,10 +987,9 @@ describe('RescheduleCustomerBookingUseCase', () => {
       {
         type: 'statusDoesNotAllow',
         status: 'in_progress',
-        allowed: ['draft', 'pending', 'confirmed'],
+        allowed: ['pending', 'confirmed'],
       },
       bookingMessages.cannotBeRescheduled('in_progress', [
-        'draft',
         'pending',
         'confirmed',
       ]),

@@ -59,11 +59,8 @@ export const booking: ModelsCustomerBookingResponse = {
   taxAmount: 0,
   totalAmount: 5500,
   depositAmount: null,
-  pointsUsed: null,
-  pointsEarned: null,
   customerRequest: '前髪は、眉が隠れるくらいの長さにしたいです。',
   cancelledAt: null,
-  cancellationFee: null,
   completedAt: null,
   services: [
     {

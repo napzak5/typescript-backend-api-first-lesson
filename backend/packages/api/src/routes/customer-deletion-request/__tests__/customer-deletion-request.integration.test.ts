@@ -41,6 +41,7 @@ import {
   signIn,
 } from '../../../__tests__/_shared/auth-helpers'
 import {
+  alreadyExists,
   authenticationRequired,
   badRequest,
   brokenRules,
@@ -747,6 +748,33 @@ describe('Customer deletion request API', () => {
         (await requestsOf(customer.id)).map(({ status }) => status),
       ).toEqual(['cancelled', 'pending'])
     })
+
+    it('answers 404 to a new request once one is carried out, as the customer erased is deleted', async () => {
+      const { customerId } = await dueCustomer()
+      await execute()
+
+      const response = await take(customerId)
+
+      expectProblem(response, notFound)
+      expect(response.body.detail).toBe(`Customer ${customerId} was not found`)
+      expect(
+        (await requestsOf(customerId)).map(({ status }) => status),
+      ).toEqual(['completed'])
+    })
+
+    it('takes a customer ID in upper case, and links under the ID as the path wrote it', async () => {
+      const customer = await created()
+      const inUpperCase = customer.id.toUpperCase()
+
+      const response = await take(inUpperCase)
+
+      expect(response.status).toBe(202)
+      expect(response.body.data.customerId).toBe(customer.id)
+      expect(response.body.links).toEqual({
+        self: deletionRequestOf(inUpperCase),
+        customer: `${CUSTOMERS}/${inUpperCase}`,
+      })
+    })
   })
 
   describe('GET /api/v1/customers/:id/deletion-request', () => {
@@ -807,14 +835,18 @@ describe('Customer deletion request API', () => {
       expect(brokenRules(response)).toEqual(['id:invalid_format'])
     })
 
-    it('takes a customer ID in upper case, and links under the ID the request has', async () => {
+    it('takes a customer ID in upper case, and links under the ID as the path wrote it', async () => {
       const customer = await created()
       await taken(customer.id)
+      const inUpperCase = customer.id.toUpperCase()
 
-      const response = await latest(customer.id.toUpperCase())
+      const response = await latest(inUpperCase)
 
       expect(response.status).toBe(200)
-      expect(response.body.links.self).toBe(deletionRequestOf(customer.id))
+      expect(response.body.links).toEqual({
+        self: deletionRequestOf(inUpperCase),
+        customer: `${CUSTOMERS}/${inUpperCase}`,
+      })
     })
   })
 
@@ -892,6 +924,20 @@ describe('Customer deletion request API', () => {
       const malformed = await cancel('customer-1')
       expectProblem(malformed, badRequest)
       expect(brokenRules(malformed)).toEqual(['id:invalid_format'])
+    })
+
+    it('takes a customer ID in upper case, and links under the ID as the path wrote it', async () => {
+      const customer = await created()
+      await taken(customer.id)
+      const inUpperCase = customer.id.toUpperCase()
+
+      const response = await cancel(inUpperCase)
+
+      expect(response.status).toBe(200)
+      expect(response.body.links).toEqual({
+        self: deletionRequestOf(inUpperCase),
+        customer: `${CUSTOMERS}/${inUpperCase}`,
+      })
     })
   })
 
@@ -1329,6 +1375,27 @@ describe('Customer deletion request API', () => {
             `${version} ${operation}`,
         ),
       ).toEqual(['1 erase'])
+    })
+
+    it('frees the referral code of the erased customer, which another customer may then have', async () => {
+      const { customerId } = await dueCustomer({
+        referralCode: 'HANAKO-ERASED',
+      })
+      const before = await request(app)
+        .post(CUSTOMERS)
+        .set('Authorization', asAdmin)
+        .send(customerRequest({ referralCode: 'HANAKO-ERASED' }))
+
+      await execute()
+      const after = await request(app)
+        .post(CUSTOMERS)
+        .set('Authorization', asAdmin)
+        .send(customerRequest({ referralCode: 'HANAKO-ERASED' }))
+
+      expectProblem(before, alreadyExists)
+      expect((await storedCustomer(customerId)).referralCode).toBeNull()
+      expect(after.status).toBe(201)
+      expect(after.body.data.referralCode).toBe('HANAKO-ERASED')
     })
 
     it('answers with none when none is due', async () => {
@@ -1863,6 +1930,50 @@ describe('Customer deletion request API', () => {
 
       expectProblem(await pending, notAllowed)
       expect((await storedCustomer(secondary.id)).deletedAt).toBeNull()
+    })
+
+    it('makes a request for the secondary of a merge in progress wait, and then answers 404', async () => {
+      const primary = await created()
+      const secondary = await created()
+      await db.insert(medicalCharts).values({
+        customerId: primary.id,
+        previousTreatments: [],
+        preferredProducts: [],
+        avoidProducts: [],
+      })
+      // The merge holds both customers before it reads their charts: a lock
+      // on the chart stops it there, holding them.
+      const { client, release } = await holding(
+        (tx) =>
+          tx`SELECT id FROM medical_charts WHERE "customerId" = ${primary.id} FOR UPDATE`,
+      )
+
+      const merging = request(app)
+        .post(`${CUSTOMERS}/merge`)
+        .set('Authorization', asAdmin)
+        .send({
+          primaryCustomerId: primary.id,
+          secondaryCustomerId: secondary.id,
+          conflictResolution: 'keep_primary',
+        })
+        .then((response) => response)
+      const { requesting } = await untilWaiting(client)
+        .then(async () => {
+          const sent = take(secondary.id).then((response) => response)
+          await untilWaiting(client, 2)
+          return { requesting: sent }
+        })
+        .finally(release)
+      const merged = await merging
+      const response = await requesting
+
+      expect(merged.status).toBe(200)
+      expectProblem(response, notFound)
+      expect(response.body.detail).toBe(
+        `Customer ${secondary.id} was not found`,
+      )
+      expect(await requestsOf(secondary.id)).toEqual([])
+      expect((await storedCustomer(secondary.id)).deletedAt).not.toBeNull()
     })
   })
 

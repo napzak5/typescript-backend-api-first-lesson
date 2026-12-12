@@ -5,10 +5,11 @@ import { lengthOf } from './lengths'
 
 /*
  * The addresses of the web a form takes, and the address a link may go
- * to. The API takes an address of `http` or `https` at a domain name: one
- * at `localhost`, at a machine by its number or at a name without a dot is
- * none. Every form checks an address here, and says the same sentence of
- * one that is none.
+ * to. The API takes an address of `http` or `https` at a domain name, as
+ * it is written: one at `localhost`, at a machine by its number or at a
+ * name without a dot is none, and so is one with blanks around it or a tab
+ * or a line break in it. Every form checks an address here, and says the
+ * same sentence of one that is none.
  */
 
 /**
@@ -35,7 +36,16 @@ export const WEB_ADDRESS_ERROR: LocalizedText =
 export const WEB_ADDRESS_DESCRIPTION: LocalizedText =
   fieldMessages.webAddressDescription(LONGEST_WEB_ADDRESS)
 
+/**
+ * A tab or a line break, which a browser takes out of an address as it
+ * reads it, as it does the blanks around it: the API refuses an address
+ * that is not what it would store, and so does a form.
+ */
+const TAB_OR_LINE_BREAK = /[\t\n\r]/
+
 const isWebAddress = (text: string, longest: number | null): boolean =>
+  text === text.trim() &&
+  !TAB_OR_LINE_BREAK.test(text) &&
   webAddressSchema.safeParse(text).success &&
   (longest === null || lengthOf(text) <= longest)
 

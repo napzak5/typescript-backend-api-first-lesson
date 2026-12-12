@@ -20,7 +20,7 @@ import {
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { adminSaleMessages } from '@beauty-salon-shared/i18n/messages/admin'
 import { match, P } from 'ts-pattern'
-import { yenOf } from '../../bookings/utils/booking-entry'
+import { wholeAmountOf } from '../../bookings/utils/booking-entry'
 import { whyNoVoid } from './sale-changes'
 
 /*
@@ -40,10 +40,6 @@ export const whyNoRefund = ({
     .with('completed', () => undefined)
     .with('refunded', () => words.why.refunded)
     .with('partial_refund', () => words.why.partlyRefunded)
-    .with(
-      P.union('pending', 'processing', 'failed'),
-      () => words.why.notReceived,
-    )
     .exhaustive()
 
 /** What is wrong with the amount of a refund: none, or more than the payment was. */
@@ -62,7 +58,7 @@ const amountErrorOf = (
 }
 
 /**
- * A refund from its form: at least 1 yen, at most what the payment was, and
+ * A refund from its form: at least 1, at most what the payment was, and
  * why it was given back, which the record keeps.
  */
 export const readRefund = (
@@ -70,7 +66,7 @@ export const readRefund = (
   { amount }: Pick<ModelsPaymentResponse, 'amount'>,
   currency: string,
 ): FormRead<ModelsPaymentRefundRequest, FormErrors<LocalizedText>> => {
-  const refundAmount = yenOf(textOf(values, 'refundAmount'))
+  const refundAmount = wholeAmountOf(textOf(values, 'refundAmount'))
   const refundReason = textOrNull(textOf(values, 'refundReason'))
   const amountError = amountErrorOf(refundAmount, amount, currency)
   const errors = {

@@ -246,7 +246,6 @@ describe('ReviewRepository.list', () => {
     staffId: null,
     customerId: null,
     bookingId: null,
-    isVerified: null,
     minRating: null,
     maxRating: null,
     ...overrides,
@@ -259,10 +258,10 @@ describe('ReviewRepository.list', () => {
 
   /**
    * Three reviews of live salons, by the order they were written in: a
-   * verified five that names the stylist of the first salon, a three of
-   * another customer of that salon that names no staff member, and a
-   * verified one of the customer of the first at another salon. A review
-   * of a deleted salon is listed under no filter.
+   * five that names the stylist of the first salon, a three of another
+   * customer of that salon that names no staff member, and a one of the
+   * customer of the first at another salon. A review of a deleted salon is
+   * listed under no filter.
    */
   const storedShelf = async () => {
     const visit = await storedVisit()
@@ -270,7 +269,6 @@ describe('ReviewRepository.list', () => {
       customerId: visit.customerId,
       staffId: visit.staffId,
       overallRating: 5,
-      isVerified: true,
       createdAt: '2026-12-01T00:00:00Z',
     })
     const second = await reviewAt(visit, {
@@ -280,7 +278,6 @@ describe('ReviewRepository.list', () => {
     const third = await reviewAt(await storedVisit(), {
       customerId: visit.customerId,
       overallRating: 1,
-      isVerified: true,
       createdAt: '2026-12-03T00:00:00Z',
     })
     await reviewAt(await storedVisit({ deletedAt: DELETED_AT }), {
@@ -333,7 +330,6 @@ describe('ReviewRepository.list', () => {
       ({ second }) => ({ bookingId: bookingIdSchema.parse(second.bookingId) }),
       ['second'],
     ],
-    ['being verified', () => ({ isVerified: false }), ['second']],
     ['the lowest rating', () => ({ minRating: 3 }), ['second', 'first']],
     ['the highest rating', () => ({ maxRating: 3 }), ['third', 'second']],
     [
@@ -426,6 +422,33 @@ describe('ReviewRepository.list', () => {
     },
   )
 
+  it('should read the page and the count at one moment: a review written while the list waits is in neither', async () => {
+    // Arrange
+    const visit = await storedVisit()
+    const first = await reviewAt(visit, { createdAt: '2026-12-01T00:00:00Z' })
+    const second = await reviewAt(visit, { createdAt: '2026-12-02T00:00:00Z' })
+    const unreviewed = await storedBooking(visit)
+
+    // Act
+    const listed = await databases.whileHeld(
+      (held) => held`lock table reviews in access exclusive mode`,
+      (held) =>
+        held`insert into reviews ("salonId", "customerId", "bookingId", "overallRating") values (${visit.salonId}, ${visit.customerId}, ${unreviewed}, 5)`,
+      () => repository().list(criteriaOf()),
+    )
+
+    // Assert
+    expect(idsOf(listed)).toEqual([second.id, first.id])
+    expect(listed).toMatchObject({
+      type: 'success',
+      data: { total: 2, hasMore: false },
+    })
+    expect(await repository().list(criteriaOf())).toMatchObject({
+      type: 'success',
+      data: { total: 3 },
+    })
+  })
+
   it.each<[string, () => Promise<string>]>([
     [
       'a review of a deleted salon',
@@ -478,7 +501,7 @@ describe('ReviewRepository.findById', () => {
 })
 
 describe('ReviewRepository.create', () => {
-  it('should write a verified review of the completed booking, and count the salon again with the reviews it has', async () => {
+  it('should write the review of the completed booking with no marks, reports or response, and count the salon again with the reviews it has', async () => {
     // Arrange
     const visit = await storedVisit()
     await reviewAt(visit, { overallRating: 5 })
@@ -500,7 +523,6 @@ describe('ReviewRepository.create', () => {
         type: 'created',
         review: {
           ...requestOf(visit),
-          isVerified: true,
           helpfulCount: 0,
           reportCount: 0,
           ownerResponse: null,
@@ -1623,7 +1645,6 @@ describe('ReviewRepository when the database is gone', () => {
           staffId: null,
           customerId: null,
           bookingId: null,
-          isVerified: null,
           minRating: null,
           maxRating: null,
         }),

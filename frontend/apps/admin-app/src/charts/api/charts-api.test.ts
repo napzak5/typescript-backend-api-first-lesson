@@ -118,18 +118,16 @@ describe('readChartPage', () => {
       id: 'e5c7a9b1-3d4f-4c6e-8a0b-2f4d6b8c0e13',
       customerId: 'f6d8b0c2-4e5a-4d7f-9b1c-3a5e7c9d1f24',
     })
+    let batches = 0
     answering((request) => {
-      const { pathname } = new URL(request.url)
-      if (pathname.endsWith('/medical-charts')) {
+      if (new URL(request.url).pathname.endsWith('/medical-charts')) {
         return page([chart, other])
       }
-      if (pathname.endsWith('/customers/batch/get')) {
-        return problem(404)
-      }
+      batches += 1
 
-      return pathname.endsWith(customer.id)
-        ? record(200, customer)
-        : problem(404)
+      return batches === 1
+        ? problem(400, [{ field: 'ids.1', rule: 'not_found' }])
+        : record(200, [customer])
     })
 
     // Act
@@ -162,7 +160,7 @@ describe('readChartPage', () => {
     expect(read).toEqual({ type: 'tooManyRequests' })
   })
 
-  it('should take 403 as nothing read', async () => {
+  it('should take 403 as an account that belongs to no salon any more', async () => {
     // Arrange
     answering(() => problem(403))
 
@@ -170,7 +168,7 @@ describe('readChartPage', () => {
     const read = await readChartPage({ search: 'カラー' }, undefined)
 
     // Assert
-    expect(read).toEqual({ type: 'failed' })
+    expect(read).toEqual({ type: 'forbidden' })
   })
 
   it.each(UNREAD)('should read nothing after %s', async (_, answer, type) => {

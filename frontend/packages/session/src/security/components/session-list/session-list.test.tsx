@@ -103,7 +103,7 @@ describe('SessionList', () => {
     ])
   })
 
-  it('should say that the API kept neither the browser nor the address of a device', async () => {
+  it('should say that the API did not keep the browser of a device, and give its address', async () => {
     // Act
     await stories.SeveralDevices.run()
 
@@ -111,7 +111,7 @@ describe('SessionList', () => {
     expect(unrecorded.userAgent).toBeNull()
     expect(detailsOf(deviceAt(1)).slice(0, 2)).toEqual([
       'ブラウザー: 記録されていません',
-      'IP アドレス: 記録されていません',
+      'IP アドレス: 192.0.2.61',
     ])
   })
 
@@ -299,7 +299,7 @@ describe('SessionList on a page in English', () => {
     expect(within(deviceAt(0, DEVICES)).getByText('This device')).toBeVisible()
     expect(detailsOf(deviceAt(1, DEVICES))).toEqual([
       'Browser: Not recorded',
-      'IP address: Not recorded',
+      'IP address: 192.0.2.61',
       'Last used: November 20, 2026 at 09:45',
       'Sign-in expires: November 20, 2026 at 16:30',
     ])

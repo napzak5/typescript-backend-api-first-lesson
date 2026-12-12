@@ -10,7 +10,6 @@ import { text } from '../../languages/localized-text'
 export const termMessages = {
   /** The state of a booking, as the salon names it */
   bookingStatus: {
-    draft: text({ en: 'Draft', ja: '下書き' }),
     pending: text({ en: 'Awaiting confirmation', ja: '確定待ち' }),
     confirmed: text({ en: 'Confirmed', ja: '確定' }),
     in_progress: text({ en: 'In progress', ja: '施術中' }),

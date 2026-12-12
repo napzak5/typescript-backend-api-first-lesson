@@ -9,7 +9,7 @@ import type { ModelsServiceCategoryType } from './modelsServiceCategoryType';
  */
 export interface ModelsServiceCategoryCreateRequest {
   /**
-     * カテゴリー名。空白だけの文字列は指定できない。カテゴリーは ID で区別するので、同じ名前のカテゴリーがあってもよい
+     * カテゴリー名。空白だけの文字列は指定できない。同じ名前のカテゴリーがあってもよい
      * @minLength 1
      * @maxLength 100
      */
@@ -32,7 +32,7 @@ export interface ModelsServiceCategoryCreateRequest {
      */
   displayOrder: number;
   /**
-     * アイコン画像の URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。未設定の場合はnull
+     * アイコン画像の URL。未設定の場合はnull
      * @maxLength 500
      * @nullable
      */

@@ -269,6 +269,22 @@ describe('ListPurchaseOrdersUseCase', () => {
     ])
   })
 
+  it('lists the orders of the salon an administrator names without looking the salon up', async () => {
+    const dependencies = purchaseOrderDependencies()
+
+    const result = await list(
+      dependencies,
+      actors.admin,
+      Result.success({ salonId: OTHER_SALON_ID }),
+    )
+
+    expect(result.type).toBe('success')
+    expect(dependencies.purchaseOrderRepository.list).toHaveBeenCalledWith(
+      expect.objectContaining({ salonId: OTHER_SALON_ID }),
+    )
+    expect(dependencies.salonRepository.exists).not.toHaveBeenCalled()
+  })
+
   it('passes on what the database could not do', async () => {
     const dependencies = purchaseOrderDependencies({
       list: vi.fn(async () => databaseDown),

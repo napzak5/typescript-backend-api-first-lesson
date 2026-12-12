@@ -72,8 +72,8 @@ export const saleChangeMessages = {
       }),
     },
     undated: text({
-      en: 'The time zone of the salon is not valid, so the date of the sale could not be set and its time was not changed. Correct the settings of the salon.',
-      ja: 'サロンのタイムゾーンが正しくないため、会計日を決められず、会計日時を直せませんでした。サロンの設定を直してください。',
+      en: 'The time zone of the salon is not valid, so the date of the sale could not be set and its time was not changed. The time zone cannot be corrected on the settings screen: tell the team that runs the site.',
+      ja: 'サロンのタイムゾーンが正しくないため、会計日を決められず、会計日時を直せませんでした。タイムゾーンは、設定の画面では直せないので、運営に知らせてください。',
     }),
     forbidden: text({
       en: 'This account cannot edit this sale.',

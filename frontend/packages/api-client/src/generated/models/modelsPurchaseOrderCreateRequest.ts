@@ -19,18 +19,18 @@ export interface ModelsPurchaseOrderCreateRequest {
      */
   supplier: string;
   /**
-     * 明細の一覧。レスポンスの items は、この順に並ぶ。合計金額(明細の金額の合計に、taxAmount と shippingCost を加えた額)が 2,147,483,647 円以下になるように指定する
+     * 明細の一覧。レスポンスの items は、この順に並ぶ。合計金額(明細の金額の合計に、taxAmount と shippingCost を加えた額)が 2,147,483,647 以下になるように指定する。合計金額は、リクエストにほかの誤りがない場合だけ確かめる
      * @minItems 1
      * @maxItems 100
      */
   items: ModelsPurchaseOrderItemCreateRequest[];
   /**
-     * 税額(円)。税率はサロンや商品で違うので、サーバーは計算せず、この値をそのまま使う
+     * 税額。税率はサロンや商品で違うので、サーバーは計算せず、この値をそのまま使う
      * @minimum 0
      */
   taxAmount: number;
   /**
-     * 送料(円)。送料がない場合はnull
+     * 送料。送料がない場合はnull
      * @minimum 0
      * @nullable
      */

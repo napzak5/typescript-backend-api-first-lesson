@@ -40,6 +40,7 @@ import { CLOCK } from '../database/clock'
 import type { Database, DatabaseExecutor } from '../database/index'
 import { AT_ONE_MOMENT } from '../database/snapshot'
 import { rowWritten } from '../database/written'
+import { byCodePoint } from './_shared/code-point-order'
 
 const acknowledgements = inventoryAlertAcknowledgements
 
@@ -68,15 +69,15 @@ type Subject =
 
 /**
  * The place of every product of the salon, deleted ones included, by
- * product code and then by ID, in the collation of the database. The IDs
- * make the order total, so a snapshot gives each product one place.
+ * product code, by its code points, and then by ID. The IDs make the order
+ * total, so a snapshot gives each product one place.
  */
 const placesOf = (tx: DatabaseExecutor, salonId: string) =>
   tx
     .select({
       productId: products.id,
       place:
-        sql<number>`(row_number() over (order by ${products.productCode}, ${products.id}))::int`
+        sql<number>`(row_number() over (order by ${byCodePoint(products.productCode)}, ${products.id}))::int`
           .mapWith(Number)
           .as('place'),
     })
@@ -479,11 +480,16 @@ export class InventoryAlertRepository implements IInventoryAlertRepository {
             // Held, the alerts of the product are acknowledged one at a
             // time, and its thresholds do not change until the
             // acknowledgement is written. A row of the product is still
-            // written past it: an insert takes only a key share of it.
+            // written past it: an insert takes only a key share of it. A
+            // product of a deleted salon is as if it were not there, as
+            // the salon is.
             const [product] = await tx
               .select({ salonId: products.salonId, timezone: salons.timezone })
               .from(products)
-              .innerJoin(salons, eq(salons.id, products.salonId))
+              .innerJoin(
+                salons,
+                and(eq(salons.id, products.salonId), isNull(salons.deletedAt)),
+              )
               .where(and(eq(products.id, productId), productsWithin(reach)))
               .for('no key update', { of: products })
             if (product === undefined) {
@@ -491,11 +497,7 @@ export class InventoryAlertRepository implements IInventoryAlertRepository {
             }
             const days = alertDaysOf(now, product.timezone)
             if (days === null) {
-              return Result.success({
-                type: 'unknownTimeZone',
-                salonId: product.salonId,
-                timezone: product.timezone,
-              })
+              return Result.success({ type: 'timeZoneUnknown' })
             }
 
             // The rows the alert is decided on, held to share in the order

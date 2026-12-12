@@ -31,13 +31,13 @@ import {
   or,
   sql,
 } from 'drizzle-orm'
-import { alias } from 'drizzle-orm/pg-core'
 import { match, P } from 'ts-pattern'
 import { CLOCK } from '../database/clock'
 import { totalOf } from '../database/count'
 import { describeDatabaseError } from '../database/failure'
 import type { Database, DatabaseExecutor } from '../database/index'
 import { containing } from '../database/like'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { written } from '../database/written'
 import { hasUnfinishedBooking } from './_shared/unfinished-bookings'
 import { uniqueViolation } from './_shared/unique-violation'
@@ -156,15 +156,20 @@ export class SalonRepository implements ISalonRepository {
   async findById(
     id: SalonId,
   ): Promise<Result<SalonWithOpeningHours | null, DomainError>> {
-    return attempt('Failed to find salon', null, async () => {
-      const [salon] = await this.db
-        .select()
-        .from(salons)
-        .where(and(eq(salons.id, id), notDeleted))
-        .limit(1)
+    // The salon and its calendar are of one moment (`AT_ONE_MOMENT`): an
+    // update that replaces the calendar between the two reads is in neither
+    // or in both.
+    return attempt('Failed to find salon', null, () =>
+      this.db.transaction(async (tx) => {
+        const [salon] = await tx
+          .select()
+          .from(salons)
+          .where(and(eq(salons.id, id), notDeleted))
+          .limit(1)
 
-      return salon === undefined ? null : withOpeningHours(this.db, salon)
-    })
+        return salon === undefined ? null : withOpeningHours(tx, salon)
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async exists(id: SalonId): Promise<Result<boolean, DomainError>> {
@@ -181,7 +186,7 @@ export class SalonRepository implements ISalonRepository {
 
   async list(
     criteria: SalonListCriteria,
-  ): Promise<Result<SalonList, DomainError>> {
+  ): Promise<Result<SalonList | null, DomainError>> {
     const { limit, after, keyword, prefecture, city, isActive, minRating } =
       criteria
 
@@ -202,56 +207,67 @@ export class SalonRepository implements ISalonRepository {
         : arrayContains(salons.features, criteria.features),
     )
 
-    // Keyset pagination on (createdAt, id): the page starts after the row
-    // the cursor names, wherever that row is by now. An offset would count
-    // rows instead: a salon added while a client walks the list would move
-    // every later page by one. Here it sorts before the pages the client
-    // was given, so no salon is skipped or comes twice. `id` breaks the tie
-    // of salons created in the same instant, so the order is total. The
-    // cursor is looked up without `notDeleted`: it still says where the list
-    // goes on after its salon was deleted. A cursor that names no salon
-    // makes the comparison null, and the page is empty.
-    const cursorSalon = alias(salons, 'cursor_salon')
-    const afterCursor =
-      after === null
-        ? undefined
-        : sql`(${salons.createdAt}, ${salons.id}) < (${this.db
-            .select({ createdAt: cursorSalon.createdAt, id: cursorSalon.id })
-            .from(cursorSalon)
-            .where(eq(cursorSalon.id, after))})`
+    return attempt('Failed to list salons', null, () =>
+      this.db.transaction(async (tx): Promise<SalonList | null> => {
+        // Keyset pagination on (createdAt, id): the page starts after the
+        // row the cursor names, wherever that row is by now. An offset would
+        // count rows instead: a salon added while a client walks the list
+        // would move every later page by one. Here it sorts before the pages
+        // the client was given, so no salon is skipped or comes twice. `id`
+        // breaks the tie of salons created in the same instant, so the order
+        // is total. The cursor is looked up without the filters and without
+        // `notDeleted`: it is a place in the order, which a salon that the
+        // filters leave out, or that was deleted since, still has. Every
+        // salon is public, so a cursor that names none is the only one
+        // refused.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ createdAt: salons.createdAt, id: salons.id })
+                .from(salons)
+                .where(eq(salons.id, after))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${salons.createdAt}, ${salons.id}) < (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
 
-    return attempt('Failed to list salons', null, async () => {
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select()
           .from(salons)
           .where(and(filters, afterCursor))
           .orderBy(desc(salons.createdAt), desc(salons.id))
           // One extra row tells whether another page follows.
-          .limit(limit + 1),
+          .limit(limit + 1)
         // Counted without the cursor: the salons that match, on every page.
-        this.db.select({ total: count() }).from(salons).where(filters),
-      ])
+        const counted = await tx
+          .select({ total: count() })
+          .from(salons)
+          .where(filters)
 
-      const pageSalons = page.slice(0, limit)
-      // One query for the calendars of all the salons of the page.
-      const calendars = Map.groupBy(
-        await selectOpeningHours(
-          this.db,
-          pageSalons.map((salon) => salon.id),
-        ),
-        (row) => row.salonId,
-      )
+        const pageSalons = page.slice(0, limit)
+        // One query for the calendars of all the salons of the page.
+        const calendars = Map.groupBy(
+          await selectOpeningHours(
+            tx,
+            pageSalons.map((salon) => salon.id),
+          ),
+          (row) => row.salonId,
+        )
 
-      return {
-        salons: pageSalons.map((salon) => ({
-          salon,
-          openingHours: calendars.get(salon.id) ?? [],
-        })),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          salons: pageSalons.map((salon) => ({
+            salon,
+            openingHours: calendars.get(salon.id) ?? [],
+          })),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async update(

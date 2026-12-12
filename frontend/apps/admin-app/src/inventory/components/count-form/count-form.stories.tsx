@@ -5,7 +5,6 @@ import { fn } from 'storybook/test'
 import { salon } from '../../../bookings/components/examples'
 import { PRODUCTS_OF_THE_SALON } from '../../../products/components/examples'
 import { countedControlOf } from '../../utils/stock-count'
-import { productOf, quantityNameOf } from '../../utils/stock-format'
 import { expiredColour, STOCK_OF_THE_SALON, shampooRow } from '../examples'
 import { CountForm } from './count-form'
 
@@ -34,17 +33,12 @@ type Story = StoryObj<typeof meta>
 /** Every row of the salon, with what the books say of it */
 export const Rows: Story = {}
 
-/** What the form checked before sending: a count that is no quantity, and one below what is reserved */
+/** What the form checked before sending: two counts that are no quantity */
 export const WithErrors: Story = {
   args: {
     errors: {
       [countedControlOf(expiredColour.id)]: count.errors.count,
-      [countedControlOf(shampooRow.id)]: count.errors.belowReserved(
-        quantityNameOf(
-          shampooRow.reservedStock,
-          productOf(PRODUCTS_OF_THE_SALON, shampooRow.productId),
-        ),
-      ),
+      [countedControlOf(shampooRow.id)]: count.errors.count,
     },
   },
 }

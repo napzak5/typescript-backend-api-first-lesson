@@ -58,7 +58,7 @@ namespace BeautySalon.Models {
     @doc("レビュー対象のサロンID")
     salonId: SalonId;
 
-    @doc("レビューを投稿した顧客ID。顧客が削除されても、そのまま残る")
+    @doc("レビューを投稿した顧客ID。顧客が削除されても、そのまま残る。ただし、顧客の統合(merge)で削除した顧客(サブ)のレビューは、残す顧客(メイン)のIDになり、顧客のデータの消去では、レビューごと消える")
     customerId: CustomerId;
 
     @doc("紐づく来店予約ID。1件の予約につきレビューは1件")
@@ -94,9 +94,6 @@ namespace BeautySalon.Models {
     @doc("レビューに添付された画像のURLの一覧。添付がない場合は空配列")
     imageUrls: string[];
 
-    @doc("実来店が確認済みかを表す検証フラグ。システムが設定する。完了した予約のレビューだけを受け付けるので、APIで投稿したレビューはtrue")
-    isVerified: boolean;
-
     @doc("レビューを「参考になった」と評価した顧客の数。1人の顧客は1回だけ数える。誰が評価したかは返さない")
     helpfulCount: int32;
 
@@ -112,13 +109,13 @@ namespace BeautySalon.Models {
     @doc("レコード作成日時（レビュー投稿日時）")
     createdAt: utcDateTime;
 
-    @doc("顧客がレビューを投稿または修正した日時。参考になった、通報、通報の却下、サロンからの返信は、レビューの内容を変えないので、この日時を変えない")
+    @doc("顧客がレビューを投稿または修正した日時。顧客の統合(merge)でレビューが残す顧客(メイン)のものになると、その日時になる。参考になった、通報、通報の却下、サロンからの返信は、レビューの内容を変えないので、この日時を変えない")
     updatedAt: utcDateTime;
   }
 
   @doc("""
     レビュー作成リクエスト - 1回の来店(1件の予約)についての評価と、コメント、画像を受け取る。
-    検証フラグ、参考になった数、通報の件数、サロンからの返信は、システムやほかの操作が決めるので指定できない
+    参考になった数、通報の件数、サロンからの返信は、ほかの操作が決めるので指定できない
     """)
   model ReviewCreateRequest {
     @doc("レビュー対象のサロンID。bookingId の予約のサロンを指定する。削除されたサロンは指定できない")
@@ -170,14 +167,14 @@ namespace BeautySalon.Models {
     @doc("自由記述のコメント。空白だけの文字列は指定できない。評価のみでコメントなしのシンプルレビューの場合はnull")
     comment: string | null;
 
-    @doc("添付画像のURL(http または https、500文字まで)の一覧。画像は受け取らず、すでにどこかにある画像のURLを指定する。添付がない場合は空配列。同じURLの繰り返しは指定できない")
+    @doc("添付画像のURL(500文字まで)の一覧。画像は受け取らず、すでにどこかにある画像のURLを指定する。添付がない場合は空配列。同じURLの繰り返しは指定できない")
     @maxItems(10)
-    imageUrls: string[];
+    imageUrls: url[];
   }
 
   @doc("""
     レビュー部分更新リクエスト - 値の規則は投稿と同じ。
-    どの来店のレビューか(サロン、顧客、予約、スタッフ)と検証フラグは、投稿したときに決まり、変更できない
+    どの来店のレビューか(サロン、顧客、予約、スタッフ)は、投稿したときに決まり、変更できない
     """)
   model ReviewUpdateRequest {
     @doc("更新後の全体満足度評価")
@@ -217,9 +214,9 @@ namespace BeautySalon.Models {
     @doc("更新後のコメント本文。空白だけの文字列は指定できない。nullでクリア")
     comment?: string | null;
 
-    @doc("画像のURL(http または https、500文字まで)の一覧。指定した一覧全体で置き換える。空配列でクリア。同じURLの繰り返しは指定できない")
+    @doc("画像のURL(500文字まで)の一覧。指定した一覧全体で置き換える。空配列でクリア。同じURLの繰り返しは指定できない")
     @maxItems(10)
-    imageUrls?: string[];
+    imageUrls?: url[];
   }
 
   @doc("レビュー一覧・検索リクエスト - 絞り込み条件・並び順とページネーションを指定する。並びは ReviewCrud の list に書く")
@@ -249,10 +246,6 @@ namespace BeautySalon.Models {
     @query
     @doc("紐づく来店予約IDによる絞り込み(完全一致)")
     bookingId?: BookingId;
-
-    @query
-    @doc("実来店確認済みかどうかによる絞り込み")
-    isVerified?: boolean;
 
     @query
     @doc("全体満足度評価(overallRating)の下限による絞り込み。指定値以上のレビューに一致する。maxRating より大きい値は指定できない")

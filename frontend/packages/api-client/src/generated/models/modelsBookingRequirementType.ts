@@ -4,15 +4,12 @@
  */
 
 /**
- * 予約要件タイプ区分 - サービス予約時に必要な条件や制約
+ * 予約要件タイプ区分 - サービス予約時に必要な条件や制約。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)が使う。使い方は AvailableSlotCrud の list に書く
  *
  * consultation_required: 事前カウンセリング必須 - 施術前の相談・カウンセリングが必要
  * patch_test_required: パッチテスト必須 - アレルギー確認のための事前テストが必要
  * advance_booking_required: 事前予約必須 - 当日予約を受け付けず、事前の予約が必要
  * deposit_required: デポジット必須 - 予約時に予約金の支払いが必要
- *
- * 空き枠は、advance_booking_required のあるサービスに、当日(サロンのタイムゾーンでの今日)の枠を返さない。
- * ほかの値は、サーバーでは確かめられない条件で、空き枠には影響しない
  */
 export type ModelsBookingRequirementType = typeof ModelsBookingRequirementType[keyof typeof ModelsBookingRequirementType];
 

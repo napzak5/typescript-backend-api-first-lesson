@@ -167,7 +167,7 @@ describe('ProductForm', () => {
       expect.stringContaining('商品コードを、100 文字以内で入力してください。'),
     )
     expect(text('仕入価格')).toHaveAccessibleDescription(
-      '仕入価格は、0 以上の円の整数で入力してください。',
+      '仕入価格は、0 以上の整数で入力してください。',
     )
     expect(text(/発注点/)).toHaveAccessibleDescription(
       expect.stringContaining('最低在庫数と同じか、それより大きい数'),
@@ -266,7 +266,7 @@ describe('ProductForm on a page in English', () => {
 
     // Assert
     expect(text('Purchase price')).toHaveAccessibleDescription(
-      'Enter the purchase price as a whole number of yen from 0.',
+      'Enter the purchase price as a whole number from 0.',
     )
     expect(text(/^Reorder point/)).toHaveAccessibleDescription(
       expect.stringContaining(

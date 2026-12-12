@@ -268,6 +268,52 @@ describe('PaymentMethodRepository.list', () => {
     expect(idsOf(listed)).toEqual([inactive.id])
   })
 
+  it('should read the cursor, the page and the count at one moment: a payment method written while the list waits is in none of them', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    const first = await storedMethod(salonId, { sortOrder: 0 })
+    const second = await storedMethod(salonId, { sortOrder: 1 })
+    const criteria = criteriaOf(salonId, { after: first.id })
+
+    // Act
+    const listed = await databases.whileHeld(
+      (held) => held`lock table payment_methods in access exclusive mode`,
+      (held) =>
+        held`insert into payment_methods ("salonId", method, "displayName", "sortOrder") values (${salonId}, 'cash', 'Written meanwhile', 2)`,
+      () => repository().list(criteria),
+    )
+
+    // Assert
+    expect(idsOf(listed)).toEqual([second.id])
+    expect(listed).toMatchObject({
+      type: 'success',
+      data: { total: 2, hasMore: false },
+    })
+    expect(await repository().list(criteria)).toMatchObject({
+      type: 'success',
+      data: { total: 3 },
+    })
+  })
+
+  it('should start after the payment method of the cursor also when the filters leave it out', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    await storedMethod(salonId, { sortOrder: 0 })
+    const inactive = await storedMethod(salonId, {
+      sortOrder: 1,
+      isActive: false,
+    })
+    const after = await storedMethod(salonId, { sortOrder: 2 })
+
+    // Act
+    const listed = await repository().list(
+      criteriaOf(salonId, { isActive: true, after: inactive.id }),
+    )
+
+    // Assert
+    expect(idsOf(listed)).toEqual([after.id])
+  })
+
   it.each<[string, () => Promise<string>]>([
     [
       'a payment method of another salon',
@@ -485,7 +531,7 @@ describe('PaymentMethodRepository.delete', () => {
       (held) =>
         held`select id from payment_methods where id = ${method.id} for key share`,
       (held) =>
-        held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status, "processedAt") values (${sale.id}, ${method.id}, 'TX-REPO-HELD', 6600, 'completed', '2026-12-07T02:00:00Z')`,
+        held`insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber", amount, status) values (${sale.id}, ${method.id}, 'TX-REPO-HELD', 6600, 'completed')`,
       () => repository().delete(salonId, method.id),
     )
 

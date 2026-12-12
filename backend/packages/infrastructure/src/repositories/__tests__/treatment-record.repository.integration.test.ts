@@ -448,7 +448,6 @@ describe('TreatmentRecordRepository', () => {
     )
 
     it.each<[DbBooking['status'], BookingColumns]>([
-      ['draft', { status: 'draft' }],
       ['pending', { status: 'pending' }],
       ['confirmed', { status: 'confirmed' }],
       ['cancelled', CANCELLED],
@@ -786,6 +785,7 @@ describe('TreatmentRecordRepository', () => {
       return {
         salon,
         other,
+        gone,
         member,
         customer,
         records: {
@@ -864,6 +864,31 @@ describe('TreatmentRecordRepository', () => {
         'of the salon named, which the reader does not reach',
         ({ salon, other }) =>
           criteriaOf(reachOf(salon.salonId), { salonId: other.salonId }),
+        [],
+      ],
+      [
+        'of the salon named, which was deleted',
+        ({ gone }) => criteriaOf(EVERY_SALON, { salonId: gone.salonId }),
+        [],
+      ],
+      [
+        'of a salon that no salon is',
+        () =>
+          criteriaOf(EVERY_SALON, { salonId: salonIdSchema.parse(UNKNOWN_ID) }),
+        [],
+      ],
+      [
+        'of a customer that no customer is',
+        () =>
+          criteriaOf(EVERY_SALON, {
+            customerId: customerIdSchema.parse(UNKNOWN_ID),
+          }),
+        [],
+      ],
+      [
+        'of a member of the staff that no member is',
+        () =>
+          criteriaOf(EVERY_SALON, { staffId: staffIdSchema.parse(UNKNOWN_ID) }),
         [],
       ],
       [

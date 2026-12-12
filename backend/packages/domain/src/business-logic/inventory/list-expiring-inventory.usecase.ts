@@ -65,15 +65,13 @@ export class ListExpiringInventoryUseCase {
     if (found.data === null) {
       return Result.error(salonNotFound(MESSAGE))
     }
-    const { timezone } = found.data.salon
-    const until = lastExpiringDayOf(clock(), timezone, days)
+    const until = lastExpiringDayOf(clock(), found.data.salon.timezone, days)
     if (until === null) {
-      // The API takes only time zones the runtime knows.
+      // A salon whose time zone the runtime does not know has no today to
+      // count the days from until its time zone is corrected: that is the
+      // state of the salon, not an error of the request.
       return Result.error(
-        DomainErrors.database(
-          `Stored salon ${salonId} has a time zone the runtime does not know`,
-          timezone,
-        ),
+        DomainErrors.conflict(inventoryMessages.timeZoneUnknown),
       )
     }
 

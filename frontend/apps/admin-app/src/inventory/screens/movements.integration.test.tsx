@@ -29,10 +29,10 @@ import {
   displayNameOf,
   drawnOf,
   recordedEarlier,
-  reservedMeanwhile,
   rowIdOf,
   rowRemovedMeanwhile,
   storedMovementsOf,
+  usedUpMeanwhile,
 } from '../__tests__/arrangements'
 import {
   openedHistory,
@@ -75,8 +75,8 @@ const OPENING = [
   '記録なし',
 ]
 
-const BELOW_RESERVED =
-  '記録すると、在庫数が、引き当てた数を下回ります。その間に在庫数が変わりました。読み直した在庫数を確かめて、もう一度お試しください。'
+const BELOW_ZERO =
+  '記録すると、在庫数が 0 を下回ります。その間に在庫数が変わりました。読み直した在庫数を確かめて、もう一度お試しください。'
 
 describe('the screens of the movements of the stock', () => {
   beforeEach(() => {
@@ -111,7 +111,7 @@ describe('the screens of the movements of the stock', () => {
     ).toEqual(['purchase', 'use', 'sale', 'return'])
     expect(
       screen.getByText(
-        `Hair Color - Natural Brown（ロット ${lot}）。いまの在庫数は 20 tube、そのうち使える数は 20 tube です。`,
+        `Hair Color - Natural Brown（ロット ${lot}）。いまの在庫数は 20 tube です。`,
       ),
     ).toBeVisible()
     await choose(user, '施術で使用')
@@ -182,7 +182,7 @@ describe('the screens of the movements of the stock', () => {
     await choose(user, '在庫の調整')
     await choose(user, '在庫が減る')
     await user.type(quantity(), '3')
-    await user.type(text('単価（円）'), '1,200')
+    await user.type(text('単価'), '1,200')
     await user.click(screen.getByRole('button', { name: '記録する' }))
     expect(text(/^理由/)).toHaveAccessibleDescription(
       '在庫数を変える理由を、次に数える人のために書きます。 在庫の調整と廃棄では、理由を入力してください。',
@@ -223,15 +223,14 @@ describe('the screens of the movements of the stock', () => {
     })
   })
 
-  it('should say before sending that no more than what is not reserved may be taken out, and send nothing', async () => {
+  it('should say before sending that no more than what is in stock may be taken out, and send nothing', async () => {
     // Arrange
     const user = userEvent.setup()
     const rowId = await rowIdOf(TOKYO, 'COLOR001')
-    await reservedMeanwhile(rowId, 15)
     await openAs(movementEntryHrefOf(await salonIdOf(TOKYO), rowId), MANAGER)
     await openedMovementEntry()
     await choose(user, '廃棄')
-    await user.type(quantity(), '6')
+    await user.type(quantity(), '20.01')
     await user.type(text(/^理由/), '落として割れた')
 
     // Act
@@ -239,13 +238,13 @@ describe('the screens of the movements of the stock', () => {
 
     // Assert
     expect(quantity()).toHaveAccessibleDescription(
-      'tube で数えます。小数は 2 桁まで。 減らせるのは、使える数の 5 tube までです。',
+      'tube で数えます。小数は 2 桁まで。 減らせるのは、在庫数の 20 tube までです。',
     )
     expect(quantity()).toHaveFocus()
     expect(await storedMovementsOf(rowId)).toHaveLength(1)
   })
 
-  it('should say at the quantity that the stock reserved meanwhile would be above it, and read the row anew', async () => {
+  it('should say at the quantity that the stock used up meanwhile would fall below 0, and read the row anew', async () => {
     // Arrange
     const user = userEvent.setup()
     const rowId = await rowIdOf(TOKYO, 'COLOR001')
@@ -253,19 +252,20 @@ describe('the screens of the movements of the stock', () => {
     await openedMovementEntry()
     await choose(user, '施術で使用')
     await user.type(quantity(), '10')
-    await reservedMeanwhile(rowId, 15)
+    await usedUpMeanwhile(rowId)
 
     // Act
     await user.click(screen.getByRole('button', { name: '記録する' }))
 
     // Assert
     expect(
-      await screen.findByText(/そのうち使える数は 5 tube です。$/),
+      await screen.findByText(/いまの在庫数は 0 tube です。$/),
     ).toBeVisible()
     expect(quantity()).toHaveAccessibleDescription(
-      `tube で数えます。小数は 2 桁まで。 ${BELOW_RESERVED}`,
+      `tube で数えます。小数は 2 桁まで。 ${BELOW_ZERO}`,
     )
-    expect(await storedMovementsOf(rowId)).toHaveLength(1)
+    // The movement the seed began the row with, and the use of somebody else
+    expect(await storedMovementsOf(rowId)).toHaveLength(2)
   })
 
   it('should narrow the history to a kind and days, keep them in the address, and say when none meet them', async () => {
@@ -499,7 +499,7 @@ describe('the screens of the movements of the stock on a page in English', () =>
     await theEntryInEnglish()
     expect(
       screen.getByText(
-        `Hair Color - Natural Brown (lot ${lot}). In stock now: 20 tube, of which 20 tube available.`,
+        `Hair Color - Natural Brown (lot ${lot}). In stock now: 20 tube.`,
       ),
     ).toBeVisible()
     await user.click(screen.getByRole('radio', { name: 'Used in a treatment' }))
@@ -540,11 +540,10 @@ describe('the screens of the movements of the stock on a page in English', () =>
     ).toBeVisible()
   })
 
-  it('should say in English before sending that no more than what is not reserved may be taken out', async () => {
+  it('should say in English before sending that no more than what is in stock may be taken out', async () => {
     // Arrange
     const user = userEvent.setup()
     const rowId = await rowIdOf(TOKYO, 'COLOR001')
-    await reservedMeanwhile(rowId, 15)
     await openAs(
       movementEntryHrefOf(await salonIdOf(TOKYO), rowId),
       MANAGER,
@@ -552,7 +551,7 @@ describe('the screens of the movements of the stock on a page in English', () =>
     )
     await theEntryInEnglish()
     await user.click(screen.getByRole('radio', { name: 'Disposal' }))
-    await user.type(quantityInEnglish(), '6')
+    await user.type(quantityInEnglish(), '20.01')
     await user.type(
       screen.getByRole('textbox', { name: /^Reason/ }),
       'Dropped and broken',
@@ -563,7 +562,7 @@ describe('the screens of the movements of the stock on a page in English', () =>
 
     // Assert
     expect(quantityInEnglish()).toHaveAccessibleDescription(
-      'Counted in tube. Up to 2 decimal places. At most 5 tube is available to take out.',
+      'Counted in tube. Up to 2 decimal places. At most 20 tube is in stock to take out.',
     )
     expect(await storedMovementsOf(rowId)).toHaveLength(1)
   })

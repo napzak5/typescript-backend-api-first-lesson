@@ -119,7 +119,7 @@ const CountPart = ({ salon }: { salon: ModelsSalonResponse }) => {
           })
           setCounted({ result, rows: sent.rows, products: sent.products })
         })
-        .with({ type: P.union('rowsChanged', 'belowReserved') }, (refused) => {
+        .with({ type: 'rowsChanged' }, (refused) => {
           void queryClient.invalidateQueries({
             queryKey: everyStockRowKeyOf(salon.id),
             exact: true,
@@ -140,7 +140,7 @@ const CountPart = ({ salon }: { salon: ModelsSalonResponse }) => {
     read: readonly ModelsInventoryResponse[],
     named: readonly ModelsProductResponse[],
   ): void =>
-    match(readStockCount(values, salon.id, read, named))
+    match(readStockCount(values, salon.id, read))
       .with({ type: 'invalid' }, ({ errors }) =>
         setSaid({ message: undefined, errors }),
       )

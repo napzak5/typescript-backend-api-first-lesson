@@ -65,13 +65,13 @@ namespace BeautySalon.Models {
     @doc("Wi-Fi・駐車場などの設備タグ一覧。保存した順。ない場合は空配列")
     amenities: string[];
 
-    @doc("曜日ごとの通常の営業時間。営業日カレンダー(openingHours)に行のない日は、その曜日の設定で営業時間が決まり、設定のない曜日は休業。未設定の場合はnullで、カレンダーに行のある日だけ営業する")
+    @doc("曜日ごとの通常の営業時間。営業日カレンダー(openingHours)とあわせて営業時間を決める(サロンの要件の「営業時間」)。未設定の場合はnull")
     businessHours: BusinessHours[] | null;
 
-    @doc("サロンのレビューの全体満足度評価(overallRating)の平均を、小数第2位までに丸めた値。レビューの投稿、修正、削除のたびに数え直す。レビューがない場合はnull")
+    @doc("サロンのレビューの全体満足度評価(overallRating)の平均を、小数第2位までに丸めた値。レビューが変わるたびに、レビューから数え直す(レビューの要件の「数え直す値」)。レビューがない場合はnull")
     rating: float32 | null;
 
-    @doc("サロンのレビューの件数。レビューの投稿、修正、削除のたびに数え直す")
+    @doc("サロンのレビューの件数。レビューが変わるたびに、レビューから数え直す(レビューの要件の「数え直す値」)")
     reviewCount: int32;
 
     @doc("営業時間と、予約の来店日の基準となるIANAタイムゾーンID(例: Asia/Tokyo)")
@@ -80,13 +80,13 @@ namespace BeautySalon.Models {
     @doc("料金表示に使用する通貨コード(ISO 4217)")
     currency: string;
 
-    @doc("消費税率(%)。予約と売上の税額の計算に使う")
+    @doc("消費税率(%)。予約の税額と、売上の請求金額の試算(SaleCrud の calculate)の税額の計算に使う")
     taxRate: float64;
 
     @doc("顧客からの予約を受け付けているかどうか。false のサロンには空き枠がなく、顧客は自分で予約を入れられない。サロンが予約台帳に入れる予約には影響しない")
     isActive: boolean;
 
-    @doc("日付ごとの営業時間(営業日カレンダー)。日付の昇順。行のある日は、曜日ごとの営業時間(businessHours)によらず、その行だけで営業時間が決まる。ない場合は空配列")
+    @doc("日付ごとの営業時間(営業日カレンダー)。日付の昇順。曜日ごとの営業時間(businessHours)とあわせて営業時間を決める(サロンの要件の「営業時間」)。ない場合は空配列")
     openingHours: OpeningHours[];
 
     @doc("レコード作成日時")
@@ -103,14 +103,14 @@ namespace BeautySalon.Models {
     @maxLength(255)
     name: string;
 
-    @doc("名称のカナ表記。空文字と空白だけの文字列は指定できない。未設定の場合はnull")
+    @doc("名称のカナ表記。空白だけの文字列は指定できない。未設定の場合はnull")
     @maxLength(255)
     nameKana: string | null;
 
-    @doc("サロン紹介文。空文字と空白だけの文字列は指定できない。未設定の場合はnull")
+    @doc("サロン紹介文。空白だけの文字列は指定できない。未設定の場合はnull")
     description: string | null;
 
-    @doc("郵便番号。空文字と空白だけの文字列は指定できない。未設定の場合はnull")
+    @doc("郵便番号。空白だけの文字列は指定できない。未設定の場合はnull")
     @maxLength(10)
     postalCode: string | null;
 
@@ -129,7 +129,7 @@ namespace BeautySalon.Models {
     @maxLength(255)
     address: string;
 
-    @doc("建物名・部屋番号。空文字と空白だけの文字列は指定できない。未設定の場合はnull")
+    @doc("建物名・部屋番号。空白だけの文字列は指定できない。未設定の場合はnull")
     @maxLength(255)
     building: string | null;
 
@@ -152,19 +152,20 @@ namespace BeautySalon.Models {
     alternativePhone: string | null;
 
     @doc("問い合わせ用メールアドレス。削除されていないサロンの間で一意(大文字と小文字は区別する)。削除されたサロンのアドレスは指定できる")
+    @format("email")
     @maxLength(255)
     email: string;
 
-    @doc("公式サイトのURL(http か https で、ホスト名がドメイン名の URL に限る)。未設定の場合はnull")
+    @doc("公式サイトのURL。未設定の場合はnull")
     @maxLength(500)
-    websiteUrl: string | null;
+    websiteUrl: url | null;
 
-    @doc("ロゴ画像のURL(http か https で、ホスト名がドメイン名の URL に限る)。未設定の場合はnull")
+    @doc("ロゴ画像のURL。未設定の場合はnull")
     @maxLength(500)
-    logoUrl: string | null;
+    logoUrl: url | null;
 
-    @doc("店舗写真や内装画像のURL(http か https で、ホスト名がドメイン名の URL に限る)の一覧。指定した順に保存する。ない場合は空配列")
-    imageUrls: string[];
+    @doc("店舗写真や内装画像のURLの一覧。指定した順に保存する。ない場合は空配列")
+    imageUrls: url[];
 
     @doc("サービスやこだわりポイント等の特徴タグ一覧(空白だけの文字列は指定できない)。指定した順に保存する。ない場合は空配列")
     features: string[];
@@ -204,14 +205,14 @@ namespace BeautySalon.Models {
     @maxLength(255)
     name?: string;
 
-    @doc("名称のカナ表記。空文字と空白だけの文字列は指定できない。nullでクリア")
+    @doc("名称のカナ表記。空白だけの文字列は指定できない。nullでクリア")
     @maxLength(255)
     nameKana?: string | null;
 
-    @doc("サロン紹介文。空文字と空白だけの文字列は指定できない。nullでクリア")
+    @doc("サロン紹介文。空白だけの文字列は指定できない。nullでクリア")
     description?: string | null;
 
-    @doc("郵便番号。空文字と空白だけの文字列は指定できない。nullでクリア")
+    @doc("郵便番号。空白だけの文字列は指定できない。nullでクリア")
     @maxLength(10)
     postalCode?: string | null;
 
@@ -230,7 +231,7 @@ namespace BeautySalon.Models {
     @maxLength(255)
     address?: string;
 
-    @doc("建物名・部屋番号。空文字と空白だけの文字列は指定できない。nullでクリア")
+    @doc("建物名・部屋番号。空白だけの文字列は指定できない。nullでクリア")
     @maxLength(255)
     building?: string | null;
 
@@ -253,19 +254,20 @@ namespace BeautySalon.Models {
     alternativePhone?: string | null;
 
     @doc("問い合わせ用メールアドレス。削除されていないサロンの間で一意(大文字と小文字は区別する)。そのサロンのいまのアドレスと、削除されたサロンのアドレスは指定できる")
+    @format("email")
     @maxLength(255)
     email?: string;
 
-    @doc("公式サイトのURL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア")
+    @doc("公式サイトのURL。nullでクリア")
     @maxLength(500)
-    websiteUrl?: string | null;
+    websiteUrl?: url | null;
 
-    @doc("ロゴ画像のURL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア")
+    @doc("ロゴ画像のURL。nullでクリア")
     @maxLength(500)
-    logoUrl?: string | null;
+    logoUrl?: url | null;
 
-    @doc("店舗写真や内装画像のURL(http か https で、ホスト名がドメイン名の URL に限る)の一覧。指定した場合は全件を置き換える。空配列でクリア")
-    imageUrls?: string[];
+    @doc("店舗写真や内装画像のURLの一覧。指定した場合は全件を置き換える。空配列でクリア")
+    imageUrls?: url[];
 
     @doc("サービスやこだわりポイント等の特徴タグ一覧(空白だけの文字列は指定できない)。指定した場合は全件を置き換える。空配列でクリア")
     features?: string[];
@@ -286,7 +288,7 @@ namespace BeautySalon.Models {
     @maxLength(3)
     currency?: string;
 
-    @doc("消費税率(%)。小数は2桁まで。変更しても、すでに算出した予約と売上の金額は変わらない")
+    @doc("消費税率(%)。小数は2桁まで。変更しても、すでに算出した予約の金額は変わらない")
     @minValue(0)
     @maxValue(100)
     taxRate?: float64;
@@ -307,7 +309,7 @@ namespace BeautySalon.Models {
     limit?: int32 = 20;
 
     @query
-    @doc("取得開始位置を示すカーソル。前のページの最後のサロンのID")
+    @doc("取得開始位置を示すカーソル")
     cursor?: string;
 
     @query
@@ -317,13 +319,13 @@ namespace BeautySalon.Models {
     keyword?: string;
 
     @query
-    @doc("都道府県名による絞り込み(完全一致)。空文字と空白だけの文字列は指定できない")
+    @doc("都道府県名による絞り込み(完全一致)。空白だけの文字列は指定できない")
     @minLength(1)
     @maxLength(50)
     prefecture?: string;
 
     @query
-    @doc("市区町村名による絞り込み(完全一致)。空文字と空白だけの文字列は指定できない")
+    @doc("市区町村名による絞り込み(完全一致)。空白だけの文字列は指定できない")
     @minLength(1)
     @maxLength(100)
     city?: string;

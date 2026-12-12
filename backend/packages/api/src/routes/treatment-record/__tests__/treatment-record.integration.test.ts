@@ -1,6 +1,8 @@
 import {
   bookings,
   customers,
+  inventory,
+  inventoryTransactions,
   products,
   salons,
   services,
@@ -499,6 +501,46 @@ describe('Treatment record API', () => {
   ]
 
   describe('POST /api/v1/treatments', () => {
+    it('leaves the stock of the products it used as it was, and writes no movement of it', async () => {
+      const bookingId = await insertBooking()
+      await db.insert(inventory).values([
+        { salonId, productId: treatmentId, currentStock: '100.00' },
+        {
+          salonId,
+          productId: colourCreamId,
+          currentStock: '500.00',
+          lotNumber: 'LOT-2026-11',
+        },
+      ])
+
+      const response = await create(
+        recordOf(bookingId, {
+          materials: [
+            materialOf(treatmentId, { quantity: 12.25 }),
+            materialOf(colourCreamId, {
+              quantity: 80,
+              lotNumber: 'LOT-2026-11',
+            }),
+          ],
+        }),
+      )
+
+      expect(response.status).toBe(201)
+      expect(
+        await db
+          .select({
+            productId: inventory.productId,
+            currentStock: inventory.currentStock,
+          })
+          .from(inventory)
+          .orderBy(asc(inventory.currentStock)),
+      ).toEqual([
+        { productId: treatmentId, currentStock: '100.00' },
+        { productId: colourCreamId, currentStock: '500.00' },
+      ])
+      expect(await db.select().from(inventoryTransactions)).toEqual([])
+    })
+
     it('writes the record with its materials in the order of the request, and answers 201 as the contract has it', async () => {
       const bookingId = await insertBooking()
 
@@ -642,6 +684,26 @@ describe('Treatment record API', () => {
       })
     })
 
+    it('writes services and products the salon no longer offers, which are not deleted', async () => {
+      const retired = await insertService({ isActive: false })
+      const retiredProduct = await insertProduct({ isActive: false })
+
+      const response = await create(
+        recordOf(await insertBooking(), {
+          services: [retired],
+          nextRecommendedServices: [retired],
+          materials: [materialOf(retiredProduct)],
+        }),
+      )
+
+      expect(response.status).toBe(201)
+      expect(response.body.data).toMatchObject({
+        services: [retired],
+        nextRecommendedServices: [retired],
+        materials: [{ productId: retiredProduct }],
+      })
+    })
+
     it('takes what the limits allow: 20 services, techniques and recommendations, 50 materials, a day of treatment and the largest quantity', async () => {
       const many = await Promise.all(
         Array.from({ length: 20 }, (_, index) =>
@@ -671,7 +733,6 @@ describe('Treatment record API', () => {
     })
 
     it.each<[BookingStatus]>([
-      ['draft'],
       ['pending'],
       ['confirmed'],
       ['cancelled'],
@@ -1233,10 +1294,97 @@ describe('Treatment record API', () => {
 
       expect(ids(response)).toEqual([own])
       expect(response.body.meta.total).toBe(1)
-      expect(ids(await list({ salonId: otherSalon }))).toEqual([])
     })
 
+    it('lists the records of a customer who was deleted since, as they were written', async () => {
+      const own = await insertRecord()
+      await db
+        .update(customers)
+        .set({ deletedAt: at('00:00') })
+        .where(eq(customers.id, customerId))
+
+      const listed = await list({ customerId })
+      const got = await get(own)
+
+      expect(ids(listed)).toEqual([own])
+      expect(got.status).toBe(200)
+      expect(got.body.data.customerId).toBe(customerId)
+    })
+
+    it.each<[string, () => Promise<Record<string, string>>]>([
+      ['a salon that is not there', async () => ({ salonId: UNKNOWN_ID })],
+      [
+        'a salon that was deleted, whose records are there',
+        async () => {
+          const gone = await insertSalon(db)
+          await insertRecordElsewhere(gone)
+          await db
+            .update(salons)
+            .set({ deletedAt: at('00:00') })
+            .where(eq(salons.id, gone))
+          return { salonId: gone }
+        },
+      ],
+      [
+        'a customer that is not there',
+        async () => ({ customerId: UNKNOWN_ID }),
+      ],
+      [
+        'a member of the staff who is not there',
+        async () => ({ staffId: UNKNOWN_ID }),
+      ],
+    ])(
+      'lists an administrator nothing for %s, as a filter that matches no record',
+      async (_case, queryOf) => {
+        await insertRecord()
+        const query = await queryOf()
+
+        const response = await list(query)
+
+        expect(response.status).toBe(200)
+        expect(response.body.data).toEqual([])
+        expect(response.body.meta).toEqual({
+          total: 0,
+          limit: 20,
+          hasMore: false,
+          cursor: null,
+          nextCursor: null,
+        })
+        expect(response.body.links.next).toBeNull()
+      },
+    )
+
+    it.each<[string, () => Promise<string>]>([
+      ['that is not there', async () => UNKNOWN_ID],
+      [
+        'that was deleted',
+        async () => {
+          const gone = await insertSalon(db)
+          await db
+            .update(salons)
+            .set({ deletedAt: at('00:00') })
+            .where(eq(salons.id, gone))
+          return gone
+        },
+      ],
+    ])(
+      'refuses a member of a salon who names a salon %s as one of another salon',
+      async (_case, salonOf) => {
+        const authorization = await member('manager')()
+
+        expectProblem(
+          await list({ salonId: await salonOf() }, authorization),
+          forbidden,
+        )
+      },
+    )
+
     it.each<[string, Record<string, unknown>, string[]]>([
+      [
+        'a cursor that is no UUID',
+        { cursor: 'record-1' },
+        ['cursor:invalid_format'],
+      ],
       [
         'a cursor that names no record',
         { cursor: UNKNOWN_ID },
@@ -1281,6 +1429,20 @@ describe('Treatment record API', () => {
         INVALID_SEARCH,
         [issue('cursor', 'not_found', NO_SUCH_CURSOR)],
       )
+    })
+
+    it('refuses a cursor that names a record deleted since the page before: it is gone, and so is its place', async () => {
+      await insertRecord({ createdAt: '2026-11-01T00:00:00Z' })
+      await insertRecord({ createdAt: '2026-11-02T00:00:00Z' })
+      const page = await list({ limit: 1 })
+      const removed = await remove(page.body.meta.nextCursor)
+
+      const next = await list({ limit: 1, cursor: page.body.meta.nextCursor })
+
+      expect(removed.status).toBe(204)
+      expectRefused(next, INVALID_SEARCH, [
+        issue('cursor', 'not_found', NO_SUCH_CURSOR),
+      ])
     })
   })
 
@@ -1388,6 +1550,25 @@ describe('Treatment record API', () => {
         issue('materials.0.lotNumber', 'custom', LOT_NEEDED),
       ])
       expect(await everything()).toEqual(before)
+    })
+
+    it('writes services and products the salon no longer offers, which are not deleted', async () => {
+      const retired = await insertService({ isActive: false })
+      const retiredProduct = await insertProduct({ isActive: false })
+      const id = await insertRecord()
+
+      const response = await update(id, {
+        services: [retired],
+        nextRecommendedServices: [retired],
+        materials: [materialOf(retiredProduct)],
+      })
+
+      expect(response.status).toBe(200)
+      expect(response.body.data).toMatchObject({
+        services: [retired],
+        nextRecommendedServices: [retired],
+        materials: [{ productId: retiredProduct }],
+      })
     })
 
     it('looks only at what the request names: a service the record has that was deleted since stays', async () => {
@@ -1540,13 +1721,20 @@ describe('Treatment record API', () => {
       expect(await everything()).toEqual(before)
     })
 
-    it('answers 404 for a record of another salon to its members and for one that is not there, and refuses an ID that is no UUID, removing nothing', async () => {
+    it('answers 404 for a record of another salon to its members, for one that is not there, and for one whose salon was deleted, and refuses an ID that is no UUID, removing nothing', async () => {
       const ofOther = await insertRecordElsewhere(await insertSalon(db))
+      const goneSalon = await insertSalon(db)
+      const gone = await insertRecordElsewhere(goneSalon)
+      await db
+        .update(salons)
+        .set({ deletedAt: at('00:00') })
+        .where(eq(salons.id, goneSalon))
       const owner = await member('owner')()
       const before = await everything()
 
       expectProblem(await remove(ofOther, owner), notFound)
       expectProblem(await remove(UNKNOWN_ID), notFound)
+      expectProblem(await remove(gone), notFound)
       expectRefused(await remove('record-1'), INVALID_ID)
       expect(await everything()).toEqual(before)
     })
@@ -1783,6 +1971,52 @@ describe('Treatment record API', () => {
         expect((await get(id)).body.data.materials).toHaveLength(1)
       },
     )
+
+    it('lists from one moment: a record written while the list waits is in neither the page nor the count', async () => {
+      const listed = await insertRecord({ createdAt: at('03:00') })
+      const late = await insertBooking()
+      /** Whether the list came to wait for the table of the materials. */
+      const waitedFor = async (): Promise<boolean> => {
+        for (let attempt = 0; attempt < 100; attempt += 1) {
+          const [locks] = await db.execute(
+            sql`SELECT count(*)::int AS "waiting" FROM pg_locks WHERE NOT granted AND relation = 'treatment_materials'::regclass`,
+          )
+          if (Number(locks?.['waiting']) > 0) {
+            return true
+          }
+          await pause(20)
+        }
+        return false
+      }
+
+      const { pending, waited, written } = await db.transaction(async (tx) => {
+        await tx.execute(
+          sql`LOCK TABLE ${treatmentMaterials} IN ACCESS EXCLUSIVE MODE`,
+        )
+        const underWay = list().then((response) => response)
+        // The list has read its page and waits to read the materials of
+        // it; a record is written meanwhile, before the list counts.
+        const blocked = await waitedFor()
+        const [record] = await tx
+          .insert(treatmentRecords)
+          .values({
+            bookingId: late,
+            customerId,
+            staffId,
+            services: [cutId],
+            createdAt: at('02:00'),
+          })
+          .returning({ id: treatmentRecords.id })
+
+        return { pending: underWay, waited: blocked, written: record?.id }
+      })
+      const response = await pending
+
+      expect(waited).toBe(true)
+      expect(ids(response)).toEqual([listed])
+      expect(response.body.meta.total).toBe(1)
+      expect(ids(await list())).toEqual([listed, written])
+    })
 
     /** Holds a row as its removal does, and marks it deleted. */
     const removing =

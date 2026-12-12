@@ -99,13 +99,13 @@ const databaseCount = (): Promise<number> =>
   )
 
 describe('the API of a test file', () => {
-  it('is where the code under test looks for the API', () => {
+  it('should be where the code under test looks for the API', () => {
     // Read when the configuration was loaded, as the fetch function reads it
     expect(env.VITE_BACKEND_BASE_URL.value).toBe(testApi().origin)
     expect(testApi().origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/)
   })
 
-  it('is the application with the seed data', async () => {
+  it('should be the application with the seed data', async () => {
     const salons = await call('/api/v1/salons')
 
     expect(salons.status).toBe(200)
@@ -114,7 +114,7 @@ describe('the API of a test file', () => {
     })
   })
 
-  it('lets the seeded accounts sign in with the password it names', async () => {
+  it('should let the seeded accounts sign in with the password it names', async () => {
     const answer = await signIn(CUSTOMER, testApi().seedPassword)
 
     expect(answer.status).toBe(200)
@@ -123,14 +123,14 @@ describe('the API of a test file', () => {
     })
   })
 
-  it('answers a wrong password as the application does', async () => {
+  it('should answer a wrong password as the application does', async () => {
     const answer = await signIn(CUSTOMER, 'not the password')
 
     expect(answer.status).toBe(401)
     expect(await answer.json()).toMatchObject({ code: '1002' })
   })
 
-  it('runs a statement with its values on the database', async () => {
+  it('should run a statement with its values on the database', async () => {
     const rows = await testApi().query(
       'select role from users where email = $1',
       [OWNER],
@@ -139,7 +139,7 @@ describe('the API of a test file', () => {
     expect(rows).toEqual([{ role: 'owner' }])
   })
 
-  it('fails the test when the database refuses a statement', async () => {
+  it('should fail the test when the database refuses a statement', async () => {
     await expect(
       testApi().query('select * from no_such_table'),
     ).rejects.toThrow(/no_such_table/)
@@ -165,7 +165,7 @@ const USER_IDS = 'select id::text from users where role::text = $1'
 const SALON_ID = 'select id::text from salons where name = $1'
 
 describe('what a test reads from the database', () => {
-  it('reads the ID of the row a statement returns', async () => {
+  it('should read the ID of the row a statement returns', async () => {
     // Arrange
     const rows = await testApi().query(USER_ID, [OWNER])
 
@@ -177,7 +177,7 @@ describe('what a test reads from the database', () => {
     expect(id).toMatch(/^[0-9a-f-]{36}$/)
   })
 
-  it('reads the ID of a statement that takes no values', async () => {
+  it('should read the ID of a statement that takes no values', async () => {
     // Act, Assert
     expect(
       await testApi().idOf(
@@ -200,21 +200,21 @@ describe('what a test reads from the database', () => {
       'Not one row but 3: select id::text from users where role::text = $1 ["staff"]',
     ],
   ])(
-    'fails the test that asks for the ID of %s, with the statement',
+    'should fail the test that asks for the ID of %s, with the statement',
     async (_case, text, value, said) => {
       // Act, Assert
       await expect(testApi().idOf(text, [value])).rejects.toThrow(said)
     },
   )
 
-  it('fails the test that asks for an ID that is none', async () => {
+  it('should fail the test that asks for an ID that is none', async () => {
     // Act, Assert
     await expect(
       testApi().idOf('select email as id from users where email = $1', [OWNER]),
     ).rejects.toThrow(/Invalid UUID/)
   })
 
-  it('reads the IDs of the rows a statement returns, in their order', async () => {
+  it('should read the IDs of the rows a statement returns, in their order', async () => {
     // Arrange
     const tokyo = await testApi().salonIdOf(TOKYO)
     const osaka = await testApi().salonIdOf(OSAKA)
@@ -232,14 +232,14 @@ describe('what a test reads from the database', () => {
     ['one row', OSAKA, 1],
     ['no row', 'No Such Salon', 0],
   ])(
-    'reads the IDs of a statement that returns %s',
+    'should read the IDs of a statement that returns %s',
     async (_case, name, rows) => {
       // Act, Assert
       expect(await testApi().idsOf(SALON_ID, [name])).toHaveLength(rows)
     },
   )
 
-  it('fails the test that asks for IDs that are none', async () => {
+  it('should fail the test that asks for IDs that are none', async () => {
     // Act, Assert
     await expect(
       testApi().idsOf('select name as id from salons'),
@@ -252,12 +252,15 @@ describe('what a test reads from the database', () => {
       'select count(*) as count from salons',
     ],
     ['in 32 bits', 'select count(*)::int as count from salons'],
-  ])('reads what a statement counts %s as a number', async (_case, text) => {
-    // Act, Assert
-    expect(await testApi().countOf(text)).toBe(2)
-  })
+  ])(
+    'should read what a statement counts %s as a number',
+    async (_case, text) => {
+      // Act, Assert
+      expect(await testApi().countOf(text)).toBe(2)
+    },
+  )
 
-  it('reads what a statement counts with its values', async () => {
+  it('should read what a statement counts with its values', async () => {
     // Act, Assert
     expect(
       await testApi().countOf(
@@ -279,7 +282,7 @@ describe('what a test reads from the database', () => {
       'Not one row but 2: select count(*) as count from salons group by id []',
     ],
   ])(
-    'fails the test that asks for the count of %s, with the statement',
+    'should fail the test that asks for the count of %s, with the statement',
     async (_case, text, said) => {
       // Act, Assert
       await expect(testApi().countOf(text)).rejects.toThrow(said)
@@ -287,7 +290,7 @@ describe('what a test reads from the database', () => {
   )
 
   it.each<[number]>([[0], [1], [-1], [45]])(
-    'names the day %d days from today in Tokyo',
+    'should name the day %d days from today in Tokyo',
     async (days) => {
       // Arrange: the day may change in Tokyo while the test asks
       const before = dayInTokyo(new Date(), days)
@@ -300,7 +303,7 @@ describe('what a test reads from the database', () => {
     },
   )
 
-  it('reads the ID of a salon by its name', async () => {
+  it('should read the ID of a salon by its name', async () => {
     // Arrange
     const rows = await testApi().query(SALON_ID, [TOKYO])
 
@@ -312,14 +315,14 @@ describe('what a test reads from the database', () => {
     expect(await testApi().salonIdOf(OSAKA)).not.toBe(tokyo)
   })
 
-  it('fails the test that asks for a salon that is none, with its name', async () => {
+  it('should fail the test that asks for a salon that is none, with its name', async () => {
     // Act, Assert
     await expect(testApi().salonIdOf('No Such Salon')).rejects.toThrow(
       'Not one row but 0: select id::text from salons where name = $1 ["No Such Salon"]',
     )
   })
 
-  it('reads the same for the functions that a test file calls', async () => {
+  it('should read the same for the functions that a test file calls', async () => {
     // Act, Assert
     expect(await idOf(USER_ID, [OWNER])).toBe(
       await testApi().idOf(USER_ID, [OWNER]),
@@ -347,7 +350,7 @@ describe('the test server', () => {
       'the token without its scheme',
       { Authorization: inject('testServer').token },
     ],
-  ])('starts no API for a request with %s', async (_case, headers) => {
+  ])('should start no API for a request with %s', async (_case, headers) => {
     const answer = await fetch(`${inject('testServer').origin}/apis`, {
       method: 'POST',
       headers,
@@ -356,7 +359,7 @@ describe('the test server', () => {
     expect(answer.status).toBe(401)
   })
 
-  it('answers a browser that asks whether another origin may call it with no permission', async () => {
+  it('should answer a browser that asks whether another origin may call it with no permission', async () => {
     const answer = await fetch(`${inject('testServer').origin}/apis`, {
       method: 'OPTIONS',
       headers: {
@@ -374,7 +377,7 @@ describe('the test server', () => {
 describe('an API for the pages of a browser', () => {
   const APPLICATION = 'http://127.0.0.1:4999'
 
-  it('listens on the port it is asked for and answers the origins it is opened to, also after a reset', async () => {
+  it('should listen on the port it is asked for and answer the origins it is opened to, also after a reset', async () => {
     // A port that is free: the one of an API that is gone
     const gone = await start({
       port: null,
@@ -407,13 +410,13 @@ describe('an API for the pages of a browser', () => {
     )
   })
 
-  it('is not what the API of a test file is: that one answers no origin', async () => {
+  it('should not be what the API of a test file is: that one answers no origin', async () => {
     const answer = await preflight(testApi().origin, APPLICATION)
 
     expect(answer.headers.get('Access-Control-Allow-Origin')).toBeNull()
   })
 
-  it('is not started on a port that is taken, and leaves no database behind', async () => {
+  it('should not be started on a port that is taken, and leave no database behind', async () => {
     const taken = Number(new URL(testApi().origin).port)
     const before = await databaseCount()
 
@@ -457,7 +460,7 @@ describe('an API for the pages of a browser', () => {
       'a property it does not know',
       { port: null, corsOrigins: [], publicAppUrl: null, database: 'another' },
     ],
-  ])('is not started for %s', async (_case, options) => {
+  ])('should not be started for %s', async (_case, options) => {
     const before = await databaseCount()
 
     const answer = await ask('POST', '/apis', options)
@@ -472,7 +475,7 @@ describe('the mails of an API', () => {
     mails: z.array(z.object({ to: z.string(), text: z.string() })),
   })
 
-  it('are what the application handed to its mailer, by the time it has answered, in the language of the request: English, when it asks for none', async () => {
+  it('should be what the application handed to its mailer, by the time it has answered, in the language of the request: English, when it asks for none', async () => {
     const answer = await register(testApi().origin, NEW_ADDRESS)
 
     expect(answer.status).toBe(204)
@@ -488,7 +491,7 @@ describe('the mails of an API', () => {
     ])
   })
 
-  it('carry the link a person would press: the API takes its token', async () => {
+  it('should carry the link a person would press: the API takes its token', async () => {
     await register(testApi().origin, NEW_ADDRESS)
 
     const link = new URL(await testApi().mailedLink(NEW_ADDRESS))
@@ -505,7 +508,7 @@ describe('the mails of an API', () => {
     expect(signedIn.status).toBe(200)
   })
 
-  it('hand out the link of the last mail to an address, and of no mail to somebody else', async () => {
+  it('should hand out the link of the last mail to an address, and of no mail to somebody else', async () => {
     const OTHER_ADDRESS = 'second.visit@example.com'
     await register(testApi().origin, NEW_ADDRESS)
     const first = await testApi().mailedLink(NEW_ADDRESS)
@@ -532,11 +535,11 @@ describe('the mails of an API', () => {
     expect(second).not.toBe(first)
   })
 
-  it('are those of this test alone: the one before registered the same address', async () => {
+  it('should be those of this test alone: the one before registered the same address', async () => {
     expect(await testApi().mails()).toEqual([])
   })
 
-  it('fail the test that asks for the link of a mail nobody was sent', async () => {
+  it('should fail the test that asks for the link of a mail nobody was sent', async () => {
     await register(testApi().origin, NEW_ADDRESS)
 
     await expect(testApi().mailedLink('nobody@example.com')).rejects.toThrow(
@@ -544,13 +547,13 @@ describe('the mails of an API', () => {
     )
   })
 
-  it('fail the test that asks for the link of a mail, and say that the API wrote to nobody', async () => {
+  it('should fail the test that asks for the link of a mail, and say that the API wrote to nobody', async () => {
     await expect(testApi().mailedLink('nobody@example.com')).rejects.toThrow(
       'No mail with a link to nobody@example.com. The API wrote to: nobody',
     )
   })
 
-  it('point at the application the API was started for, also after a reset', async () => {
+  it('should point at the application the API was started for, also after a reset', async () => {
     const PORTAL = 'http://127.0.0.1:4998'
     const api = await start({
       port: null,
@@ -588,7 +591,7 @@ describe('the mails of an API', () => {
     expect(await testApi().mails()).toEqual([])
   })
 
-  it('are not there for an API that is not there', async () => {
+  it('should not be there for an API that is not there', async () => {
     const answer = await fetch(
       `${inject('testServer').origin}/apis/00000000-0000-4000-8000-000000000000/mails`,
       { headers: { Authorization: `Bearer ${inject('testServer').token}` } },
@@ -633,7 +636,7 @@ describe('the code of an authenticator app', () => {
     return { secret, usedCode }
   }
 
-  it('is taken by the API: for the set-up, and the next one to sign in', async () => {
+  it('should be taken by the API: for the set-up, and the next one to sign in', async () => {
     const password = testApi().seedPassword
     const { secret, usedCode } = await setUpTwoFactor()
 
@@ -653,7 +656,7 @@ describe('the code of an authenticator app', () => {
     expect(withNextCode.status).toBe(200)
   })
 
-  it('fails the test for a secret that is none', async () => {
+  it('should fail the test for a secret that is none', async () => {
     await expect(testApi().authenticatorCode('not a secret')).rejects.toThrow(
       'The test server gave no code',
     )
@@ -715,7 +718,7 @@ describe('the files of an API', () => {
     return issuedSchema.parse(await issued.json()).data
   }
 
-  it('are kept in a storage of their own: what is sent to the URL the API issued is what its download URL answers', async () => {
+  it('should be kept in a storage of their own: what is sent to the URL the API issued is what its download URL answers', async () => {
     // Arrange
     const asAdmin = await asAdministrator()
     const { attachment, uploadUrl, uploadHeaders } = await issueUpload(
@@ -751,7 +754,7 @@ describe('the files of an API', () => {
     expect(new Uint8Array(await fetched.arrayBuffer())).toEqual(PNG)
   })
 
-  it('are looked at by the API: one that is not what its type says is refused, and removed', async () => {
+  it('should be looked at by the API: one that is not what its type says is refused, and removed', async () => {
     // Arrange
     const asAdmin = await asAdministrator()
     const text = new TextEncoder().encode('not an image, but text')
@@ -777,7 +780,7 @@ describe('the files of an API', () => {
     expect(read.status).toBe(404)
   })
 
-  it('are sent from the pages of an application: the storage lets every origin send a file', async () => {
+  it('should be sent from the pages of an application: the storage lets every origin send a file', async () => {
     // Arrange
     const { uploadUrl } = await issueUpload(await asAdministrator(), PNG)
 
@@ -800,7 +803,7 @@ describe('the files of an API', () => {
 })
 
 describe('an API that is removed', () => {
-  it('stops answering and leaves no database behind', async () => {
+  it('should stop answering and leave no database behind', async () => {
     const other = await start({
       port: null,
       corsOrigins: [],
@@ -833,7 +836,7 @@ describe('an API that is removed', () => {
 
 describe('what a test leaves behind', () => {
   // The two tests are one check in two steps: the second sees nothing of the first
-  it('is there until the test ends', async () => {
+  it('should be there until the test ends', async () => {
     await signIn(CUSTOMER, testApi().seedPassword)
     localStorage.setItem('kept', 'by the first test')
     sessionStorage.setItem('kept', 'by the first test')
@@ -841,7 +844,7 @@ describe('what a test leaves behind', () => {
     expect(await sessionCount()).toBe(1)
   })
 
-  it('is gone when the next test starts', async () => {
+  it('should be gone when the next test starts', async () => {
     expect(await sessionCount()).toBe(0)
     expect(localStorage.getItem('kept')).toBeNull()
     expect(sessionStorage.getItem('kept')).toBeNull()

@@ -4,6 +4,7 @@ import {
   bookings,
   customers,
   salons,
+  serviceOptions,
   services,
   staff,
 } from '@beauty-salon-backend/database'
@@ -37,12 +38,14 @@ import {
   signedInUser,
   signIn,
 } from '../../../__tests__/_shared/auth-helpers'
+import { takeBookingNumbers } from '../../../__tests__/_shared/booking-numbers'
 import {
   authenticationRequired,
   badRequest,
   brokenRules,
   connectUnreachableDatabase,
   createTestApp,
+  databaseProblem,
   type ExpectedProblem,
   expectProblem,
   forbidden,
@@ -80,7 +83,6 @@ const PROPERTIES = [
   'actualStartTime',
   'bookingDate',
   'bookingNumber',
-  'cancellationFee',
   'cancellationReason',
   'cancelledAt',
   'cancelledBy',
@@ -94,10 +96,6 @@ const PROPERTIES = [
   'endTime',
   'id',
   'internalNotes',
-  'pointsEarned',
-  'pointsUsed',
-  'reminderSent',
-  'reminderSentAt',
   'salonId',
   'services',
   'source',
@@ -528,16 +526,11 @@ describe('Bookings API', () => {
           taxAmount: 700,
           totalAmount: 14300,
           depositAmount: 1000,
-          pointsUsed: null,
-          pointsEarned: null,
           customerRequest: '前回と同じ長さで',
           internalNotes: '電話で受付',
-          reminderSent: false,
-          reminderSentAt: null,
           cancelledAt: null,
           cancelledBy: null,
           cancellationReason: null,
-          cancellationFee: null,
           completedAt: null,
           actualStartTime: null,
           actualEndTime: null,
@@ -607,10 +600,6 @@ describe('Bookings API', () => {
           taxAmount: 0,
           totalAmount: 6600,
           depositAmount: 500,
-          pointsUsed: null,
-          pointsEarned: null,
-          reminderSent: false,
-          cancellationFee: null,
         }),
       ])
       expect(await storedLines()).toEqual([
@@ -635,7 +624,6 @@ describe('Bookings API', () => {
           toStatus: 'pending',
           changedBy: admin.id,
           reason: null,
-          metadata: null,
         }),
       ])
     })
@@ -709,12 +697,62 @@ describe('Bookings API', () => {
       }
     })
 
+    it('draws another number while the one it drew is another booking’s, and enters the booking under the third', async () => {
+      const first = await cutAt('01:00')
+      const attempts = await takeBookingNumbers(db, 2)
+
+      const response = await create(
+        booking({ services: [line({ startTime: at('03:00') })] }),
+      )
+
+      expect(response.status).toBe(201)
+      expect(response.body.data.bookingNumber).toMatch(BOOKING_NUMBER)
+      expect(response.body.data.bookingNumber).not.toBe(first.bookingNumber)
+      expect(await attempts()).toBe(3)
+      expect(await db.$count(bookings)).toBe(2)
+    })
+
+    it('answers 500 when three numbers in a row are other bookings’, and enters nothing', async () => {
+      await cutAt('01:00')
+      const before = {
+        bookings: await storedBookings(),
+        lines: await storedLines(),
+        history: await storedHistory(),
+      }
+      const attempts = await takeBookingNumbers(db, 3)
+
+      const response = await create(
+        booking({ services: [line({ startTime: at('03:00') })] }),
+      )
+
+      expectProblem(response, databaseProblem)
+      expect(response.body.detail).toBeNull()
+      expect(await attempts()).toBe(3)
+      expect({
+        bookings: await storedBookings(),
+        lines: await storedLines(),
+        history: await storedHistory(),
+      }).toEqual(before)
+    })
+
     describe('what the system sets', () => {
-      it('takes the time and the amounts of a line from its service as it is now', async () => {
+      it('takes the time and the amounts of a line from its service as it is now, whatever its pricing strategy and its options', async () => {
         await db
           .update(services)
-          .set({ duration: 45, price: 5000, discountPrice: 4500 })
+          .set({
+            duration: 45,
+            price: 5000,
+            discountPrice: 4500,
+            pricingStrategy: 'consultation_based',
+          })
           .where(eq(services.id, cutId))
+        await db.insert(serviceOptions).values({
+          serviceId: cutId,
+          name: 'Head spa',
+          additionalTime: 15,
+          additionalPrice: 1100,
+          isRequired: true,
+        })
 
         const { services: lines } = await created()
 
@@ -946,6 +984,19 @@ describe('Bookings API', () => {
               }),
             ],
           }),
+        ],
+        [
+          'a service whose bookings of the day have reached its limit',
+          async () => {
+            const once = await insertService({ maxBookingsPerDay: 1 })
+            const first = await create(
+              booking({
+                services: [line({ serviceId: once, startTime: at('03:00') })],
+              }),
+            )
+            expect(first.status).toBe(201)
+            return { services: [line({ serviceId: once })] }
+          },
         ],
         [
           'a customer who is not active',
@@ -1506,7 +1557,6 @@ describe('Bookings API', () => {
       })
 
       it.each<[string, NewBooking['status']]>([
-        ['a draft', 'draft'],
         ['waiting to be confirmed', 'pending'],
         ['confirmed', 'confirmed'],
         ['under way', 'in_progress'],
@@ -1624,11 +1674,7 @@ describe('Bookings API', () => {
         db,
         {
           status: 'completed',
-          pointsUsed: 100,
-          pointsEarned: 66,
-          reminderSent: true,
-          reminderSentAt: '2026-11-19 10:00:00.123456+09',
-          completedAt: '2026-11-20 11:05:00+09',
+          completedAt: '2026-11-20 11:05:00.123456+09',
           actualStartTime: '2026-11-20 10:02:00+09',
           actualEndTime: '2026-11-20 11:04:00+09',
         },
@@ -1640,14 +1686,9 @@ describe('Bookings API', () => {
       expect(response.status).toBe(200)
       expect(response.body.data).toMatchObject({
         status: 'completed',
-        pointsUsed: 100,
-        pointsEarned: 66,
-        reminderSent: true,
-        reminderSentAt: '2026-11-19T01:00:00.123Z',
-        completedAt: '2026-11-20T02:05:00.000Z',
+        completedAt: '2026-11-20T02:05:00.123Z',
         actualStartTime: '2026-11-20T01:02:00.000Z',
         actualEndTime: '2026-11-20T02:04:00.000Z',
-        cancellationFee: null,
         services: [
           { isCompleted: true, completedAt: '2026-11-20T02:04:00.000Z' },
         ],
@@ -2005,6 +2046,23 @@ describe('Bookings API', () => {
         expect((await list({ staffId })).body.meta.total).toBe(2)
       })
 
+      it.each([['customerId'], ['staffId']])(
+        'answers a %s that names nothing with an empty page, as a salonId',
+        async (filter) => {
+          await cutAt('01:00')
+
+          const response = await list({ [filter]: UNKNOWN_ID })
+
+          expect(response.status).toBe(200)
+          expect(response.body.data).toEqual([])
+          expect(response.body.meta).toMatchObject({
+            total: 0,
+            hasMore: false,
+            nextCursor: null,
+          })
+        },
+      )
+
       it('lists the bookings in one status', async () => {
         const pending = await cutAt('01:00')
         const cancelled = await cutAt('03:00')
@@ -2162,6 +2220,28 @@ describe('Bookings API', () => {
         const response = await list({ status: 'pending', cursor: first.id })
 
         expect(idsOf(response)).toEqual([second.id])
+      })
+
+      it('refuses a cursor that names a booking deleted since the page before, whose place is gone with it', async () => {
+        const first = await cutAt('01:00')
+        await cutAt('03:00')
+        const page = await list({ limit: '1' })
+        const deleted = await authorized(
+          request(app).delete(`${BOOKINGS}/${first.id}`),
+          asAdmin,
+        )
+
+        const response = await list({
+          limit: '1',
+          cursor: page.body.meta.nextCursor,
+        })
+
+        expect(page.body.meta.nextCursor).toBe(first.id)
+        expect(deleted.status).toBe(204)
+        expectProblem(response, badRequest)
+        expect(response.body.errors).toEqual([
+          issue('cursor', 'not_found', 'Must name a booking'),
+        ])
       })
     })
   })
@@ -3068,21 +3148,6 @@ describe('Bookings API', () => {
         'bookings_amounts_not_negative',
       ],
       [
-        'negative points used',
-        { pointsUsed: -1 },
-        'bookings_amounts_not_negative',
-      ],
-      [
-        'negative points earned',
-        { pointsEarned: -1 },
-        'bookings_amounts_not_negative',
-      ],
-      [
-        'a negative cancellation fee',
-        { ...inStatus('cancelled'), cancellationFee: -1 },
-        'bookings_amounts_not_negative',
-      ],
-      [
         'a negative tax',
         { taxAmount: -1, totalAmount: 6599 },
         'bookings_amounts_not_negative',
@@ -3197,13 +3262,7 @@ describe('Bookings API', () => {
     it('accepts a booking and a line whose amounts are all zero', async () => {
       const id = await insertBooking(
         db,
-        {
-          ...inStatus('cancelled'),
-          subtotal: 0,
-          totalAmount: 0,
-          depositAmount: 0,
-          cancellationFee: 0,
-        },
+        { subtotal: 0, totalAmount: 0, depositAmount: 0 },
         { price: 0, finalPrice: 0 },
       )
 
@@ -3232,9 +3291,6 @@ describe('Bookings API', () => {
         expect.objectContaining({
           id,
           depositAmount: null,
-          pointsUsed: null,
-          pointsEarned: null,
-          cancellationFee: null,
         }),
       ])
     })

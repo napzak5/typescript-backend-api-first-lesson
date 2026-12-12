@@ -27,7 +27,7 @@ import {
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { adminPaymentMethodMessages } from '@beauty-salon-shared/i18n/messages/admin'
 import { match } from 'ts-pattern'
-import { yenOf } from '../../bookings/utils/booking-entry'
+import { wholeAmountOf } from '../../bookings/utils/booking-entry'
 import { numberOf } from '../../treatments/utils/treatment-form'
 import type { TreatmentRemovalSays } from '../../treatments/utils/treatment-format'
 import type {
@@ -67,7 +67,7 @@ const CONTROLS: readonly string[] = [
   'sortOrder',
   'isActive',
 ]
-/** An amount the API takes at once: a whole number of yen from 1. */
+/** An amount the API takes at once: a whole number from 1, in the currency of the salon. */
 const amountError = (
   amount: number | null | undefined,
   message: LocalizedText,
@@ -88,8 +88,8 @@ const readWhole = (
   const displayName = textOf(values, 'displayName').trim()
   const processorName = textOrNull(textOf(values, 'processorName'))
   const fee = numberOf(textOf(values, 'fee'), 2)
-  const minimumAmount = yenOf(textOf(values, 'minimumAmount'))
-  const maximumAmount = yenOf(textOf(values, 'maximumAmount'))
+  const minimumAmount = wholeAmountOf(textOf(values, 'minimumAmount'))
+  const maximumAmount = wholeAmountOf(textOf(values, 'maximumAmount'))
   const sortOrder = numberOf(textOf(values, 'sortOrder'), 0)
   const errors = Object.fromEntries([
     ...errorAt('method', method === undefined ? ERRORS.kind : undefined),

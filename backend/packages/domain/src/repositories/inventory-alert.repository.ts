@@ -34,12 +34,12 @@ export type InventoryAlertFactsAfter =
  */
 export type InventoryAlertAcknowledging =
   /**
-   * The product is not of a salon the actor reaches, or the stock row is
-   * not of the product.
+   * The product is not there, or not of a salon the actor reaches, or of
+   * a salon that is deleted; or the stock row is not of the product.
    */
   | { type: 'notFound' }
   /** The runtime does not know the time zone of the salon of the product. */
-  | { type: 'unknownTimeZone'; salonId: string; timezone: string }
+  | { type: 'timeZoneUnknown' }
   /** The product or the stock row does not have the alert now. */
   | { type: 'notActive' }
   /** An acknowledgement of the alert still holds. */

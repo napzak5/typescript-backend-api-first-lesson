@@ -17,12 +17,15 @@ import {
   atLeastOneProperty,
   calendarDate,
   dayOfWeekOf,
+  momentInUtc,
   nonBlankText,
   orderedTimeSlot,
   phoneNumber,
   timeOfDay,
   timeSlot,
   timeZoneName,
+  webAddress,
+  webAddressUpTo,
   withSeconds,
 } from './rules'
 
@@ -116,9 +119,13 @@ const openingHoursListSchema = z.array(openingHoursSchema).check((context) => {
   })
 })
 
-const dateRangeSchema = z.strictObject({
-  startDate: z.iso.datetime(),
-  endDate: z.iso.datetime(),
+/**
+ * The period of a day of the regular week, as it is stored: two moments in
+ * UTC to the millisecond, as a request leaves them.
+ */
+const storedDateRangeSchema = z.strictObject({
+  startDate: z.iso.datetime({ precision: 3 }),
+  endDate: z.iso.datetime({ precision: 3 }),
 })
 
 /**
@@ -137,15 +144,17 @@ export const storedBusinessHoursSchema = z.strictObject({
   operatingSlots: z.array(timeSlot),
   breakSlots: z.array(timeSlot).nullable(),
   isClosed: z.boolean(),
-  effectivePeriod: dateRangeSchema.nullable(),
+  effectivePeriod: storedDateRangeSchema.nullable(),
 }) satisfies z.ZodType<ApiBusinessHours>
 
 const businessHoursSchema = storedBusinessHoursSchema
   .extend({
     operatingSlots: z.array(orderedTimeSlot),
     breakSlots: z.array(orderedTimeSlot).nullable(),
-    // Compared as times: as text, `…:00Z` sorts after `…:00.500Z`.
-    effectivePeriod: dateRangeSchema
+    // Moments of a request, stored and returned to the millisecond, as
+    // every moment the API is sent. Compared as times.
+    effectivePeriod: z
+      .strictObject({ startDate: momentInUtc, endDate: momentInUtc })
       .refine(
         (period) => parseISO(period.startDate) <= parseISO(period.endDate),
         {
@@ -192,9 +201,9 @@ export const salonCreateRequestSchema = z.strictObject({
   phoneNumber,
   alternativePhone: phoneNumber.nullable(),
   email: z.email().max(255),
-  websiteUrl: z.httpUrl().max(500).nullable(),
-  logoUrl: z.httpUrl().max(500).nullable(),
-  imageUrls: z.array(z.httpUrl()),
+  websiteUrl: webAddressUpTo(500).nullable(),
+  logoUrl: webAddressUpTo(500).nullable(),
+  imageUrls: z.array(webAddress),
   features: z.array(nonBlankText),
   amenities: z.array(nonBlankText),
   businessHours: businessHoursListSchema.nullable(),

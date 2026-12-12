@@ -62,8 +62,7 @@ const kept = async (api: TestApi): Promise<number> =>
   )[0].kept
 
 /** The part of the reports, not the table in it, whose name holds the same word */
-const reportsPart = (page: Page): Locator =>
-  page.getByRole('region', { name: '通報', exact: true })
+const reportsPart = (page: Page): Locator => part(page, '通報', { exact: true })
 
 /** The button of the row of the report that waits */
 const dismissButton = (page: Page): Locator =>

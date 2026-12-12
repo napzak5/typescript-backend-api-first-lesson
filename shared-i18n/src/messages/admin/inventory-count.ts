@@ -31,18 +31,13 @@ export const inventoryCountMessages = {
       ja: '数えた行に、数えた数を入力します。空のままの行は数えず、在庫数も変わりません。小数は 2 桁まで。',
     }),
     /**
-     * What the books say of a row: its stock, what of it is reserved
-     * (`null` when nothing is), and where it is kept (`null` when that is
-     * not recorded)
+     * What the books say of a row: its stock, and where it is kept (`null`
+     * when that is not recorded)
      */
-    books: (
-      current: LocalizedText,
-      reserved: LocalizedText | null,
-      place: LocalizedText | null,
-    ) =>
+    books: (current: LocalizedText, place: LocalizedText | null) =>
       text({
-        en: `On the books: ${current.en}${reserved === null ? '' : ` (${reserved.en} reserved)`}${place === null ? '' : `, stored at ${place.en}`}`,
-        ja: `帳簿の在庫数 ${current.ja}${reserved === null ? '' : `（うち引き当て ${reserved.ja}）`}${place === null ? '' : `、保管場所 ${place.ja}`}`,
+        en: `On the books: ${current.en}${place === null ? '' : `, stored at ${place.en}`}`,
+        ja: `帳簿の在庫数 ${current.ja}${place === null ? '' : `、保管場所 ${place.ja}`}`,
       }),
     reason: INVENTORY_WORDS.reason,
     reasonDescription: text({
@@ -58,12 +53,6 @@ export const inventoryCountMessages = {
       en: 'Enter the count as a number from 0 to 99,999,999.99 (up to 2 decimal places).',
       ja: '数えた数は、0 から 99,999,999.99 までの数（小数は 2 桁まで）で入力してください。',
     }),
-    /** What was counted of a row is below what is reserved of it, which is still on the shelf */
-    belowReserved: (reserved: LocalizedText) =>
-      text({
-        en: `This is below the ${reserved.en} reserved. Count the reserved stock as well.`,
-        ja: `引き当てた数の ${reserved.ja} を下回ります。引き当てた在庫も、数えた数に入れてください。`,
-      }),
     noneCounted: text({
       en: 'No row was counted. Enter the count on the rows you counted.',
       ja: '数えた行がありません。数えた行に、数えた数を入力してください。',
@@ -78,10 +67,6 @@ export const inventoryCountMessages = {
   rowsChanged: text({
     en: 'One of the counted stock rows was removed meanwhile. The stock rows were loaded again. Check the counts and record them again.',
     ja: '数えた在庫の行のどれかが、その間に削除されました。在庫の行を読み直しました。数えた数を確かめて、もう一度記録してください。',
-  }),
-  reservedMeanwhile: text({
-    en: 'On some rows the count is below what is reserved: stock was reserved meanwhile. The stock rows were loaded again. Check the counts and record them again.',
-    ja: '数えた数が、引き当てた数を下回る行があります。その間に在庫が引き当てられました。在庫の行を読み直しました。数えた数を確かめて、もう一度記録してください。',
   }),
   forbidden: text({
     en: 'This account cannot record stock counts. Only the owners and managers of the salon, and administrators, can record them.',
@@ -135,6 +120,11 @@ export const inventoryCountMessages = {
       en: 'This account cannot see the inventory value. Only the owners and managers of the salon, and administrators, can see it.',
       ja: 'このアカウントでは、在庫評価額を見られません。在庫評価額を見られるのは、サロンのオーナーとマネージャーと、管理者です。',
     }),
+    /** The value is above 9,007,199,254,740,991, more than a number of the report holds exactly */
+    beyondNumber: text({
+      en: 'The inventory value is too large to be counted exactly, so it cannot be shown.',
+      ja: '在庫評価額が大きすぎて正確に数えられないため、表示できません。',
+    }),
     empty: NO_STOCK,
     emptyDescription: text({
       en: 'Products whose stock went above 0 with a stock movement or a count appear here.',
@@ -144,7 +134,7 @@ export const inventoryCountMessages = {
     total: (amount: LocalizedText, items: number) =>
       text({
         en: `The inventory is worth ${amount.en} in all (${itemsOf(items).en}). It is the stock times the purchase price of each product; a product without a purchase price counts for nothing.`,
-        ja: `在庫評価額の合計は ${amount.ja}（${itemsOf(items).ja}）です。在庫数に商品の仕入価格を掛けた額で、仕入価格のない商品は 0 円として数えます。`,
+        ja: `在庫評価額の合計は ${amount.ja}（${itemsOf(items).ja}）です。在庫数に商品の仕入価格を掛けた額で、仕入価格のない商品は 0 として数えます。`,
       }),
     caption: text({
       en: 'Inventory value by category',

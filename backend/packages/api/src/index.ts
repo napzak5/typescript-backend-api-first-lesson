@@ -53,13 +53,10 @@ import compression from 'compression'
 import cors from 'cors'
 import express, { type Express } from 'express'
 import helmet from 'helmet'
-import {
-  errorHandler,
-  notFoundHandler,
-  requireJsonBody,
-} from './middleware/errors'
+import { errorHandler, notFoundHandler } from './middleware/errors'
 import { rateLimiting } from './middleware/rate-limiting'
 import { requestLogging } from './middleware/request-logging'
+import { unconditional } from './middleware/unconditional'
 import { createAdminAuthRouter } from './routes/admin-auth'
 import { createAttachmentRouter } from './routes/attachment'
 import { createAuthRouter } from './routes/auth'
@@ -109,7 +106,6 @@ import { createTreatmentRecordRouter } from './routes/treatment-record'
 import type { AppSettings } from './settings'
 import { API_BASE_PATH, SYSTEM_BASE_PATH } from './shared/api-version'
 import { createAuthenticated } from './shared/authentication'
-import { BODY_LIMIT_BYTES } from './shared/problem-details'
 
 export type { AppSettings } from './settings'
 
@@ -147,6 +143,12 @@ export const createApp = ({
   const app = express()
 
   app.set('trust proxy', settings.trustProxyHops)
+  // The contract has no conditional request: an answer is never "not
+  // modified", which a client that is no browser would read as an empty one.
+  // Express answers so when the tag of the answer is the one a request
+  // names, and to a request that names any tag at all (`*`)
+  app.set('etag', false)
+  app.use(unconditional)
 
   app.use(requestLogging(logger))
   app.use(helmet())
@@ -166,8 +168,6 @@ export const createApp = ({
 
   app.use(rateLimiting(settings.rateLimit))
   app.use(compression())
-  app.use(requireJsonBody)
-  app.use(express.json({ limit: BODY_LIMIT_BYTES }))
 
   // One clock for every use case that needs the current time.
   const clock = (): Date => new Date()

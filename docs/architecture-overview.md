@@ -126,7 +126,8 @@ sequenceDiagram
     participant db as PostgreSQL
 
     browser->>middleware: request, with the access token and Accept-Language
-    Note over middleware: request ID and logger, security headers, CORS, rate limit, JSON body
+    Note over middleware: request ID and logger, security headers, CORS, rate limit
+    Note over middleware: the JSON body, on the route of an operation that defines one
     alt the body is not JSON, is over 100 kB or cannot be read
         middleware-->>browser: problem details, 415, 413 or 400
     end
@@ -149,8 +150,10 @@ sequenceDiagram
 
 - Every request gets its ID and its logger first. The probes under
   `/api/system` are answered before the rate limit, so monitoring is never
-  throttled. A body that cannot be read is refused before any route, so
-  every route answers it alike, with or without a token.
+  throttled. The body is read on the route of an operation that defines
+  one, before its handler: a body that cannot be read is refused before the
+  token is looked at, so every such route answers it alike, with or without
+  a token, and an operation without a body reads none.
 - Authentication is not a middleware: a router wraps the handlers that need
   a signed-in user with `authenticated`, and only a wrapped handler has an
   actor to give to a use case.

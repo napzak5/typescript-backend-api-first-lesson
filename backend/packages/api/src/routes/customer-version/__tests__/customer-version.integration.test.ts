@@ -440,6 +440,31 @@ describe('Customer history, versions and restore API', () => {
       ])
     })
 
+    it('keeps no version of a change of the preferences, through the ledger or by the customer', async () => {
+      const owner = await signedInUser(app, db)
+      const profile = await request(app)
+        .post(`${CUSTOMERS}/me`)
+        .set('Authorization', owner.authorization)
+        .send(profileRequest())
+      const id = profile.body.data.id
+      const before = await everyVersion()
+
+      const responses = [
+        await request(app)
+          .patch(`${CUSTOMERS}/${id}/preferences`)
+          .set('Authorization', asAdmin)
+          .send({ communicationStyle: 'Quiet' }),
+        await request(app)
+          .patch(`${CUSTOMERS}/me/preferences`)
+          .set('Authorization', owner.authorization)
+          .send({ specialRequests: 'No drinks' }),
+      ]
+
+      expect(responses.map(statusAndCode)).toEqual(['200', '200'])
+      expect(await everyVersion()).toEqual(before)
+      expect(await writesOf(id)).toEqual([`1 create ${owner.id}`])
+    })
+
     it('keeps no version of a write that is refused', async () => {
       const customer = await created({ email: 'taken@example.com' })
       const before = await everyVersion()
@@ -818,6 +843,19 @@ describe('Customer history, versions and restore API', () => {
       })
     })
 
+    it('takes a number with leading zeros, and links to the version by its own number', async () => {
+      const customer = await created()
+
+      const response = await version(customer.id, '001')
+
+      expect(response.status).toBe(200)
+      expect(response.body.data.version).toBe(1)
+      expect(response.body.links).toEqual({
+        self: `${CUSTOMERS}/${customer.id}/versions/1`,
+        history: `${CUSTOMERS}/${customer.id}/history`,
+      })
+    })
+
     it('answers 500 for a stored version that does not match the model', async () => {
       const customer = await created()
       await db.execute(
@@ -855,6 +893,62 @@ describe('Customer history, versions and restore API', () => {
         .set('Authorization', asAdmin)
       expect(read.status).toBe(200)
       expect(read.body.data).toEqual(response.body.data)
+    })
+
+    it('makes the preferences, the medical chart and the allergies of the customer readable again, as they were', async () => {
+      const { id } = await created()
+      const read = (path: string) =>
+        request(app).get(path).set('Authorization', asAdmin)
+      const holdings = [
+        `${CUSTOMERS}/${id}/preferences`,
+        `/api/v1/medical-charts/customer/${id}`,
+        `/api/v1/medical-charts/customer/${id}/allergies`,
+      ]
+      await request(app)
+        .patch(`${CUSTOMERS}/${id}/preferences`)
+        .set('Authorization', asAdmin)
+        .send({ specialRequests: 'Window seat' })
+      await request(app)
+        .post('/api/v1/medical-charts')
+        .set('Authorization', asAdmin)
+        .send({
+          customerId: id,
+          previousTreatments: [],
+          medicalConditions: 'Dry scalp',
+          preferredProducts: [],
+          avoidProducts: [],
+          notes: null,
+        })
+      await request(app)
+        .post(`/api/v1/medical-charts/customer/${id}/allergies`)
+        .set('Authorization', asAdmin)
+        .send({
+          allergyType: 'chemical',
+          allergenName: 'PPD',
+          severityType: 'severe',
+          symptoms: null,
+          notes: null,
+          confirmedDate: null,
+        })
+      const before = await Promise.all(holdings.map(read))
+      await remove(id)
+      const whileDeleted = await Promise.all(holdings.map(read))
+
+      const response = await restore(id)
+      const after = await Promise.all(holdings.map(read))
+
+      expect(before.map(({ status }) => status)).toEqual([200, 200, 200])
+      for (const gone of whileDeleted) {
+        expectProblem(gone, notFound)
+      }
+      expect(response.status).toBe(200)
+      expect(after.map(({ status }) => status)).toEqual([200, 200, 200])
+      expect(after.map(({ body }) => body.data)).toEqual(
+        before.map(({ body }) => body.data),
+      )
+      expect(after[0]?.body.data.specialRequests).toBe('Window seat')
+      expect(after[1]?.body.data.medicalConditions).toBe('Dry scalp')
+      expect(after[2]?.body.data).toMatchObject([{ allergenName: 'PPD' }])
     })
 
     it.each(keepers)('lets %s restore a customer', async (_who, signInAs) => {
@@ -1088,6 +1182,47 @@ describe('Customer history, versions and restore API', () => {
           .map(({ changedAt }) => new Date(changedAt).getTime())
           .toSorted((left, right) => left - right),
       )
+    })
+
+    it('reads a page of the history and its total at one moment: a version written while the history waits is in neither', async () => {
+      const customer = await created()
+      await update(customer.id, { notes: 'second' })
+      const client = getTestDbClient()
+      const held = Promise.withResolvers<void>()
+      const mayWrite = Promise.withResolvers<void>()
+      // The customer is read first, and the versions after it: a lock on
+      // the versions stops the history after it began, until the holder
+      // has written a version and committed.
+      const holder = client.begin(async (tx) => {
+        await tx`LOCK TABLE customer_versions IN ACCESS EXCLUSIVE MODE`
+        held.resolve()
+        await mayWrite.promise
+        // A third version, as an update of the notes would write it.
+        await tx.unsafe(
+          `INSERT INTO customer_versions ("customerId", version, operation, "changedBy", notes, "firstName", "lastName", "firstNameKana", "lastNameKana", "email", "phoneNumber", "alternativePhone", "postalCode", "prefecture", "city", "address", "building", "birthDate", "gender", "occupation", "membershipTier", "preferences", "internalNotes", "tags", "referredBy", "referralCode", "allowMarketing", "allowSms", "allowEmail", "isActive", "hairType", "hairThickness", "scalpCondition", "customerStatus")
+          SELECT "customerId", 3, 'update', "changedBy", 'third', "firstName", "lastName", "firstNameKana", "lastNameKana", "email", "phoneNumber", "alternativePhone", "postalCode", "prefecture", "city", "address", "building", "birthDate", "gender", "occupation", "membershipTier", "preferences", "internalNotes", "tags", "referredBy", "referralCode", "allowMarketing", "allowSms", "allowEmail", "isActive", "hairType", "hairThickness", "scalpCondition", "customerStatus"
+          FROM customer_versions WHERE "customerId" = $1 AND version = 2`,
+          [customer.id],
+        )
+      })
+      await held.promise
+
+      const pending = history(customer.id, { limit: '1' }).then(
+        (response) => response,
+      )
+      await untilSomeoneWaits(client)
+      mayWrite.resolve()
+      await holder
+      const response = await pending
+
+      expect(response.status).toBe(200)
+      expect(
+        response.body.data.map(
+          ({ version: number }: { version: number }) => number,
+        ),
+      ).toEqual([2])
+      expect(response.body.meta).toMatchObject({ total: 2, hasMore: true })
+      expect((await history(customer.id)).body.meta.total).toBe(3)
     })
 
     it('lets one of two restores that arrive together restore the customer, and answers the other with 409', async () => {

@@ -201,8 +201,8 @@ describe('readPayment', () => {
           ja: '支払い方法を選んでください。',
         },
         amount: {
-          en: 'Enter the amount as a whole number of yen, 1 or more.',
-          ja: '金額は、1 以上の円の整数で入力してください。',
+          en: 'Enter the amount as a whole number, 1 or more.',
+          ja: '金額は、1 以上の整数で入力してください。',
         },
       },
     ],
@@ -211,8 +211,8 @@ describe('readPayment', () => {
       { paymentMethodId: cash?.id ?? '', amount: '0' },
       {
         amount: {
-          en: 'Enter the amount as a whole number of yen, 1 or more.',
-          ja: '金額は、1 以上の円の整数で入力してください。',
+          en: 'Enter the amount as a whole number, 1 or more.',
+          ja: '金額は、1 以上の整数で入力してください。',
         },
       },
     ],
@@ -221,8 +221,8 @@ describe('readPayment', () => {
       { paymentMethodId: cash?.id ?? '', amount: '1.5' },
       {
         amount: {
-          en: 'Enter the amount as a whole number of yen, 1 or more.',
-          ja: '金額は、1 以上の円の整数で入力してください。',
+          en: 'Enter the amount as a whole number, 1 or more.',
+          ja: '金額は、1 以上の整数で入力してください。',
         },
       },
     ],

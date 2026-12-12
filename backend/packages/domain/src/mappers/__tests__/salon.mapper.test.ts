@@ -228,6 +228,23 @@ describe('SalonReadMapper.toApiSalon', () => {
         ],
       },
     ],
+    [
+      'business hours whose period is not to the millisecond',
+      {
+        businessHours: [
+          {
+            dayOfWeek: 'sunday',
+            operatingSlots: [],
+            breakSlots: null,
+            isClosed: true,
+            effectivePeriod: {
+              startDate: '2026-11-01T00:00:00Z',
+              endDate: '2026-12-01T00:00:00.000Z',
+            },
+          },
+        ],
+      },
+    ],
     ['a numeric column that is not a number', { taxRate: 'ten' }],
     ['a timestamp that is not a timestamp', { createdAt: 'yesterday' }],
   ])(
@@ -254,8 +271,8 @@ describe('SalonReadMapper.toBusinessHours', () => {
     breakSlots: [{ startTime: '13:00', endTime: '14:00' }],
     isClosed: false,
     effectivePeriod: {
-      startDate: '2026-11-01T00:00:00Z',
-      endDate: '2026-12-01T00:00:00Z',
+      startDate: '2026-11-01T00:00:00.000Z',
+      endDate: '2026-12-01T00:00:00.000Z',
     },
   }
 

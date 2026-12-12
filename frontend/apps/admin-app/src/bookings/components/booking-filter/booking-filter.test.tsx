@@ -67,7 +67,6 @@ describe('BookingFilter', () => {
       '完了',
       'キャンセル',
       '無断キャンセル',
-      '下書き',
     ])
     expect(optionsOf(member())).toEqual(['すべて', '田中 美咲', '佐藤 健'])
     expect(screen.queryByRole('link', { name: '条件を外す' })).toBeNull()
@@ -183,7 +182,6 @@ describe('BookingFilter on a page in English', () => {
         'Completed',
         'Cancelled',
         'No-show',
-        'Draft',
       ],
     )
     expect(optionsOf(screen.getByRole('combobox', { name: 'Staff' }))).toEqual([

@@ -13,7 +13,6 @@ import { STAFF_KEPT_BY, staffCalled } from './staff-words'
 
 /** The states of the bookings that keep a member in the ledger: those that are not finished */
 const UNFINISHED = listed([
-  termMessages.bookingStatus.draft,
   termMessages.bookingStatus.pending,
   termMessages.bookingStatus.confirmed,
   termMessages.bookingStatus.in_progress,
@@ -42,7 +41,6 @@ export const staffForm = {
       en: 'A staff member who has yet to join can be registered in advance.',
       ja: 'これから入社するスタッフも、先に登録できます。',
     }),
-    baseSalary: text({ en: 'Base salary (yen)', ja: '基本給（円）' }),
     baseSalaryDescription: text({
       en: 'A whole number from 0.',
       ja: '0 以上の整数。',
@@ -114,8 +112,8 @@ export const staffForm = {
         ja: '入社日は、1900 年 1 月 1 日から 2999 年 12 月 31 日までの日付を入力してください。',
       }),
       baseSalary: text({
-        en: 'Enter the base salary as a whole number of yen from 0.',
-        ja: '基本給は、0 以上の円の整数で入力してください。',
+        en: 'Enter the base salary as a whole number from 0.',
+        ja: '基本給は、0 以上の整数で入力してください。',
       }),
       /** The largest rate the API takes */
       commissionRate: (most: number) =>

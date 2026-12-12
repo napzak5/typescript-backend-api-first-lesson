@@ -328,12 +328,9 @@ describe('a status that does not allow the action', () => {
         type: 'statusDoesNotAllow',
         action: 'confirm',
         status: 'completed',
-        allowed: ['draft', 'pending'],
+        allowed: ['pending'],
       },
-      bookingMessages.statusDoesNotAllow('confirm', 'completed', [
-        'draft',
-        'pending',
-      ]),
+      bookingMessages.statusDoesNotAllow('confirm', 'completed', ['pending']),
     ],
     [
       'cancel',
@@ -343,10 +340,9 @@ describe('a status that does not allow the action', () => {
         type: 'statusDoesNotAllow',
         action: 'cancel',
         status: 'in_progress',
-        allowed: ['draft', 'pending', 'confirmed'],
+        allowed: ['pending', 'confirmed'],
       },
       bookingMessages.statusDoesNotAllow('cancel', 'in_progress', [
-        'draft',
         'pending',
         'confirmed',
       ]),
@@ -409,7 +405,7 @@ describe('a status that does not allow the action', () => {
       answering({
         type: 'statusDoesNotAllow',
         action: 'start',
-        status: 'draft',
+        status: 'pending',
         allowed: ['confirmed'],
       }),
     )
@@ -417,7 +413,7 @@ describe('a status that does not allow the action', () => {
     expect(await confirm(dependencies, staff, BOOKING_ID, undefined)).toEqual(
       Result.error(
         DomainErrors.conflict(
-          bookingMessages.statusDoesNotAllow('start', 'draft', ['confirmed']),
+          bookingMessages.statusDoesNotAllow('start', 'pending', ['confirmed']),
         ),
       ),
     )
@@ -517,18 +513,16 @@ describe('CancelBookingUseCase', () => {
     expect(repositoryCalls(dependencies)).toEqual([])
   })
 
-  it('does not take who cancelled, when, or for what fee from the request', async () => {
+  it('does not take who cancelled or when from the request', async () => {
     const dependencies = bookingDependencies()
 
     const result = await cancel(dependencies, staff, BOOKING_ID, {
       ...cancelRequest,
       cancelledBy: USER_ID,
       cancelledAt: '2026-11-20T01:00:00Z',
-      cancellationFee: 500,
     })
 
     expect(rulesOf(result).toSorted()).toEqual([
-      'cancellationFee:unrecognized_keys',
       'cancelledAt:unrecognized_keys',
       'cancelledBy:unrecognized_keys',
     ])

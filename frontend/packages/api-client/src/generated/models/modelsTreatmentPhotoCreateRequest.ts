@@ -12,13 +12,13 @@ export interface ModelsTreatmentPhotoCreateRequest {
   /** 写真の種別 */
   photoType: ModelsTreatmentPhotoType;
   /**
-     * 写真の URL(http または https)。1つの施術記録に同じURLの写真は1枚だけ
+     * 写真の URL。1つの施術記録に同じURLの写真は1枚だけ
      * @minLength 1
      * @maxLength 500
      */
   photoUrl: string;
   /**
-     * サムネイル画像の URL(http または https)。サムネイルを作成していない場合はnull
+     * サムネイル画像の URL。サムネイルを作成していない場合はnull
      * @maxLength 500
      * @nullable
      */

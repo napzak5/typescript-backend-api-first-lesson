@@ -45,8 +45,7 @@ export type StockTableProps = {
 /**
  * The stock of a salon: each row by the name of its product, which leads
  * to the row, with the code of the product, the lot, the expiry (marked
- * when it is past), where it is kept, and how much of it there is. What
- * of it is reserved is said on the row.
+ * when it is past), where it is kept, and how much of it there is.
  */
 export const StockTable = ({
   caption,

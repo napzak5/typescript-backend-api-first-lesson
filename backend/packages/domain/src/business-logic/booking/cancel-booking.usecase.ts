@@ -12,11 +12,10 @@ export class CancelBookingUseCase {
   constructor(private readonly dependencies: BookingUseCaseDependencies) {}
 
   /**
-   * Cancels a booking that is a draft, pending or confirmed, at whatever
+   * Cancels a booking that is pending or confirmed, at whatever
    * time before or after the one it was booked for. When and by whom is
-   * the system's to note, and so is the fee, which is 0: nothing defines
-   * what a cancellation costs. The booking occupies nobody any more, and
-   * the cancellations of the customer are counted again.
+   * the system's to note. The booking occupies nobody any more, and the
+   * cancellations of the customer are counted again.
    */
   async execute(
     actor: Actor,

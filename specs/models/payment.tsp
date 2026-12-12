@@ -15,7 +15,7 @@ namespace BeautySalon.Models {
     e_money: 電子マネー - Suica、PASMO等の電子マネーによる支払い
     qr_payment: QRコード決済 - PayPay、LINE Pay等のQRコード決済
     bank_transfer: 銀行振込 - 銀行口座への振込による支払い
-    point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、顧客のポイントの残高は変わらない
+    point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、返金しても、顧客のポイントの残高は変わらない
     """)
   enum PaymentMethodType {
     cash,
@@ -28,22 +28,31 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    支払いステータス区分 - 決済取引の状態(status)と、売上の支払い状態(paymentStatus)を表す区分
+    支払いステータス区分 - 売上の支払い状態(paymentStatus)を表す区分
     
-    pending: 支払い待ち - 売上では、何も受け取っていない状態
-    processing: 処理中 - 売上では、合計金額の一部を受け取った状態
-    completed: 完了 - 決済取引では、支払いを受け取った状態。売上では、合計金額を受け取った状態
-    failed: 失敗 - 支払い処理が失敗した状態
-    refunded: 返金済み - 決済取引では、全額を返金した状態。売上では、受け取った全額を返金した状態
-    partial_refund: 部分返金 - 決済取引では、一部を返金した状態。売上では、受け取った金額の一部を返金した状態
-    
-    決済代行会社とは接続していないので、通らなかった決済は記録しない。記録した決済取引の状態は completed・refunded・partial_refund のどれかで、売上の支払い状態は failed にならない
+    pending: 支払い待ち - 何も受け取っていない状態
+    processing: 処理中 - 合計金額の一部を受け取った状態
+    completed: 完了 - 合計金額を受け取った状態
+    refunded: 返金済み - 受け取った全額を返金した状態
+    partial_refund: 部分返金 - 受け取った金額の一部を返金した状態
     """)
   enum PaymentStatusType {
     pending,
     processing,
     completed,
-    failed,
+    refunded,
+    partial_refund,
+  }
+
+  @doc("""
+    決済取引ステータス区分 - 記録した決済取引の状態(status)を表す区分
+    
+    completed: 完了 - 支払いを受け取った状態
+    refunded: 返金済み - 全額を返金した状態
+    partial_refund: 部分返金 - 一部を返金した状態
+    """)
+  enum PaymentTransactionStatusType {
+    completed,
     refunded,
     partial_refund,
   }
@@ -55,7 +64,7 @@ namespace BeautySalon.Models {
     used: 利用 - 支払いなどでポイントを使用した取引
     expired: 失効 - 有効期限を過ぎたポイントを失効させた取引
     adjusted: 調整 - スタッフが手動でポイントを増減した取引
-    transferred: 移行 - 顧客の統合で、統合して削除する顧客(サブ)の残高を、残す顧客(メイン)に移した取引。サブは残高を 0 にする負の取引、メインは、サブの残高を増やした取引(付与、正の調整、移行)のうち、使われずに残っているものごとの正の取引
+    transferred: 移行 - 顧客の統合で、統合して削除した顧客(サブ)の残高を、残す顧客(メイン)に移した取引。サブの残高を増やした取引(付与、正の調整、移行)のうち、使われずに残っているものごとの、メインの正の取引
     """)
   enum PointTransactionType {
     earned,
@@ -70,7 +79,7 @@ namespace BeautySalon.Models {
     
     sale: 売上 - referenceId は売上の ID
     booking: 予約 - referenceId は予約の ID
-    customer: 顧客 - 移行(transferred)の取引だけが持つ。referenceId は、ポイントを移した相手の顧客の ID
+    customer: 顧客 - 移行(transferred)の取引だけが持つ。referenceId は、ポイントを移したもとの、統合して削除した顧客の ID
     """)
   enum PointReferenceType {
     sale,
@@ -90,12 +99,12 @@ namespace BeautySalon.Models {
   }
 
   // ---------------------------------------------------------------------------
-  // 売上 (sales、sales_details)
+  // 売上
   // ---------------------------------------------------------------------------
 
   @doc("""
     売上明細 - 会計の1項目(サービス、商品、指名料など)。売上の登録・更新のリクエストとレスポンスで共通に使う。
-    名前と金額は、会計の時点でレジが決めた値。1件ごとの ID は持たないので、更新は一覧全体を置き換える
+    1件ごとの ID は持たない
     """)
   model SalesDetail {
     @doc("明細の種類(空白だけは指定できない)。service(サービス)と product(商品)は、itemId が指す記録の種類を決める。ほかの値(指名料の fee など)は、サロンが決める")
@@ -128,7 +137,7 @@ namespace BeautySalon.Models {
     @minValue(0)
     taxAmount: int32;
 
-    @doc("明細の合計金額。quantity × unitPrice - discountAmount + taxAmount と等しい値を指定する。等しくない場合は400(サーバーが直すと、レジが表示した金額と違う売上が残るため、直さない)")
+    @doc("明細の合計金額。quantity × unitPrice - discountAmount + taxAmount と等しい値を指定する")
     @minValue(0)
     totalAmount: int32;
 
@@ -157,7 +166,7 @@ namespace BeautySalon.Models {
     @doc("売上 ID")
     id: SaleId;
 
-    @doc("売上番号。システムが SL-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての売上の間で一意。連番ではなく、番号は乱数で決めるので、番号からサロンの売上の件数や、入れた順は分からない。すでにある番号と重なったときは、別の番号で登録し直し、3回続けて重なった場合だけ500を返す")
+    @doc("売上番号。システムが SL-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての売上の間で一意。連番ではなく、番号は乱数で決めるので、番号からサロンの売上の件数や、入れた順は分からない")
     saleNumber: string;
 
     @doc("会計を行ったサロン ID")
@@ -190,13 +199,13 @@ namespace BeautySalon.Models {
     @doc("合計金額。subtotal - discountAmount + taxAmount で、明細の totalAmount の合計と等しい")
     totalAmount: int32;
 
-    @doc("この会計で利用したポイント数。会計の記録で、顧客のポイント残高は動かさない。記録していない場合はnull(0 とは区別する)")
+    @doc("この会計で利用したポイント数。記録していない場合はnull(0 とは区別する)")
     pointsUsed: int32 | null;
 
-    @doc("この会計で付与したポイント数。会計の記録で、顧客のポイント残高は動かさない。記録していない場合はnull(0 とは区別する)")
+    @doc("この会計で付与したポイント数。記録していない場合はnull(0 とは区別する)")
     pointsEarned: int32 | null;
 
-    @doc("支払い状態。この売上の決済取引(payments)から決まり、支払いの記録と返金のたびにシステムが更新する。pending は何も受け取っていない、processing は合計金額の一部を受け取った、completed は合計金額を受け取った、partial_refund は受け取った金額の一部を返金した、refunded は受け取った全額を返金した状態")
+    @doc("支払い状態。この売上の決済取引(payments)から決まり、支払いの記録と返金のたびにシステムが更新する")
     paymentStatus: PaymentStatusType;
 
     @doc("取り消された売上かどうか")
@@ -235,10 +244,10 @@ namespace BeautySalon.Models {
     @doc("会計を担当するスタッフの ID。salonId のサロンの、削除されていないスタッフを指定する。担当者を記録しない場合はnull")
     staffId: StaffId | null;
 
-    @doc("売上のもとになる予約の ID。salonId のサロンの、customerId の顧客の予約を指定する(顧客を記録しない売上には指定できない)。1件の予約に対して、取り消していない売上は1件まで。予約のない来店の場合はnull")
+    @doc("売上のもとになる予約の ID。salonId のサロンの、customerId の顧客の予約を指定する(顧客を記録しない売上には指定できない)。予約のない来店の場合はnull")
     bookingId: BookingId | null;
 
-    @doc("会計日時。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("会計日時")
     saleTime: utcDateTime;
 
     @doc("この会計で利用したポイント数。記録しない場合はnull。ポイントは顧客のものなので、customerId がnullの場合はnull")
@@ -258,10 +267,7 @@ namespace BeautySalon.Models {
     details: SalesDetail[];
   }
 
-  @doc("""
-    売上部分更新リクエスト - サロンは変更できない。項目をまたぐ規則(顧客を記録しない売上はポイントを持たない、予約の顧客は売上の顧客と同じ)は、
-    指定しなかった項目をいまの値として、更新後の売上で確かめる
-    """)
+  @doc("売上部分更新リクエスト")
   model SaleUpdateRequest {
     @doc("会計した顧客の ID。削除されていない顧客を指定する。更新後の売上が予約を持つ場合は、その予約の顧客を指定する(顧客を変えるときは、同じリクエストで bookingId を、その顧客の予約か null にする)。nullでクリア(更新後の売上が、予約も pointsUsed も pointsEarned も持たない場合だけ)")
     customerId?: CustomerId | null;
@@ -269,10 +275,10 @@ namespace BeautySalon.Models {
     @doc("会計を担当したスタッフの ID。売上のサロンの、削除されていないスタッフを指定する。nullでクリア")
     staffId?: StaffId | null;
 
-    @doc("売上のもとになった予約の ID。売上のサロンの、更新後の売上の顧客の予約で、ほかの取り消していない売上がないものを指定する。nullでクリア")
+    @doc("売上のもとになった予約の ID。売上のサロンの、更新後の売上の顧客の予約を指定する。nullでクリア")
     bookingId?: BookingId | null;
 
-    @doc("会計日時。指定すると、売上日(saleDate)も、サロンのいまのタイムゾーンで決め直す。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("会計日時。指定すると、売上日(saleDate)も、サロンのいまのタイムゾーンで決め直す")
     saleTime?: utcDateTime;
 
     @doc("この会計で利用したポイント数。更新後の売上が顧客を記録しない場合は指定できない。nullでクリア")
@@ -286,13 +292,13 @@ namespace BeautySalon.Models {
     @doc("備考(空白だけは指定できない)。nullでクリア")
     notes?: string | null;
 
-    @doc("売上明細の一覧。指定した場合は、明細の全体を置き換える(1件だけを直す場合も、残す明細を含めて全体を指定する)。支払い状態が pending の売上にだけ指定できる")
+    @doc("売上明細の一覧。1件だけを直す場合も、残す明細を含めて全体を指定する")
     @minItems(1)
     @maxItems(100)
     details?: SalesDetail[];
   }
 
-  @doc("売上一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びと、条件が指すものがない場合の答えは list に書く")
+  @doc("売上一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びは list に書く")
   model SaleSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -343,7 +349,7 @@ namespace BeautySalon.Models {
     @doc("支払い方法の ID。売上と同じサロンの有効な支払い方法を指定する")
     paymentMethodId: PaymentMethodId;
 
-    @doc("支払金額。売上の未払い残額以下で、支払い方法に minimumAmount・maximumAmount がある場合はその範囲内")
+    @doc("支払金額。売上の未払い残額以下で、支払い方法に minimumAmount・maximumAmount がある場合はその範囲内(未払い残額の全部を払う支払いも、minimumAmount 以上)")
     @minValue(1)
     amount: int32;
 
@@ -391,7 +397,7 @@ namespace BeautySalon.Models {
     @doc("値引額。予約の施術明細の割引額(discountAmount)と、加えるサービスの料金(price)と割引価格(discountPrice)の差額の合計")
     discountAmount: int32;
 
-    @doc("消費税額。税込みでない明細の割引後の金額の合計に、サロンのいまの税率を掛けて1円未満を切り捨てた額。明細ごとではなく、合計に対して1回だけ計算する(適格請求書の端数処理が、税率ごとに1回であるのと同じ)")
+    @doc("消費税額。税込みでない明細の割引後の金額の合計に、サロンのいまの税率を掛けて小数を切り捨てた額。明細ごとではなく、合計に対して1回だけ計算する(適格請求書の端数処理が、税率ごとに1回であるのと同じ)")
     taxAmount: int32;
 
     @doc("合計金額。subtotal - discountAmount + taxAmount")
@@ -414,7 +420,7 @@ namespace BeautySalon.Models {
   }
 
   // ---------------------------------------------------------------------------
-  // 支払い方法 (payment_methods)
+  // 支払い方法
   // ---------------------------------------------------------------------------
 
   @doc("支払い方法レスポンス - サロンが会計で受け付ける支払いの手段1件を表す")
@@ -425,7 +431,7 @@ namespace BeautySalon.Models {
     @doc("支払い方法を持つサロン ID")
     salonId: SalonId;
 
-    @doc("支払い方法区分。登録のあとは変わらない")
+    @doc("支払い方法区分")
     method: PaymentMethodType;
 
     @doc("表示名。レジや画面に出す名前")
@@ -467,10 +473,10 @@ namespace BeautySalon.Models {
 
   @doc("""
     支払い方法新規登録リクエスト - 支払い方法を持つサロンはパスの salonId で指定する。
-    文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
+    文字列は、空白だけの文字列(全角の空白を含む)を指定できない
     """)
   model PaymentMethodCreateRequest {
-    @doc("支払い方法区分。登録のあとは変えられない")
+    @doc("支払い方法区分")
     method: PaymentMethodType;
 
     @doc("表示名。レジや画面に出す名前")
@@ -515,8 +521,8 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    支払い方法部分更新リクエスト - 支払い方法を持つサロンと支払い方法区分(method)は変更できない。
-    文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
+    支払い方法部分更新リクエスト - 支払い方法を持つサロンは変更できない。
+    文字列は、空白だけの文字列(全角の空白を含む)を指定できない
     """)
   model PaymentMethodUpdateRequest {
     @doc("表示名。レジや画面に出す名前")
@@ -582,12 +588,11 @@ namespace BeautySalon.Models {
   }
 
   // ---------------------------------------------------------------------------
-  // 決済取引 (payment_transactions)
+  // 決済取引
   // ---------------------------------------------------------------------------
 
   @doc("""
-    決済取引レスポンス - 売上に対して受け取った1回の支払いを表す。
-    決済代行会社とは接続していないので、レジが受け取った結果の記録で、通らなかった決済は記録しない
+    決済取引レスポンス - 売上に対して受け取った1回の支払いを表す
     """)
   model PaymentResponse {
     @doc("決済取引 ID")
@@ -599,35 +604,20 @@ namespace BeautySalon.Models {
     @doc("使用した支払い方法の ID")
     paymentMethodId: PaymentMethodId;
 
-    @doc("取引番号。システムが PT-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての決済取引の間で一意。連番ではなく、番号は乱数で決めるので、番号から決済取引の件数や、記録した順は分からない。すでにある番号と重なったときは、別の番号で記録し直し、3回続けて重なった場合だけ500を返す")
+    @doc("取引番号。システムが PT-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての決済取引の間で一意。連番ではなく、番号は乱数で決めるので、番号から決済取引の件数や、記録した順は分からない")
     transactionNumber: string;
 
     @doc("支払金額。売上に充てた金額で、お釣りは含まない")
     amount: int32;
 
-    @doc("決済の状態。completed は受け取った、refunded は全額を返金した、partial_refund は一部を返金した状態。API が記録する決済取引は、この3つのどれか")
-    status: PaymentStatusType;
-
-    @doc("決済代行会社の取引 ID。決済代行会社とは接続していないので、API が記録した決済取引ではnull")
-    processorTransactionId: string | null;
+    @doc("決済の状態")
+    status: PaymentTransactionStatusType;
 
     @doc("カード番号の下4桁。記録していない場合と、カード以外の支払いの場合はnull")
     cardLastFour: string | null;
 
     @doc("カードブランド。記録していない場合と、カード以外の支払いの場合はnull")
     cardBrand: string | null;
-
-    @doc("決済が失敗したときのエラーコード。失敗していない場合はnull")
-    errorCode: string | null;
-
-    @doc("決済が失敗したときのエラーメッセージ。失敗していない場合はnull")
-    errorMessage: string | null;
-
-    @doc("支払いを受け取ったものとして記録した日時。createdAt と同じ時刻で、返金しても変わらない。受け取っていない決済取引の場合はnull")
-    processedAt: utcDateTime | null;
-
-    @doc("決済が失敗した日時。失敗していない場合はnull")
-    failedAt: utcDateTime | null;
 
     @doc("返金した日時。返金していない場合はnull")
     refundedAt: utcDateTime | null;
@@ -638,7 +628,7 @@ namespace BeautySalon.Models {
     @doc("返金理由。返金していない場合、または理由を記録していない場合はnull")
     refundReason: string | null;
 
-    @doc("レコード作成日時")
+    @doc("支払いを受け取ったものとして記録した日時。返金しても変わらない")
     createdAt: utcDateTime;
 
     @doc("レコード最終更新日時")
@@ -651,13 +641,13 @@ namespace BeautySalon.Models {
     @minValue(1)
     refundAmount: int32;
 
-    @doc("返金理由。空文字と、空白だけの文字列(全角の空白を含む)は指定できない。理由を記録しない場合はnull")
+    @doc("返金理由。空白だけの文字列(全角の空白を含む)は指定できない。理由を記録しない場合はnull")
     @minLength(1)
     refundReason: string | null;
   }
 
   // ---------------------------------------------------------------------------
-  // ポイント (customer_points)
+  // ポイント
   // ---------------------------------------------------------------------------
 
   @doc("ポイント取引レスポンス - 顧客ポイントの1回の増減と、その後の残高を表す")
@@ -671,7 +661,7 @@ namespace BeautySalon.Models {
     @doc("取引の種別")
     transactionType: PointTransactionType;
 
-    @doc("ポイントの変動量。獲得は正、利用・失効は負の値、調整・移行は0以外の値")
+    @doc("ポイントの変動量。獲得・移行は正、利用・失効は負の値、調整は0以外の値")
     points: int32;
 
     @doc("この取引の後のポイント残高。0 以上")
@@ -687,14 +677,14 @@ namespace BeautySalon.Models {
     @format("uuid")
     referenceId: string | null;
 
-    @doc("ポイントの有効期限(この日まで使える)。付与(earned)と、メインに移した移行(transferred)の取引だけが持つ。移行の取引は、移したもとの付与の有効期限を引き継ぐ。有効期限のない付与・移行と、ほかの取引はnull")
+    @doc("ポイントの有効期限(この日まで使える)。付与(earned)と移行(transferred)の取引だけが持つ。移行の取引は、移したもとの付与の有効期限を引き継ぐ。有効期限のない付与・移行と、ほかの取引はnull")
     expiryDate: plainDate | null;
 
     @doc("取引の発生日時")
     createdAt: utcDateTime;
   }
 
-  @doc("ポイント取引の一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びと日時の比べ方は listTransactions に書く")
+  @doc("ポイント取引の一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びは listTransactions に書く")
   model PointTransactionSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -704,14 +694,14 @@ namespace BeautySalon.Models {
 
     @query
     @doc("取得開始位置を示すカーソル")
-    cursor?: PointTransactionId;
+    cursor?: string;
 
     @query
-    @doc("取引の発生日時(createdAt)の下限。この日時以降の取引に一致する。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("取引の発生日時(createdAt)の下限。この日時以降の取引に一致する")
     startDate?: utcDateTime;
 
     @query
-    @doc("取引の発生日時(createdAt)の上限。この日時以前の取引に一致する。startDate より前の日時は指定できない。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("取引の発生日時(createdAt)の上限。この日時以前の取引に一致する。startDate より前の日時は指定できない")
     endDate?: utcDateTime;
   }
 
@@ -729,7 +719,7 @@ namespace BeautySalon.Models {
     @doc("ポイントを付与する顧客の ID")
     customerId: CustomerId;
 
-    @doc("付与するポイント数。付与の後の残高が 2,147,483,647 を超える場合は409")
+    @doc("付与するポイント数")
     @minValue(1)
     points: int32;
 
@@ -739,7 +729,7 @@ namespace BeautySalon.Models {
     @doc("付与のもとになった記録の種類。referenceId と同時に指定する。参照する記録がない場合はnull")
     referenceType: PointMovementReferenceType | null;
 
-    @doc("付与のもとになった記録の ID。referenceType と同時に指定する。その顧客の売上・予約を指定する。取り消した売上、ステータスが draft・cancelled・no_show の予約、すでに付与した記録を指定した場合は409。参照する記録がない場合はnull")
+    @doc("付与のもとになった記録の ID。referenceType と同時に指定する。その顧客の、referenceType の種類の記録を指定する(顧客を記録していない売上は、その顧客のものではない)。参照する記録がない場合はnull")
     @format("uuid")
     referenceId: string | null;
 
@@ -752,7 +742,7 @@ namespace BeautySalon.Models {
     @doc("ポイントを利用する顧客の ID")
     customerId: CustomerId;
 
-    @doc("利用するポイント数。残高を超える場合は409。ポイント取引には負の値で記録する")
+    @doc("利用するポイント数。ポイント取引には負の値で記録する")
     @minValue(1)
     points: int32;
 
@@ -762,7 +752,7 @@ namespace BeautySalon.Models {
     @doc("利用のもとになった記録の種類。referenceId と同時に指定する。参照する記録がない場合はnull")
     referenceType: PointMovementReferenceType | null;
 
-    @doc("利用のもとになった記録の ID。referenceType と同時に指定する。その顧客の売上・予約を指定する。取り消した売上、ステータスが draft・cancelled・no_show の予約、すでに利用した記録を指定した場合は409。参照する記録がない場合はnull")
+    @doc("利用のもとになった記録の ID。referenceType と同時に指定する。指定できる記録は、付与の referenceId と同じ。参照する記録がない場合はnull")
     @format("uuid")
     referenceId: string | null;
   }
@@ -772,7 +762,7 @@ namespace BeautySalon.Models {
     @doc("ポイントを調整する顧客の ID")
     customerId: CustomerId;
 
-    @doc("調整するポイント数。増やす場合は正、減らす場合は負の値で、0 は指定できない。調整後の残高が負になる場合と、2,147,483,647 を超える場合は409")
+    @doc("調整するポイント数。増やす場合は正、減らす場合は負の値で、0 は指定できない")
     points: int32;
 
     @doc("調整の理由。空白だけの文字列は指定できない。未設定の場合はnull")
@@ -781,7 +771,7 @@ namespace BeautySalon.Models {
     @doc("調整のもとになった記録の種類。referenceId と同時に指定する。参照する記録がない場合はnull")
     referenceType: PointMovementReferenceType | null;
 
-    @doc("調整のもとになった記録の ID。referenceType と同時に指定する。その顧客の売上・予約で、取り消した売上やキャンセルした予約も、すでに付与・利用・調整した記録も指定できる。参照する記録がない場合はnull")
+    @doc("調整のもとになった記録の ID。referenceType と同時に指定する。指定できる記録は、付与の referenceId と同じ。取り消した売上の付与を、その売上を参照して打ち消せるように、付与や利用と違い、取り消した売上も、ステータスが cancelled・no_show の予約も、すでに付与・利用・調整した記録も、何回でも指定できる。参照する記録がない場合はnull")
     @format("uuid")
     referenceId: string | null;
   }
@@ -791,7 +781,7 @@ namespace BeautySalon.Models {
     @doc("対象顧客の ID")
     customerId: CustomerId;
 
-    @doc("有効期限が期間内(期限を過ぎて、まだ失効させていないものを含む)の獲得ポイントのうち、使われずに残っているポイント数の合計。残高を超えない")
+    @doc("getExpiring が数える獲得ポイントのうち、使われずに残っているポイント数の合計。残高を超えない")
     expiringPoints: int32;
 
     @doc("transactions の中で最も早い有効期限。該当するポイントがない場合はnull")
@@ -803,7 +793,7 @@ namespace BeautySalon.Models {
 
   @doc("ポイント失効処理リクエスト - 有効期限を過ぎたポイントを失効させる対象を指定する")
   model PointExpireRequest {
-    @doc("対象顧客の ID。削除されていないすべての顧客を処理する場合はnull")
+    @doc("対象顧客の ID。削除されていないすべての顧客を処理する場合はnull(削除された顧客の、有効期限を過ぎたポイントは、そのまま残る)")
     customerId: CustomerId | null;
 
     @doc("有効期限がこの日付より前の獲得ポイントを失効させる。昨日(UTC)以前の日付で、null の場合は昨日(UTC)。有効期限は、その日まで使える日付で、付与は昨日(UTC)以降の有効期限を受け付けるため、どのタイムゾーンでも、有効期限の日が終わる前には失効しない")
@@ -820,8 +810,7 @@ namespace BeautySalon.Models {
   }
 
   // ---------------------------------------------------------------------------
-  // 売上レポート (sales、sales_details、payment_transactions をリクエストのたびに集計する。対応するテーブルはない)
-  // 金額はサロンの通貨(salons.currency)の整数値
+  // 売上レポート
   // ---------------------------------------------------------------------------
 
   @doc("""
@@ -837,7 +826,7 @@ namespace BeautySalon.Models {
     startDate: plainDate;
 
     @query
-    @doc("期間の最後の売上日(saleDate)。startDate 以降で、期間は startDate を含めて366日まで")
+    @doc("期間の最後の売上日(saleDate)。startDate 以降で、期間は startDate を含めて366日(うるう年の1年が入る長さ)まで")
     endDate: plainDate;
   }
 
@@ -874,9 +863,7 @@ namespace BeautySalon.Models {
     period: SalesTrendPeriodType;
   }
 
-  @doc("""
-    期間の売上レポート - サロンの、取り消していない売上のうち、売上日(saleDate)が期間内のものを集計する。支払いが済んでいない売上も数える。返金は、いつ返金したかによらず、返金した決済取引の売上の売上日の側で数える
-    """)
+  @doc("期間の売上レポート - サロンの売上を、売上日(saleDate)の期間で集計した値。数える売上と返金は get に書く")
   model SalesReportResponse {
     @doc("対象サロン ID")
     salonId: SalonId;
@@ -905,7 +892,7 @@ namespace BeautySalon.Models {
     @doc("売上の件数")
     transactionCount: int32;
 
-    @doc("totalSales を transactionCount で割った額(1円未満を切り捨て)。売上がなければ0")
+    @doc("totalSales を transactionCount で割った額(小数を切り捨て)。売上がなければ0")
     averageTransactionValue: int64;
 
     @doc("支払い方法の区分ごとの入金。amount の多い順、同じなら区分の名前の順。まだ受け取っていない額(支払いが済んでいない売上と、一部だけを受け取った売上の残り)は入らず、返金は amount から引くので、amount の合計は totalSales と一致しないことがある")
@@ -919,7 +906,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    支払い方法の区分ごとの入金 - 売上の決済取引のうち、受け取ったもの(status が completed・partial_refund・refunded)を、支払い方法の区分ごとに合わせる
+    支払い方法の区分ごとの入金 - 売上の決済取引のうち、受け取ったものを、支払い方法の区分ごとに合わせる
     """)
   model SalesByMethodResponse {
     @doc("支払い方法区分")
@@ -936,7 +923,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    サービスのカテゴリーの区分ごとの売上 - 売上の明細のうち、itemType が service のものを、サービスがいま属するカテゴリーの区分(category)ごとに合わせる。明細は売ったときのカテゴリーを持たないので、サービスを別のカテゴリーに移すと、過去の売上も移した先で数える。カテゴリーのないサービスの明細と、itemId のない明細は other。サービスでない明細(商品、指名料など)は数えない
+    サービスのカテゴリーの区分ごとの売上 - 売上の明細のうち、itemType が service のものを、サービスがいま属するカテゴリーの区分(category)ごとに合わせる。明細は売ったときのカテゴリーを持たないので、サービスを別のカテゴリーに移すと、過去の売上も移した先で数える。削除したサービスの明細も、そのサービスのカテゴリーの区分で数える。カテゴリーのないサービスの明細と、itemId のない明細は other。サービスでない明細(商品、指名料など)は数えない
     """)
   model SalesByCategoryResponse {
     @doc("サービスカテゴリ区分")
@@ -968,11 +955,11 @@ namespace BeautySalon.Models {
     @doc("担当した、itemType が service の明細の数量(quantity)の合計")
     serviceCount: int32;
 
-    @doc("担当した service の明細の合計金額の合計を serviceCount で割った額(1円未満を切り捨て)。service の明細がなければ0")
+    @doc("担当した service の明細の合計金額の合計を serviceCount で割った額(小数を切り捨て)。service の明細がなければ0")
     averageServiceValue: int64;
   }
 
-  @doc("1日の売上 - その売上日の、取り消していない売上を集計する")
+  @doc("1日の売上 - サロンの売上を、1つの売上日(saleDate)で集計した値。数える売上は getDaily に書く")
   model DailySalesResponse {
     @doc("売上日")
     date: plainDate;
@@ -991,7 +978,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    売上推移 - 期間を区切った単位ごとの、取り消していない売上の時系列。各配列の同じ位置が同じ区切りを表す。最初と最後の区切りは期間の中の売上だけを数え、売上のない区切りも0で載せる
+    売上推移 - 期間を区切った単位ごとの売上の時系列。各配列の同じ位置が同じ区切りを表す。最初と最後の区切りは期間の中の売上だけを数え、売上のない区切りも0で載せる
     """)
   model SalesTrendsResponse {
     @doc("各区切りのラベル(SalesTrendPeriodType の説明を参照)。古い順。weekly の最初のラベルは、startDate より前の日付になることがある")
@@ -1003,7 +990,7 @@ namespace BeautySalon.Models {
     @doc("各区切りの売上の件数")
     transactions: int32[];
 
-    @doc("各区切りの sales を transactions で割った額(1円未満を切り捨て)。売上がなければ0")
+    @doc("各区切りの sales を transactions で割った額(小数を切り捨て)。売上がなければ0")
     average: int64[];
   }
 }

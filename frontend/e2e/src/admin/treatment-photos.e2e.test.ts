@@ -5,7 +5,12 @@ import { ADMIN } from '../support/applications'
 import { salonId } from '../support/bookings'
 import { expectSoundPage } from '../support/checks'
 import { expect, type TestApi, test } from '../support/fixtures'
-import { part, pressWithTheKeyboard, typeInto } from '../support/screen'
+import {
+  chooseWithTheKeyboard,
+  part,
+  pressWithTheKeyboard,
+  typeInto,
+} from '../support/screen'
 import { enterCredentials, heading } from '../support/sign-in'
 
 /*
@@ -59,7 +64,7 @@ const storedPhotos = async (api: TestApi, treatmentId: string) =>
   )
 
 const photosPart = (page: Page): Locator =>
-  page.getByRole('region', { name: '施術写真', exact: true })
+  part(page, '施術写真', { exact: true })
 
 test.describe('the photos and the statistics of the treatment records, in a browser', () => {
   test('should add a photo to a record and take it away, then count the records of the salon, with the keyboard', async ({
@@ -88,12 +93,11 @@ test.describe('the photos and the statistics of the treatment records, in a brow
       row.getByRole('textbox', { name: '写真の URL', exact: true }),
       PHOTO,
     )
-    await row
-      .getByRole('checkbox', {
+    await chooseWithTheKeyboard(
+      row.getByRole('checkbox', {
         name: 'お客様が、写真の撮影と利用に同意している',
-      })
-      .focus()
-    await page.keyboard.press('Space')
+      }),
+    )
     await pressWithTheKeyboard(page.getByRole('button', { name: '写真を足す' }))
 
     // Assert

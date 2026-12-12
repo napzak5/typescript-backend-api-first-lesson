@@ -116,7 +116,7 @@ const planned = (
 }
 
 describe('moveBooking', () => {
-  it.each<Status>(['draft', 'pending', 'confirmed'])(
+  it.each<Status>(['pending', 'confirmed'])(
     'moves a booking that is %s',
     (status) => {
       expect(moveBooking(booking({ status }), request()).type).toBe('moved')
@@ -134,7 +134,7 @@ describe('moveBooking', () => {
       ).toEqual({
         type: 'statusDoesNotAllow',
         status,
-        allowed: ['draft', 'pending', 'confirmed'],
+        allowed: ['pending', 'confirmed'],
       })
     },
   )

@@ -25,7 +25,7 @@ import {
   userRepositoryWith,
 } from '../../../__tests__/fixtures/auth-fixtures'
 import { brokenRules, SALON_ID } from '../../../__tests__/fixtures/fixtures'
-import type { ClientInfo, DbSession, DbUser } from '../../../models/auth'
+import type { ClientWithAddress, DbSession, DbUser } from '../../../models/auth'
 import { DomainErrors } from '../../../shared'
 import {
   AuthenticateUseCase,
@@ -52,7 +52,7 @@ const missingCredentials = Result.error(
   DomainErrors.unauthenticated('missingCredentials'),
 )
 
-const client: ClientInfo = {
+const client: ClientWithAddress = {
   ipAddress: '203.0.113.7',
   userAgent: 'SalonApp/1.0',
 }
@@ -159,26 +159,26 @@ describe('LoginUseCase', () => {
     expect(dependencies.passwordHasher.hash).not.toHaveBeenCalled()
   })
 
-  it('stores null for an address and a user agent the request does not have', async () => {
+  it('stores null for a user agent the request does not have, and the address it came from', async () => {
     const dependencies = authDependencies()
 
     await new LoginUseCase(dependencies).execute(
       loginRequest(),
       {
-        ipAddress: null,
+        ipAddress: '2001:db8::7',
         userAgent: null,
       },
       'ja',
     )
 
     expect(dependencies.sessionRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ ipAddress: null, userAgent: null }),
+      expect.objectContaining({ ipAddress: '2001:db8::7', userAgent: null }),
     )
     expect(
       dependencies.userRepository.recordSuccessfulLogin,
     ).toHaveBeenCalledWith(
       USER_ID,
-      expect.objectContaining({ ipAddress: null }),
+      expect.objectContaining({ ipAddress: '2001:db8::7' }),
     )
   })
 
@@ -405,8 +405,6 @@ describe('LoginUseCase', () => {
 
   it.each<[string, Partial<DbUser>]>([
     ['an unverified account', { status: 'unverified' }],
-    ['an inactive account', { status: 'inactive' }],
-    ['a suspended account', { status: 'suspended' }],
     ['an account with the status deleted', { status: 'deleted' }],
   ])('refuses %s even with the right password', async (_case, user) => {
     const dependencies = withUser(user)
@@ -701,8 +699,6 @@ describe('RefreshSessionUseCase', () => {
       { refreshExpiresAt: secondsFromNow(-1), expiresAt: secondsFromNow(-1) },
       {},
     ],
-    ['a suspended user', {}, { status: 'suspended' }],
-    ['an inactive user', {}, { status: 'inactive' }],
     ['a user with the status deleted', {}, { status: 'deleted' }],
   ])(
     'refuses the token of %s without changing the session',
@@ -886,17 +882,16 @@ describe('AuthenticateUseCase', () => {
     },
   )
 
-  it.each<[string, Partial<DbUser>]>([
-    ['suspended', { status: 'suspended' }],
-    ['inactive', { status: 'inactive' }],
-    ['deleted', { status: 'deleted' }],
-  ])('refuses the token of a user who is %s', async (_case, user) => {
-    const result = await new AuthenticateUseCase(withSession({}, user)).execute(
-      'Bearer access-token',
-    )
+  it.each<[string, Partial<DbUser>]>([['deleted', { status: 'deleted' }]])(
+    'refuses the token of a user who is %s',
+    async (_case, user) => {
+      const result = await new AuthenticateUseCase(
+        withSession({}, user),
+      ).execute('Bearer access-token')
 
-    expect(result).toEqual(invalidToken)
-  })
+      expect(result).toEqual(invalidToken)
+    },
+  )
 
   it('reports an access token that ran out a second ago as expired', async () => {
     const result = await new AuthenticateUseCase(
@@ -913,6 +908,29 @@ describe('AuthenticateUseCase', () => {
 
     expect(result.type).toBe('success')
   })
+
+  it.each([
+    [
+      'ended a second ago, long after its access token ran out',
+      {
+        expiresAt: secondsFromNow(-HOUR),
+        refreshExpiresAt: secondsFromNow(-1),
+      },
+    ],
+    [
+      'ends at this moment, together with its access token',
+      { expiresAt: secondsFromNow(0), refreshExpiresAt: secondsFromNow(0) },
+    ],
+  ])(
+    'refuses the access token of a session that %s as an invalid token, which no refresh can replace',
+    async (_case, session) => {
+      const result = await new AuthenticateUseCase(
+        withSession(session),
+      ).execute('Bearer access-token')
+
+      expect(result).toEqual(invalidToken)
+    },
+  )
 
   it('keeps the sessions of a locked user working', async () => {
     const result = await new AuthenticateUseCase(

@@ -97,7 +97,6 @@ export const Cancelled: Story = {
       status: 'cancelled',
       cancelledAt: '2026-11-19T06:30:00.000Z',
       cancellationReason: '体調不良のため',
-      cancellationFee: 0,
       staffId: '0193a5b2-8a10-7c2e-b1d4-5e6f7a8b9e09',
       services: aBooking().services.map((line) => ({
         ...line,

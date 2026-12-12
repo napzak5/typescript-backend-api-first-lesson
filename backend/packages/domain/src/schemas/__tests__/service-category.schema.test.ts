@@ -115,6 +115,21 @@ const violations: [string, Record<string, unknown>, string[]][] = [
   ],
   ['an empty icon URL', { iconUrl: '' }, ['iconUrl:invalid_format']],
   [
+    'an icon URL of localhost',
+    { iconUrl: 'http://localhost/icons/cut.svg' },
+    ['iconUrl:invalid_format'],
+  ],
+  [
+    'an icon URL of an IPv4 address',
+    { iconUrl: 'http://127.0.0.1/icons/cut.svg' },
+    ['iconUrl:invalid_format'],
+  ],
+  [
+    'an icon URL of an IPv6 address',
+    { iconUrl: 'http://[::1]/icons/cut.svg' },
+    ['iconUrl:invalid_format'],
+  ],
+  [
     'an icon URL of 501 characters',
     { iconUrl: urlOfLength(501) },
     ['iconUrl:too_big'],

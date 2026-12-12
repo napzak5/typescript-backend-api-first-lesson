@@ -18,7 +18,7 @@ type Call = 'issueUpload' | 'inspect' | 'issueDownload' | 'remove'
  * A file storage that keeps its files in memory. What a client does with
  * an upload URL at the real storage, a test does by `files.set`: the API
  * sees nothing of that transfer either. A test makes a call fail with
- * `failing`, and holds a removal with `beforeRemove`.
+ * `failing`, and holds a call with the hook awaited before it.
  */
 export class InMemoryFileStorage implements IFileStorage {
   /** The files stored, by their key. */
@@ -31,6 +31,10 @@ export class InMemoryFileStorage implements IFileStorage {
   readonly calls: string[] = []
   /** The calls that fail as those to a storage that is down do. */
   readonly failing = new Set<Call>()
+  /** Awaited before a file is looked at. */
+  beforeInspect: (key: string) => Promise<void> = async () => {}
+  /** Awaited before a download is signed. */
+  beforeIssueDownload: (key: string) => Promise<void> = async () => {}
   /** Awaited before a file is removed. */
   beforeRemove: (key: string) => Promise<void> = async () => {}
 
@@ -64,6 +68,8 @@ export class InMemoryFileStorage implements IFileStorage {
     key: string,
     leadingBytes: number,
   ): Promise<Result<StoredFile | null, DomainError>> {
+    await this.beforeInspect(key)
+
     return Result.map(this.begin('inspect', key), () => {
       const bytes = this.files.get(key)
 
@@ -77,6 +83,8 @@ export class InMemoryFileStorage implements IFileStorage {
     file: FileDownload,
     expiresAt: Date,
   ): Promise<Result<string, DomainError>> {
+    await this.beforeIssueDownload(file.key)
+
     return Result.map(this.begin('issueDownload', file.key), () => {
       this.downloads.push({ file, expiresAt })
 

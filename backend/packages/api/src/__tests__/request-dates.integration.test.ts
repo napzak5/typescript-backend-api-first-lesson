@@ -280,6 +280,24 @@ const DATE_OPERATIONS: Operation[] = [
 
 const MOMENT_OPERATIONS: Operation[] = [
   {
+    name: 'a new salon with weekly hours from a moment',
+    method: 'post',
+    path: () => '/api/v1/salons',
+    send: (startDate) => ({
+      businessHours: [{ effectivePeriod: { startDate } }],
+    }),
+    as: 'admin',
+    field: 'businessHours.0.effectivePeriod.startDate',
+  },
+  {
+    name: 'a change of the weekly hours of a salon, to a moment',
+    method: 'patch',
+    path: ({ salonId }) => `/api/v1/salons/${salonId}`,
+    send: (endDate) => ({ businessHours: [{ effectivePeriod: { endDate } }] }),
+    as: 'admin',
+    field: 'businessHours.0.effectivePeriod.endDate',
+  },
+  {
     name: 'a check of an available slot',
     method: 'post',
     path: ({ salonId }) => `/api/v1/salons/${salonId}/available-slots/check`,

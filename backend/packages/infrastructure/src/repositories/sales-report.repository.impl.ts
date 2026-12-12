@@ -10,7 +10,6 @@ import {
 } from '@beauty-salon-backend/database'
 import {
   type CategoryFigures,
-  type DbPaymentTransaction,
   type DomainError,
   type ISalesReportRepository,
   type SalesFigures,
@@ -23,7 +22,6 @@ import {
   count,
   eq,
   gte,
-  inArray,
   isNull,
   lte,
   type SQLWrapper,
@@ -32,13 +30,6 @@ import {
 import { attempt } from '../database/attempt'
 import type { Database, DatabaseExecutor } from '../database/index'
 import { AT_ONE_MOMENT } from '../database/snapshot'
-
-/** The statuses of a payment whose amount was received. */
-const RECEIVED: DbPaymentTransaction['status'][] = [
-  'completed',
-  'partial_refund',
-  'refunded',
-]
 
 /** A sum of an `integer` column, which PostgreSQL returns as a `bigint`. */
 const sumOf = (expression: SQLWrapper) =>
@@ -136,7 +127,7 @@ const figuresOf = async (
       paymentMethods,
       eq(paymentMethods.id, paymentTransactions.paymentMethodId),
     )
-    .where(and(ofPeriod(period), inArray(paymentTransactions.status, RECEIVED)))
+    .where(ofPeriod(period))
     .groupBy(paymentMethods.method)
 
   const categories = await tx

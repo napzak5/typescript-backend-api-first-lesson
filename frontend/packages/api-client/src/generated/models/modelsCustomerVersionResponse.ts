@@ -15,7 +15,7 @@ import type { ModelsScalpConditionType } from './modelsScalpConditionType';
 
 /**
  * 顧客の版 - 顧客台帳への 1 回の書き込みのあとの、台帳の 30 項目(顧客の登録リクエストの項目)の値。
- * 来店回数やポイントなど、予約やポイントが変える値と、アカウントとの紐づけ(userId)は、台帳の項目ではないので含まず、それらが変わっても版はできない。断った書き込みも、版を作らない
+ * 来店回数やポイントなど、予約やポイントが変える値と、アカウントとの紐づけ(userId)、好み設定、カルテは、台帳の項目ではないので含まず、それらが変わっても版はできない。断った書き込みも、版を作らない
  */
 export interface ModelsCustomerVersionResponse {
   /** 版の ID */
@@ -86,7 +86,7 @@ export interface ModelsCustomerVersionResponse {
      * @nullable
      */
   birthDate: string | null;
-  /** 顧客の性別。未登録または非公開の場合はnull */
+  /** 顧客の性別。未登録の場合はnull(回答しない場合は prefer_not_to_say) */
   gender: ModelsCustomerGenderType | null;
   /**
      * 職業。未登録の場合はnull
@@ -113,12 +113,12 @@ export interface ModelsCustomerVersionResponse {
   /** 分類用タグ。顧客をグループ化するためのラベル。タグがない場合は空配列 */
   tags: string[];
   /**
-     * 紹介元顧客ID。登録や更新の時点の事実として保存するので、紹介元の顧客があとで削除されても値は残る。2人が互いを紹介元にするような循環は確かめない。紹介ではない場合はnull
+     * 紹介元顧客ID。登録や更新の時点の事実として保存するので、紹介元の顧客があとで削除されても値は残る。紹介ではない場合はnull
      * @nullable
      */
   referredBy: string | null;
   /**
-     * この顧客が他の顧客を紹介するときに使う紹介コード。削除された顧客を含む、すべての顧客の間で一意。人に配ったあとも出回るので、顧客を削除しても、別の顧客には使えない。未発行の場合はnull
+     * この顧客が他の顧客を紹介するときに使う紹介コード。削除された顧客を含む、すべての顧客の間で一意。人に配ったあとも出回るので、顧客を削除しても、別の顧客には使えない。データを消去した顧客の紹介コードは消え、別の顧客が使える。未発行の場合はnull
      * @nullable
      */
   referralCode: string | null;
@@ -128,7 +128,7 @@ export interface ModelsCustomerVersionResponse {
   allowSms: boolean;
   /** メールでの連絡を許可するかどうか */
   allowEmail: boolean;
-  /** アクティブな顧客かどうか。customerStatus とは独立した値。false の顧客は、customerStatus が inactive・blacklisted の顧客と同じく、自分では予約を入れられない */
+  /** アクティブな顧客かどうか。customerStatus とは独立した値 */
   isActive: boolean;
   /** 髪質タイプ。髪のクセや形状の分類。未登録の場合はnull */
   hairType: ModelsHairType | null;

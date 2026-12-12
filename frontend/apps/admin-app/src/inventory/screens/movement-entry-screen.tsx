@@ -40,8 +40,9 @@ type MovementEntryProps = {
 /**
  * The form of a movement of a row, of the kinds the account records. Once
  * it is recorded, the row and the stock that were read are dropped: their
- * stock changed. When the API says that the stock would fall below what is
- * reserved of it, the row is read anew, and the form says its stock.
+ * stock changed. When the API says that the stock would leave the range
+ * of the row (below 0, or above what a row holds), the row is read anew,
+ * and the form says its stock.
  */
 const MovementEntry = ({ salon, row, product }: MovementEntryProps) => {
   const say = useSay()

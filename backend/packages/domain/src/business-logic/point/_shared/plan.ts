@@ -53,14 +53,9 @@ export type PointReference =
 
 /**
  * The statuses of a booking that points are not earned on or used for: a
- * draft is not a booking yet, and a cancelled booking or a no-show is not a
- * visit.
+ * cancelled booking or a no-show is not a visit.
  */
-const CLOSED_BOOKINGS: readonly DbBooking['status'][] = [
-  'draft',
-  'cancelled',
-  'no_show',
-]
+const CLOSED_BOOKINGS: readonly DbBooking['status'][] = ['cancelled', 'no_show']
 
 /** Whether points are no longer earned on or used for the record. */
 export const isClosed = (reference: PointReference): boolean =>
@@ -72,7 +67,7 @@ export const isClosed = (reference: PointReference): boolean =>
 /**
  * Why a movement is not written, whatever else the request says:
  * - `referenceClosed`: points are earned on and used for neither a void
- *   sale nor a booking that is a draft, cancelled or a no-show. An
+ *   sale nor a booking that is cancelled or a no-show. An
  *   adjustment may refer to them, to put right what they moved
  * - `referenceTaken`: a record is earned on once and used for once, so
  *   that a request sent twice does not move points twice

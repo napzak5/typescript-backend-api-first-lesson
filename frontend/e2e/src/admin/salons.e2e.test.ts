@@ -51,7 +51,7 @@ const bookingsFinished = (api: TestApi): Promise<unknown> =>
     `update bookings b set status = 'no_show'
      from salons s
      where s.id = b."salonId" and s.name = $1
-       and b.status in ('draft', 'pending', 'confirmed', 'in_progress')`,
+       and b.status in ('pending', 'confirmed', 'in_progress')`,
     [TOKYO],
   )
 

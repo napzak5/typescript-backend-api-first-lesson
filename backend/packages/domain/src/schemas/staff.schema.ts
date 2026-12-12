@@ -14,6 +14,7 @@ import {
   nonBlankText,
   noRepeatedEntries,
   phoneNumber,
+  webAddressUpTo,
 } from './rules'
 
 /**
@@ -37,7 +38,7 @@ export const staffCreateRequestSchema = z.strictObject({
   position: nonBlankText.max(100).nullable(),
   specialties: z.array(nonBlankText).check(noRepeatedEntries),
   bio: nonBlankText.nullable(),
-  imageUrl: z.httpUrl().max(500).nullable(),
+  imageUrl: webAddressUpTo(500).nullable(),
   yearsOfExperience: z.number().int().min(0).max(100).nullable(),
   certifications: z.array(nonBlankText).check(noRepeatedEntries),
   hireDate: calendarDate.nullable(),

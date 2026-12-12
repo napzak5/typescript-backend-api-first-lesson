@@ -325,6 +325,29 @@ describe('CustomerDeletionRequestRepository.latestOf', () => {
       data: { type: 'customerNotFound' },
     })
   })
+
+  it('should read the customer and the request at one moment: a request taken while the read waits is not found', async () => {
+    // Arrange
+    const customerId = await storedCustomer()
+    const requestedBy = await storedUser()
+
+    // Act
+    const found = await databases.whileHeld(
+      (held) =>
+        held`lock table customer_deletion_requests in access exclusive mode`,
+      (held) =>
+        held`insert into customer_deletion_requests ("customerId", reason, "requestedBy", "requestedAt", "scheduledAt") values (${customerId}, '使わなくなったため', ${requestedBy}, '2099-12-01T03:00:00Z', '2099-12-15T03:00:00Z')`,
+      () => repository().latestOf(customerId),
+    )
+    const later = await repository().latestOf(customerId)
+
+    // Assert
+    expect(found).toEqual({ type: 'success', data: { type: 'noRequest' } })
+    expect(later).toMatchObject({
+      type: 'success',
+      data: { type: 'found', request: { customerId } },
+    })
+  })
 })
 
 describe('CustomerDeletionRequestRepository.cancel', () => {

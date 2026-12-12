@@ -29,11 +29,7 @@ import { notFound, type StaffDemand, type StaffOfBooking } from './plan'
 type BookingStatus = DbBooking['status']
 
 /** A booking is moved until the visit begins. */
-const MOVABLE_STATUSES: readonly BookingStatus[] = [
-  'draft',
-  'pending',
-  'confirmed',
-]
+const MOVABLE_STATUSES: readonly BookingStatus[] = ['pending', 'confirmed']
 
 /** A service line as far as a move changes it, with its times as moments. */
 type LineOfBooking = {
@@ -121,9 +117,11 @@ export const staffOfMoved = ({ staffId, services }: MovedBooking): string[] => [
 /**
  * What a move refers to: the time zone of the salon of the booking, and
  * the staff members of that salon among those the moved booking has to do
- * with. A staff member who was deleted is among them and marked: the one
- * in charge has to be there still, the one of a line that stays with them
- * is not asked for.
+ * with. A staff member who was deleted is among them and marked. No request
+ * deletes a staff member a booking that is not finished refers to, so such
+ * a row was written outside the API: the one in charge has to be there
+ * still, as one the request names; the one of a line that stays with them
+ * is not asked for, as the request does not name them.
  */
 export type RescheduleReferences = {
   timezone: string

@@ -111,7 +111,10 @@ describe('StaffAccountRepository.findByStaff', () => {
     const named = await storedMember()
     await storedAccount(named.staffId, {}, false)
     const ofDeleted = await storedMember()
-    await storedAccount(ofDeleted.staffId, { deletedAt: DELETED_AT })
+    await storedAccount(ofDeleted.staffId, {
+      status: 'deleted',
+      deletedAt: DELETED_AT,
+    })
 
     // Act
     const foundNamed = await repository().findByStaff(
@@ -228,7 +231,10 @@ describe('StaffAccountRepository.unlink', () => {
   it('should forget an account that the ledger names and no user stands for any more', async () => {
     // Arrange
     const { salonId, staffId } = await storedMember()
-    const user = await storedAccount(staffId, { deletedAt: DELETED_AT })
+    const user = await storedAccount(staffId, {
+      status: 'deleted',
+      deletedAt: DELETED_AT,
+    })
 
     // Act
     const unlinked = await repository().unlink(salonId, staffId)
@@ -244,7 +250,11 @@ describe('StaffAccountRepository.unlink', () => {
   it('should part nothing from a staff member without an account', async () => {
     // Arrange
     const { salonId, staffId } = await storedMember()
-    const user = await storedAccount(staffId, { deletedAt: DELETED_AT }, false)
+    const user = await storedAccount(
+      staffId,
+      { status: 'deleted', deletedAt: DELETED_AT },
+      false,
+    )
 
     // Act
     const unlinked = await repository().unlink(salonId, staffId)

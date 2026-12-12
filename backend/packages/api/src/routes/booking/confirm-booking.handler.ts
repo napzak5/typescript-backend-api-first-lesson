@@ -14,7 +14,7 @@ import {
 } from './_shared'
 
 /**
- * POST /api/v1/bookings/:id/confirm - confirm a booking that is a draft or pending
+ * POST /api/v1/bookings/:id/confirm - confirm a booking that is pending
  * (administrators and the members of the booking's salon)
  */
 export const confirmBookingHandler = (

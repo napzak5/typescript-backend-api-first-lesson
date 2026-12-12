@@ -4,6 +4,6 @@
  */
 
 /**
- * 取得開始位置を示すカーソル。前のページの最後のサロンのID
+ * 取得開始位置を示すカーソル
  */
 export type ModelsSalonSearchRequestCursorParameter = string;

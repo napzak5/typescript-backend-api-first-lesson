@@ -44,6 +44,7 @@ import { attempt } from '../database/attempt'
 import { CLOCK } from '../database/clock'
 import { totalOf } from '../database/count'
 import type { Database, DatabaseExecutor } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { written } from '../database/written'
 import { hasLineOfUnfinishedBooking } from './_shared/unfinished-bookings'
 
@@ -125,7 +126,8 @@ type LockedService = Pick<
  * order of their IDs, and returns them by ID. Every write that depends on
  * what several services are takes its locks here, always in this order: two
  * such writes then run one after the other, and neither waits for a row
- * the other holds.
+ * the other holds. The deletion of a category holds the services it takes
+ * out of the category in the same order.
  */
 const lockServices = async (
   executor: DatabaseExecutor,
@@ -318,15 +320,19 @@ export class ServiceRepository implements IServiceRepository {
     salonId: SalonId,
     id: ServiceId,
   ): Promise<Result<ServiceWithOptions | null, DomainError>> {
-    return attempt('Failed to find service', async () => {
-      const [service] = await this.db
-        .select()
-        .from(services)
-        .where(and(ofSalon(salonId, id), notDeleted))
-        .limit(1)
+    return attempt('Failed to find service', () =>
+      // The service and its options of one moment: an update that replaces
+      // the options between the two reads is in neither or in both.
+      this.db.transaction(async (tx) => {
+        const [service] = await tx
+          .select()
+          .from(services)
+          .where(and(ofSalon(salonId, id), notDeleted))
+          .limit(1)
 
-      return service === undefined ? null : withOptions(this.db, service)
-    })
+        return service === undefined ? null : withOptions(tx, service)
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async list({
@@ -343,54 +349,59 @@ export class ServiceRepository implements IServiceRepository {
       isActive === null ? undefined : eq(services.isActive, isActive),
     )
 
-    return attempt('Failed to list services', async () => {
-      // Keyset pagination on (sortOrder, id): the page starts after the
-      // service the cursor names. A deleted service keeps its row, so it
-      // still says where.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({ sortOrder: services.sortOrder, id: services.id })
-              .from(services)
-              .where(ofSalon(salonId, after))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${services.sortOrder}, ${services.id}) > (${cursor.sortOrder}::integer, ${cursor.id}::uuid)`
+    return attempt('Failed to list services', () =>
+      // The page, the number of services and their options of one moment:
+      // a service written meanwhile is in all of them or in none.
+      this.db.transaction(async (tx): Promise<ServiceList | null> => {
+        // Keyset pagination on (sortOrder, id): the page starts after the
+        // service the cursor names. A deleted service keeps its row, so it
+        // still says where.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ sortOrder: services.sortOrder, id: services.id })
+                .from(services)
+                .where(ofSalon(salonId, after))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${services.sortOrder}, ${services.id}) > (${cursor.sortOrder}::integer, ${cursor.id}::uuid)`
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select()
           .from(services)
           .where(and(filters, afterCursor))
           .orderBy(asc(services.sortOrder), asc(services.id))
           // One extra row tells whether another page follows.
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(services).where(filters),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(services)
+          .where(filters)
 
-      const pageServices = page.slice(0, limit)
-      const optionsOf = Map.groupBy(
-        await selectOptions(
-          this.db,
-          pageServices.map((service) => service.id),
-        ),
-        (option) => option.serviceId,
-      )
+        const pageServices = page.slice(0, limit)
+        const optionsOf = Map.groupBy(
+          await selectOptions(
+            tx,
+            pageServices.map((service) => service.id),
+          ),
+          (option) => option.serviceId,
+        )
 
-      return {
-        services: pageServices.map((service) => ({
-          service,
-          options: optionsOf.get(service.id) ?? [],
-        })),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          services: pageServices.map((service) => ({
+            service,
+            options: optionsOf.get(service.id) ?? [],
+          })),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async update(

@@ -1,11 +1,13 @@
 import {
   cursorAfter,
+  FAILED,
   firstCursor,
   listingOf,
   unreadMessageOf,
 } from '@beauty-salon-frontend/answers'
 import type { ModelsSalonResponse } from '@beauty-salon-frontend/api-client'
 import { WithSalon } from '@beauty-salon-frontend/salon-screens'
+import { NoSalonNotice } from '@beauty-salon-frontend/session'
 import {
   ButtonLink,
   EmptyState,
@@ -46,7 +48,9 @@ type ChartSearchProps = {
  * first: a keyword of what to take care of, of the notes or of the names
  * of products, and whether the customer has allergies recorded. The
  * conditions are in the query of the address, as those of the ledger are.
- * The charts are those of every salon, as the ledger is.
+ * The charts are those of every salon, as the ledger is, and a member of
+ * any salon reads them: an account the API refuses belongs to no salon any
+ * more, and is told so in place of the search.
  */
 const ChartSearch = ({ salon }: ChartSearchProps) => {
   const [query, setQuery] = useSearchParams()
@@ -65,6 +69,7 @@ const ChartSearch = ({ salon }: ChartSearchProps) => {
     // Charts are written at every salon: the list is read whenever it is shown
     staleTime: 0,
   })
+  const pages = read.data?.pages ?? []
 
   const filter = (values: FormData): void => {
     const filled = readChartConditions(values)
@@ -88,6 +93,15 @@ const ChartSearch = ({ salon }: ChartSearchProps) => {
     </ButtonLink>
   )
 
+  if (pages[0]?.type === 'forbidden') {
+    return (
+      <>
+        <PageHeader title={say(titles.search)} description={salon.name} />
+        <NoSalonNotice />
+      </>
+    )
+  }
+
   return (
     <>
       <PageHeader
@@ -101,7 +115,15 @@ const ChartSearch = ({ salon }: ChartSearchProps) => {
         clearHref={narrowed ? '?' : undefined}
         onSubmit={filter}
       />
-      {match(read.data === undefined ? undefined : listingOf(read.data.pages))
+      {match(
+        read.data === undefined
+          ? undefined
+          : listingOf(
+              // A page after the first is refused only when the account left
+              // its salon meanwhile: it ends the list there
+              pages.map((page) => (page.type === 'forbidden' ? FAILED : page)),
+            ),
+      )
         .with(undefined, () => <LoadingIndicator label={say(loading.charts)} />)
         .with({ type: 'unread' }, ({ reason }) => (
           <UnreadNotice

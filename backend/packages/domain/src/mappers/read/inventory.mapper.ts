@@ -13,8 +13,8 @@ import { toApiPage } from './page'
 
 /**
  * A row of `inventory` → API response. Property names are the column names;
- * what changes is the representation of the `numeric` stock figures, which
- * are read as text and returned as numbers, and of the timestamps, from
+ * what changes is the representation of the `numeric` stock, which is
+ * read as text and returned as a number, and of the timestamps, from
  * PostgreSQL's text format to ISO 8601. The expiry date is a `date`, read
  * and returned as `YYYY-MM-DD`.
  *
@@ -24,20 +24,13 @@ import { toApiPage } from './page'
 
 const convertedColumnsSchema = z.object({
   currentStock: numericSchema,
-  availableStock: numericSchema,
-  reservedStock: numericSchema,
   lastCountedAt: timestampSchema.nullable(),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 }) satisfies z.ZodType<
   Pick<
     ApiInventoryResponse,
-    | 'currentStock'
-    | 'availableStock'
-    | 'reservedStock'
-    | 'lastCountedAt'
-    | 'createdAt'
-    | 'updatedAt'
+    'currentStock' | 'lastCountedAt' | 'createdAt' | 'updatedAt'
   >
 >
 
@@ -55,8 +48,6 @@ const toApiInventory = (
       salonId: row.salonId,
       productId: row.productId,
       currentStock: converted.currentStock,
-      availableStock: converted.availableStock,
-      reservedStock: converted.reservedStock,
       lotNumber: row.lotNumber,
       expiryDate: row.expiryDate,
       location: row.location,

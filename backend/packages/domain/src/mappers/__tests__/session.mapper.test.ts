@@ -95,11 +95,11 @@ describe('SessionReadMapper.toApiSessions', () => {
 
   it('keeps null as null', () => {
     const result = SessionReadMapper.toApiSessions(
-      [storedSession({ ipAddress: null, userAgent: null })],
+      [storedSession({ userAgent: null })],
       CURRENT,
     )
 
-    expect(dataOf(result)).toMatchObject([{ ipAddress: null, userAgent: null }])
+    expect(dataOf(result)).toMatchObject([{ userAgent: null }])
   })
 
   it('presents no sessions as an empty list', () => {

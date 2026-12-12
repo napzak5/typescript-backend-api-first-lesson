@@ -114,6 +114,7 @@ export const OrderForm = ({
     openedWith(rows, products, starting.quantities),
   )
   const subtotal = subtotalOf(entered, rows)
+  const currency = formats.currencyNameOf(salon.currency)
 
   const tally = (event: FormEvent<HTMLFieldSetElement>): void =>
     setEntered(formValuesOf(event.currentTarget))
@@ -153,7 +154,7 @@ export const OrderForm = ({
                   error={said.errors[quantity]}
                 />
                 <TextField
-                  label={say(WORDS.unitPrice)}
+                  label={say(WORDS.unitPrice(currency))}
                   name={unitPrice}
                   inputMode='numeric'
                   autoComplete='off'
@@ -170,7 +171,7 @@ export const OrderForm = ({
       </FormPart>
       <TextField
         width='short'
-        label={say(WORDS.tax)}
+        label={say(WORDS.tax(currency))}
         name='taxAmount'
         inputMode='numeric'
         autoComplete='off'
@@ -184,7 +185,7 @@ export const OrderForm = ({
       />
       <TextField
         width='short'
-        label={say(WORDS.shipping)}
+        label={say(WORDS.shipping(currency))}
         name='shippingCost'
         inputMode='numeric'
         autoComplete='off'

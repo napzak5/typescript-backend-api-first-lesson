@@ -151,6 +151,21 @@ export const ask = (
     body: JSON.stringify(body),
   })
 
+/** Changes what the API keeps at a path, as the holder of the access token. */
+export const change = (
+  path: string,
+  changes: unknown,
+  accessToken: string,
+): Promise<Response> =>
+  fetch(`${testApi().origin}/api/v1${path}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify(changes),
+  })
+
 /** What a test reads of a sign-in: the access token */
 const signedInSchema = z.object({
   data: z.object({ accessToken: z.string() }),

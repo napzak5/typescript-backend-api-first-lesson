@@ -69,14 +69,14 @@ describe('MovementForm', () => {
     expect(way()).toBeNull()
     expect(
       screen.getByText(
-        'ヘアカラー ナチュラルブラウン（ロット LOT-2026-041）。いまの在庫数は 12 本、そのうち使える数は 12 本 です。',
+        'ヘアカラー ナチュラルブラウン（ロット LOT-2026-041）。いまの在庫数は 12 本 です。',
       ),
     ).toBeVisible()
     expect(text(/^数量/)).toBeRequired()
     expect(text(/^数量/)).toHaveAccessibleDescription(
       '本 で数えます。小数は 2 桁まで。',
     )
-    expect(text('単価（円）')).not.toBeRequired()
+    expect(text('単価')).not.toBeRequired()
     expect(text('理由')).not.toBeRequired()
   })
 
@@ -87,7 +87,7 @@ describe('MovementForm', () => {
     // Assert
     expect(
       screen.getByText(
-        '削除した商品（ロット LOT-2026-041）。いまの在庫数は 12、そのうち使える数は 12 です。',
+        '削除した商品（ロット LOT-2026-041）。いまの在庫数は 12 です。',
       ),
     ).toBeVisible()
     expect(text(/^数量/)).toHaveAccessibleDescription('小数は 2 桁まで。')
@@ -108,7 +108,7 @@ describe('MovementForm', () => {
     )
     expect(
       screen.getByText(
-        'プロフェッショナル シャンプー 500ml。いまの在庫数は 8 本、そのうち使える数は 6 本 です。',
+        'プロフェッショナル シャンプー 500ml。いまの在庫数は 8 本 です。',
       ),
     ).toBeVisible()
   })
@@ -144,7 +144,7 @@ describe('MovementForm', () => {
     const sent = await sentBy('ForAKeeper', async () => {
       await userEvent.click(screen.getByRole('radio', { name: '仕入れ' }))
       await userEvent.type(text(/^数量/), '10')
-      await userEvent.type(text('単価（円）'), '1200')
+      await userEvent.type(text('単価'), '1200')
     })
 
     // Assert
@@ -185,7 +185,7 @@ describe('MovementForm', () => {
     expect(text(/^数量/)).toHaveAccessibleDescription(
       '本 で数えます。小数は 2 桁まで。 数量は、0.01 から 99,999,999.99 までの数（小数は 2 桁まで）で入力してください。',
     )
-    expect(text('単価（円）')).toHaveAttribute('aria-invalid', 'true')
+    expect(text('単価')).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('should say why the API refused the account above the form', async () => {
@@ -229,13 +229,13 @@ describe('MovementForm on a page in English', () => {
     expect(
       screen.getByRole('group', { name: 'Stock movements' }),
     ).toHaveAccessibleDescription(
-      'ヘアカラー ナチュラルブラウン (lot LOT-2026-041). In stock now: 12 本, of which 12 本 available.',
+      'ヘアカラー ナチュラルブラウン (lot LOT-2026-041). In stock now: 12 本.',
     )
     expect(text(/^Quantity/)).toHaveAccessibleDescription(
       'Counted in 本. Up to 2 decimal places.',
     )
-    expect(text('Unit cost (yen)')).toHaveAccessibleDescription(
-      'Optional. The amount is the unit cost × the quantity, rounded to whole yen.',
+    expect(text('Unit cost')).toHaveAccessibleDescription(
+      'Optional. The amount is the unit cost × the quantity, rounded to a whole number.',
     )
     expect(text('Reason')).toHaveAccessibleDescription('Optional.')
   })

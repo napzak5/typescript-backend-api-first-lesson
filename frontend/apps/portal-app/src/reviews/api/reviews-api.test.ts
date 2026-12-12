@@ -386,14 +386,7 @@ describe('the operations of the screens of the reviews', () => {
       expect(fetched).toHaveBeenCalledTimes(1)
     })
 
-    it.each([
-      'draft',
-      'pending',
-      'confirmed',
-      'in_progress',
-      'cancelled',
-      'no_show',
-    ])(
+    it.each(['pending', 'confirmed', 'in_progress', 'cancelled', 'no_show'])(
       'should say that a booking that is %s is no visit that took place, and ask for nothing else',
       async (status) => {
         const fetched = holding({

@@ -203,8 +203,8 @@ describe('saleProcessRequestSchema', () => {
     ],
     [
       'the time of the payment',
-      { processedAt: '2026-11-20T03:42:00Z' },
-      ['processedAt:unrecognized_keys'],
+      { createdAt: '2026-11-20T03:42:00Z' },
+      ['createdAt:unrecognized_keys'],
     ],
     [
       'the sale once more',

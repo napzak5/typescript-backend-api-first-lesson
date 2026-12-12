@@ -70,8 +70,8 @@ const issuesOf = (
 ]
 
 /**
- * Plans the review of a customer. Every review written through the API is
- * of a visit that took place, so it is verified.
+ * Plans the review of a customer: of a visit of theirs that took place and
+ * that has no review yet.
  */
 export const planReview = (
   customerId: CustomerId,
@@ -100,6 +100,6 @@ export const planReview = (
 
   return {
     type: 'planned',
-    write: { ...request, customerId, isVerified: true },
+    write: { ...request, customerId },
   }
 }

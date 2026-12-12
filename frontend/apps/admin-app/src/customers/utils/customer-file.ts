@@ -348,11 +348,13 @@ const ofFile = (message: LocalizedText): FileProblem => ({
   message,
 })
 
-/** The export puts a quote before a value that a spreadsheet would run as a formula */
-const QUOTED_FORMULA = /^'[=+\-@\t\r]/
-
+/**
+ * The export puts a quote before a value that a spreadsheet would run as a
+ * formula, and before one that begins with a quote: one quote taken off
+ * every cell that begins with it gives the value as it is stored.
+ */
 const cellValueOf = (cell: string): string =>
-  QUOTED_FORMULA.test(cell) ? cell.slice(1) : cell
+  cell.startsWith("'") ? cell.slice(1) : cell
 
 const NOT_JSON = Symbol('not JSON')
 

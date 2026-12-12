@@ -90,6 +90,7 @@ import { attempt } from '../database/attempt'
 import { CLOCK, CLOCK_ONCE, ONE_MOMENT } from '../database/clock'
 import { totalOf } from '../database/count'
 import type { Database, DatabaseExecutor } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { rowWritten, written } from '../database/written'
 import { bookingsWithServices } from './_shared/booking-services'
 import { countBookingsOf } from './_shared/customer-counters'
@@ -1283,35 +1284,36 @@ export class BookingRepository implements IBookingRepository {
         : sql`${bookings.bookingDate} <= ${bookingDateTo}::date`,
     )
 
-    return attempt('Failed to list bookings', async () => {
-      // Keyset pagination on (startTime, id): the page starts after the
-      // booking the cursor names, which has to be one the reader reaches;
-      // otherwise the answer would tell that the ID is a booking.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({ startTime: bookings.startTime, id: bookings.id })
-              .from(bookings)
-              .where(and(eq(bookings.id, after), within(reach)))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${bookings.startTime}, ${bookings.id}) > (${cursor.startTime}::timestamptz, ${cursor.id}::uuid)`
+    return attempt('Failed to list bookings', () =>
+      this.db.transaction(async (tx): Promise<BookingList | null> => {
+        // Keyset pagination on (startTime, id): the page starts after the
+        // booking the cursor names, which has to be one the reader reaches;
+        // otherwise the answer would tell that the ID is a booking. A
+        // booking that was deleted is gone, and with it its place.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ startTime: bookings.startTime, id: bookings.id })
+                .from(bookings)
+                .where(and(eq(bookings.id, after), within(reach)))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${bookings.startTime}, ${bookings.id}) > (${cursor.startTime}::timestamptz, ${cursor.id}::uuid)`
 
-      const page = this.db
-        .select()
-        .from(bookings)
-        .where(and(filters, afterCursor))
-        .orderBy(asc(bookings.startTime), asc(bookings.id))
-        // One extra row tells whether another page follows.
-        .limit(limit + 1)
-        .as('page')
-      const [rows, counted] = await Promise.all([
-        this.db
+        const page = tx
+          .select()
+          .from(bookings)
+          .where(and(filters, afterCursor))
+          .orderBy(asc(bookings.startTime), asc(bookings.id))
+          // One extra row tells whether another page follows.
+          .limit(limit + 1)
+          .as('page')
+        const rows = await tx
           .select()
           .from(page)
           .leftJoin(bookingServices, eq(bookingServices.bookingId, page.id))
@@ -1319,21 +1321,24 @@ export class BookingRepository implements IBookingRepository {
             asc(page.startTime),
             asc(page.id),
             asc(bookingServices.sortOrder),
-          ),
-        this.db.select({ total: count() }).from(bookings).where(filters),
-      ])
-      const found = bookingsWithServices(
-        rows.map((row) => ({
-          booking: row.page,
-          service: row.booking_services,
-        })),
-      )
+          )
+        const counted = await tx
+          .select({ total: count() })
+          .from(bookings)
+          .where(filters)
+        const found = bookingsWithServices(
+          rows.map((row) => ({
+            booking: row.page,
+            service: row.booking_services,
+          })),
+        )
 
-      return {
-        bookings: found.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: found.length > limit,
-      }
-    })
+        return {
+          bookings: found.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: found.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 }

@@ -3,6 +3,7 @@ import {
   inventoryTransactions,
   purchaseOrderItems,
   purchaseOrders,
+  salons,
 } from '@beauty-salon-backend/database'
 import {
   type DbNewPurchaseOrder,
@@ -71,6 +72,14 @@ const CANCELLED: Parameters<typeof insertPurchaseOrder>[2] = {
 /** A salon in the table, by the ID a repository is given. */
 const storedSalon = async (): Promise<SalonId> =>
   salonIdSchema.parse((await insertSalon(databases.database())).id)
+
+/** Deletes the salon, as its deletion does: its orders stay. */
+const deleteSalon = (salonId: SalonId) =>
+  databases
+    .database()
+    .update(salons)
+    .set({ deletedAt: '2026-12-05T00:00:00Z' })
+    .where(eq(salons.id, salonId))
 
 /** A stock row of a product of the salon in the table, by the ID a repository is given. */
 const storedRow = async (
@@ -423,6 +432,19 @@ describe('PurchaseOrderRepository.findById', () => {
     // Assert
     expect(found).toEqual({ type: 'success', data: null })
   })
+
+  it('should find no order of a deleted salon, for a reader of every salon', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    const order = await storedOrder(salonId)
+    await deleteSalon(salonId)
+
+    // Act
+    const found = await repository().findById(EVERY_SALON, order.id)
+
+    // Assert
+    expect(found).toEqual({ type: 'success', data: null })
+  })
 })
 
 /**
@@ -626,6 +648,77 @@ describe('PurchaseOrderRepository.list', () => {
     expect(listed).toEqual({
       type: 'success',
       data: { type: 'cursorNotFound' },
+    })
+  })
+
+  it('should list no order of a deleted salon, nor page after one', async () => {
+    // Arrange
+    const { other, orders } = await storedLedger()
+    await deleteSalon(other)
+
+    // Act
+    const listed = await repository().list(listOf())
+    const after = await repository().list(
+      listOf({ after: orders.away.order.id }),
+    )
+
+    // Assert
+    expect(listed).toEqual({
+      type: 'success',
+      data: {
+        type: 'listed',
+        orders: [
+          orders.ordered,
+          orders.sameMomentFirst,
+          orders.sameMomentLater,
+          orders.draft,
+        ],
+        total: 4,
+        hasMore: false,
+      },
+    })
+    expect(after).toEqual({
+      type: 'success',
+      data: { type: 'cursorNotFound' },
+    })
+  })
+
+  it('should order the orders of one millisecond by what their dates hold below it, the later first, across pages', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    const lowLater = await storedOrder(salonId, {
+      id: idOf(61),
+      orderDate: '2026-12-04T10:00:00.123900Z',
+    })
+    const highEarlier = await storedOrder(salonId, {
+      id: idOf(62),
+      orderDate: '2026-12-04T10:00:00.123100Z',
+    })
+
+    // Act
+    const first = await repository().list(listOf({ limit: 1 }))
+    const next = await repository().list(
+      listOf({ limit: 1, after: lowLater.id }),
+    )
+
+    // Assert
+    expect(first).toEqual({
+      type: 'success',
+      data: {
+        type: 'listed',
+        orders: [{ order: lowLater, items: [] }],
+        total: 2,
+        hasMore: true,
+      },
+    })
+    expect(next).toEqual({
+      type: 'success',
+      data: {
+        type: 'listed',
+        orders: [{ order: highEarlier, items: [] }],
+        total: 2,
+        hasMore: false,
+      },
     })
   })
 })
@@ -833,6 +926,23 @@ describe('PurchaseOrderRepository changes of the status', () => {
   })
 
   it.each(CHANGES)(
+    'should %s no order of a deleted salon, for a reader of every salon, and leave it as it was',
+    async (change) => {
+      // Arrange
+      const salonId = await storedSalon()
+      const order = await storedOrder(salonId, PENDING)
+      await deleteSalon(salonId)
+
+      // Act
+      const changed = await changeOf(change, EVERY_SALON, order.id)
+
+      // Assert
+      expect(changed).toEqual({ type: 'success', data: { type: 'notFound' } })
+      expect(await storedOf(order.id)).toEqual(order)
+    },
+  )
+
+  it.each(CHANGES)(
     'should %s on the status the cancellation it waited for left',
     async (change) => {
       // Arrange
@@ -879,8 +989,7 @@ describe('PurchaseOrderRepository changes of the status', () => {
 
 /**
  * An order of a salon that is ordered, with an item of 10 of a row that
- * holds 3, 1 of it reserved, at 100 yen, and an item of 4 of an empty row
- * at 250 yen. The IDs of the rows are in another order than the items.
+ * holds 3, at 100 yen, and an item of 4 of an empty row at 250 yen. The IDs of the rows are in another order than the items.
  */
 const storedDelivery = async (
   overrides: Parameters<typeof insertPurchaseOrder>[2] = ORDERED,
@@ -892,8 +1001,6 @@ const storedDelivery = async (
     {
       id: idOf(52),
       currentStock: '3.00',
-      reservedStock: '1.00',
-      availableStock: '2.00',
       lotNumber: null,
       expiryDate: '2027-05-31',
     },
@@ -901,7 +1008,7 @@ const storedDelivery = async (
   const towels = await storedRow(
     salonId,
     {},
-    { id: idOf(51), currentStock: '0.00', availableStock: '0.00' },
+    { id: idOf(51), currentStock: '0.00' },
   )
   const order = await storedOrder(salonId, {
     ...overrides,
@@ -970,8 +1077,6 @@ describe('PurchaseOrderRepository.receive', () => {
     }
     expect(await rowOf(rows.shampoo.id)).toMatchObject({
       currentStock: '9.00',
-      availableStock: '8.00',
-      reservedStock: '1.00',
       updatedAt: stored?.updatedAt,
     })
     expect(await movementsOf(rows.shampoo.id)).toMatchObject([
@@ -989,7 +1094,6 @@ describe('PurchaseOrderRepository.receive', () => {
     ])
     expect(await rowOf(rows.towels.id)).toMatchObject({
       currentStock: '4.00',
-      availableStock: '4.00',
     })
     expect(await movementsOf(rows.towels.id)).toMatchObject([
       {
@@ -1106,7 +1210,7 @@ describe('PurchaseOrderRepository.receive', () => {
     await databases
       .database()
       .update(inventory)
-      .set({ currentStock: '99999996.00', availableStock: '99999996.00' })
+      .set({ currentStock: '99999996.00' })
       .where(eq(inventory.id, rows.towels.id))
 
     // Act
@@ -1166,7 +1270,7 @@ describe('PurchaseOrderRepository.receive', () => {
       (held) =>
         held`select id from inventory where id = ${rows.shampoo.id} for update`,
       (held) =>
-        held`update inventory set "currentStock" = 5, "availableStock" = 4 where id = ${rows.shampoo.id}`,
+        held`update inventory set "currentStock" = 5 where id = ${rows.shampoo.id}`,
       () =>
         repository().receive(
           reachOf(salonId),
@@ -1183,6 +1287,24 @@ describe('PurchaseOrderRepository.receive', () => {
     expect(await movementsOf(rows.shampoo.id)).toMatchObject([
       { balanceBefore: '5.00', balanceAfter: '11.00' },
     ])
+  })
+
+  it('should receive nothing of an order of a deleted salon, for a reader of every salon', async () => {
+    // Arrange
+    const { salonId, order, rows } = await storedDelivery()
+    await deleteSalon(salonId)
+
+    // Act
+    const received = await repository().receive(
+      EVERY_SALON,
+      order.id,
+      receiptOf([{ inventoryId: rows.towels.id, quantity: 4 }]),
+    )
+
+    // Assert
+    expect(received).toEqual({ type: 'success', data: { type: 'notFound' } })
+    expect(await storedOf(order.id)).toEqual(order)
+    expect(await movementsOf(rows.towels.id)).toEqual([])
   })
 
   it('should receive nothing of an order that the cancellation it waited for closed', async () => {
@@ -1280,7 +1402,6 @@ const storedReorders = async () => {
         await insertStock(db, salon, stored.id, {
           lotNumber: `L-${index}`,
           currentStock: amount,
-          availableStock: amount,
         }),
       )
     }
@@ -1468,6 +1589,48 @@ describe('PurchaseOrderRepository.listReorderSuggestions', () => {
       type: 'success',
       data: { type: 'cursorNotFound' },
     })
+  })
+
+  it('should order the product codes by their code points, and page by them, whatever the collation of the column', async () => {
+    // Arrange
+    await databases.collatedByLanguage('products.productCode')
+    const salonId = await storedSalon()
+    const db = databases.database()
+    const productOf = async (productCode: string) => {
+      const stored = await insertProduct(db, salonId, {
+        productCode,
+        minimumStock: '5.00',
+      })
+      await insertStock(db, salonId, stored.id, { currentStock: '1.00' })
+      return productIdSchema.parse(stored.id)
+    }
+    await productOf('a-1')
+    const upper = await productOf('A10')
+    await productOf('a2')
+    const codesOf = (
+      listed: Awaited<
+        ReturnType<PurchaseOrderRepository['listReorderSuggestions']>
+      >,
+    ) =>
+      listed.type === 'success' && listed.data.type === 'listed'
+        ? listed.data.suggestions.map(({ productCode }) => productCode)
+        : []
+
+    // Act
+    const listed = await repository().listReorderSuggestions({
+      salonId,
+      limit: 20,
+      after: null,
+    })
+    const after = await repository().listReorderSuggestions({
+      salonId,
+      limit: 20,
+      after: upper,
+    })
+
+    // Assert
+    expect(codesOf(listed)).toEqual(['A10', 'a-1', 'a2'])
+    expect(codesOf(after)).toEqual(['a-1', 'a2'])
   })
 })
 

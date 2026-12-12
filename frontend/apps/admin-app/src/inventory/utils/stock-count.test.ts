@@ -1,7 +1,6 @@
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { describe, expect, it } from 'vitest'
 import { salon } from '../../bookings/components/examples'
-import { PRODUCTS_OF_THE_SALON } from '../../products/components/examples'
 import type { StockCount } from '../api/count-api'
 import {
   colourLot,
@@ -31,7 +30,7 @@ const countForm = (counted: Record<string, string>, reason = ''): FormData => {
 }
 
 const read = (values: FormData) =>
-  readStockCount(values, salon.id, STOCK_OF_THE_SALON, PRODUCTS_OF_THE_SALON)
+  readStockCount(values, salon.id, STOCK_OF_THE_SALON)
 
 const COUNT_ERROR = {
   en: 'Enter the count as a number from 0 to 99,999,999.99 (up to 2 decimal places).',
@@ -88,17 +87,6 @@ describe('readStockCount', () => {
     })
   })
 
-  it('should take a count of exactly what is reserved', () => {
-    // Act
-    const count = read(countForm({ [shampooRow.id]: '2' }))
-
-    // Assert
-    expect(count).toMatchObject({
-      type: 'valid',
-      value: { items: [{ inventoryId: shampooRow.id, countedQuantity: 2 }] },
-    })
-  })
-
   it('should say that nothing was counted under the first row', () => {
     // Act
     const count = read(countForm({}))
@@ -133,25 +121,6 @@ describe('readStockCount', () => {
     })
   })
 
-  it('should refuse a count below what is reserved, naming what is', () => {
-    // Act
-    const count = read(
-      countForm({ [shampooRow.id]: '1.99', [expiredColour.id]: 'x' }),
-    )
-
-    // Assert
-    expect(count).toEqual({
-      type: 'invalid',
-      errors: {
-        [countedControlOf(expiredColour.id)]: COUNT_ERROR,
-        [countedControlOf(shampooRow.id)]: {
-          en: 'This is below the 2 本 reserved. Count the reserved stock as well.',
-          ja: '引き当てた数の 2 本 を下回ります。引き当てた在庫も、数えた数に入れてください。',
-        },
-      },
-    })
-  })
-
   it('should refuse more than 500 rows in one count, under the first beyond', () => {
     // Arrange
     const rows = Array.from({ length: 501 }, (_, index) => ({
@@ -164,7 +133,7 @@ describe('readStockCount', () => {
     }
 
     // Act
-    const count = readStockCount(values, salon.id, rows, PRODUCTS_OF_THE_SALON)
+    const count = readStockCount(values, salon.id, rows)
 
     // Assert
     expect(count).toEqual({
@@ -190,7 +159,7 @@ describe('readStockCount', () => {
     }
 
     // Act
-    const count = readStockCount(values, salon.id, rows, PRODUCTS_OF_THE_SALON)
+    const count = readStockCount(values, salon.id, rows)
 
     // Assert
     expect(count).toMatchObject({ type: 'valid' })
@@ -251,14 +220,6 @@ describe('afterStockCount', () => {
       {
         en: 'One of the counted stock rows was removed meanwhile. The stock rows were loaded again. Check the counts and record them again.',
         ja: '数えた在庫の行のどれかが、その間に削除されました。在庫の行を読み直しました。数えた数を確かめて、もう一度記録してください。',
-      },
-    ],
-    [
-      'stock reserved meanwhile',
-      { type: 'belowReserved' },
-      {
-        en: 'On some rows the count is below what is reserved: stock was reserved meanwhile. The stock rows were loaded again. Check the counts and record them again.',
-        ja: '数えた数が、引き当てた数を下回る行があります。その間に在庫が引き当てられました。在庫の行を読み直しました。数えた数を確かめて、もう一度記録してください。',
       },
     ],
     [

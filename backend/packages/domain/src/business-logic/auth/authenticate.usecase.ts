@@ -21,6 +21,12 @@ export class AuthenticateUseCase {
    * session stops working when its access token runs out and when the
    * account is no longer one that may sign in; a lock does not end it,
    * because a lock is what somebody else's failed logins cause.
+   *
+   * An access token that has run out is told apart from one that no refresh
+   * can replace: only while the session itself has not ended is the client
+   * told to refresh. The row of an ended session stays until the next login
+   * of its user, and its access token has always run out by then, since it
+   * never outlives the session.
    */
   async execute(
     authorization: string | undefined,
@@ -37,10 +43,15 @@ export class AuthenticateUseCase {
     if (found.type === 'error') {
       return found
     }
-    if (found.data === null || !maySignIn(found.data.account.user)) {
+    const now = clock()
+    if (
+      found.data === null ||
+      !maySignIn(found.data.account.user) ||
+      !isAhead(found.data.session.refreshExpiresAt, now)
+    ) {
       return Result.error(DomainErrors.unauthenticated('invalidToken'))
     }
-    if (!isAhead(found.data.session.expiresAt, clock())) {
+    if (!isAhead(found.data.session.expiresAt, now)) {
       return Result.error(DomainErrors.unauthenticated('expiredToken'))
     }
 

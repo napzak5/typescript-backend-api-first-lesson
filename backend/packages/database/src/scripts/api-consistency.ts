@@ -64,10 +64,12 @@ export type ModelRule = {
   narrowed?: readonly string[]
   /**
    * Properties that never take null in the model although their column
-   * allows it, because the rows the model writes always have a value: the
-   * column refers to another row and becomes null only when that row is
-   * removed later (`ON DELETE SET NULL`). Such a property must not allow
-   * null, and its column must allow it.
+   * allows it, because the rows the model writes, or the rows it is read
+   * from, always have a value: the column refers to another row and
+   * becomes null only when that row is removed (`ON DELETE SET NULL`), and
+   * the model writes a row that names one, or is read only together with
+   * the row it names. Such a property must not allow null, and its column
+   * must allow it.
    */
   nonNullable?: readonly string[]
 }

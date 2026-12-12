@@ -118,13 +118,15 @@ describe('pnpm db:migrate', () => {
     expect(await recordedCount()).toBe(2)
   })
 
-  it('should fail on a migration that fails, tell why, and keep the database as it was', async () => {
+  it('should fail on a migration that fails, tell which and why, and keep the database as it was', async () => {
     // Arrange
     await runWithSql(folderOf(SMALL_SQL), 'migrate')
     const broken = folderOf({
       ...SMALL_SQL,
       'migrations/202601020900_broken.sql':
         'ALTER TABLE salons ADD COLUMN name text;',
+      'migrations/202601030900_add_email.sql':
+        'ALTER TABLE salons ADD COLUMN email text;',
     })
 
     // Act
@@ -132,11 +134,64 @@ describe('pnpm db:migrate', () => {
 
     // Assert
     expect(migrated.status).toBe(1)
-    expect(migrated.stderr).toContain('❌ migrate failed: PostgresError')
-    expect(migrated.stderr).toContain(
-      'column "name" of relation "salons" already exists',
+    expect(migrated.stdout).not.toContain('✅ Applied')
+    expect(migrated.stderr).toBe(
+      [
+        '❌ Failed: 202601020900_broken.sql. It was rolled back, and no migration after it was tried:',
+        '   column "name" of relation "salons" already exists',
+        '❌ No migration was applied before it',
+        '',
+      ].join('\n'),
     )
     expect(await recordedCount()).toBe(1)
+  })
+
+  it('should tell the migrations it applied before the one that failed, and what the database said of the failure', async () => {
+    // Arrange
+    await runWithSql(folderOf(SMALL_SQL), 'migrate')
+    const stopping = folderOf({
+      ...SMALL_SQL,
+      'migrations/202601020900_add_email.sql':
+        'ALTER TABLE salons ADD COLUMN email text;',
+      'migrations/202601030900_add_website.sql':
+        'ALTER TABLE salons ADD COLUMN website text;',
+      'migrations/202601040900_check.sql': `
+        DO $$
+        BEGIN
+          RAISE EXCEPTION E'Rows to correct:\\n- 2 salons'
+            USING DETAIL = 'Found by the check',
+                  HINT = E'Correct them.\\n- Each salon: name it.';
+        END $$;
+      `,
+      'migrations/202601050900_add_fax.sql':
+        'ALTER TABLE salons ADD COLUMN fax text;',
+    })
+
+    // Act
+    const migrated = await runWithSql(stopping, 'migrate')
+
+    // Assert
+    expect(migrated.status).toBe(1)
+    expect(migrated.stdout).toContain(
+      [
+        '  ✅ Applied: 202601020900_add_email.sql',
+        '  ✅ Applied: 202601030900_add_website.sql',
+        '',
+      ].join('\n'),
+    )
+    expect(migrated.stderr).toBe(
+      [
+        '❌ Failed: 202601040900_check.sql. It was rolled back, and no migration after it was tried:',
+        '   Rows to correct:',
+        '   - 2 salons',
+        '   DETAIL: Found by the check',
+        '   HINT: Correct them.',
+        '   - Each salon: name it.',
+        '❌ Applied 2 migrations before it: 202601020900_add_email.sql, 202601030900_add_website.sql',
+        '',
+      ].join('\n'),
+    )
+    expect(await recordedCount()).toBe(3)
   })
 
   it('should execute one SQL file and record nothing', async () => {

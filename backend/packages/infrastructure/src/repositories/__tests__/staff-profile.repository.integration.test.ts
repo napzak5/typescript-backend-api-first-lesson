@@ -258,18 +258,109 @@ describe('StaffProfileRepository.list', () => {
     })
   })
 
-  it('should find no page after a staff member who is not there', async () => {
+  it('should go on after a deleted staff member of a salon that is there', async () => {
     // Arrange
-    await storedMember()
+    const deleted = await storedMember({
+      createdAt: '2026-12-01T00:00:00.000Z',
+      deletedAt: DELETED_AT,
+    })
+    const shown = await storedMember({ createdAt: '2026-12-02T00:00:00.000Z' })
 
     // Act
-    const listed = await repository().list({
-      ...EVERY_PROFILE,
-      after: staffIdSchema.parse(UNKNOWN_ID),
+    const listed = await repository().list({ ...EVERY_PROFILE, after: deleted })
+
+    // Assert
+    expect(listed).toMatchObject({
+      type: 'success',
+      data: { profiles: [{ id: shown }], total: 1 },
     })
+  })
+
+  it.each<[string, () => Promise<StaffId>]>([
+    ['who is not there', async () => staffIdSchema.parse(UNKNOWN_ID)],
+    [
+      'of a deleted salon',
+      async () =>
+        storedMember(
+          { createdAt: '2026-12-01T00:00:00.000Z' },
+          (await insertSalon(databases.database(), { deletedAt: DELETED_AT }))
+            .id,
+        ),
+    ],
+  ])('should find no page after a staff member %s', async (_, arrange) => {
+    // Arrange
+    await storedMember({ createdAt: '2026-12-02T00:00:00.000Z' })
+    const after = await arrange()
+
+    // Act
+    const listed = await repository().list({ ...EVERY_PROFILE, after })
 
     // Assert
     expect(listed).toEqual({ type: 'success', data: null })
+  })
+
+  it.each<[string, () => Promise<string>]>([
+    ['that is not there', async () => UNKNOWN_ID],
+    [
+      'that is deleted, with its staff',
+      async () => {
+        const salon = await insertSalon(databases.database(), {
+          deletedAt: DELETED_AT,
+        })
+        await storedMember({}, salon.id)
+        return salon.id
+      },
+    ],
+    [
+      'without shown staff',
+      async () => {
+        const salon = await insertSalon(databases.database())
+        await storedMember({ isActive: false }, salon.id)
+        return salon.id
+      },
+    ],
+  ])('should list no staff of a salon %s', async (_, arrange) => {
+    // Arrange
+    await storedMember()
+    const salonId = salonIdSchema.parse(await arrange())
+
+    // Act
+    const listed = await repository().list({ ...EVERY_PROFILE, salonId })
+
+    // Assert
+    expect(listed).toEqual({
+      type: 'success',
+      data: { profiles: [], total: 0, hasMore: false },
+    })
+  })
+
+  it('should read the page and its count at one moment: a staff member written while the list waits is in neither', async () => {
+    // Arrange
+    const salon = await insertSalon(databases.database())
+    const first = await storedMember({}, salon.id)
+
+    // Act
+    const listed = await databases.whileHeld(
+      (held) => held`lock table staff in access exclusive mode`,
+      (held) =>
+        held`insert into staff ("salonId", "firstName", "lastName", "displayName", email, "phoneNumber", specialties, certifications) values (${salon.id}, '花子', '鈴木', '鈴木 花子', 'held@example.com', '090-1234-5678', '{}', '{}')`,
+      () =>
+        repository().list({
+          ...EVERY_PROFILE,
+          salonId: salonIdSchema.parse(salon.id),
+        }),
+    )
+    const later = await repository().list({
+      ...EVERY_PROFILE,
+      salonId: salonIdSchema.parse(salon.id),
+    })
+
+    // Assert
+    expect(listed).toMatchObject({
+      type: 'success',
+      data: { profiles: [{ id: first }], total: 1 },
+    })
+    expect(later).toMatchObject({ type: 'success', data: { total: 2 } })
   })
 })
 

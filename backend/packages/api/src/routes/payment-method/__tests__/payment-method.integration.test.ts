@@ -1003,6 +1003,17 @@ describe('Payment methods API', () => {
         expect(idsOf(response)).toEqual([oldCash])
         expect(response.body.meta).toMatchObject({ total: 2, hasMore: false })
       })
+
+      it('starts after the payment method of the cursor also when the filters leave it out', async () => {
+        const response = await list({ isActive: false, cursor: card })
+
+        expect(idsOf(response)).toEqual([oldCard, oldCash])
+        expect(response.body.meta).toMatchObject({
+          total: 2,
+          cursor: card,
+          hasMore: false,
+        })
+      })
     })
 
     describe('pages', () => {

@@ -26,7 +26,7 @@ import { lotNumberRefusal } from '../../inventory/_shared/lots'
 export const isTreated = (status: DbBooking['status']): boolean =>
   match(status)
     .with('in_progress', 'completed', () => true)
-    .with('draft', 'pending', 'confirmed', 'cancelled', 'no_show', () => false)
+    .with('pending', 'confirmed', 'cancelled', 'no_show', () => false)
     .exhaustive()
 
 /**

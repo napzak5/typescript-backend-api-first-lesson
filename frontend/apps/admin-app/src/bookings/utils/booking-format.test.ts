@@ -7,7 +7,6 @@ import { hoursOf, statusNameOf, statusToneOf } from './booking-format'
 type StatusCase = [ModelsBookingStatusType, LocalizedText, BadgeTone]
 
 const STATUSES: StatusCase[] = [
-  ['draft', { en: 'Draft', ja: '下書き' }, 'neutral'],
   ['pending', { en: 'Awaiting confirmation', ja: '確定待ち' }, 'warning'],
   ['confirmed', { en: 'Confirmed', ja: '確定' }, 'success'],
   ['in_progress', { en: 'In progress', ja: '施術中' }, 'info'],

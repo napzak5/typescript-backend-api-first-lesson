@@ -2,6 +2,7 @@ import { Result } from '@beauty-salon-backend/utility'
 import {
   customerMessages,
   entityMessages,
+  ruleMessages,
 } from '@beauty-salon-shared/i18n/messages/api'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -155,18 +156,31 @@ describe('BatchGetCustomersUseCase', () => {
     },
   )
 
-  it('answers not found with the first customer of the request that is missing', async () => {
+  it('refuses every ID of a customer that is missing, at its place, as a value of the request', async () => {
     const dependencies = customerDependencies({
       findByIds: vi.fn(async () => Result.success([dbCustomer()])),
     })
 
     const result = await new BatchGetCustomersUseCase(dependencies).execute(
       actors.admin,
-      { ids: [CUSTOMER_ID, THIRD_ID, OTHER_CUSTOMER_ID] },
+      { ids: [THIRD_ID.toUpperCase(), CUSTOMER_ID, OTHER_CUSTOMER_ID] },
     )
 
     expect(result).toEqual(
-      Result.error(DomainErrors.notFound(entityMessages.customer, THIRD_ID)),
+      Result.error(
+        DomainErrors.validation(customerMessages.invalidCustomerBatch, [
+          {
+            field: 'ids.0',
+            rule: 'not_found',
+            message: ruleMessages.aCustomer,
+          },
+          {
+            field: 'ids.2',
+            rule: 'not_found',
+            message: ruleMessages.aCustomer,
+          },
+        ]),
+      ),
     )
   })
 
@@ -593,25 +607,46 @@ describe('BulkUpdateCustomersUseCase', () => {
     expect(callsOf(dependencies.customerRepository, 'updateMany')).toEqual([])
   })
 
-  it('answers not found with the customer the repository finds missing first, in the order of the request', async () => {
+  it('refuses every customer the repository finds missing, at its place, as a value of the request', async () => {
     const result = await new BulkUpdateCustomersUseCase(
-      updating({ type: 'customerNotFound', id: THIRD_ID }),
+      updating({
+        type: 'namedNotFound',
+        customers: [THIRD_ID, OTHER_CUSTOMER_ID],
+        referrers: [],
+      }),
     ).execute(actors.admin, {
       items: [
         { id: CUSTOMER_ID, updates: { notes: null } },
-        { id: THIRD_ID, updates: { notes: null } },
+        { id: THIRD_ID.toUpperCase(), updates: { notes: null } },
         { id: OTHER_CUSTOMER_ID, updates: { notes: null } },
       ],
     })
 
     expect(result).toEqual(
-      Result.error(DomainErrors.notFound(entityMessages.customer, THIRD_ID)),
+      Result.error(
+        DomainErrors.validation(customerMessages.invalidCustomerUpdates, [
+          {
+            field: 'items.1.id',
+            rule: 'not_found',
+            message: ruleMessages.aCustomer,
+          },
+          {
+            field: 'items.2.id',
+            rule: 'not_found',
+            message: ruleMessages.aCustomer,
+          },
+        ]),
+      ),
     )
   })
 
   it('refuses every change whose referrer is missing, at its place', async () => {
     const result = await new BulkUpdateCustomersUseCase(
-      updating({ type: 'referrersNotFound', missing: [OTHER_CUSTOMER_ID] }),
+      updating({
+        type: 'namedNotFound',
+        customers: [],
+        referrers: [OTHER_CUSTOMER_ID],
+      }),
     ).execute(actors.admin, {
       items: [
         { id: CUSTOMER_ID, updates: { referredBy: REFERRER_ID } },
@@ -621,6 +656,26 @@ describe('BulkUpdateCustomersUseCase', () => {
     })
 
     expect(rulesOf(result)).toEqual(['items.1.updates.referredBy:not_found'])
+  })
+
+  it('tells the customers and the referrers that are missing in one answer, the customers first', async () => {
+    const result = await new BulkUpdateCustomersUseCase(
+      updating({
+        type: 'namedNotFound',
+        customers: [THIRD_ID],
+        referrers: [OTHER_CUSTOMER_ID],
+      }),
+    ).execute(actors.admin, {
+      items: [
+        { id: CUSTOMER_ID, updates: { referredBy: OTHER_CUSTOMER_ID } },
+        { id: THIRD_ID, updates: { notes: null } },
+      ],
+    })
+
+    expect(rulesOf(result)).toEqual([
+      'items.1.id:not_found',
+      'items.0.updates.referredBy:not_found',
+    ])
   })
 
   it('passes a taken email and a failure of the database on', async () => {
@@ -707,14 +762,25 @@ describe('BulkDeleteCustomersUseCase', () => {
     expect(callsOf(dependencies.customerRepository, 'deleteMany')).toEqual([])
   })
 
-  it('answers not found with the customer the repository finds missing first, in the order of the request', async () => {
+  it('refuses every customer the repository finds missing, at its place, as a value of the request', async () => {
     const result = await new BulkDeleteCustomersUseCase(
-      deleting({ type: 'customerNotFound', id: OTHER_CUSTOMER_ID }),
+      deleting({ type: 'customersNotFound', missing: [THIRD_ID, CUSTOMER_ID] }),
     ).execute(actors.admin, { ids: [CUSTOMER_ID, OTHER_CUSTOMER_ID, THIRD_ID] })
 
     expect(result).toEqual(
       Result.error(
-        DomainErrors.notFound(entityMessages.customer, OTHER_CUSTOMER_ID),
+        DomainErrors.validation(customerMessages.invalidCustomerDeletion, [
+          {
+            field: 'ids.0',
+            rule: 'not_found',
+            message: ruleMessages.aCustomer,
+          },
+          {
+            field: 'ids.2',
+            rule: 'not_found',
+            message: ruleMessages.aCustomer,
+          },
+        ]),
       ),
     )
   })

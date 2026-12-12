@@ -299,6 +299,30 @@ describe('PointRepository.list', () => {
     })
   })
 
+  it('should list the page and count the transactions of the moment the read began', async () => {
+    // Arrange
+    const customerId = await storedCustomer({ loyaltyPoints: 100 })
+    const earlier = await insertPoints(databases.database(), customerId)
+
+    // Act
+    // The customer is read first: a transaction of the customer is written
+    // and committed before the page is read.
+    const listed = await databases.whileHeld(
+      (held) => held`lock table customer_points in access exclusive mode`,
+      (held) =>
+        held`insert into customer_points ("customerId", "transactionType", points, balance) values (${customerId}, 'adjusted', 10, 110)`,
+      () => repository().list(criteriaOf(customerId)),
+    )
+
+    // Assert
+    expect(listed).toMatchObject({
+      type: 'success',
+      data: { type: 'listed', total: 1, hasMore: false },
+    })
+    expect(idsOf(listed)).toEqual([earlier.id])
+    expect(await transactionsInTheTable(customerId)).toHaveLength(2)
+  })
+
   it('should list no transactions of a customer who is deleted', async () => {
     // Arrange
     const customerId = await storedCustomer({

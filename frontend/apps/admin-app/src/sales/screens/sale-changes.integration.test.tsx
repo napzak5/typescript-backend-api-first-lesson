@@ -593,6 +593,27 @@ describe('changing, voiding and giving back a sale, against the API', () => {
       expect((await storedRefundsOf(saleId))[0]?.refundReason).toBe('返金済み')
     })
 
+    it('should say at the address of the refund of a payment given back whole why it is not given back again, and lead back to the sale', async () => {
+      // Arrange
+      const { saleId } = await arrangeVisit('0226')
+      const paymentId = await paySale(saleId)
+      await refundSale(saleId)
+
+      // Act
+      await openAt(
+        (salon) =>
+          `/salons/${salon}/sales/${saleId}/payments/${paymentId}/refund`,
+      )
+
+      // Assert
+      expect(
+        await screen.findByText('この支払いは、全額を返金しました。'),
+      ).toBeVisible()
+      expect(screen.getByRole('link', { name: '売上の内容へ' })).toBeVisible()
+      expect(screen.queryByRole('textbox', { name: '返金する金額' })).toBeNull()
+      expect(await findAccessibilityViolations(document.body)).toEqual([])
+    })
+
     it('should say that a payment is not one of the sale of the address', async () => {
       // Arrange: a sale with a payment, and an address that names another
       const { saleId } = await arrangeVisit('0224')

@@ -19,7 +19,7 @@ export interface ModelsCustomerResponse {
   /** 顧客を一意に識別するID。システム内で重複しない識別子 */
   id: ModelsCustomerId;
   /**
-     * この顧客をプロフィールにしているログインアカウントのID。本人がプロフィールを作成したとき(台帳の顧客を引き継いだときを含む)に決まり、顧客の登録と更新では変更できない。どのアカウントのプロフィールでもない顧客はnull
+     * この顧客をプロフィールにしているログインアカウントのID。本人がプロフィールを作成したとき(台帳の顧客を引き継いだときを含む)と、顧客の統合(merge)でサブのアカウントを受け継いだときに決まり、顧客の登録と更新では変更できない。どのアカウントのプロフィールでもない顧客はnull
      * @nullable
      */
   userId: string | null;
@@ -76,7 +76,7 @@ export interface ModelsCustomerResponse {
      * @nullable
      */
   birthDate: string | null;
-  /** 顧客の性別。未登録または非公開の場合はnull */
+  /** 顧客の性別。未登録の場合はnull(回答しない場合は prefer_not_to_say) */
   gender: ModelsCustomerGenderType | null;
   /**
      * 職業。未登録の場合はnull
@@ -105,12 +105,12 @@ export interface ModelsCustomerResponse {
   /** 分類用タグ。顧客をグループ化するためのラベル。タグがない場合は空配列 */
   tags: string[];
   /**
-     * 紹介元顧客ID。登録や更新の時点の事実として保存するので、紹介元の顧客があとで削除されても値は残る。2人が互いを紹介元にするような循環は確かめない。紹介ではない場合はnull
+     * 紹介元顧客ID。登録や更新の時点の事実として保存するので、紹介元の顧客があとで削除されても値は残る。紹介ではない場合はnull
      * @nullable
      */
   referredBy: string | null;
   /**
-     * この顧客が他の顧客を紹介するときに使う紹介コード。削除された顧客を含む、すべての顧客の間で一意。人に配ったあとも出回るので、顧客を削除しても、別の顧客には使えない。未発行の場合はnull
+     * この顧客が他の顧客を紹介するときに使う紹介コード。削除された顧客を含む、すべての顧客の間で一意。人に配ったあとも出回るので、顧客を削除しても、別の顧客には使えない。データを消去した顧客の紹介コードは消え、別の顧客が使える。未発行の場合はnull
      * @nullable
      */
   referralCode: string | null;
@@ -136,7 +136,7 @@ export interface ModelsCustomerResponse {
   noShowCount: number;
   /** キャンセル回数。キャンセル(cancelled)された予約の数。どのサロンの予約も数える */
   cancellationCount: number;
-  /** アクティブな顧客かどうか。customerStatus とは独立した値。false の顧客は、customerStatus が inactive・blacklisted の顧客と同じく、自分では予約を入れられない */
+  /** アクティブな顧客かどうか。customerStatus とは独立した値 */
   isActive: boolean;
   /** 髪質タイプ。髪のクセや形状の分類。未登録の場合はnull */
   hairType: ModelsHairType | null;

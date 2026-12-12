@@ -68,7 +68,7 @@ describe('BookingNotesFields', () => {
     expect(
       screen.getByRole('textbox', { name: '予約金' }),
     ).toHaveAccessibleDescription(
-      expect.stringContaining('予約金は、0 以上の円の整数で入力してください。'),
+      expect.stringContaining('予約金は、0 以上の整数で入力してください。'),
     )
   })
 })
@@ -90,7 +90,7 @@ describe('BookingNotesFields on a page in English', () => {
       optionsOf(screen.getByRole('combobox', { name: 'How it was booked' })),
     ).toEqual(['Not recorded', 'Phone', 'Walk-in', 'Email', 'Other'])
     expect(screen.getByLabelText('Deposit')).toHaveAccessibleDescription(
-      'The amount in yen taken in advance. Leave it empty if none was. Enter the deposit as a whole number of yen, 0 or more.',
+      'The amount taken in advance. Leave it empty if none was. Enter the deposit as a whole number, 0 or more.',
     )
     expect(screen.getByLabelText('Customer’s requests')).toBeVisible()
     expect(

@@ -114,7 +114,7 @@ const bookingsFinished = (name: string): Promise<unknown> =>
     `update bookings b set status = 'no_show'
      from salons s
      where s.id = b."salonId" and s.name = $1
-       and b.status in ('draft', 'pending', 'confirmed', 'in_progress')`,
+       and b.status in ('pending', 'confirmed', 'in_progress')`,
     [name],
   )
 
@@ -364,7 +364,7 @@ describe('removing a salon, against the API', () => {
     // Assert
     const removal = screen.getByRole('region', { name: 'サロンの削除' })
     expect(await within(removal).findByRole('alert')).toHaveTextContent(
-      `サロン「${TOKYO}」には、終わっていない予約（下書き、確定待ち、確定、施術中）があるため、削除できません。`,
+      `サロン「${TOKYO}」には、終わっていない予約（確定待ち、確定、施術中）があるため、削除できません。`,
     )
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(await isRemoved(TOKYO)).toBe(false)
@@ -559,7 +559,7 @@ describe('adding and removing a salon on a page in English', () => {
     // Assert
     const removal = screen.getByRole('region', { name: 'Remove the salon' })
     expect(await within(removal).findByRole('alert')).toHaveTextContent(
-      `The salon “${TOKYO}” has bookings that are not finished (draft, awaiting confirmation, confirmed, in progress), so it cannot be removed.`,
+      `The salon “${TOKYO}” has bookings that are not finished (awaiting confirmation, confirmed, in progress), so it cannot be removed.`,
     )
     expect(
       within(removal).getByRole('link', { name: 'Open the booking ledger' }),

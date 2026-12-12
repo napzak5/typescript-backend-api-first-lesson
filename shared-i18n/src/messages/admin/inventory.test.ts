@@ -150,10 +150,10 @@ const MADE: [string, LocalizedText | null, LocalizedText][] = [
   ],
   [
     'adminInventoryMessages.movements.form.about',
-    movements.form.about(ROW, TWELVE, TWO),
+    movements.form.about(ROW, TWELVE),
     {
-      en: 'Hair Color (lot LOT-1). In stock now: 12.5 bottle, of which 2 bottle available.',
-      ja: 'Hair Color（ロット LOT-1）。いまの在庫数は 12.5 bottle、そのうち使える数は 2 bottle です。',
+      en: 'Hair Color (lot LOT-1). In stock now: 12.5 bottle.',
+      ja: 'Hair Color（ロット LOT-1）。いまの在庫数は 12.5 bottle です。',
     },
   ],
   [
@@ -168,8 +168,8 @@ const MADE: [string, LocalizedText | null, LocalizedText][] = [
     'adminInventoryMessages.movements.errors.atMost',
     movements.errors.atMost(TWO),
     {
-      en: 'At most 2 bottle is available to take out.',
-      ja: '減らせるのは、使える数の 2 bottle までです。',
+      en: 'At most 2 bottle is in stock to take out.',
+      ja: '減らせるのは、在庫数の 2 bottle までです。',
     },
   ],
   [
@@ -195,18 +195,10 @@ const MADE: [string, LocalizedText | null, LocalizedText][] = [
   ],
   [
     'adminInventoryMessages.count.form.books',
-    count.form.books(TWELVE, TWO, placeOf(null, 'B-2')),
+    count.form.books(TWELVE, placeOf(null, 'B-2')),
     {
-      en: 'On the books: 12.5 bottle (2 bottle reserved), stored at Shelf B-2',
-      ja: '帳簿の在庫数 12.5 bottle（うち引き当て 2 bottle）、保管場所 棚 B-2',
-    },
-  ],
-  [
-    'adminInventoryMessages.count.errors.belowReserved',
-    count.errors.belowReserved(TWO),
-    {
-      en: 'This is below the 2 bottle reserved. Count the reserved stock as well.',
-      ja: '引き当てた数の 2 bottle を下回ります。引き当てた在庫も、数えた数に入れてください。',
+      en: 'On the books: 12.5 bottle, stored at Shelf B-2',
+      ja: '帳簿の在庫数 12.5 bottle、保管場所 棚 B-2',
     },
   ],
   [
@@ -235,7 +227,7 @@ const MADE: [string, LocalizedText | null, LocalizedText][] = [
     count.value.total(AMOUNT, 3),
     {
       en: 'The inventory is worth ¥12,000 in all (3 items). It is the stock times the purchase price of each product; a product without a purchase price counts for nothing.',
-      ja: '在庫評価額の合計は ￥12,000（3 品目）です。在庫数に商品の仕入価格を掛けた額で、仕入価格のない商品は 0 円として数えます。',
+      ja: '在庫評価額の合計は ￥12,000（3 品目）です。在庫数に商品の仕入価格を掛けた額で、仕入価格のない商品は 0 として数えます。',
     },
   ],
   [
@@ -358,9 +350,9 @@ describe('the messages of the inventory of the admin application', () => {
     expect(placeOf(null, null)).toBeNull()
   })
 
-  it('should say what the books hold of a row without the reserved stock and the place when there are none', () => {
+  it('should say what the books hold of a row without the place when it was not recorded', () => {
     // Assert
-    expect(count.form.books(TWELVE, null, null)).toEqual({
+    expect(count.form.books(TWELVE, null)).toEqual({
       en: 'On the books: 12.5 bottle',
       ja: '帳簿の在庫数 12.5 bottle',
     })

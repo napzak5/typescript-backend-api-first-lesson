@@ -643,7 +643,7 @@ describe('the points of customers, against the API', () => {
       await user.click(screen.getByRole('button', { name: '記録する' }))
 
       // Assert
-      await vi.waitFor(() =>
+      await waitFor(() =>
         expect(text('ポイント数')).toHaveAccessibleDescription(
           expect.stringContaining(
             '残高（800 ポイント）より多くは減らせません。',
@@ -1012,7 +1012,7 @@ describe('the points of customers on a page in English, against the API', () => 
     await user.click(screen.getByRole('button', { name: 'Record' }))
 
     // Assert
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(text('Points')).toHaveAccessibleDescription(
         expect.stringContaining(
           'You cannot take away more than the balance (800 points).',

@@ -110,7 +110,7 @@ export type AttachmentStatusType = z.infer<typeof AttachmentStatusTypeSchema>
 
 /**
  * @description
- * 予約要件タイプ区分 - サービス予約時に必要な条件や制約
+ * 予約要件タイプ区分 - サービス予約時に必要な条件や制約。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)が使う。使い方は AvailableSlotCrud の list に書く
  *
  *
  * consultation_required: 事前カウンセリング必須 - 施術前の相談・カウンセリングが必要
@@ -120,8 +120,6 @@ export type AttachmentStatusType = z.infer<typeof AttachmentStatusTypeSchema>
  * advance_booking_required: 事前予約必須 - 当日予約を受け付けず、事前の予約が必要
  *
  * deposit_required: デポジット必須 - 予約時に予約金の支払いが必要
- * 空き枠は、advance_booking_required のあるサービスに、当日(サロンのタイムゾーンでの今日)の枠を返さない。
- * ほかの値は、サーバーでは確かめられない条件で、空き枠には影響しない
  */
 export const BookingRequirementTypeSchema = z.enum([
   'consultation_required',
@@ -131,7 +129,7 @@ export const BookingRequirementTypeSchema = z.enum([
 ])
 /**
  * @description
- * 予約要件タイプ区分 - サービス予約時に必要な条件や制約
+ * 予約要件タイプ区分 - サービス予約時に必要な条件や制約。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)が使う。使い方は AvailableSlotCrud の list に書く
  *
  *
  * consultation_required: 事前カウンセリング必須 - 施術前の相談・カウンセリングが必要
@@ -141,8 +139,6 @@ export const BookingRequirementTypeSchema = z.enum([
  * advance_booking_required: 事前予約必須 - 当日予約を受け付けず、事前の予約が必要
  *
  * deposit_required: デポジット必須 - 予約時に予約金の支払いが必要
- * 空き枠は、advance_booking_required のあるサービスに、当日(サロンのタイムゾーンでの今日)の枠を返さない。
- * ほかの値は、サーバーでは確かめられない条件で、空き枠には影響しない
  */
 export type BookingRequirementType = z.infer<typeof BookingRequirementTypeSchema>
 
@@ -150,8 +146,6 @@ export type BookingRequirementType = z.infer<typeof BookingRequirementTypeSchema
  * @description
  * 予約ステータス区分 - 予約の進行状態を表す区分。completed・cancelled・no_show からは、どのステータスにも進まない
  *
- *
- * draft: 下書き - まだ受け付けていない予約。下書きを作るオペレーションはないが、下書きの予約は確定とキャンセルができる
  *
  * pending: 確定待ち - 作成した予約の最初のステータス。サロンの確定を待つ
  *
@@ -165,21 +159,11 @@ export type BookingRequirementType = z.infer<typeof BookingRequirementTypeSchema
  *
  * no_show: 無断キャンセル - 顧客が連絡なしに来店しなかった予約(no-show で、開始日時から記録する)。スタッフの時間を占有しない
  */
-export const BookingStatusTypeSchema = z.enum([
-  'draft',
-  'pending',
-  'confirmed',
-  'in_progress',
-  'completed',
-  'cancelled',
-  'no_show'
-])
+export const BookingStatusTypeSchema = z.enum(['pending', 'confirmed', 'in_progress', 'completed', 'cancelled', 'no_show'])
 /**
  * @description
  * 予約ステータス区分 - 予約の進行状態を表す区分。completed・cancelled・no_show からは、どのステータスにも進まない
  *
- *
- * draft: 下書き - まだ受け付けていない予約。下書きを作るオペレーションはないが、下書きの予約は確定とキャンセルができる
  *
  * pending: 確定待ち - 作成した予約の最初のステータス。サロンの確定を待つ
  *
@@ -276,7 +260,7 @@ export type CustomerMergeConflictResolutionType = z.infer<typeof CustomerMergeCo
 
 /**
  * @description
- * 顧客ステータス区分 - サロンが、顧客の登録と更新で決める、顧客の状態。inactive と blacklisted の顧客は、自分では予約を入れられず、自分の予約の日時も変えられない(自分の予約を読むことと、キャンセルすることはできる)。サロンが予約台帳に入れる予約は、妨げない
+ * 顧客ステータス区分 - サロンが、顧客の登録と更新で決める、顧客の状態
  *
  *
  * active: アクティブ - 通常の顧客
@@ -290,7 +274,7 @@ export type CustomerMergeConflictResolutionType = z.infer<typeof CustomerMergeCo
 export const CustomerStatusTypeSchema = z.enum(['active', 'inactive', 'vip', 'blacklisted'])
 /**
  * @description
- * 顧客ステータス区分 - サロンが、顧客の登録と更新で決める、顧客の状態。inactive と blacklisted の顧客は、自分では予約を入れられず、自分の予約の日時も変えられない(自分の予約を読むことと、キャンセルすることはできる)。サロンが予約台帳に入れる予約は、妨げない
+ * 顧客ステータス区分 - サロンが、顧客の登録と更新で決める、顧客の状態
  *
  *
  * active: アクティブ - 通常の顧客
@@ -320,7 +304,7 @@ export type CustomerStatusType = z.infer<typeof CustomerStatusTypeSchema>
  *
  * merge: 統合 - 2人の顧客を1人にまとめた。残した顧客(メイン)の版は統合後の値、統合して削除した顧客(サブ)の版は削除したときの値。紹介元がサブからメインに変わった顧客にも、この版ができる
  *
- * erase: 消去 - データの削除の依頼を実行し、個人を特定できる項目を消した。それまでの版はすべて消し、消去したあとの値のこの版だけを残す
+ * erase: 消去 - データの削除の依頼を実行し、個人を特定できる項目を消した。値は、消去したあとのもの
  */
 export const CustomerVersionOperationTypeSchema = z.enum(['baseline', 'create', 'update', 'delete', 'restore', 'merge', 'erase'])
 /**
@@ -340,7 +324,7 @@ export const CustomerVersionOperationTypeSchema = z.enum(['baseline', 'create', 
  *
  * merge: 統合 - 2人の顧客を1人にまとめた。残した顧客(メイン)の版は統合後の値、統合して削除した顧客(サブ)の版は削除したときの値。紹介元がサブからメインに変わった顧客にも、この版ができる
  *
- * erase: 消去 - データの削除の依頼を実行し、個人を特定できる項目を消した。それまでの版はすべて消し、消去したあとの値のこの版だけを残す
+ * erase: 消去 - データの削除の依頼を実行し、個人を特定できる項目を消した。値は、消去したあとのもの
  */
 export type CustomerVersionOperationType = z.infer<typeof CustomerVersionOperationTypeSchema>
 
@@ -393,7 +377,7 @@ export type DayOfWeekType = z.infer<typeof DayOfWeekTypeSchema>
  *
  * 1001: 認証必須 (401) - アクセストークンがない
  *
- * 1002: 無効な資格情報 - ログインのメールアドレスかパスワードが正しくない (401)。共有リンクのパスワードがない、または正しくない (403)
+ * 1002: 無効な資格情報 - ログインのメールアドレスかパスワードが正しくない (401)。共有リンクのパスワードがない、正しくない、またはリンクがロック中 (403)
  *
  * 1003: トークン期限切れ (401) - アクセストークンの有効期限が切れている
  *
@@ -452,7 +436,7 @@ export const ErrorCodeTypeSchema = z.enum([
  *
  * 1001: 認証必須 (401) - アクセストークンがない
  *
- * 1002: 無効な資格情報 - ログインのメールアドレスかパスワードが正しくない (401)。共有リンクのパスワードがない、または正しくない (403)
+ * 1002: 無効な資格情報 - ログインのメールアドレスかパスワードが正しくない (401)。共有リンクのパスワードがない、正しくない、またはリンクがロック中 (403)
  *
  * 1003: トークン期限切れ (401) - アクセストークンの有効期限が切れている
  *
@@ -643,7 +627,7 @@ export type InventoryTransactionType = z.infer<typeof InventoryTransactionTypeSc
  * エラーの文の言語区分 - エラーレスポンスの title、detail、errors[].message を書く言語
  *
  *
- * en: 英語 - Accept-Language ヘッダーがない、または合う言語がないリクエストにも、この言語で答える
+ * en: 英語
  *
  * ja: 日本語
  */
@@ -653,7 +637,7 @@ export const LanguageTypeSchema = z.enum(['en', 'ja'])
  * エラーの文の言語区分 - エラーレスポンスの title、detail、errors[].message を書く言語
  *
  *
- * en: 英語 - Accept-Language ヘッダーがない、または合う言語がないリクエストにも、この言語で答える
+ * en: 英語
  *
  * ja: 日本語
  */
@@ -661,7 +645,7 @@ export type LanguageType = z.infer<typeof LanguageTypeSchema>
 
 /**
  * @description
- * 会員ランク区分 - 顧客の会員ランク。サロンが、顧客の登録と更新で決める値で、システムは、ランクによって割引や特典を付けず、ポイントや利用額でランクを変えない
+ * 会員ランク区分 - 顧客の会員ランク。サロンが、顧客の登録と更新で決める値で、システムは、ポイントや利用額でランクを変えない
  *
  *
  * regular: 一般会員 - 基本ランク
@@ -677,7 +661,7 @@ export type LanguageType = z.infer<typeof LanguageTypeSchema>
 export const MembershipTierTypeSchema = z.enum(['regular', 'silver', 'gold', 'platinum', 'vip'])
 /**
  * @description
- * 会員ランク区分 - 顧客の会員ランク。サロンが、顧客の登録と更新で決める値で、システムは、ランクによって割引や特典を付けず、ポイントや利用額でランクを変えない
+ * 会員ランク区分 - 顧客の会員ランク。サロンが、顧客の登録と更新で決める値で、システムは、ポイントや利用額でランクを変えない
  *
  *
  * regular: 一般会員 - 基本ランク
@@ -750,7 +734,7 @@ export type OrderStatusType = z.infer<typeof OrderStatusTypeSchema>
  *
  * bank_transfer: 銀行振込 - 銀行口座への振込による支払い
  *
- * point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、顧客のポイントの残高は変わらない
+ * point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、返金しても、顧客のポイントの残高は変わらない
  */
 export const PaymentMethodTypeSchema = z.enum([
   'cash',
@@ -778,48 +762,67 @@ export const PaymentMethodTypeSchema = z.enum([
  *
  * bank_transfer: 銀行振込 - 銀行口座への振込による支払い
  *
- * point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、顧客のポイントの残高は変わらない
+ * point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、返金しても、顧客のポイントの残高は変わらない
  */
 export type PaymentMethodType = z.infer<typeof PaymentMethodTypeSchema>
 
 /**
  * @description
- * 支払いステータス区分 - 決済取引の状態(status)と、売上の支払い状態(paymentStatus)を表す区分
+ * 支払いステータス区分 - 売上の支払い状態(paymentStatus)を表す区分
  *
  *
- * pending: 支払い待ち - 売上では、何も受け取っていない状態
+ * pending: 支払い待ち - 何も受け取っていない状態
  *
- * processing: 処理中 - 売上では、合計金額の一部を受け取った状態
+ * processing: 処理中 - 合計金額の一部を受け取った状態
  *
- * completed: 完了 - 決済取引では、支払いを受け取った状態。売上では、合計金額を受け取った状態
+ * completed: 完了 - 合計金額を受け取った状態
  *
- * failed: 失敗 - 支払い処理が失敗した状態
+ * refunded: 返金済み - 受け取った全額を返金した状態
  *
- * refunded: 返金済み - 決済取引では、全額を返金した状態。売上では、受け取った全額を返金した状態
- *
- * partial_refund: 部分返金 - 決済取引では、一部を返金した状態。売上では、受け取った金額の一部を返金した状態
- * 決済代行会社とは接続していないので、通らなかった決済は記録しない。記録した決済取引の状態は completed・refunded・partial_refund のどれかで、売上の支払い状態は failed にならない
+ * partial_refund: 部分返金 - 受け取った金額の一部を返金した状態
  */
-export const PaymentStatusTypeSchema = z.enum(['pending', 'processing', 'completed', 'failed', 'refunded', 'partial_refund'])
+export const PaymentStatusTypeSchema = z.enum(['pending', 'processing', 'completed', 'refunded', 'partial_refund'])
 /**
  * @description
- * 支払いステータス区分 - 決済取引の状態(status)と、売上の支払い状態(paymentStatus)を表す区分
+ * 支払いステータス区分 - 売上の支払い状態(paymentStatus)を表す区分
  *
  *
- * pending: 支払い待ち - 売上では、何も受け取っていない状態
+ * pending: 支払い待ち - 何も受け取っていない状態
  *
- * processing: 処理中 - 売上では、合計金額の一部を受け取った状態
+ * processing: 処理中 - 合計金額の一部を受け取った状態
  *
- * completed: 完了 - 決済取引では、支払いを受け取った状態。売上では、合計金額を受け取った状態
+ * completed: 完了 - 合計金額を受け取った状態
  *
- * failed: 失敗 - 支払い処理が失敗した状態
+ * refunded: 返金済み - 受け取った全額を返金した状態
  *
- * refunded: 返金済み - 決済取引では、全額を返金した状態。売上では、受け取った全額を返金した状態
- *
- * partial_refund: 部分返金 - 決済取引では、一部を返金した状態。売上では、受け取った金額の一部を返金した状態
- * 決済代行会社とは接続していないので、通らなかった決済は記録しない。記録した決済取引の状態は completed・refunded・partial_refund のどれかで、売上の支払い状態は failed にならない
+ * partial_refund: 部分返金 - 受け取った金額の一部を返金した状態
  */
 export type PaymentStatusType = z.infer<typeof PaymentStatusTypeSchema>
+
+/**
+ * @description
+ * 決済取引ステータス区分 - 記録した決済取引の状態(status)を表す区分
+ *
+ *
+ * completed: 完了 - 支払いを受け取った状態
+ *
+ * refunded: 返金済み - 全額を返金した状態
+ *
+ * partial_refund: 部分返金 - 一部を返金した状態
+ */
+export const PaymentTransactionStatusTypeSchema = z.enum(['completed', 'refunded', 'partial_refund'])
+/**
+ * @description
+ * 決済取引ステータス区分 - 記録した決済取引の状態(status)を表す区分
+ *
+ *
+ * completed: 完了 - 支払いを受け取った状態
+ *
+ * refunded: 返金済み - 全額を返金した状態
+ *
+ * partial_refund: 部分返金 - 一部を返金した状態
+ */
+export type PaymentTransactionStatusType = z.infer<typeof PaymentTransactionStatusTypeSchema>
 
 /**
  * @description
@@ -851,7 +854,7 @@ export type PointMovementReferenceType = z.infer<typeof PointMovementReferenceTy
  *
  * booking: 予約 - referenceId は予約の ID
  *
- * customer: 顧客 - 移行(transferred)の取引だけが持つ。referenceId は、ポイントを移した相手の顧客の ID
+ * customer: 顧客 - 移行(transferred)の取引だけが持つ。referenceId は、ポイントを移したもとの、統合して削除した顧客の ID
  */
 export const PointReferenceTypeSchema = z.enum(['sale', 'booking', 'customer'])
 /**
@@ -863,7 +866,7 @@ export const PointReferenceTypeSchema = z.enum(['sale', 'booking', 'customer'])
  *
  * booking: 予約 - referenceId は予約の ID
  *
- * customer: 顧客 - 移行(transferred)の取引だけが持つ。referenceId は、ポイントを移した相手の顧客の ID
+ * customer: 顧客 - 移行(transferred)の取引だけが持つ。referenceId は、ポイントを移したもとの、統合して削除した顧客の ID
  */
 export type PointReferenceType = z.infer<typeof PointReferenceTypeSchema>
 
@@ -880,7 +883,7 @@ export type PointReferenceType = z.infer<typeof PointReferenceTypeSchema>
  *
  * adjusted: 調整 - スタッフが手動でポイントを増減した取引
  *
- * transferred: 移行 - 顧客の統合で、統合して削除する顧客(サブ)の残高を、残す顧客(メイン)に移した取引。サブは残高を 0 にする負の取引、メインは、サブの残高を増やした取引(付与、正の調整、移行)のうち、使われずに残っているものごとの正の取引
+ * transferred: 移行 - 顧客の統合で、統合して削除した顧客(サブ)の残高を、残す顧客(メイン)に移した取引。サブの残高を増やした取引(付与、正の調整、移行)のうち、使われずに残っているものごとの、メインの正の取引
  */
 export const PointTransactionTypeSchema = z.enum(['earned', 'used', 'expired', 'adjusted', 'transferred'])
 /**
@@ -896,13 +899,13 @@ export const PointTransactionTypeSchema = z.enum(['earned', 'used', 'expired', '
  *
  * adjusted: 調整 - スタッフが手動でポイントを増減した取引
  *
- * transferred: 移行 - 顧客の統合で、統合して削除する顧客(サブ)の残高を、残す顧客(メイン)に移した取引。サブは残高を 0 にする負の取引、メインは、サブの残高を増やした取引(付与、正の調整、移行)のうち、使われずに残っているものごとの正の取引
+ * transferred: 移行 - 顧客の統合で、統合して削除した顧客(サブ)の残高を、残す顧客(メイン)に移した取引。サブの残高を増やした取引(付与、正の調整、移行)のうち、使われずに残っているものごとの、メインの正の取引
  */
 export type PointTransactionType = z.infer<typeof PointTransactionTypeSchema>
 
 /**
  * @description
- * 価格戦略タイプ区分 - サービスの価格設定方法を定義
+ * 価格戦略タイプ区分 - サービスの価格設定方法を、画面に示すための値。どの値でも、予約と売上の明細の料金は、サービスの price と discountPrice で決まる
  *
  *
  * fixed: 固定価格 - 常に同じ価格で提供
@@ -918,7 +921,7 @@ export type PointTransactionType = z.infer<typeof PointTransactionTypeSchema>
 export const PricingStrategyTypeSchema = z.enum(['fixed', 'variable', 'tiered', 'dynamic', 'consultation_based'])
 /**
  * @description
- * 価格戦略タイプ区分 - サービスの価格設定方法を定義
+ * 価格戦略タイプ区分 - サービスの価格設定方法を、画面に示すための値。どの値でも、予約と売上の明細の料金は、サービスの price と discountPrice で決まる
  *
  *
  * fixed: 固定価格 - 常に同じ価格で提供
@@ -932,6 +935,39 @@ export const PricingStrategyTypeSchema = z.enum(['fixed', 'variable', 'tiered', 
  * consultation_based: 要相談 - カウンセリング後に価格を決定する
  */
 export type PricingStrategyType = z.infer<typeof PricingStrategyTypeSchema>
+
+/**
+ * @description
+ * 発注更新ステータス区分 - 発注の更新(update)で指定できるステータス。発注ステータス区分(OrderStatusType)から、入荷(receive)だけが書く delivered と、取り消し(cancel)だけが書く cancelled を除いたもの
+ *
+ *
+ * draft: 下書き
+ *
+ * pending: 承認待ち
+ *
+ * approved: 承認済み
+ *
+ * ordered: 発注済み
+ *
+ * shipped: 出荷済み
+ */
+export const PurchaseOrderUpdateStatusTypeSchema = z.enum(['draft', 'pending', 'approved', 'ordered', 'shipped'])
+/**
+ * @description
+ * 発注更新ステータス区分 - 発注の更新(update)で指定できるステータス。発注ステータス区分(OrderStatusType)から、入荷(receive)だけが書く delivered と、取り消し(cancel)だけが書く cancelled を除いたもの
+ *
+ *
+ * draft: 下書き
+ *
+ * pending: 承認待ち
+ *
+ * approved: 承認済み
+ *
+ * ordered: 発注済み
+ *
+ * shipped: 出荷済み
+ */
+export type PurchaseOrderUpdateStatusType = z.infer<typeof PurchaseOrderUpdateStatusTypeSchema>
 
 /**
  * @description
@@ -1097,7 +1133,7 @@ export type ScalpConditionType = z.infer<typeof ScalpConditionTypeSchema>
 
 /**
  * @description
- * サービス提供可能性タイプ区分 - サービスが提供される時期や条件
+ * サービス提供可能性タイプ区分 - サービスが提供される時期や条件。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)が使う。使い方は AvailableSlotCrud の list に書く
  *
  *
  * always: 常時提供 - いつでも利用可能なサービス
@@ -1109,13 +1145,11 @@ export type ScalpConditionType = z.infer<typeof ScalpConditionTypeSchema>
  * by_appointment_only: 予約制 - 事前予約がある場合のみ提供するサービス
  *
  * seasonal: 季節限定 - 特定の季節のみ提供
- * 空き枠は、weekdays_only のサービスを月曜日〜金曜日だけ、weekends_only のサービスを土曜日・日曜日だけに返す(サロンのタイムゾーンでの曜日)。
- * ほかの値は、どの日も同じに扱う(空き枠からの予約は事前の予約であり、季節はサロンが serviceStatus で切り替える)
  */
 export const ServiceAvailabilityTypeSchema = z.enum(['always', 'weekdays_only', 'weekends_only', 'by_appointment_only', 'seasonal'])
 /**
  * @description
- * サービス提供可能性タイプ区分 - サービスが提供される時期や条件
+ * サービス提供可能性タイプ区分 - サービスが提供される時期や条件。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)が使う。使い方は AvailableSlotCrud の list に書く
  *
  *
  * always: 常時提供 - いつでも利用可能なサービス
@@ -1127,8 +1161,6 @@ export const ServiceAvailabilityTypeSchema = z.enum(['always', 'weekdays_only', 
  * by_appointment_only: 予約制 - 事前予約がある場合のみ提供するサービス
  *
  * seasonal: 季節限定 - 特定の季節のみ提供
- * 空き枠は、weekdays_only のサービスを月曜日〜金曜日だけ、weekends_only のサービスを土曜日・日曜日だけに返す(サロンのタイムゾーンでの曜日)。
- * ほかの値は、どの日も同じに扱う(空き枠からの予約は事前の予約であり、季節はサロンが serviceStatus で切り替える)
  */
 export type ServiceAvailabilityType = z.infer<typeof ServiceAvailabilityTypeSchema>
 
@@ -1234,6 +1266,27 @@ export const ServiceStatusTypeSchema = z.enum(['active', 'inactive', 'coming_soo
  * discontinued: 廃止 - 提供を終了したサービス
  */
 export type ServiceStatusType = z.infer<typeof ServiceStatusTypeSchema>
+
+/**
+ * @description
+ * スタッフのアカウントステータス区分 - スタッフのアカウントを利用できるかどうか。値の意味は、ユーザーアカウントステータス区分(UserAccountStatusType)の同じ値と同じ。スタッフのアカウントは招待を受け入れて作るので、メールアドレスの確認が済んでいる
+ *
+ *
+ * active: アクティブ - 利用できる
+ *
+ * locked: ロック - パスワードやコードを続けて誤って、ロックされた
+ */
+export const StaffAccountStatusTypeSchema = z.enum(['active', 'locked'])
+/**
+ * @description
+ * スタッフのアカウントステータス区分 - スタッフのアカウントを利用できるかどうか。値の意味は、ユーザーアカウントステータス区分(UserAccountStatusType)の同じ値と同じ。スタッフのアカウントは招待を受け入れて作るので、メールアドレスの確認が済んでいる
+ *
+ *
+ * active: アクティブ - 利用できる
+ *
+ * locked: ロック - パスワードやコードを続けて誤って、ロックされた
+ */
+export type StaffAccountStatusType = z.infer<typeof StaffAccountStatusTypeSchema>
 
 /**
  * @description
@@ -1395,15 +1448,9 @@ export type TwoFactorStatusType = z.infer<typeof TwoFactorStatusTypeSchema>
  *
  * unverified: メール未確認 - 登録して、メールアドレスの確認が済んでいない。確認すると active になる
  *
- * inactive: 非アクティブ - 利用を休止している
- *
- * locked: ロック - パスワードやコードを続けて誤って、ロックされた。ロックが止めるのは、パスワードとコードの確認(新しいログインなど)で、発行済みのトークンは使える。ロックが明けたあとの正しいログイン、パスワードの再設定、管理者によるロックの解除で active に戻る
- *
- * suspended: 停止 - 利用を止められている
- *
- * deleted: 削除済み - 削除された
+ * locked: ロック - パスワードやコードを続けて誤って、ロックされた。ロックが止めるのは、パスワードとコードの確認(新しいログインなど)。ロックが明けたあとの正しいログイン、パスワードの再設定、管理者によるロックの解除で active に戻る
  */
-export const UserAccountStatusTypeSchema = z.enum(['active', 'unverified', 'inactive', 'locked', 'suspended', 'deleted'])
+export const UserAccountStatusTypeSchema = z.enum(['active', 'unverified', 'locked'])
 /**
  * @description
  * ユーザーアカウントステータス区分 - アカウントを利用できるかどうか。発行済みのトークンを使えるのは、active と locked のアカウントだけ。ログインできるのは、active のアカウントと、ロックが明けた locked のアカウントだけ
@@ -1413,13 +1460,7 @@ export const UserAccountStatusTypeSchema = z.enum(['active', 'unverified', 'inac
  *
  * unverified: メール未確認 - 登録して、メールアドレスの確認が済んでいない。確認すると active になる
  *
- * inactive: 非アクティブ - 利用を休止している
- *
- * locked: ロック - パスワードやコードを続けて誤って、ロックされた。ロックが止めるのは、パスワードとコードの確認(新しいログインなど)で、発行済みのトークンは使える。ロックが明けたあとの正しいログイン、パスワードの再設定、管理者によるロックの解除で active に戻る
- *
- * suspended: 停止 - 利用を止められている
- *
- * deleted: 削除済み - 削除された
+ * locked: ロック - パスワードやコードを続けて誤って、ロックされた。ロックが止めるのは、パスワードとコードの確認(新しいログインなど)。ロックが明けたあとの正しいログイン、パスワードの再設定、管理者によるロックの解除で active に戻る
  */
 export type UserAccountStatusType = z.infer<typeof UserAccountStatusTypeSchema>
 

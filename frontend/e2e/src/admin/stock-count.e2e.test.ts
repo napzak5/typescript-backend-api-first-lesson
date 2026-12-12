@@ -46,9 +46,7 @@ const usedMeanwhile = (api: TestApi): Promise<unknown> =>
   api.query(
     `with used as (
        update inventory i
-       set "currentStock" = i."currentStock" - 10,
-           "availableStock" = i."availableStock" - 10,
-           "updatedAt" = now()
+       set "currentStock" = i."currentStock" - 10, "updatedAt" = now()
        from products p, salons s
        where p.id = i."productId" and s.id = i."salonId"
          and s.name = $1 and p."productCode" = 'COLOR001'

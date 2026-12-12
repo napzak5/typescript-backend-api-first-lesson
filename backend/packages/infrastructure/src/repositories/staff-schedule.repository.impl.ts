@@ -11,6 +11,7 @@ import type { Result } from '@beauty-salon-backend/utility'
 import { asc, desc, eq } from 'drizzle-orm'
 import { attempt } from '../database/attempt'
 import type { Database, DatabaseExecutor } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { staffMemberOf } from './_shared/staff-member'
 
 /**
@@ -40,15 +41,18 @@ export class StaffScheduleRepository implements IStaffScheduleRepository {
     salonId: SalonId,
     staffId: StaffId,
   ): Promise<Result<DbStaffSchedule[] | null, DomainError>> {
-    return attempt('Failed to find staff schedules', async () => {
-      const [member] = await this.db
-        .select({ id: staff.id })
-        .from(staff)
-        .where(staffMemberOf(salonId, staffId))
-        .limit(1)
+    // The staff member and the schedule are of one moment (`AT_ONE_MOMENT`).
+    return attempt('Failed to find staff schedules', () =>
+      this.db.transaction(async (tx) => {
+        const [member] = await tx
+          .select({ id: staff.id })
+          .from(staff)
+          .where(staffMemberOf(salonId, staffId))
+          .limit(1)
 
-      return member === undefined ? null : schedulesOf(this.db, staffId)
-    })
+        return member === undefined ? null : schedulesOf(tx, staffId)
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async replace(

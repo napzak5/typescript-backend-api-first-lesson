@@ -424,19 +424,17 @@ describe('ListInventoryAlertsUseCase', () => {
     ).not.toHaveBeenCalled()
   })
 
-  it('fails on a stored salon whose time zone the runtime does not know', async () => {
+  it('refuses a salon whose time zone the runtime does not know, as a conflict, without reading its stock', async () => {
     const dependencies = inventoryAlertDependencies(
       {},
       salonIn('Mars/Olympus_Mons'),
     )
 
-    expect(await list(dependencies)).toMatchObject({
-      type: 'error',
-      error: {
-        type: 'database',
-        message: `Stored salon ${SALON_ID} has a time zone the runtime does not know`,
-      },
-    })
+    expect(await list(dependencies)).toEqual(
+      Result.error(
+        DomainErrors.conflict(inventoryAlertMessages.timeZoneUnknown),
+      ),
+    )
     expect(
       dependencies.inventoryAlertRepository.listFacts,
     ).not.toHaveBeenCalled()
@@ -573,12 +571,20 @@ describe('GetInventoryAlertSummaryUseCase', () => {
     ).not.toHaveBeenCalled()
   })
 
-  it('fails on a stored salon whose time zone the runtime does not know', async () => {
-    expect(
-      await summarize(
-        inventoryAlertDependencies({}, salonIn('Mars/Olympus_Mons')),
+  it('refuses a salon whose time zone the runtime does not know, as a conflict, without reading its stock', async () => {
+    const dependencies = inventoryAlertDependencies(
+      {},
+      salonIn('Mars/Olympus_Mons'),
+    )
+
+    expect(await summarize(dependencies)).toEqual(
+      Result.error(
+        DomainErrors.conflict(inventoryAlertMessages.timeZoneUnknown),
       ),
-    ).toMatchObject({ type: 'error', error: { type: 'database' } })
+    )
+    expect(
+      dependencies.inventoryAlertRepository.listFacts,
+    ).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -725,21 +731,10 @@ describe('AcknowledgeInventoryAlertUseCase', () => {
     )
   })
 
-  it('fails on a stored salon whose time zone the runtime does not know', async () => {
-    expect(
-      await acknowledge(
-        answering({
-          type: 'unknownTimeZone',
-          salonId: SALON_ID,
-          timezone: 'Mars/Olympus_Mons',
-        }),
-      ),
-    ).toEqual(
+  it('refuses an alert of a salon whose time zone the runtime does not know, as a conflict', async () => {
+    expect(await acknowledge(answering({ type: 'timeZoneUnknown' }))).toEqual(
       Result.error(
-        DomainErrors.database(
-          `Stored salon ${SALON_ID} has a time zone the runtime does not know`,
-          'Mars/Olympus_Mons',
-        ),
+        DomainErrors.conflict(inventoryAlertMessages.timeZoneUnknown),
       ),
     )
   })

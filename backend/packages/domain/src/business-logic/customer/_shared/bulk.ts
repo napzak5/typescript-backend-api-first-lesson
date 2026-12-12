@@ -1,10 +1,5 @@
-import type { LocalizedText } from '@beauty-salon-shared/i18n'
-import { entityMessages } from '@beauty-salon-shared/i18n/messages/api'
-import {
-  type DomainError,
-  DomainErrors,
-  type ValidationIssue,
-} from '../../../shared'
+import { ruleMessages } from '@beauty-salon-shared/i18n/messages/api'
+import type { ValidationIssue } from '../../../shared'
 import { referrerMissing } from './rules'
 
 /**
@@ -23,27 +18,41 @@ export const atPlace = (
 ): ValidationIssue[] =>
   issues.map((issue) => ({ ...issue, field: `${path}.${issue.field}` }))
 
-/** The customer of the ID is not found. */
-export const customerNotFound = (id: string): DomainError =>
-  DomainErrors.notFound(entityMessages.customer, id)
+/**
+ * Every place of a request that names a customer who is missing, or is
+ * deleted (`pathOf` the index of the ID). The customers are named in the
+ * body, not in the path, so they are refused as values of the request.
+ */
+export const customersNotFound = (
+  ids: readonly string[],
+  missing: readonly string[],
+  pathOf: (index: number) => string,
+): ValidationIssue[] =>
+  ids.flatMap((id, index) =>
+    missing.includes(id)
+      ? [
+          {
+            field: pathOf(index),
+            rule: 'not_found',
+            message: ruleMessages.aCustomer,
+          },
+        ]
+      : [],
+  )
 
 /**
  * Every part of a request whose referrer is missing, each at its place
  * (`pathOf` the index of the part).
  */
 export const referrersNotFound = (
-  message: LocalizedText,
   referrers: readonly (string | null | undefined)[],
   missing: readonly string[],
   pathOf: (index: number) => string,
-): DomainError =>
-  DomainErrors.validation(
-    message,
-    referrers.flatMap((referrer, index) =>
-      referrer !== undefined && referrer !== null && missing.includes(referrer)
-        ? atPlace(pathOf(index), [referrerMissing])
-        : [],
-    ),
+): ValidationIssue[] =>
+  referrers.flatMap((referrer, index) =>
+    referrer !== undefined && referrer !== null && missing.includes(referrer)
+      ? atPlace(pathOf(index), [referrerMissing])
+      : [],
   )
 
 /** The rows of the IDs, in the order of the IDs. */

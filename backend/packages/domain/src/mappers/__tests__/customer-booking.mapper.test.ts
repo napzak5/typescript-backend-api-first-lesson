@@ -35,8 +35,6 @@ const OF_THE_SALON = [
   'customerId',
   'internalNotes',
   'source',
-  'reminderSent',
-  'reminderSentAt',
   'actualStartTime',
   'actualEndTime',
   'cancelledBy',
@@ -77,14 +75,11 @@ describe('CustomerBookingReadMapper.toApiCustomerBooking', () => {
           status: 'cancelled',
           internalNotes: '遅刻が多い',
           source: 'phone',
-          reminderSent: true,
-          reminderSentAt: '2026-11-19 10:00:00+09',
           actualStartTime: '2026-11-20 10:05:00+09',
           actualEndTime: '2026-11-20 12:40:00+09',
           cancelledAt: '2026-11-19 18:00:00+09',
           cancelledBy: '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f0c09',
           cancellationReason: 'スタッフの都合',
-          cancellationFee: 0,
         },
         dbBookingServices().map((line) => ({
           ...line,
@@ -100,18 +95,12 @@ describe('CustomerBookingReadMapper.toApiCustomerBooking', () => {
       data: apiCustomerBooking({
         status: 'cancelled',
         cancelledAt: '2026-11-19T09:00:00.000Z',
-        cancellationFee: 0,
       }),
     })
   })
 
   it.each<[string, Partial<DbBooking>, Partial<ApiCustomerBookingResponse>]>([
     ['the deposit', { depositAmount: null }, { depositAmount: null }],
-    [
-      'the points',
-      { pointsUsed: 300, pointsEarned: 60 },
-      { pointsUsed: 300, pointsEarned: 60 },
-    ],
     [
       'the request of the customer',
       { customerRequest: null },
@@ -121,11 +110,6 @@ describe('CustomerBookingReadMapper.toApiCustomerBooking', () => {
       'the completion',
       { status: 'completed', completedAt: '2026-11-20 12:30:00+09' },
       { status: 'completed', completedAt: '2026-11-20T03:30:00.000Z' },
-    ],
-    [
-      'the fee of a cancellation',
-      { cancellationFee: 1100 },
-      { cancellationFee: 1100 },
     ],
   ])('shows %s as the booking has it', (_case, stored, shown) => {
     expect(toApiCustomerBooking(bookingWithServices(stored))).toStrictEqual({

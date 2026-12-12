@@ -6,13 +6,13 @@
 -- - All indexes
 -- Source: backend/packages/database/src/schema.ts
 
-CREATE TYPE "public"."account_status" AS ENUM('active', 'unverified', 'inactive', 'locked', 'suspended', 'deleted');
+CREATE TYPE "public"."account_status" AS ENUM('active', 'unverified', 'locked', 'deleted');
 CREATE TYPE "public"."allergy_severity" AS ENUM('mild', 'moderate', 'severe', 'life_threatening');
 CREATE TYPE "public"."allergy_type" AS ENUM('chemical', 'fragrance', 'metal', 'latex', 'plant', 'other');
 CREATE TYPE "public"."attachment_content_type" AS ENUM('image/jpeg', 'image/png', 'image/webp', 'application/pdf');
 CREATE TYPE "public"."attachment_status" AS ENUM('pending', 'uploaded');
 CREATE TYPE "public"."booking_requirement" AS ENUM('consultation_required', 'patch_test_required', 'advance_booking_required', 'deposit_required');
-CREATE TYPE "public"."booking_status" AS ENUM('draft', 'pending', 'confirmed', 'in_progress', 'completed', 'cancelled', 'no_show');
+CREATE TYPE "public"."booking_status" AS ENUM('pending', 'confirmed', 'in_progress', 'completed', 'cancelled', 'no_show');
 CREATE TYPE "public"."customer_deletion_request_status" AS ENUM('pending', 'cancelled', 'completed');
 CREATE TYPE "public"."customer_status" AS ENUM('active', 'inactive', 'vip', 'blacklisted');
 CREATE TYPE "public"."customer_version_operation" AS ENUM('baseline', 'create', 'update', 'delete', 'restore', 'merge', 'erase');
@@ -25,7 +25,7 @@ CREATE TYPE "public"."inventory_transaction_type" AS ENUM('purchase', 'sale', 'u
 CREATE TYPE "public"."membership_tier" AS ENUM('regular', 'silver', 'gold', 'platinum', 'vip');
 CREATE TYPE "public"."order_status" AS ENUM('draft', 'pending', 'approved', 'ordered', 'shipped', 'delivered', 'cancelled');
 CREATE TYPE "public"."payment_method" AS ENUM('cash', 'credit_card', 'debit_card', 'e_money', 'qr_payment', 'bank_transfer', 'point');
-CREATE TYPE "public"."payment_status" AS ENUM('pending', 'processing', 'completed', 'failed', 'refunded', 'partial_refund');
+CREATE TYPE "public"."payment_status" AS ENUM('pending', 'processing', 'completed', 'refunded', 'partial_refund');
 CREATE TYPE "public"."point_transaction_type" AS ENUM('earned', 'used', 'expired', 'adjusted', 'transferred');
 CREATE TYPE "public"."pricing_strategy" AS ENUM('fixed', 'variable', 'tiered', 'dynamic', 'consultation_based');
 CREATE TYPE "public"."review_report_reason" AS ENUM('inappropriate', 'false_information', 'personal_information', 'spam', 'other');
@@ -93,8 +93,8 @@ CREATE TABLE "booking_status_histories" (
 	"toStatus" "booking_status" NOT NULL,
 	"changedBy" uuid,
 	"reason" text,
-	"metadata" jsonb,
-	"createdAt" timestamp with time zone DEFAULT now() NOT NULL
+	"createdAt" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "booking_status_histories_changes_status" CHECK ("fromStatus" IS DISTINCT FROM "toStatus")
 );
 
 CREATE TABLE "bookings" (
@@ -113,16 +113,11 @@ CREATE TABLE "bookings" (
 	"taxAmount" integer DEFAULT 0 NOT NULL,
 	"totalAmount" integer NOT NULL,
 	"depositAmount" integer,
-	"pointsUsed" integer,
-	"pointsEarned" integer,
 	"customerRequest" text,
 	"internalNotes" text,
-	"reminderSent" boolean DEFAULT false NOT NULL,
-	"reminderSentAt" timestamp with time zone,
 	"cancelledAt" timestamp with time zone,
 	"cancelledBy" uuid,
 	"cancellationReason" text,
-	"cancellationFee" integer,
 	"completedAt" timestamp with time zone,
 	"actualStartTime" timestamp with time zone,
 	"actualEndTime" timestamp with time zone,
@@ -133,8 +128,8 @@ CREATE TABLE "bookings" (
 	"updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "bookings_booking_number_unique" UNIQUE("bookingNumber"),
 	CONSTRAINT "bookings_actual_end_after_start" CHECK (("actualStartTime" IS NULL) OR ("actualEndTime" IS NULL) OR ("actualStartTime" < "actualEndTime")),
-	CONSTRAINT "bookings_amounts_not_negative" CHECK ((subtotal >= 0) AND ("discountAmount" >= 0) AND ("taxAmount" >= 0) AND ("totalAmount" >= 0) AND (("depositAmount" IS NULL) OR ("depositAmount" >= 0)) AND (("pointsUsed" IS NULL) OR ("pointsUsed" >= 0)) AND (("pointsEarned" IS NULL) OR ("pointsEarned" >= 0)) AND (("cancellationFee" IS NULL) OR ("cancellationFee" >= 0))),
-	CONSTRAINT "bookings_cancellation_only_when_cancelled" CHECK ((status = 'cancelled'::booking_status) OR (("cancelledBy" IS NULL) AND ("cancellationReason" IS NULL) AND ("cancellationFee" IS NULL))),
+	CONSTRAINT "bookings_amounts_not_negative" CHECK ((subtotal >= 0) AND ("discountAmount" >= 0) AND ("taxAmount" >= 0) AND ("totalAmount" >= 0) AND (("depositAmount" IS NULL) OR ("depositAmount" >= 0))),
+	CONSTRAINT "bookings_cancellation_only_when_cancelled" CHECK ((status = 'cancelled'::booking_status) OR (("cancelledBy" IS NULL) AND ("cancellationReason" IS NULL))),
 	CONSTRAINT "bookings_cancelled_has_time" CHECK ((status = 'cancelled'::booking_status) = ("cancelledAt" IS NOT NULL)),
 	CONSTRAINT "bookings_completed_has_time" CHECK ((status = 'completed'::booking_status) = ("completedAt" IS NOT NULL)),
 	CONSTRAINT "bookings_discount_within_subtotal" CHECK ("discountAmount" <= subtotal),
@@ -311,8 +306,6 @@ CREATE TABLE "inventory" (
 	"salonId" uuid NOT NULL,
 	"productId" uuid NOT NULL,
 	"currentStock" numeric(10, 2) NOT NULL,
-	"availableStock" numeric(10, 2) NOT NULL,
-	"reservedStock" numeric(10, 2) DEFAULT '0' NOT NULL,
 	"lotNumber" varchar(100),
 	"expiryDate" date,
 	"location" varchar(100),
@@ -323,7 +316,7 @@ CREATE TABLE "inventory" (
 	"createdAt" timestamp with time zone DEFAULT now() NOT NULL,
 	"updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "inventory_unique" UNIQUE("salonId","productId","lotNumber"),
-	CONSTRAINT "inventory_stock" CHECK (("currentStock" >= (0)::numeric) AND ("reservedStock" >= (0)::numeric) AND ("reservedStock" <= "currentStock") AND ("availableStock" = ("currentStock" - "reservedStock")))
+	CONSTRAINT "inventory_stock" CHECK ("currentStock" >= (0)::numeric)
 );
 
 CREATE TABLE "inventory_alert_acknowledgements" (
@@ -424,27 +417,19 @@ CREATE TABLE "payment_transactions" (
 	"transactionNumber" varchar(100) NOT NULL,
 	"amount" integer NOT NULL,
 	"status" "payment_status" NOT NULL,
-	"processorTransactionId" varchar(255),
-	"processorResponse" jsonb,
 	"cardLastFour" varchar(4),
 	"cardBrand" varchar(50),
-	"errorCode" varchar(100),
-	"errorMessage" text,
-	"processedAt" timestamp with time zone,
-	"failedAt" timestamp with time zone,
 	"refundedAt" timestamp with time zone,
 	"refundAmount" integer,
 	"refundReason" text,
-	"metadata" jsonb,
 	"createdAt" timestamp with time zone DEFAULT now() NOT NULL,
 	"updatedAt" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "payment_transactions_transaction_number_unique" UNIQUE("transactionNumber"),
 	CONSTRAINT "payment_transactions_amount_positive" CHECK (amount >= 1),
 	CONSTRAINT "payment_transactions_card_last_four_digits" CHECK (("cardLastFour" IS NULL) OR (("cardLastFour")::text ~ '^[0-9]{4}$'::text)),
-	CONSTRAINT "payment_transactions_failure_of_failed" CHECK (((status = 'failed'::payment_status) = ("failedAt" IS NOT NULL)) AND ((status = 'failed'::payment_status) OR (("errorCode" IS NULL) AND ("errorMessage" IS NULL)))),
-	CONSTRAINT "payment_transactions_received_has_time" CHECK ((status = ANY (ARRAY['completed'::payment_status, 'refunded'::payment_status, 'partial_refund'::payment_status])) = ("processedAt" IS NOT NULL)),
 	CONSTRAINT "payment_transactions_refund_amount" CHECK (((status <> 'refunded'::payment_status) OR ("refundAmount" = amount)) AND ((status <> 'partial_refund'::payment_status) OR (("refundAmount" >= 1) AND ("refundAmount" < amount)))),
-	CONSTRAINT "payment_transactions_refund_of_refunded" CHECK (((status = ANY (ARRAY['refunded'::payment_status, 'partial_refund'::payment_status])) = ("refundedAt" IS NOT NULL)) AND ((status = ANY (ARRAY['refunded'::payment_status, 'partial_refund'::payment_status])) = ("refundAmount" IS NOT NULL)) AND ((status = ANY (ARRAY['refunded'::payment_status, 'partial_refund'::payment_status])) OR ("refundReason" IS NULL)))
+	CONSTRAINT "payment_transactions_refund_of_refunded" CHECK (((status = ANY (ARRAY['refunded'::payment_status, 'partial_refund'::payment_status])) = ("refundedAt" IS NOT NULL)) AND ((status = ANY (ARRAY['refunded'::payment_status, 'partial_refund'::payment_status])) = ("refundAmount" IS NOT NULL)) AND ((status = ANY (ARRAY['refunded'::payment_status, 'partial_refund'::payment_status])) OR ("refundReason" IS NULL))),
+	CONSTRAINT "payment_transactions_status_received" CHECK (status = ANY (ARRAY['completed'::payment_status, 'refunded'::payment_status, 'partial_refund'::payment_status]))
 );
 
 CREATE TABLE "products" (
@@ -569,7 +554,6 @@ CREATE TABLE "reviews" (
 	"title" varchar(255),
 	"comment" text,
 	"imageUrls" jsonb DEFAULT '[]'::jsonb NOT NULL,
-	"isVerified" boolean DEFAULT false NOT NULL,
 	"helpfulCount" integer DEFAULT 0 NOT NULL,
 	"reportCount" integer DEFAULT 0 NOT NULL,
 	"ownerResponse" text,
@@ -751,7 +735,7 @@ CREATE TABLE "sessions" (
 	"userId" uuid NOT NULL,
 	"tokenHash" text NOT NULL,
 	"refreshTokenHash" text NOT NULL,
-	"ipAddress" varchar(50),
+	"ipAddress" varchar(50) NOT NULL,
 	"userAgent" text,
 	"expiresAt" timestamp with time zone NOT NULL,
 	"refreshExpiresAt" timestamp with time zone NOT NULL,
@@ -939,10 +923,12 @@ CREATE TABLE "users" (
 	"twoFactorLastUsedStep" integer,
 	CONSTRAINT "users_backup_codes_are_a_list" CHECK (jsonb_typeof("backupCodes") = 'array'::text),
 	CONSTRAINT "users_backup_codes_match_status" CHECK (("twoFactorStatus" = 'disabled'::two_factor_status) = ("backupCodes" IS NULL)),
+	CONSTRAINT "users_deleted_has_time" CHECK ((status = 'deleted'::account_status) = ("deletedAt" IS NOT NULL)),
 	CONSTRAINT "users_email_lower_case" CHECK ((email)::text = lower((email)::text)),
 	CONSTRAINT "users_email_verification_token_complete" CHECK (("emailVerificationTokenHash" IS NULL) = ("emailVerificationExpiry" IS NULL)),
 	CONSTRAINT "users_password_reset_token_complete" CHECK (("passwordResetTokenHash" IS NULL) = ("passwordResetExpiry" IS NULL)),
 	CONSTRAINT "users_staff_needs_salon_role" CHECK (("staffId" IS NULL) OR (role = ANY (ARRAY['owner'::user_role, 'manager'::user_role, 'staff'::user_role]))),
+	CONSTRAINT "users_staff_not_unverified" CHECK (("staffId" IS NULL) OR (status <> 'unverified'::account_status)),
 	CONSTRAINT "users_two_factor_secret_matches_status" CHECK (("twoFactorStatus" = 'disabled'::two_factor_status) = ("twoFactorSecret" IS NULL)),
 	CONSTRAINT "users_two_factor_step_needs_secret" CHECK (("twoFactorLastUsedStep" IS NULL) OR ("twoFactorSecret" IS NOT NULL))
 );

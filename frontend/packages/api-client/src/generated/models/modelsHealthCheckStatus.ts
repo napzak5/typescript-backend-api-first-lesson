@@ -4,7 +4,7 @@
  */
 
 /**
- * 依存先の状態。`up` は応答した、`down` は応答しなかった。
+ * 依存先の状態。`up` は失敗せずに応答した、`down` は失敗したか、応答しなかった。
  */
 export type ModelsHealthCheckStatus = typeof ModelsHealthCheckStatus[keyof typeof ModelsHealthCheckStatus];
 

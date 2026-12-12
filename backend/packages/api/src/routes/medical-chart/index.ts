@@ -3,6 +3,7 @@ import type {
   MedicalChartUseCaseDependencies,
 } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { addCustomerAllergyHandler } from './add-customer-allergy.handler'
 import { createMedicalChartHandler } from './create-medical-chart.handler'
@@ -39,22 +40,32 @@ export const createMedicalChartRouter = (
   const router = Router()
 
   router.get('/', listMedicalChartsHandler(dependencies, authenticated))
-  router.post('/', createMedicalChartHandler(dependencies, authenticated))
+  router.post(
+    '/',
+    jsonBody,
+    createMedicalChartHandler(dependencies, authenticated),
+  )
   router.get(
     '/customer/:customerId',
     getMedicalChartHandler(dependencies, authenticated),
   )
-  router.patch('/:id', updateMedicalChartHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updateMedicalChartHandler(dependencies, authenticated),
+  )
   router.get(
     '/customer/:customerId/allergies',
     listCustomerAllergiesHandler(dependencies, authenticated),
   )
   router.post(
     '/customer/:customerId/allergies',
+    jsonBody,
     addCustomerAllergyHandler(dependencies, authenticated),
   )
   router.patch(
     '/customer/:customerId/allergies/:allergyId',
+    jsonBody,
     updateCustomerAllergyHandler(dependencies, authenticated),
   )
   router.delete(

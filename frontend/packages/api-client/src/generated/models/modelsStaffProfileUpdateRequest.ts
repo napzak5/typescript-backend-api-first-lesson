@@ -16,7 +16,7 @@ export interface ModelsStaffProfileUpdateRequest {
      */
   bio?: string | null;
   /**
-     * プロフィール画像のURL(http か https)。URL を保存するだけで、画像のファイルは受け取らない。nullでクリア
+     * プロフィール画像のURL。URL を保存するだけで、画像のファイルは受け取らない。nullでクリア
      * @maxLength 500
      * @nullable
      */

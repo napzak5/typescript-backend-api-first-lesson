@@ -80,9 +80,9 @@ test.describe('the staff ledger, in a browser', () => {
       page.getByText('Rina Kato さんを、スタッフ台帳に登録しました。'),
     ).toBeVisible()
     await expect(heading(page, 'スタッフの内容')).toBeFocused()
-    await expect(
-      page.getByRole('region', { name: 'スタッフ', exact: true }),
-    ).toContainText('レベルジュニア')
+    await expect(part(page, 'スタッフ', { exact: true })).toContainText(
+      'レベルジュニア',
+    )
     expect(await storedOf(api, RINA)).toEqual([
       { isActive: true, removed: false },
     ])
@@ -102,9 +102,9 @@ test.describe('the staff ledger, in a browser', () => {
     // Assert
     await expect(page.getByText('スタッフ情報を直しました。')).toBeVisible()
     await expect(heading(page, 'スタッフの内容')).toBeFocused()
-    await expect(
-      page.getByRole('region', { name: 'スタッフ', exact: true }),
-    ).toContainText('状態無効')
+    await expect(part(page, 'スタッフ', { exact: true })).toContainText(
+      '状態無効',
+    )
     expect(await storedOf(api, RINA)).toEqual([
       { isActive: false, removed: false },
     ])

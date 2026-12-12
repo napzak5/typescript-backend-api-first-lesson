@@ -20,7 +20,8 @@ export type ExecuteCustomerDeletionRequestsResponse = JsonBody<
 /**
  * Links of the deletion request of a customer: where it is read and
  * cancelled, and the customer. `collectionPath` is where the customer
- * routes are mounted.
+ * routes are mounted. The ID of the customer, a part of the path above
+ * the request, is spelled as the path wrote it.
  */
 export const customerDeletionRequestLinks = (
   collectionPath: string,

@@ -97,6 +97,8 @@ export type AttachmentRead =
   | { type: 'found'; attachment: UploadedAttachment }
   /** None has the ID, it was removed, it is of a salon the account does not reach, or its upload is awaited */
   | NotFound
+  /** The account belongs to no salon any more */
+  | Forbidden
   | Unread
 
 /**
@@ -109,7 +111,6 @@ export const readAttachment = async (
 ): Promise<AttachmentRead> => {
   const answer = await attachmentCrudGet(attachmentId).catch(() => null)
 
-  // A 403 is the answer to an account of no salon, which the screens are not for
   return match(answer)
     .returnType<AttachmentRead>()
     .with({ status: 200 }, ({ data }) =>
@@ -119,7 +120,7 @@ export const readAttachment = async (
         .otherwise(() => NOT_FOUND),
     )
     .with({ status: P.union(400, 404) }, () => NOT_FOUND)
-    .with({ status: 403 }, () => FAILED)
+    .with({ status: 403 }, () => FORBIDDEN)
     .with(P.union(...UNANSWERED_PARTS), unreadOf)
     .exhaustive(outsideTheContract)
 }

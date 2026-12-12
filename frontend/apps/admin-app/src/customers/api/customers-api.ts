@@ -10,6 +10,7 @@ import {
   type Page,
   pageOf,
   REFUSED_PARTS,
+  type RefusedValue,
   refusedValuesOf,
   UNANSWERED_PARTS,
   type Unread,
@@ -58,6 +59,8 @@ export type CustomerRead =
   | { type: 'found'; customer: ModelsCustomerResponse }
   /** No customer has the ID, or the customer was removed */
   | NotFound
+  /** The account belongs to no salon any more: a member of any salon reads the ledger */
+  | Forbidden
   | Unread
 
 /**
@@ -71,15 +74,21 @@ export type CustomersRead =
 const idSchema = z.uuid()
 
 /**
- * Whatever the API answers that is neither the customer nor "not found":
- * 403 too, which an account that no salon reaches is given, and which the
- * screens of the salon have already said.
+ * Whatever the API answers that is neither the customers nor "not found",
+ * to a read that comes after another read of the screen: 403 too, which
+ * an account that no salon reaches is given. The read before it (the
+ * customer of the address, a page of a list) has told such an account so;
+ * a 403 here is a salon the account left meanwhile.
  */
 const unreadOfAnswer = (
   answer: { status: 403 } | Parameters<typeof unreadOf>[0],
 ): Unread => (answer?.status === 403 ? FAILED : unreadOf(answer))
 
-export type CustomerPage = Page<ModelsCustomerResponse> | Unread
+/**
+ * A page of customers. `forbidden` is an account that belongs to no salon
+ * any more: a member of any salon reads the ledger.
+ */
+export type CustomerPage = Page<ModelsCustomerResponse> | Forbidden | Unread
 
 /** The key of a customer the screens read. */
 export const customerKeyOf = (customerId: string): string[] => [
@@ -141,7 +150,8 @@ export const findCustomers = async (
   return match(answer)
     .returnType<CustomerPage>()
     .with({ status: 200 }, ({ data }) => pageOf(data.data, data.meta))
-    .with(P.union(...REFUSED_PARTS, { status: 403 }), unreadOfAnswer)
+    .with({ status: 403 }, () => FORBIDDEN)
+    .with(P.union(...REFUSED_PARTS), unreadOf)
     .exhaustive(outsideTheContract)
 }
 
@@ -163,7 +173,8 @@ export const readCustomerPage = async (
   return match(answer)
     .returnType<CustomerPage>()
     .with({ status: 200 }, ({ data }) => pageOf(data.data, data.meta))
-    .with(P.union(...REFUSED_PARTS, { status: 403 }), unreadOfAnswer)
+    .with({ status: 403 }, () => FORBIDDEN)
+    .with(P.union(...REFUSED_PARTS), unreadOf)
     .exhaustive(outsideTheContract)
 }
 
@@ -181,7 +192,8 @@ export const readCustomer = async (id: string): Promise<CustomerRead> => {
       customer: data.data,
     }))
     .with({ status: 404 }, () => NOT_FOUND)
-    .with(P.union(...REFUSED_PARTS, { status: 403 }), unreadOfAnswer)
+    .with({ status: 403 }, () => FORBIDDEN)
+    .with(P.union(...REFUSED_PARTS), unreadOf)
     .exhaustive(outsideTheContract)
 }
 
@@ -195,27 +207,27 @@ const found = (
   customers: new Map(customers.map((customer) => [customer.id, customer])),
 })
 
-/** The customers one by one: those who were removed are left out. */
-const readOneByOne = async (ids: readonly string[]): Promise<CustomersRead> => {
-  const reads = await Promise.all(ids.map(readCustomer))
-  const unread = reads.find(
-    (read) => read.type === 'tooManyRequests' || read.type === 'failed',
+/**
+ * The customers of a request that the API did not find, in the order of
+ * the request: a 400 names each at its place (`placeOf` its index:
+ * `ids.<n>`, `items.<n>.id`). None when it refused something else.
+ */
+export const customersNotFoundIn = (
+  ids: readonly string[],
+  refused: readonly RefusedValue[],
+  placeOf: (index: number) => string,
+): string[] =>
+  ids.filter((_, index) =>
+    refused.some(
+      ({ field, rule }) => field === placeOf(index) && rule === 'not_found',
+    ),
   )
-  if (unread?.type === 'tooManyRequests' || unread?.type === 'failed') {
-    return unread
-  }
-
-  return found(
-    reads.flatMap((read) => (read.type === 'found' ? [read.customer] : [])),
-  )
-}
 
 /**
  * The customers of a list (no more than 100), in one request
- * (`POST /customers/batch/get`). The API refuses the whole request when one
- * of them was removed, and names that one only in a sentence: then every
- * customer is read on their own (`GET /customers/{id}`), and those who
- * were removed are left out.
+ * (`POST /customers/batch/get`). The API refuses the whole request when
+ * some of them were removed, and names each at its place: those are left
+ * out, and the others are read again.
  */
 export const readCustomers = async (
   ids: readonly string[],
@@ -230,9 +242,19 @@ export const readCustomers = async (
   return match(answer)
     .returnType<CustomersRead | Promise<CustomersRead>>()
     .with({ status: 200 }, ({ data }) => found(data.data))
-    .with({ status: 404 }, () => readOneByOne(asked))
+    .with({ status: 400 }, ({ data }) => {
+      const gone = customersNotFoundIn(
+        asked,
+        refusedValuesOf(data),
+        (index) => `ids.${index}`,
+      )
+
+      return gone.length === 0
+        ? FAILED
+        : readCustomers(asked.filter((id) => !gone.includes(id)))
+    })
     .with({ status: P.union(413, 415) }, () => FAILED)
-    .with(P.union(...REFUSED_PARTS, { status: 403 }), unreadOfAnswer)
+    .with(P.union(...UNANSWERED_PARTS, { status: 403 }), unreadOfAnswer)
     .exhaustive(outsideTheContract)
 }
 

@@ -1,5 +1,6 @@
 import type { BookingUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { cancelBookingHandler } from './cancel-booking.handler'
 import { completeBookingHandler } from './complete-booking.handler'
@@ -38,23 +39,33 @@ export const createBookingRouter = (
   const router = Router()
 
   router.get('/', listBookingsHandler(dependencies, authenticated))
-  router.post('/', createBookingHandler(dependencies, authenticated))
+  router.post('/', jsonBody, createBookingHandler(dependencies, authenticated))
   router.get('/:id', getBookingHandler(dependencies, authenticated))
-  router.patch('/:id', updateBookingHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updateBookingHandler(dependencies, authenticated),
+  )
   router.delete('/:id', deleteBookingHandler(dependencies, authenticated))
   router.post(
     '/:id/confirm',
     confirmBookingHandler(dependencies, authenticated),
   )
-  router.post('/:id/cancel', cancelBookingHandler(dependencies, authenticated))
+  router.post(
+    '/:id/cancel',
+    jsonBody,
+    cancelBookingHandler(dependencies, authenticated),
+  )
   router.post('/:id/start', startBookingHandler(dependencies, authenticated))
   router.post(
     '/:id/complete',
+    jsonBody,
     completeBookingHandler(dependencies, authenticated),
   )
   router.post('/:id/no-show', noShowBookingHandler(dependencies, authenticated))
   router.post(
     '/:id/reschedule',
+    jsonBody,
     rescheduleBookingHandler(dependencies, authenticated),
   )
 

@@ -1,5 +1,6 @@
 import type { AuthUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { neverStored } from '../../shared/never-stored'
 import { changePasswordHandler } from './change-password.handler'
@@ -53,38 +54,52 @@ export const createAuthRouter = (
 
   router.use(neverStored)
 
-  router.post('/register', registerHandler(dependencies))
-  router.post('/login', loginHandler(dependencies))
-  router.post('/refresh', refreshTokenHandler(dependencies))
+  router.post('/register', jsonBody, registerHandler(dependencies))
+  router.post('/login', jsonBody, loginHandler(dependencies))
+  router.post('/refresh', jsonBody, refreshTokenHandler(dependencies))
   router.post('/logout', logoutHandler(dependencies, authenticated))
   router.post('/logout-all', logoutAllHandler(dependencies, authenticated))
   router.get('/me', getCurrentUserHandler(dependencies, authenticated))
-  router.post('/verify-email/send', sendEmailVerificationHandler(dependencies))
+  router.post(
+    '/verify-email/send',
+    jsonBody,
+    sendEmailVerificationHandler(dependencies),
+  )
   router.post(
     '/verify-email/confirm',
+    jsonBody,
     confirmEmailVerificationHandler(dependencies),
   )
-  router.post('/forgot-password', forgotPasswordHandler(dependencies))
-  router.post('/reset-password/verify', verifyResetTokenHandler(dependencies))
-  router.post('/reset-password', resetPasswordHandler(dependencies))
+  router.post('/forgot-password', jsonBody, forgotPasswordHandler(dependencies))
+  router.post(
+    '/reset-password/verify',
+    jsonBody,
+    verifyResetTokenHandler(dependencies),
+  )
+  router.post('/reset-password', jsonBody, resetPasswordHandler(dependencies))
   router.post(
     '/change-password',
+    jsonBody,
     changePasswordHandler(dependencies, authenticated),
   )
   router.post(
     '/2fa/enable',
+    jsonBody,
     enableTwoFactorHandler(dependencies, authenticated),
   )
   router.post(
     '/2fa/verify',
+    jsonBody,
     verifyTwoFactorHandler(dependencies, authenticated),
   )
   router.post(
     '/2fa/disable',
+    jsonBody,
     disableTwoFactorHandler(dependencies, authenticated),
   )
   router.post(
     '/2fa/backup-codes',
+    jsonBody,
     generateBackupCodesHandler(dependencies, authenticated),
   )
   router.get('/sessions', listSessionsHandler(dependencies, authenticated))

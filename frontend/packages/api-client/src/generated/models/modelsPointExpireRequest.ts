@@ -8,7 +8,7 @@
  */
 export interface ModelsPointExpireRequest {
   /**
-     * 対象顧客の ID。削除されていないすべての顧客を処理する場合はnull
+     * 対象顧客の ID。削除されていないすべての顧客を処理する場合はnull(削除された顧客の、有効期限を過ぎたポイントは、そのまま残る)
      * @nullable
      */
   customerId: string | null;

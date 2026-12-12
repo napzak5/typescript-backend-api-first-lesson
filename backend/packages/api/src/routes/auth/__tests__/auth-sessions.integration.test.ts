@@ -222,7 +222,7 @@ describe('Sessions of the signed-in user', () => {
       const runOut = await insertSession(db, user.id, accessRunOut)
       const remembered = await insertSession(db, user.id, {
         ...older,
-        ipAddress: null,
+        ipAddress: '2001:db8::7',
         userAgent: null,
       })
       await insertSession(db, user.id, {
@@ -252,7 +252,7 @@ describe('Sessions of the signed-in user', () => {
         {
           id: remembered.id,
           userId: user.id,
-          ipAddress: null,
+          ipAddress: '2001:db8::7',
           userAgent: null,
           ...older,
           current: false,

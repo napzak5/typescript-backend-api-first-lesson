@@ -1,6 +1,9 @@
 import { UNREAD_TYPES, unreadMessageOf } from '@beauty-salon-frontend/answers'
 import type { ModelsSalonResponse } from '@beauty-salon-frontend/api-client'
-import { WithSalon } from '@beauty-salon-frontend/salon-screens'
+import {
+  OtherSalonNotice,
+  WithSalon,
+} from '@beauty-salon-frontend/salon-screens'
 import { useSignedInUser } from '@beauty-salon-frontend/session'
 import {
   LoadingIndicator,
@@ -188,6 +191,13 @@ const AttachmentPart = ({ salon, attachmentId }: AttachmentPartProps) => {
       ))
       .with({ type: 'notFound' }, () => (
         <AttachmentNotFound salonId={salon.id} />
+      ))
+      // To a member of another salon the file is not found: a 403 is the answer to an account of no salon
+      .with({ type: 'forbidden' }, () => (
+        <>
+          <PageHeader title={say(titles.file)} description={salon.name} />
+          <OtherSalonNotice what={names.filesOfTheSalon} />
+        </>
       ))
       // A file of another salon, or of none. The salon is compared by a
       // predicate: as a pattern, a string that is no literal would rule

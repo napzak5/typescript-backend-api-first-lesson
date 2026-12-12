@@ -25,6 +25,13 @@ export interface TestDatabase {
     operation: 'INSERT' | 'UPDATE' | 'DELETE',
   ): Promise<void>
   /**
+   * Gives text columns the collation of a language (`und-x-icu`), as a
+   * database created with one has: it puts `A10` between `a-1` and `a2`,
+   * where the code points put it first. `columns` names each as
+   * `table.column`, and keeps its type.
+   */
+  collatedByLanguage(...columns: string[]): Promise<void>
+  /**
    * Runs `write` while a transaction of the test's own holds what `hold`
    * locked. Once a statement of the database waits for a lock, the
    * transaction makes `change` and commits, and `write` goes on: what
@@ -74,6 +81,22 @@ export const useTestDatabase = (): TestDatabase => {
       await client.unsafe(
         `create trigger skip_write before ${operation} on "${table}" for each row execute function skip_write()`,
       )
+    },
+    collatedByLanguage: async (...columns) => {
+      const client = databases.client()
+      for (const named of columns) {
+        const [table, column] = named.split('.')
+        const [found] = await client<{ type: string }[]>`
+          select format_type(atttypid, atttypmod) as type from pg_attribute
+          where attrelid = ${table ?? ''}::regclass and attname = ${column ?? ''}
+        `
+        if (found === undefined) {
+          throw new Error(`The database has no column ${named}`)
+        }
+        await client.unsafe(
+          `alter table "${table}" alter column "${column}" type ${found.type} collate "und-x-icu"`,
+        )
+      }
     },
     whileHeld: async (hold, change, write) => {
       const holder = await databases.client().reserve()

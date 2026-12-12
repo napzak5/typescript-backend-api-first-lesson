@@ -30,12 +30,13 @@ import {
   type SQL,
   sql,
 } from 'drizzle-orm'
-import type { AnyPgColumn, PgTransactionConfig } from 'drizzle-orm/pg-core'
+import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import { attempt } from '../database/attempt'
 import { CLOCK, CLOCK_ONCE, ONE_MOMENT } from '../database/clock'
 import { totalOf } from '../database/count'
 import type { Database, DatabaseExecutor } from '../database/index'
 import { containing } from '../database/like'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 
 /**
  * The charts that are shown: those of the customers who are not deleted. A
@@ -87,11 +88,6 @@ const ofAllergies = (
       .where(eq(customerAllergies.customerId, medicalCharts.customerId)),
   )
   return hasAllergies ? withAllergy : not(withAllergy)
-}
-
-const AT_ONE_MOMENT: PgTransactionConfig = {
-  isolationLevel: 'repeatable read',
-  accessMode: 'read only',
 }
 
 export class MedicalChartRepository implements IMedicalChartRepository {

@@ -23,13 +23,8 @@ const PAYMENT_PROPERTIES = [
   'cardBrand',
   'cardLastFour',
   'createdAt',
-  'errorCode',
-  'errorMessage',
-  'failedAt',
   'id',
   'paymentMethodId',
-  'processedAt',
-  'processorTransactionId',
   'refundAmount',
   'refundReason',
   'refundedAt',
@@ -58,7 +53,7 @@ describe('PaymentReadMapper.toApiPayment', () => {
     expect(toApi()).toEqual({ type: 'success', data: apiPayment() })
   })
 
-  it('has exactly the properties of PaymentResponse: what a processor answered stays in the ledger', () => {
+  it('has exactly the properties of PaymentResponse', () => {
     const result = toApi()
 
     expect(
@@ -66,22 +61,10 @@ describe('PaymentReadMapper.toApiPayment', () => {
     ).toEqual(PAYMENT_PROPERTIES)
   })
 
-  it('returns a payment as the record of it is written: nothing of a processor, no card', () => {
-    expect(
-      toApi({
-        processorTransactionId: null,
-        processorResponse: null,
-        metadata: null,
-        cardLastFour: null,
-        cardBrand: null,
-      }),
-    ).toEqual({
+  it('returns a payment that was not paid by card without a card', () => {
+    expect(toApi({ cardLastFour: null, cardBrand: null })).toEqual({
       type: 'success',
-      data: apiPayment({
-        processorTransactionId: null,
-        cardLastFour: null,
-        cardBrand: null,
-      }),
+      data: apiPayment({ cardLastFour: null, cardBrand: null }),
     })
   })
 
@@ -92,30 +75,9 @@ describe('PaymentReadMapper.toApiPayment', () => {
     })
   })
 
-  it('returns what a payment that failed has', () => {
-    expect(
-      toApi({
-        status: 'failed',
-        processedAt: null,
-        failedAt: '2026-11-20 12:42:11+09',
-        errorCode: 'card_declined',
-        errorMessage: 'The card was declined',
-      }),
-    ).toEqual({
-      type: 'success',
-      data: apiPayment({
-        status: 'failed',
-        processedAt: null,
-        failedAt: '2026-11-20T03:42:11.000Z',
-        errorCode: 'card_declined',
-        errorMessage: 'The card was declined',
-      }),
-    })
-  })
-
   it.each<[string, Partial<DbPaymentTransaction>]>([
-    ['a time it was processed at that is none', { processedAt: 'soon' }],
-    ['a time it failed at that is none', { failedAt: 'never' }],
+    ['the status pending, which only a sale has', { status: 'pending' }],
+    ['the status processing, which only a sale has', { status: 'processing' }],
     ['a time it was refunded at that is none', { refundedAt: 'later' }],
     ['a time it was created at that is none', { createdAt: '' }],
     ['a time it was updated at that is none', { updatedAt: 'now' }],

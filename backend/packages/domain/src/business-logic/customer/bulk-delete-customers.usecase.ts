@@ -8,7 +8,7 @@ import type { ApiCustomerBulkDeleteResponse } from '../../models/customer'
 import { customerBulkDeleteRequestSchema } from '../../schemas/customer-bulk.schema'
 import { type DomainError, DomainErrors, parseWith } from '../../shared'
 import { mayDeleteCustomers } from './_shared/authorization'
-import { customerNotFound } from './_shared/bulk'
+import { customersNotFound } from './_shared/bulk'
 import type { CustomerUseCaseDependencies } from './_shared/dependencies'
 
 const MESSAGE = customerMessages.invalidCustomerDeletion
@@ -19,8 +19,8 @@ export class BulkDeleteCustomersUseCase {
   /**
    * Deletes every customer of the request, as a single delete deletes one,
    * or none. Whether the actor may is decided before the request is read.
-   * A customer that is not there is told before one that a booking which
-   * is not finished refers to.
+   * The customers that are not there are refused at their places in the
+   * request, before one that a booking which is not finished refers to.
    */
   async execute(
     actor: Actor,
@@ -48,8 +48,13 @@ export class BulkDeleteCustomersUseCase {
       .with({ type: 'deleted' }, () =>
         Result.success(CustomerReadMapper.toApiBulkDelete(ids)),
       )
-      .with({ type: 'customerNotFound' }, ({ id }) =>
-        Result.error(customerNotFound(id)),
+      .with({ type: 'customersNotFound' }, ({ missing }) =>
+        Result.error(
+          DomainErrors.validation(
+            MESSAGE,
+            customersNotFound(ids, missing, (index) => `ids.${index}`),
+          ),
+        ),
       )
       .with({ type: 'bookingsUnfinished' }, ({ customer }) =>
         Result.error(

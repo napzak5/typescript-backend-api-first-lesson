@@ -88,18 +88,20 @@ export const inventoryMessages = {
     en: 'The stock row cannot be deleted: it counts stock; bring it to zero with a stock movement first',
     ja: 'この在庫の行は削除できません。在庫が残っています。先に、在庫の移動で 0 にしてください',
   }),
-  /** `inventoryId` is the stock row. */
-  countedBelowReserved: (inventoryId: string) =>
-    text({
-      en: `What was counted of stock row ${inventoryId} is below its reserved stock`,
-      ja: `在庫の行 ${inventoryId} の数えた数量が、引当済みの在庫を下回っています`,
-    }),
-  stockBelowReserved: text({
-    en: 'The stock of the row would fall below its reserved stock',
-    ja: 'この行の在庫が、引当済みの在庫を下回ります',
+  stockBelowZero: text({
+    en: 'The stock of the row would fall below 0',
+    ja: 'この行の在庫が、0 を下回ります',
   }),
   stockAboveLimit: text({
     en: 'The stock of the row would go above 99999999.99',
     ja: 'この行の在庫が、99999999.99 を超えます',
+  }),
+  timeZoneUnknown: text({
+    en: 'The time zone of the salon is not one that is known, so which of its stock expires soon cannot be told; correct the time zone of the salon first',
+    ja: 'サロンのタイムゾーンが、知られているものではないので、どの在庫の使用期限が近いかがわかりません。先に、サロンのタイムゾーンを直してください',
+  }),
+  valueBeyondNumber: text({
+    en: 'The value of the stock of the salon is above 9007199254740991, more than a number of the report holds exactly',
+    ja: 'サロンの在庫評価額が 9007199254740991 を超え、レポートの数では正確に表せません',
   }),
 }

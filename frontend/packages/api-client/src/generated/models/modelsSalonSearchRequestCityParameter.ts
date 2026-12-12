@@ -4,6 +4,6 @@
  */
 
 /**
- * 市区町村名による絞り込み(完全一致)。空文字と空白だけの文字列は指定できない
+ * 市区町村名による絞り込み(完全一致)。空白だけの文字列は指定できない
  */
 export type ModelsSalonSearchRequestCityParameter = string;

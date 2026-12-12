@@ -26,18 +26,25 @@ export const purchaseOrderFormMessages = {
     /** How many of a row there are, below its quantity: 「在庫数 12 bottle」 */
     inStock: (quantity: LocalizedText) =>
       text({ en: `In stock: ${quantity.en}`, ja: `在庫数 ${quantity.ja}` }),
-    unitPrice: text({ en: 'Unit price (yen)', ja: '単価（円）' }),
+    /** The amounts of an order are in the currency of the salon, named: 「単価（日本円）」 */
+    unitPrice: (currency: LocalizedText) =>
+      text({
+        en: `Unit price (${currency.en})`,
+        ja: `単価（${currency.ja}）`,
+      }),
     /** What the items come to, worked out as they are entered: 「小計 ￥5,500」 */
     subtotal: (amount: LocalizedText) =>
       text({ en: `Subtotal ${amount.en}`, ja: `小計 ${amount.ja}` }),
-    tax: text({ en: 'Tax (yen)', ja: '税額（円）' }),
+    tax: (currency: LocalizedText) =>
+      text({ en: `Tax (${currency.en})`, ja: `税額（${currency.ja}）` }),
     /** The tax the rate of the salon makes of the subtotal: 「小計の 10% は ￥550 です」 */
     taxDescription: (rate: LocalizedText, amount: LocalizedText) =>
       text({
-        en: `Enter it as the bill of the supplier says. ${rate.en} of the subtotal is ${amount.en} (rounded down to the yen).`,
-        ja: `仕入先の請求に合わせて入力します。小計の ${rate.ja} は ${amount.ja} です（円未満切り捨て）。`,
+        en: `Enter it as the bill of the supplier says. ${rate.en} of the subtotal is ${amount.en} (rounded down to a whole number).`,
+        ja: `仕入先の請求に合わせて入力します。小計の ${rate.ja} は ${amount.ja} です（小数は切り捨て）。`,
       }),
-    shipping: text({ en: 'Shipping (yen)', ja: '送料（円）' }),
+    shipping: (currency: LocalizedText) =>
+      text({ en: `Shipping (${currency.en})`, ja: `送料（${currency.ja}）` }),
     shippingDescription: text({
       en: 'Optional. Leave it empty when there is no shipping cost.',
       ja: '任意。送料がかからなければ空のままにします。',
@@ -96,8 +103,8 @@ export const purchaseOrderFormMessages = {
         ja: '数量は、0 より大きく 99,999,999.99 までの数（小数は 2 桁まで）で入力してください。',
       }),
       unitPrice: text({
-        en: 'Enter the unit price as a whole number of yen from 0.',
-        ja: '単価は、0 以上の円の整数で入力してください。',
+        en: 'Enter the unit price as a whole number from 0.',
+        ja: '単価は、0 以上の整数で入力してください。',
       }),
       /** The unit price at which an item of the quantity comes to more than an amount holds */
       unitPriceTooHigh: (largest: LocalizedText, most: LocalizedText) =>
@@ -120,12 +127,12 @@ export const purchaseOrderFormMessages = {
         ja: '税額を入力してください。税がかからなければ 0 にします。',
       }),
       tax: text({
-        en: 'Enter the tax as a whole number of yen from 0.',
-        ja: '税額は、0 以上の円の整数で入力してください。',
+        en: 'Enter the tax as a whole number from 0.',
+        ja: '税額は、0 以上の整数で入力してください。',
       }),
       shipping: text({
-        en: 'Enter the shipping cost as a whole number of yen from 0.',
-        ja: '送料は、0 以上の円の整数で入力してください。',
+        en: 'Enter the shipping cost as a whole number from 0.',
+        ja: '送料は、0 以上の整数で入力してください。',
       }),
       /** Amounts larger than one order holds */
       tooMuch: (most: LocalizedText) =>

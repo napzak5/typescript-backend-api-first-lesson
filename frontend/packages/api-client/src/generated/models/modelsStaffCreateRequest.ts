@@ -5,8 +5,7 @@
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * スタッフ新規登録リクエスト - 所属サロンはパスの salonId で決まり、あとから変えられない。
- * ログインアカウントとの紐づけ(userId)は指定できない。アカウントは、招待で紐づける
+ * スタッフ新規登録リクエスト - 所属サロンはパスの salonId で決まる
  */
 export interface ModelsStaffCreateRequest {
   /**
@@ -72,18 +71,18 @@ export interface ModelsStaffCreateRequest {
   /** 得意分野や専門メニューの一覧。ない場合は空配列。空白だけの要素と、同じ要素の繰り返しは指定できない */
   specialties: string[];
   /**
-     * 自己紹介や経歴の概要(空白だけは指定できない) - プロフィール未記入の新人スタッフの場合はnull
+     * 自己紹介や経歴の概要(空白だけは指定できない)。未設定の場合はnull
      * @nullable
      */
   bio: string | null;
   /**
-     * プロフィール画像のURL(http か https)。URL を保存するだけで、画像のファイルは受け取らない - プロフィール画像未設定の場合はnull
+     * プロフィール画像のURL。URL を保存するだけで、画像のファイルは受け取らない。未設定の場合はnull
      * @maxLength 500
      * @nullable
      */
   imageUrl: string | null;
   /**
-     * 実務経験年数 - 経験年数未記載またはアシスタントスタッフの場合はnull
+     * 実務経験年数。未設定の場合はnull
      * @minimum 0
      * @maximum 100
      * @nullable

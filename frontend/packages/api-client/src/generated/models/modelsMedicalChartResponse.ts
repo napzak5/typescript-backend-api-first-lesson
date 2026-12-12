@@ -8,7 +8,7 @@ import type { ModelsPreviousTreatment } from './modelsPreviousTreatment';
 
 /**
  * カルテレスポンス - 顧客1人に1件で、施術の前に確認する情報を返す。
- * 顧客のアレルギーはカルテとは別の記録で、listAllergies で取得する。ふだんの頭皮と髪は顧客台帳に、施術のときの状態は施術記録にある。
+ * 顧客のアレルギーは含まず、listAllergies で取得する。
  * medicalConditions はスタッフ向けの情報で、顧客には返さない
  */
 export interface ModelsMedicalChartResponse {

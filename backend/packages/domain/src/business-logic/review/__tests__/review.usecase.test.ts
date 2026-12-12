@@ -147,7 +147,6 @@ describe('ListReviewsUseCase', () => {
       staffId: null,
       customerId: null,
       bookingId: null,
-      isVerified: null,
       minRating: null,
       maxRating: null,
     })
@@ -164,7 +163,6 @@ describe('ListReviewsUseCase', () => {
       staffId: STAFF_MEMBER_ID,
       customerId: CUSTOMER_ID,
       bookingId: BOOKING_ID,
-      isVerified: false,
       minRating: 2,
       maxRating: 4,
     })
@@ -177,7 +175,6 @@ describe('ListReviewsUseCase', () => {
       staffId: STAFF_MEMBER_ID,
       customerId: CUSTOMER_ID,
       bookingId: BOOKING_ID,
-      isVerified: false,
       minRating: 2,
       maxRating: 4,
     })

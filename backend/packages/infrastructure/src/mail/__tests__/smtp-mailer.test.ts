@@ -1,3 +1,4 @@
+import { type AddressInfo, createServer, type Server } from 'node:net'
 import type { Mail } from '@beauty-salon-backend/domain'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createLogger } from '../../logging/logger'
@@ -37,6 +38,54 @@ const recordingMailer = (settings: SmtpSettings = unreachable) => {
     { write: (line) => lines.push(JSON.parse(line)) },
   )
   return { mailer: new SmtpMailer(settings, logger), lines }
+}
+
+/**
+ * The reply of an SMTP server to a command: every recipient is refused as
+ * Postfix refuses an unknown one, naming the address; everything else is
+ * accepted. The greeting names no extension, so nothing asks for AUTH or
+ * STARTTLS.
+ */
+const replyTo = (command: string): string => {
+  const verb = command.slice(0, 4).toUpperCase()
+  if (verb === 'RCPT') {
+    const address = /<([^>]*)>/.exec(command)?.[1] ?? ''
+    return `550 5.1.1 <${address}>: Recipient address rejected: User unknown in local recipient table`
+  }
+  if (verb === 'QUIT') {
+    return '221 2.0.0 Bye'
+  }
+  return '250 mail.salon.example'
+}
+
+/** An SMTP server on this machine that refuses every recipient by name. */
+const recipientRefusingServer = (): Promise<Server> =>
+  new Promise((resolve) => {
+    const server = createServer((socket) => {
+      let received = ''
+      socket.setEncoding('utf8')
+      socket.on('data', (chunk: string) => {
+        received += chunk
+        const lines = received.split('\r\n')
+        received = lines.pop() ?? ''
+        for (const line of lines) {
+          socket.write(`${replyTo(line)}\r\n`)
+          if (line.toUpperCase().startsWith('QUIT')) {
+            socket.end()
+          }
+        }
+      })
+      socket.write('220 mail.salon.example ESMTP\r\n')
+    })
+    server.listen(0, '127.0.0.1', () => resolve(server))
+  })
+
+const portOf = (server: Server): number => {
+  const address: AddressInfo | string | null = server.address()
+  if (address === null || typeof address === 'string') {
+    throw new Error('The server listens on no port')
+  }
+  return address.port
 }
 
 /** Lets the event loop run once, so that a rejection nobody handles is reported. */
@@ -81,13 +130,35 @@ describe('SmtpMailer', () => {
         subject: 'Confirm your email address',
         language: 'ja',
         failure: {
-          message: expect.any(String),
           code: 'ESOCKET',
           command: 'CONN',
           responseCode: null,
         },
       }),
     ])
+  })
+
+  it('logs a recipient the server refuses by the stage and the verdict alone, though the reply of the server names the recipient', async () => {
+    const server = await recipientRefusingServer()
+    const { mailer, lines } = recordingMailer({
+      ...unreachable,
+      port: portOf(server),
+    })
+
+    mailer.deliver(mail())
+    await mailer.close()
+    server.close()
+
+    expect(lines).toEqual([
+      expect.objectContaining({
+        level: 'error',
+        msg: 'Failed to deliver mail',
+        subject: 'Confirm your email address',
+        language: 'ja',
+        failure: { code: 'EENVELOPE', command: 'RCPT TO', responseCode: 550 },
+      }),
+    ])
+    expect(JSON.stringify(lines)).not.toContain('hanako')
   })
 
   it('keeps the recipient, the text, the token, the credentials and what the mail says in its language out of the log', async () => {

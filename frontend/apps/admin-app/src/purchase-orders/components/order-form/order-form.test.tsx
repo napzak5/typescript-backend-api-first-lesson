@@ -48,10 +48,10 @@ describe('OrderForm', () => {
     expect(ofRow(COLOUR_LOT, '数量')).toHaveAccessibleDescription(
       '在庫数 12 本',
     )
-    expect(ofRow(COLOUR_LOT, '単価（円）')).toHaveValue('800')
-    expect(ofRow(SHAMPOO, '単価（円）')).toHaveValue('1500')
+    expect(ofRow(COLOUR_LOT, '単価（日本円）')).toHaveValue('800')
+    expect(ofRow(SHAMPOO, '単価（日本円）')).toHaveValue('1500')
     // The gloves have no price they are bought at
-    expect(ofRow(GLOVES, '単価（円）')).toHaveValue('')
+    expect(ofRow(GLOVES, '単価（日本円）')).toHaveValue('')
     expect(screen.getByText('小計 ￥0')).toBeVisible()
   })
 
@@ -69,9 +69,9 @@ describe('OrderForm', () => {
     expect(ofRow(GLOVES, '数量')).toHaveValue('')
     expect(screen.getByText('小計 ￥42,750')).toBeVisible()
     expect(
-      screen.getByRole('textbox', { name: '税額（円）' }),
+      screen.getByRole('textbox', { name: '税額（日本円）' }),
     ).toHaveAccessibleDescription(
-      '仕入先の請求に合わせて入力します。小計の 10% は ￥4,275 です（円未満切り捨て）。',
+      '仕入先の請求に合わせて入力します。小計の 10% は ￥4,275 です（小数は切り捨て）。',
     )
   })
 
@@ -82,15 +82,15 @@ describe('OrderForm', () => {
     // Act
     await userEvent.type(ofRow(COLOUR_LOT, '数量'), '12')
     await userEvent.type(ofRow(SHAMPOO, '数量'), '2.5')
-    await userEvent.clear(ofRow(SHAMPOO, '単価（円）'))
-    await userEvent.type(ofRow(SHAMPOO, '単価（円）'), '1499')
+    await userEvent.clear(ofRow(SHAMPOO, '単価（日本円）'))
+    await userEvent.type(ofRow(SHAMPOO, '単価（日本円）'), '1499')
 
     // Assert: 12 × 800 + 2.5 × 1,499 rounded half up
     expect(screen.getByText('小計 ￥13,348')).toBeVisible()
     expect(
-      screen.getByRole('textbox', { name: '税額（円）' }),
+      screen.getByRole('textbox', { name: '税額（日本円）' }),
     ).toHaveAccessibleDescription(
-      '仕入先の請求に合わせて入力します。小計の 10% は ￥1,334 です（円未満切り捨て）。',
+      '仕入先の請求に合わせて入力します。小計の 10% は ￥1,334 です（小数は切り捨て）。',
     )
   })
 
@@ -110,9 +110,9 @@ describe('OrderForm', () => {
       '東京ビューティーサプライ',
     )
     await userEvent.type(ofRow(GLOVES, '数量'), '10')
-    await userEvent.type(ofRow(GLOVES, '単価（円）'), '1200')
+    await userEvent.type(ofRow(GLOVES, '単価（日本円）'), '1200')
     await userEvent.type(
-      screen.getByRole('textbox', { name: '税額（円）' }),
+      screen.getByRole('textbox', { name: '税額（日本円）' }),
       '1200',
     )
     await userEvent.type(screen.getByLabelText('納品予定日'), '2026-11-27')
@@ -155,8 +155,8 @@ describe('OrderForm', () => {
     expect(ofRow(COLOUR_LOT, '数量')).toHaveAccessibleDescription(
       '在庫数 12 本 数量は、0 より大きく 99,999,999.99 までの数（小数は 2 桁まで）で入力してください。',
     )
-    expect(ofRow(COLOUR_LOT, '単価（円）')).toHaveAccessibleDescription(
-      '単価は、0 以上の円の整数で入力してください。',
+    expect(ofRow(COLOUR_LOT, '単価（日本円）')).toHaveAccessibleDescription(
+      '単価は、0 以上の整数で入力してください。',
     )
   })
 
@@ -196,16 +196,16 @@ describe('OrderForm on a page in English', () => {
       shampoo.getByRole('textbox', { name: 'Quantity' }),
     ).toHaveAccessibleDescription('In stock: 8 本')
     expect(
-      shampoo.getByRole('textbox', { name: 'Unit price (yen)' }),
+      shampoo.getByRole('textbox', { name: 'Unit price (Japanese Yen)' }),
     ).toHaveValue('1500')
     expect(screen.getByText('Subtotal ¥0')).toBeVisible()
     expect(
-      screen.getByRole('textbox', { name: 'Tax (yen)' }),
+      screen.getByRole('textbox', { name: 'Tax (Japanese Yen)' }),
     ).toHaveAccessibleDescription(
-      'Enter it as the bill of the supplier says. 10% of the subtotal is ¥0 (rounded down to the yen).',
+      'Enter it as the bill of the supplier says. 10% of the subtotal is ¥0 (rounded down to a whole number).',
     )
     expect(
-      screen.getByRole('textbox', { name: 'Shipping (yen)' }),
+      screen.getByRole('textbox', { name: 'Shipping (Japanese Yen)' }),
     ).toHaveAccessibleDescription(
       'Optional. Leave it empty when there is no shipping cost.',
     )
@@ -228,7 +228,7 @@ describe('OrderForm on a page in English', () => {
       expect.stringContaining('Enter the supplier.'),
     )
     expect(
-      screen.getByRole('textbox', { name: 'Tax (yen)' }),
+      screen.getByRole('textbox', { name: 'Tax (Japanese Yen)' }),
     ).toHaveAccessibleDescription(
       expect.stringContaining('Enter the tax. Enter 0 when there is none.'),
     )

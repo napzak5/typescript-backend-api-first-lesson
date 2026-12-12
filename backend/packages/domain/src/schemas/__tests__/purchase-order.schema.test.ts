@@ -386,7 +386,7 @@ describe('purchaseOrderCreateRequestSchema', () => {
 describe('purchaseOrderUpdateRequestSchema', () => {
   it.each<[string, Record<string, unknown>]>([
     ['a status', { status: 'pending' }],
-    ['any status', { status: 'delivered' }],
+    ['any open status', { status: 'shipped' }],
     ['an expected delivery', { expectedDelivery: '2026-11-25T00:00:00Z' }],
     ['no expected delivery', { expectedDelivery: null }],
     ['delivery notes', { deliveryNotes: '午前着' }],
@@ -399,6 +399,16 @@ describe('purchaseOrderUpdateRequestSchema', () => {
     ['nothing', {}, [':custom']],
     ['a status that is not one', { status: 'lost' }, ['status:invalid_value']],
     ['a status of null', { status: null }, ['status:invalid_value']],
+    [
+      'the status a receipt writes',
+      { status: 'delivered' },
+      ['status:invalid_value'],
+    ],
+    [
+      'the status a cancellation writes',
+      { status: 'cancelled' },
+      ['status:invalid_value'],
+    ],
     [
       'blank delivery notes',
       { deliveryNotes: ' ' },

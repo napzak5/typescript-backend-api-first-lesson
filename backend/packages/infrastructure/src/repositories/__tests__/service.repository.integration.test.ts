@@ -244,6 +244,30 @@ describe('ServiceRepository.findById', () => {
     // Assert
     expect(found).toEqual({ type: 'success', data: null })
   })
+
+  it('should read the service and its options at one moment', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    const id = await storedService(salonId)
+
+    // Act
+    const found = await databases.whileHeld(
+      (sql) => sql`lock table service_options in access exclusive mode`,
+      (sql) =>
+        sql`insert into service_options ("serviceId", name, "optionType", "additionalTime", "additionalPrice", "maxQuantity", "sortOrder") values (${id}, 'Written meanwhile', 'addon', 10, 1100, 1, 0)`,
+      () => repository().findById(salonId, id),
+    )
+
+    // Assert
+    expect(found).toMatchObject({
+      type: 'success',
+      data: { service: { id }, options: [] },
+    })
+    expect(await repository().findById(salonId, id)).toMatchObject({
+      type: 'success',
+      data: { options: [{ name: 'Written meanwhile' }] },
+    })
+  })
 })
 
 describe('ServiceRepository.list', () => {
@@ -357,6 +381,25 @@ describe('ServiceRepository.list', () => {
     })
   })
 
+  it('should answer an empty page for a category of the salon that has no service', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    await storedService(salonId)
+    const category = await insertCategory(databases.database(), salonId)
+
+    // Act
+    const page = await repository().list({
+      ...everyServiceOf(salonId),
+      categoryId: categoryIdSchema.parse(category.id),
+    })
+
+    // Assert
+    expect(page).toEqual({
+      type: 'success',
+      data: { services: [], total: 0, hasMore: false },
+    })
+  })
+
   it.each([
     ['a service of another salon', 'other'],
     ['a service that is not there', 'unknown'],
@@ -381,6 +424,76 @@ describe('ServiceRepository.list', () => {
       expect(page).toEqual({ type: 'success', data: null })
     },
   )
+
+  it.each([
+    ['a category of another salon, with a service of it', 'other'],
+    ['a category that is not there', 'unknown'],
+  ])(
+    'should answer an empty page for a filter that names %s',
+    async (_case, whose) => {
+      // Arrange
+      const salonId = await storedSalon()
+      await storedService(salonId)
+      const otherSalonId = await storedSalon()
+      const ofOther = await insertCategory(databases.database(), otherSalonId)
+      await storedService(otherSalonId, { categoryId: ofOther.id })
+      const categoryId = whose === 'other' ? ofOther.id : UNKNOWN_ID
+
+      // Act
+      const page = await repository().list({
+        ...everyServiceOf(salonId),
+        categoryId: categoryIdSchema.parse(categoryId),
+      })
+
+      // Assert
+      expect(page).toEqual({
+        type: 'success',
+        data: { services: [], total: 0, hasMore: false },
+      })
+    },
+  )
+
+  it('should read the page and the number of services at one moment: a service written while the list waits is in neither', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    await storedService(salonId, { name: 'First' })
+
+    // Act
+    const page = await databases.whileHeld(
+      (sql) => sql`lock table services in access exclusive mode`,
+      (sql) =>
+        sql`insert into services ("salonId", name, duration, price, "imageUrls", tags, "packageServiceIds", "bookingRequirements") values (${salonId}, 'Written meanwhile', 60, 6600, '{}', '{}', '{}', '{}')`,
+      () => repository().list(everyServiceOf(salonId)),
+    )
+
+    // Assert
+    expect(page).toMatchObject({ type: 'success', data: { total: 1 } })
+    expect(page.type === 'success' && namesOf(page.data)).toEqual(['First'])
+    expect(await repository().list(everyServiceOf(salonId))).toMatchObject({
+      type: 'success',
+      data: { total: 2 },
+    })
+  })
+
+  it('should read the options of the page at the moment of the page', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    const id = await storedService(salonId)
+
+    // Act
+    const page = await databases.whileHeld(
+      (sql) => sql`lock table service_options in access exclusive mode`,
+      (sql) =>
+        sql`insert into service_options ("serviceId", name, "optionType", "additionalTime", "additionalPrice", "maxQuantity", "sortOrder") values (${id}, 'Written meanwhile', 'addon', 10, 1100, 1, 0)`,
+      () => repository().list(everyServiceOf(salonId)),
+    )
+
+    // Assert
+    expect(page).toMatchObject({
+      type: 'success',
+      data: { services: [{ service: { id }, options: [] }], total: 1 },
+    })
+  })
 })
 
 describe('ServiceRepository.update', () => {

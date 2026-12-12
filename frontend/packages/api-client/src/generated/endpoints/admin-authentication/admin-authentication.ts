@@ -107,7 +107,7 @@ export const getAdminAuthCrudResetTwoFactorUrl = (userId: ModelsUserId,) => {
 }
 
 /**
- * ユーザーの2要素認証を無効(disabled)にします。認証アプリとバックアップコードの両方を失った利用者が、パスワードだけでログインして、設定し直せるようにするための操作です。実行できるのは、ユーザーの取得と同じく、管理者だけです。シークレットとバックアップコードを消し、利用者にメールで知らせます。本人の依頼でなかったときに、利用者が気づけるようにするためです。利用者のパスワードとセッションは変えません。2要素認証が有効(enabled)でないアカウントを指定した場合は409を返し、設定中(pending)の設定も変えません。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは指定できません(403)。
+ * ユーザーの2要素認証を無効(disabled)にします。認証アプリとバックアップコードの両方を失った利用者が、パスワードだけでログインして、設定し直せるようにするための操作です。実行できるのは、ユーザーの取得と同じく、管理者だけです。シークレットとバックアップコードを消し、利用者にメールで知らせます。利用者のパスワードとセッションは変えません。2要素認証が有効(enabled)でないアカウントを指定した場合は409を返し、設定中(pending)の設定も変えません。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは指定できません(403)。
  * @summary Reset two-factor authentication of a user
  */
 export const adminAuthCrudResetTwoFactor = async (userId: ModelsUserId, options?: RequestInit): Promise<adminAuthCrudResetTwoFactorResponse> => {
@@ -160,7 +160,7 @@ const {mutation: mutationOptions} = options ?
     export type AdminAuthCrudResetTwoFactorMutationVariables = {userId: ModelsUserId}
 
     /**
- * ユーザーの2要素認証を無効(disabled)にします。認証アプリとバックアップコードの両方を失った利用者が、パスワードだけでログインして、設定し直せるようにするための操作です。実行できるのは、ユーザーの取得と同じく、管理者だけです。シークレットとバックアップコードを消し、利用者にメールで知らせます。本人の依頼でなかったときに、利用者が気づけるようにするためです。利用者のパスワードとセッションは変えません。2要素認証が有効(enabled)でないアカウントを指定した場合は409を返し、設定中(pending)の設定も変えません。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは指定できません(403)。
+ * ユーザーの2要素認証を無効(disabled)にします。認証アプリとバックアップコードの両方を失った利用者が、パスワードだけでログインして、設定し直せるようにするための操作です。実行できるのは、ユーザーの取得と同じく、管理者だけです。シークレットとバックアップコードを消し、利用者にメールで知らせます。利用者のパスワードとセッションは変えません。2要素認証が有効(enabled)でないアカウントを指定した場合は409を返し、設定中(pending)の設定も変えません。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは指定できません(403)。
  * @summary Reset two-factor authentication of a user
  */
 export const useAdminAuthCrudResetTwoFactor = <TError = ModelsProblemDetails,
@@ -231,7 +231,7 @@ export const getAdminAuthCrudUnlockAccountUrl = (userId: ModelsUserId,) => {
 }
 
 /**
- * ロックされたアカウントのロックを解除します。利用者が、ロックが明けるのを待たずにログインできるようにするためのものです。実行できるのは、ユーザーの取得と同じく、管理者だけです。lockedUntil を null、failedLoginAttempts を0にし、状態が locked の場合は active に戻します(suspended など、ほかの状態は変えません)。利用者のパスワード、2要素認証、セッションは変えません。ロックされていないアカウント(状態が locked でなく、lockedUntil が現在より後でもない)を指定した場合は、409を返します。ロックの期限が過ぎても、状態が locked のままのアカウントは、解除できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは、ロックされているかどうかにかかわらず、指定できません(403)。
+ * ロックされたアカウントのロックを解除します。利用者が、ロックが明けるのを待たずにログインできるようにするためのものです。実行できるのは、ユーザーの取得と同じく、管理者だけです。lockedUntil を null、failedLoginAttempts を0にし、状態が locked の場合は active に戻します(unverified は変えません)。利用者のパスワード、2要素認証、セッションは変えません。ロックされていないアカウント(状態が locked でなく、lockedUntil が現在より後でもない)を指定した場合は、409を返します。ロックの期限が過ぎても、状態が locked のままのアカウントは、解除できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは、ロックされているかどうかにかかわらず、指定できません(403)。
  * @summary Unlock a user account
  */
 export const adminAuthCrudUnlockAccount = async (userId: ModelsUserId, options?: RequestInit): Promise<adminAuthCrudUnlockAccountResponse> => {
@@ -284,7 +284,7 @@ const {mutation: mutationOptions} = options ?
     export type AdminAuthCrudUnlockAccountMutationVariables = {userId: ModelsUserId}
 
     /**
- * ロックされたアカウントのロックを解除します。利用者が、ロックが明けるのを待たずにログインできるようにするためのものです。実行できるのは、ユーザーの取得と同じく、管理者だけです。lockedUntil を null、failedLoginAttempts を0にし、状態が locked の場合は active に戻します(suspended など、ほかの状態は変えません)。利用者のパスワード、2要素認証、セッションは変えません。ロックされていないアカウント(状態が locked でなく、lockedUntil が現在より後でもない)を指定した場合は、409を返します。ロックの期限が過ぎても、状態が locked のままのアカウントは、解除できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは、ロックされているかどうかにかかわらず、指定できません(403)。
+ * ロックされたアカウントのロックを解除します。利用者が、ロックが明けるのを待たずにログインできるようにするためのものです。実行できるのは、ユーザーの取得と同じく、管理者だけです。lockedUntil を null、failedLoginAttempts を0にし、状態が locked の場合は active に戻します(unverified は変えません)。利用者のパスワード、2要素認証、セッションは変えません。ロックされていないアカウント(状態が locked でなく、lockedUntil が現在より後でもない)を指定した場合は、409を返します。ロックの期限が過ぎても、状態が locked のままのアカウントは、解除できます。ユーザーが存在しない場合と、削除されている場合は、404を返します。管理者自身のアカウントは、ロックされているかどうかにかかわらず、指定できません(403)。
  * @summary Unlock a user account
  */
 export const useAdminAuthCrudUnlockAccount = <TError = ModelsProblemDetails,

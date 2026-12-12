@@ -1102,6 +1102,36 @@ describe('Staff own profile API', () => {
       expectProblem(await me(self.authorization), forbidden)
     })
 
+    it('answers 404 and writes nothing when the salon is deleted after the request was authenticated and before its change began', async () => {
+      const self = await memberOf()
+
+      const { pending } = await db.transaction(async (tx) => {
+        // The table lets every read through, so the request is authenticated
+        // as a member of the salon; its change waits for the table before it
+        // looks at anything, and so sees the salon as this transaction
+        // leaves it.
+        await tx.execute(sql`LOCK TABLE staff IN EXCLUSIVE MODE`)
+        const underWay = change({ bio: 'Too late.' }, self.authorization).then(
+          (response) => response,
+        )
+        await pause(300)
+        await tx
+          .update(salons)
+          .set({ deletedAt: '2026-11-15T09:00:00.000Z' })
+          .where(eq(salons.id, salonId))
+
+        return { pending: underWay }
+      })
+      const response = await pending
+
+      expectProblem(response, notFound)
+      expect(response.body.detail).toBe(
+        `Staff member ${self.staffId} was not found`,
+      )
+      expect((await storedStaff(self.staffId)).bio).toBe(shown.bio)
+      expect(await hasMoved(self.staffId)).toBe(false)
+    })
+
     it('keeps every change when several of different properties arrive together', async () => {
       const self = await memberOf()
 

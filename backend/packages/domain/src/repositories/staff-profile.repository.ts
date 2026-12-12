@@ -56,8 +56,9 @@ export interface IStaffProfileRepository {
   ): Promise<Result<DbStaffProfile | null, DomainError>>
 
   /**
-   * In the order of registration. Resolves to null when the cursor (`after`)
-   * names no staff member.
+   * In the order of registration, the page and its count read at one
+   * moment. Resolves to null when the cursor (`after`) names no staff
+   * member.
    */
   list(
     criteria: StaffProfileListCriteria,

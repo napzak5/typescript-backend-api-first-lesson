@@ -1,14 +1,12 @@
+import { inventoryAlertMessages } from '@beauty-salon-shared/i18n/messages/api'
 import { type DomainError, DomainErrors } from '../../../shared'
 
 /**
- * A stored salon whose time zone the runtime does not know: the API takes
- * only time zones the runtime knows.
+ * Which stock has expired and which expires soon is told by the days of
+ * the salon. A salon whose time zone the runtime does not know has no day
+ * they could be told by: its alerts cannot be worked out until the time
+ * zone is corrected, which is the state of the salon, not an error of the
+ * request.
  */
-export const unknownTimeZone = (
-  salonId: string,
-  timezone: string,
-): DomainError =>
-  DomainErrors.database(
-    `Stored salon ${salonId} has a time zone the runtime does not know`,
-    timezone,
-  )
+export const timeZoneUnknown = (): DomainError =>
+  DomainErrors.conflict(inventoryAlertMessages.timeZoneUnknown)

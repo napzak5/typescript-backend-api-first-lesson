@@ -1,5 +1,6 @@
 import type { BookingUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { createBookingServiceHandler } from './create-booking-service.handler'
 import { deleteBookingServiceHandler } from './delete-booking-service.handler'
@@ -22,7 +23,11 @@ export const createBookingServiceRouter = (
 ): Router => {
   const router = Router({ mergeParams: true })
 
-  router.post('/', createBookingServiceHandler(dependencies, authenticated))
+  router.post(
+    '/',
+    jsonBody,
+    createBookingServiceHandler(dependencies, authenticated),
+  )
   router.get('/:id', getBookingServiceHandler(dependencies, authenticated))
   router.delete(
     '/:id',

@@ -130,20 +130,17 @@ export const readTreatmentPage = async (
   conditions: TreatmentConditions,
   timezone: string,
   cursor: string | undefined,
-): Promise<Page<FoundTreatment> | Unread> => {
+): Promise<Page<FoundTreatment> | Forbidden | Unread> => {
   const answer = await treatmentRecordCrudList({
     ...treatmentListParamsOf(salonId, conditions, timezone),
     ...from(cursor),
   }).catch(() => null)
   if (answer?.status !== 200) {
-    return (
-      match(answer)
-        .returnType<Unread>()
-        // The screens of a salon are behind the same permission as its records
-        .with({ status: 403 }, () => FAILED)
-        .with(P.union({ status: 400 }, P.union(...UNANSWERED_PARTS)), unreadOf)
-        .exhaustive(outsideTheContract)
-    )
+    return match(answer)
+      .returnType<Forbidden | Unread>()
+      .with({ status: 403 }, () => FORBIDDEN)
+      .with(P.union({ status: 400 }, P.union(...UNANSWERED_PARTS)), unreadOf)
+      .exhaustive(outsideTheContract)
   }
   const records = answer.data.data
   const customers = await readCustomers(
@@ -189,12 +186,16 @@ export const findTreatmentOfBooking = async ({
       limit: LARGEST_PAGE,
     }).catch(() => null)
 
-    return match(answer)
-      .returnType<Page<ModelsTreatmentRecordResponse> | Unread>()
-      .with({ status: 200 }, ({ data }) => pageOf(data.data, data.meta))
-      .with({ status: 403 }, () => FAILED)
-      .with(P.union({ status: 400 }, P.union(...UNANSWERED_PARTS)), unreadOf)
-      .exhaustive(outsideTheContract)
+    return (
+      match(answer)
+        .returnType<Page<ModelsTreatmentRecordResponse> | Unread>()
+        .with({ status: 200 }, ({ data }) => pageOf(data.data, data.meta))
+        // Read behind the booking, whose screen tells an account that it is not
+        // theirs: a 403 here is a salon the account left meanwhile
+        .with({ status: 403 }, () => FAILED)
+        .with(P.union({ status: 400 }, P.union(...UNANSWERED_PARTS)), unreadOf)
+        .exhaustive(outsideTheContract)
+    )
   })
   if (read.type !== 'found') {
     return read
@@ -210,6 +211,8 @@ export type TreatmentRead =
   | { type: 'found'; record: ModelsTreatmentRecordResponse }
   /** No record has the ID, or it is of another salon, or it was removed */
   | NotFound
+  /** The account belongs to no salon any more */
+  | Forbidden
   | Unread
 
 /** A treatment record (`GET /treatments/{id}`); an address that names no ID names no record. */
@@ -223,7 +226,7 @@ export const readTreatment = async (id: string): Promise<TreatmentRead> => {
     .returnType<TreatmentRead>()
     .with({ status: 200 }, ({ data }) => ({ type: 'found', record: data.data }))
     .with({ status: 404 }, () => NOT_FOUND)
-    .with({ status: 403 }, () => FAILED)
+    .with({ status: 403 }, () => FORBIDDEN)
     .with(P.union({ status: 400 }, P.union(...UNANSWERED_PARTS)), unreadOf)
     .exhaustive(outsideTheContract)
 }
@@ -418,6 +421,8 @@ export const treatmentStatisticsKeyOf = (
 
 export type TreatmentStatisticsRead =
   | { type: 'found'; statistics: ModelsTreatmentStatisticsResponse }
+  /** The salon is not the one of the account */
+  | Forbidden
   | Unread
 
 /**
@@ -435,16 +440,13 @@ export const readTreatmentStatistics = async (
     ...daysParamsOf(period, timezone),
   }).catch(() => null)
 
-  return (
-    match(answer)
-      .returnType<TreatmentStatisticsRead>()
-      .with({ status: 200 }, ({ data }) => ({
-        type: 'found',
-        statistics: data.data,
-      }))
-      // The screens of a salon are behind the same permission as its records
-      .with({ status: 403 }, () => FAILED)
-      .with(P.union({ status: 400 }, P.union(...UNANSWERED_PARTS)), unreadOf)
-      .exhaustive(outsideTheContract)
-  )
+  return match(answer)
+    .returnType<TreatmentStatisticsRead>()
+    .with({ status: 200 }, ({ data }) => ({
+      type: 'found',
+      statistics: data.data,
+    }))
+    .with({ status: 403 }, () => FORBIDDEN)
+    .with(P.union({ status: 400 }, P.union(...UNANSWERED_PARTS)), unreadOf)
+    .exhaustive(outsideTheContract)
 }

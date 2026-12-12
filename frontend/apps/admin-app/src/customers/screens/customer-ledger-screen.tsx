@@ -1,5 +1,6 @@
 import {
   cursorAfter,
+  FAILED,
   firstCursor,
   listingOf,
   unreadMessageOf,
@@ -7,7 +8,7 @@ import {
 import type { ModelsSalonResponse } from '@beauty-salon-frontend/api-client'
 import { saveFile } from '@beauty-salon-frontend/io'
 import { WithSalon } from '@beauty-salon-frontend/salon-screens'
-import { useSignedInUser } from '@beauty-salon-frontend/session'
+import { NoSalonNotice, useSignedInUser } from '@beauty-salon-frontend/session'
 import {
   Alert,
   Button,
@@ -107,6 +108,10 @@ type CustomerLedgerProps = {
  * An owner or a manager exports the customers who meet the conditions as
  * a CSV file. Why no file was saved is said under the header, and belongs
  * to the conditions it was asked for, as the choice does.
+ *
+ * A member of any salon reads the ledger: an account the API refuses
+ * belongs to no salon any more, and is told so in place of the ledger,
+ * with nothing it could do here.
  */
 const CustomerLedger = ({ salon }: CustomerLedgerProps) => {
   const say = useSay()
@@ -143,6 +148,7 @@ const CustomerLedger = ({ salon }: CustomerLedgerProps) => {
     // Customers are registered at every salon: the ledger is read whenever it is shown
     staleTime: 0,
   })
+  const pages = read.data?.pages ?? []
 
   const filter = (values: FormData): void => {
     const filled = readCustomerConditions(values)
@@ -231,6 +237,15 @@ const CustomerLedger = ({ salon }: CustomerLedgerProps) => {
     </ButtonLink>
   )
 
+  if (pages[0]?.type === 'forbidden') {
+    return (
+      <>
+        <PageHeader title={say(TITLE)} description={salon.name} />
+        <NoSalonNotice />
+      </>
+    )
+  }
+
   return (
     <>
       <PageHeader
@@ -265,7 +280,15 @@ const CustomerLedger = ({ salon }: CustomerLedgerProps) => {
         clearHref={narrowed ? '?' : undefined}
         onSubmit={filter}
       />
-      {match(read.data === undefined ? undefined : listingOf(read.data.pages))
+      {match(
+        read.data === undefined
+          ? undefined
+          : listingOf(
+              // A page after the first is refused only when the account left
+              // its salon meanwhile: it ends the list there
+              pages.map((page) => (page.type === 'forbidden' ? FAILED : page)),
+            ),
+      )
         .with(undefined, () => <LoadingIndicator label={say(words.loading)} />)
         .with({ type: 'unread' }, ({ reason }) => (
           <UnreadNotice

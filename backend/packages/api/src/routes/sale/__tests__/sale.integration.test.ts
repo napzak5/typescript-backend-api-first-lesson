@@ -144,13 +144,8 @@ const PAYMENT_PROPERTIES = [
   'cardBrand',
   'cardLastFour',
   'createdAt',
-  'errorCode',
-  'errorMessage',
-  'failedAt',
   'id',
   'paymentMethodId',
-  'processedAt',
-  'processorTransactionId',
   'refundAmount',
   'refundReason',
   'refundedAt',
@@ -1777,7 +1772,7 @@ describe('Sales API', () => {
       })
     })
 
-    it('returns the payments of the sale in the order they were made, without what the processor answered', async () => {
+    it('returns the payments of the sale in the order they were made', async () => {
       const id = await insertSale()
       const other = await insertSale()
       const methodId = await insertPaymentMethod()
@@ -1787,12 +1782,12 @@ describe('Sales API', () => {
       })
       const first = await insertPayment(id, methodId, {
         amount: 6000,
-        status: 'failed',
-        errorCode: 'card_declined',
-        errorMessage: 'The card was declined',
-        failedAt: '2026-11-20 12:42:11.25+09',
-        processorResponse: { declined: true },
-        metadata: { terminal: 'front' },
+        status: 'refunded',
+        cardLastFour: '4242',
+        cardBrand: 'visa',
+        refundedAt: '2026-11-20 12:42:11.25+09',
+        refundAmount: 6000,
+        refundReason: '金額の誤り',
         createdAt: '2026-11-20 12:42:00+09',
         updatedAt: '2026-11-20 12:42:11.25+09',
       })
@@ -1808,17 +1803,12 @@ describe('Sales API', () => {
           paymentMethodId: methodId,
           transactionNumber: expect.stringMatching(/^TX-\d{4}$/),
           amount: 6000,
-          status: 'failed',
-          processorTransactionId: null,
-          cardLastFour: null,
-          cardBrand: null,
-          errorCode: 'card_declined',
-          errorMessage: 'The card was declined',
-          processedAt: null,
-          failedAt: '2026-11-20T03:42:11.250Z',
-          refundedAt: null,
-          refundAmount: null,
-          refundReason: null,
+          status: 'refunded',
+          cardLastFour: '4242',
+          cardBrand: 'visa',
+          refundedAt: '2026-11-20T03:42:11.250Z',
+          refundAmount: 6000,
+          refundReason: '金額の誤り',
           createdAt: '2026-11-20T03:42:00.000Z',
           updatedAt: '2026-11-20T03:42:11.250Z',
         },
@@ -2174,6 +2164,16 @@ describe('Sales API', () => {
         expect((await list({ customerId: other })).body.meta.total).toBe(1)
       })
 
+      it('answers an empty page, and no error, for a customer that is not there', async () => {
+        await soldAt('01:00')
+
+        const response = await list({ customerId: UNKNOWN_ID })
+
+        expect(response.status).toBe(200)
+        expect(response.body.data).toEqual([])
+        expect(response.body.meta).toMatchObject({ total: 0, hasMore: false })
+      })
+
       it('lists the sales of one booking, the void ones among them', async () => {
         const bookingId = await insertBooking()
         const other = await insertBooking()
@@ -2204,7 +2204,6 @@ describe('Sales API', () => {
         expect(idsOf(await list({ paymentStatus: 'partial_refund' }))).toEqual([
           refunded,
         ])
-        expect((await list({ paymentStatus: 'failed' })).body.data).toEqual([])
       })
 
       it('lists the sales of the days from the first to the last, each included, by the day of the salon', async () => {
@@ -2298,6 +2297,11 @@ describe('Sales API', () => {
         [
           'a payment status that does not exist',
           { paymentStatus: 'paid' },
+          ['paymentStatus:invalid_value'],
+        ],
+        [
+          'a failure, which no sale and no payment has',
+          { paymentStatus: 'failed' },
           ['paymentStatus:invalid_value'],
         ],
         [

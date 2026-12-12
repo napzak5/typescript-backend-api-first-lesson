@@ -62,9 +62,9 @@ export interface IServiceCategoryRepository {
   ): Promise<Result<DbServiceCategory | null, DomainError>>
 
   /**
-   * In display order. Resolves to null when the cursor (`after`) names no
-   * category of the salon: a deleted category is gone, and nothing says
-   * where the page would begin.
+   * In display order, with their number, read at one moment. Resolves to
+   * null when the cursor (`after`) names no category of the salon: a
+   * deleted category is gone, and nothing says where the page would begin.
    */
   list(
     criteria: ServiceCategoryListCriteria,
@@ -78,8 +78,8 @@ export interface IServiceCategoryRepository {
 
   /**
    * Removes the category. Its subcategories become top-level categories and
-   * its services lose their category. Resolves to false when the salon has
-   * no such category.
+   * its services lose their category, and each of them is stamped as
+   * changed. Resolves to false when the salon has no such category.
    */
   delete(
     salonId: SalonId,

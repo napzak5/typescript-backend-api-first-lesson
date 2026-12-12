@@ -36,8 +36,6 @@ export type StockCount =
   | { type: 'invalid'; values: RefusedValue[] }
   /** A row counted was removed meanwhile */
   | { type: 'rowsChanged' }
-  /** What was counted of a row is below what was reserved of it meanwhile */
-  | { type: 'belowReserved' }
   /** The account counts no stock, or none of the salon */
   | Forbidden
   | Unread
@@ -61,7 +59,6 @@ export const countStock = async (
         ? { type: 'rowsChanged' }
         : { type: 'invalid', values }
     })
-    .with({ status: 409 }, () => ({ type: 'belowReserved' }))
     .with({ status: 403 }, () => FORBIDDEN)
     .with({ status: P.union(413, 415) }, () => FAILED)
     .with(P.union(...UNANSWERED_PARTS), unreadOf)
@@ -76,6 +73,8 @@ export const valueReportKeyOf = (salonId: string): string[] => [
 
 export type ValueReportRead =
   | { type: 'found'; report: ModelsInventoryValueReportResponse }
+  /** The value is above what a number of the report holds exactly */
+  | { type: 'beyondNumber' }
   /** The account sees no value, or none of the salon */
   | Forbidden
   | Unread
@@ -96,6 +95,7 @@ export const readValueReport = async (
       type: 'found',
       report: data.data,
     }))
+    .with({ status: 409 }, () => ({ type: 'beyondNumber' }))
     .with({ status: 403 }, () => FORBIDDEN)
     .with({ status: 400 }, () => FAILED)
     .with(P.union(...UNANSWERED_PARTS), unreadOf)

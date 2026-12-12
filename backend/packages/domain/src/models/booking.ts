@@ -168,7 +168,6 @@ export type DbBookingChanges = Partial<
     | 'cancelledAt'
     | 'cancelledBy'
     | 'cancellationReason'
-    | 'cancellationFee'
     | 'completedAt'
     | 'actualStartTime'
     | 'actualEndTime'

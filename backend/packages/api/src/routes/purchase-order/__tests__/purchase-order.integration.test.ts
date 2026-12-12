@@ -15,7 +15,7 @@ import {
 } from '@beauty-salon-backend/domain'
 import { PurchaseOrderRepository } from '@beauty-salon-backend/infrastructure'
 import type { Result } from '@beauty-salon-backend/utility'
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, sql } from 'drizzle-orm'
 import type { Express } from 'express'
 import type { Response, Test } from 'supertest'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -201,7 +201,6 @@ describe('Purchase order API', () => {
         productId: shampooId,
         lotNumber: `LOT-${nextRow()}`,
         currentStock: '0',
-        availableStock: '0',
         ...overrides,
       })
       .returning({ id: inventory.id })
@@ -417,6 +416,28 @@ describe('Purchase order API', () => {
       .from(purchaseOrders)
       .where(eq(purchaseOrders.id, id))
     return row
+  }
+
+  /** Deletes a salon through the API, as an administrator: its orders stay. */
+  const removeSalon = async (id: string): Promise<void> => {
+    const response = await request(app)
+      .delete(`/api/v1/salons/${id}`)
+      .set('Authorization', asAdmin)
+    expect(response.status).toBe(204)
+  }
+
+  /** Whether a request came to wait for a lock on the table. */
+  const waitsFor = async (table: string): Promise<boolean> => {
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const [locks] = await db.execute(
+        sql`SELECT count(*)::int AS "waiting" FROM pg_locks WHERE NOT granted AND relation = ${table}::regclass`,
+      )
+      if (Number(locks?.['waiting']) > 0) {
+        return true
+      }
+      await pause(20)
+    }
+    return false
   }
 
   /** Every order and every item, to tell that nothing was written. */
@@ -748,6 +769,19 @@ describe('Purchase order API', () => {
       ])
     })
 
+    it('refuses a salon that was removed as one that is not there, and writes nothing', async () => {
+      const row = await insertStock()
+      await removeSalon(salonId)
+      const before = await everything()
+
+      const response = await create(orderOf([itemOf(row)]))
+
+      expectRefused(response, INVALID_ORDER, [
+        issue('salonId', 'not_found', NO_SUCH_SALON),
+      ])
+      expect(await everything()).toEqual(before)
+    })
+
     it.each<[string, (id: string) => object, string[]]>([
       [
         'a blank supplier',
@@ -839,12 +873,19 @@ describe('Purchase order API', () => {
     it('answers 404 for an order of another salon to its members, for one that is not there, and for one whose salon was removed', async () => {
       const otherSalon = await insertSalon(db)
       const ofOther = await insertOrder('draft', { salonId: otherSalon })
+      const removedSalon = await insertSalon(db)
+      const ofRemoved = await insertOrder('draft', { salonId: removedSalon })
+      await removeSalon(removedSalon)
       const { authorization } = await signedInMember('owner')
 
       expectProblem(await get(ofOther, authorization), notFound)
       expectProblem(await get(UNKNOWN_ID), notFound)
       expect((await get(UNKNOWN_ID)).body.detail).toBe(
         `PurchaseOrder ${UNKNOWN_ID} was not found`,
+      )
+      expectProblem(await get(ofRemoved), notFound)
+      expect((await get(ofRemoved)).body.detail).toBe(
+        `PurchaseOrder ${ofRemoved} was not found`,
       )
     })
 
@@ -989,6 +1030,7 @@ describe('Purchase order API', () => {
         { cursor: UNKNOWN_ID },
         ['cursor:not_found'],
       ],
+      ['a cursor that is no UUID', { cursor: 'x' }, ['cursor:invalid_format']],
       ['a limit of none', { limit: 0 }, ['limit:too_small']],
       ['a limit that is no number', { limit: 'all' }, ['limit:invalid_format']],
       [
@@ -1024,6 +1066,140 @@ describe('Purchase order API', () => {
         [issue('cursor', 'not_found', NO_SUCH_CURSOR)],
       )
     })
+
+    it('goes on from the place of an order that the filters leave out', async () => {
+      const older = await insertOrder('pending', {
+        orderDate: '2026-11-01T00:00:00.000Z',
+      })
+      const between = await insertOrder('draft', {
+        orderDate: '2026-11-02T00:00:00.000Z',
+      })
+      await insertOrder('pending', { orderDate: '2026-11-03T00:00:00.000Z' })
+
+      const response = await list({ status: 'pending', cursor: between })
+
+      expect(response.status).toBe(200)
+      expect(response.body.data.map(({ id }: { id: string }) => id)).toEqual([
+        older,
+      ])
+      expect(response.body.meta).toMatchObject({ total: 2, cursor: between })
+    })
+
+    it.each([
+      ['that is not there', async () => UNKNOWN_ID],
+      [
+        'that was removed',
+        async () => {
+          const removed = await insertSalon(db)
+          await insertOrder('draft', { salonId: removed })
+          await removeSalon(removed)
+          return removed
+        },
+      ],
+    ])(
+      'lists no order to an administrator who names a salon %s',
+      async (_case, salonOf) => {
+        await insertOrder('pending')
+        const named = await salonOf()
+
+        const response = await list({ salonId: named })
+
+        expect(response.status).toBe(200)
+        expect(response.body.data).toEqual([])
+        expect(response.body.meta).toMatchObject({
+          total: 0,
+          hasMore: false,
+          nextCursor: null,
+        })
+      },
+    )
+
+    it('refuses a member who names a salon that is not there, as one that is not theirs', async () => {
+      const { authorization } = await signedInMember('staff')
+
+      expectProblem(
+        await list({ salonId: UNKNOWN_ID }, authorization),
+        forbidden,
+      )
+    })
+
+    it('leaves the orders of a removed salon out of the list of every salon, and refuses a cursor that names one', async () => {
+      const removed = await insertSalon(db)
+      const ofRemoved = await insertOrder('pending', { salonId: removed })
+      const own = await insertOrder('pending')
+      await removeSalon(removed)
+
+      const response = await list()
+
+      expect(response.body.data.map(({ id }: { id: string }) => id)).toEqual([
+        own,
+      ])
+      expect(response.body.meta.total).toBe(1)
+      expectRefused(await list({ cursor: ofRemoved }), INVALID_SEARCH, [
+        issue('cursor', 'not_found', NO_SUCH_CURSOR),
+      ])
+    })
+
+    it('orders the orders it shows at one moment by what their dates hold below the millisecond, the later first, across pages', async () => {
+      const low = '00000000-0000-4000-8000-0000000000b1'
+      const high = '00000000-0000-4000-8000-0000000000b2'
+      await insertOrder('draft', {
+        id: low,
+        orderDate: '2026-11-01T00:00:00.123900Z',
+      })
+      await insertOrder('draft', {
+        id: high,
+        orderDate: '2026-11-01T00:00:00.123100Z',
+      })
+
+      const page = await list({ limit: 1 })
+      const next = await list({ limit: 1, cursor: page.body.meta.nextCursor })
+
+      expect(
+        [...page.body.data, ...next.body.data].map(
+          ({ id, orderDate }: { id: string; orderDate: string }) => [
+            id,
+            orderDate,
+          ],
+        ),
+      ).toEqual([
+        [low, '2026-11-01T00:00:00.123Z'],
+        [high, '2026-11-01T00:00:00.123Z'],
+      ])
+    })
+
+    it('reads the page and its count at one moment', async () => {
+      const listed = await insertOrder('pending')
+
+      const { pending, waited } = await db.transaction(async (tx) => {
+        await tx.execute(
+          sql`LOCK TABLE ${purchaseOrderItems} IN ACCESS EXCLUSIVE MODE`,
+        )
+        const underWay = list().then((response) => response)
+        // The list has read its page and waits to read the items of it;
+        // another order is written meanwhile.
+        const blocked = await waitsFor('purchase_order_items')
+        await tx.insert(purchaseOrders).values({
+          salonId,
+          orderNumber: `PO-TEST-${nextRow()}`,
+          supplier: 'Beauty Supply Tokyo',
+          subtotal: 0,
+          taxAmount: 0,
+          shippingCost: null,
+          totalAmount: 0,
+        })
+
+        return { pending: underWay, waited: blocked }
+      })
+      const response = await pending
+
+      expect(waited).toBe(true)
+      expect(response.body.data.map(({ id }: { id: string }) => id)).toEqual([
+        listed,
+      ])
+      expect(response.body.meta.total).toBe(1)
+      expect((await list()).body.meta.total).toBe(2)
+    })
   })
 
   describe('PATCH /api/v1/purchase-orders/:id', () => {
@@ -1045,6 +1221,25 @@ describe('Purchase order API', () => {
       )
       // A step of the staff leaves the approval as it was.
       expect((await storedOrder(id))?.approvedAt).toBe(before?.approvedAt)
+    })
+
+    it('leaves who approved the order and when as they were', async () => {
+      const id = await insertOrder('pending')
+      const { authorization, staffId } = await signedInMember('owner')
+      const approved = await approve(id, authorization)
+
+      const response = await update(
+        id,
+        { status: 'ordered', notes: '電話で発注' },
+        await member('staff')(),
+      )
+
+      expect(response.body.data).toMatchObject({
+        status: 'ordered',
+        approvedBy: staffId,
+        approvedAt: approved.body.data.approvedAt,
+      })
+      expect(await storedOrder(id)).toMatchObject({ approvedBy: staffId })
     })
 
     it('writes the expected delivery and the notes, and takes the status the order has', async () => {
@@ -1071,8 +1266,8 @@ describe('Purchase order API', () => {
       ['pending', 'approved'],
       ['pending', 'draft'],
       ['approved', 'pending'],
-      ['shipped', 'delivered'],
-      ['ordered', 'cancelled'],
+      ['ordered', 'approved'],
+      ['shipped', 'ordered'],
     ])(
       'refuses to move an order from %s to %s, and changes nothing',
       async (from, to) => {
@@ -1116,6 +1311,16 @@ describe('Purchase order API', () => {
         ['status:invalid_value'],
       ],
       [
+        'the status a receipt writes',
+        { status: 'delivered' },
+        ['status:invalid_value'],
+      ],
+      [
+        'the status a cancellation writes',
+        { status: 'cancelled' },
+        ['status:invalid_value'],
+      ],
+      [
         'blank delivery notes',
         { deliveryNotes: ' ' },
         ['deliveryNotes:invalid_format'],
@@ -1129,10 +1334,32 @@ describe('Purchase order API', () => {
       expect(brokenRules(response)).toEqual(expected)
     })
 
-    it('answers 404 for an order of another salon to its members, and for one that is not there, and changes nothing', async () => {
+    it.each<[OrderStatus]>([['delivered'], ['cancelled']])(
+      'refuses the status a %s order has as a value an update does not take, before the order is looked up',
+      async (status) => {
+        const id = await insertOrder(status)
+        const before = await everything()
+
+        const response = await update(id, { status })
+
+        expectRefused(response, INVALID_ORDER, [
+          issue(
+            'status',
+            'invalid_value',
+            'Invalid option: expected one of "draft"|"pending"|"approved"|"ordered"|"shipped"',
+          ),
+        ])
+        expect(await everything()).toEqual(before)
+      },
+    )
+
+    it('answers 404 for an order of another salon to its members, for one that is not there, and for one whose salon was removed, and changes nothing', async () => {
       const ofOther = await insertOrder('draft', {
         salonId: await insertSalon(db),
       })
+      const removedSalon = await insertSalon(db)
+      const ofRemoved = await insertOrder('draft', { salonId: removedSalon })
+      await removeSalon(removedSalon)
       const { authorization } = await signedInMember('staff')
       const before = await everything()
 
@@ -1141,6 +1368,7 @@ describe('Purchase order API', () => {
         notFound,
       )
       expectProblem(await update(UNKNOWN_ID, { status: 'pending' }), notFound)
+      expectProblem(await update(ofRemoved, { status: 'pending' }), notFound)
       expect(await everything()).toEqual(before)
     })
 
@@ -1209,14 +1437,18 @@ describe('Purchase order API', () => {
       expect(await everything()).toEqual(before)
     })
 
-    it('answers 404 for an order of another salon and for one that is not there, and refuses an ID that is no UUID, changing nothing', async () => {
+    it('answers 404 for an order of another salon, for one that is not there and for one whose salon was removed, and refuses an ID that is no UUID, changing nothing', async () => {
       const ofOther = await insertOrder('pending', {
         salonId: await insertSalon(db),
       })
+      const removedSalon = await insertSalon(db)
+      const ofRemoved = await insertOrder('pending', { salonId: removedSalon })
+      await removeSalon(removedSalon)
       const owner = await member('owner')()
       const before = await everything()
 
       expectProblem(await approve(ofOther, owner), notFound)
+      expectProblem(await approve(ofRemoved), notFound)
       expect(await everything()).toEqual(before)
       expectProblem(await approve(UNKNOWN_ID), notFound)
       expectRefused(await approve('x'), INVALID_ID)
@@ -1253,6 +1485,21 @@ describe('Purchase order API', () => {
       },
     )
 
+    it('keeps who approved the order and when, once it is cancelled', async () => {
+      const id = await insertOrder('pending')
+      const { authorization, staffId } = await signedInMember('manager')
+      const approved = await approve(id, authorization)
+
+      const response = await cancel(id, undefined, authorization)
+
+      expect(response.body.data).toMatchObject({
+        status: 'cancelled',
+        approvedBy: staffId,
+        approvedAt: approved.body.data.approvedAt,
+      })
+      expect(await storedOrder(id)).toMatchObject({ approvedBy: staffId })
+    })
+
     it.each<[OrderStatus]>([['delivered'], ['cancelled']])(
       'refuses to cancel a %s order, and changes nothing',
       async (status) => {
@@ -1288,11 +1535,14 @@ describe('Purchase order API', () => {
       expect(brokenRules(response)).toEqual(expected)
     })
 
-    it('refuses a staff member, and answers 404 for an order of another salon and for one that is not there, changing nothing', async () => {
+    it('refuses a staff member, and answers 404 for an order of another salon, for one that is not there and for one whose salon was removed, changing nothing', async () => {
       const id = await insertOrder()
       const ofOther = await insertOrder('pending', {
         salonId: await insertSalon(db),
       })
+      const removedSalon = await insertSalon(db)
+      const ofRemoved = await insertOrder('pending', { salonId: removedSalon })
+      await removeSalon(removedSalon)
       const staff = await member('staff')()
       const manager = await member('manager')()
       const before = await everything()
@@ -1300,6 +1550,7 @@ describe('Purchase order API', () => {
       expectProblem(await cancel(id, undefined, staff), forbidden)
       expectProblem(await cancel(ofOther, undefined, manager), notFound)
       expectProblem(await cancel(UNKNOWN_ID), notFound)
+      expectProblem(await cancel(ofRemoved), notFound)
       expect(await everything()).toEqual(before)
     })
   })
@@ -1308,8 +1559,6 @@ describe('Purchase order API', () => {
     it('receives the goods of a shipped order into their stock rows as purchases at the unit prices, at one moment, and delivers it', async () => {
       const kept = await insertStock({
         currentStock: '5.00',
-        availableStock: '3.00',
-        reservedStock: '2.00',
         expiryDate: '2027-06-30',
       })
       const empty = await insertStock({ productId: colourId })
@@ -1357,15 +1606,8 @@ describe('Purchase order API', () => {
       const at = new Date(data.actualDelivery).getTime()
       const keptRow = await storedRow(kept)
       const emptyRow = await storedRow(empty)
-      expect(keptRow).toMatchObject({
-        currentStock: '15.00',
-        availableStock: '13.00',
-        reservedStock: '2.00',
-      })
-      expect(emptyRow).toMatchObject({
-        currentStock: '1.25',
-        availableStock: '1.25',
-      })
+      expect(keptRow).toMatchObject({ currentStock: '15.00' })
+      expect(emptyRow).toMatchObject({ currentStock: '1.25' })
       expect(new Date(keptRow?.updatedAt ?? '').getTime()).toBe(at)
       expect(new Date(emptyRow?.updatedAt ?? '').getTime()).toBe(at)
 
@@ -1452,7 +1694,6 @@ describe('Purchase order API', () => {
       const named = await insertStock()
       const unnamed = await insertStock({
         currentStock: '4.00',
-        availableStock: '4.00',
       })
       const id = await insertOrderOf(
         'shipped',
@@ -1506,6 +1747,32 @@ describe('Purchase order API', () => {
       },
     )
 
+    it.each<[OrderStatus, string]>([
+      ['approved', ONLY_PLACED],
+      ['cancelled', CLOSED],
+    ])(
+      'refuses the goods of a %s order before it looks at the items, and changes nothing',
+      async (status, takes) => {
+        const row = await insertStock()
+        const id = await insertOrderOf(status, [
+          { inventoryId: row, quantity: '1.00', unitPrice: 100 },
+        ])
+        const before = await everythingOfStock()
+
+        expectConflict(
+          await receive(id, {
+            items: [
+              { inventoryId: UNKNOWN_ID, quantity: 1 },
+              { inventoryId: row, quantity: 5 },
+            ],
+            deliveryNotes: null,
+          }),
+          `Purchase order ${id} is ${status}: ${takes}`,
+        )
+        expect(await everythingOfStock()).toEqual(before)
+      },
+    )
+
     it('refuses every row that no item of the order is for, and every item over what it orders, and changes nothing', async () => {
       const ordered = await insertStock()
       const other = await insertStock()
@@ -1546,7 +1813,6 @@ describe('Purchase order API', () => {
       const room = await insertStock()
       const full = await insertStock({
         currentStock: '99999999.00',
-        availableStock: '99999999.00',
       })
       const id = await insertOrderOf('shipped', [
         { inventoryId: room, quantity: '1.00', unitPrice: 100 },
@@ -1570,7 +1836,6 @@ describe('Purchase order API', () => {
     it('takes the goods that bring a row up to what it can hold', async () => {
       const full = await insertStock({
         currentStock: '99999998.99',
-        availableStock: '99999998.99',
       })
       const id = await insertOrderOf('shipped', [
         { inventoryId: full, quantity: '1.00', unitPrice: 100 },
@@ -1638,7 +1903,7 @@ describe('Purchase order API', () => {
       expect(await everythingOfStock()).toEqual(before)
     })
 
-    it('answers 404 for an order of another salon to its members, and for one that is not there, and refuses an ID that is no UUID, changing nothing', async () => {
+    it('answers 404 for an order of another salon to its members, for one that is not there and for one whose salon was removed, and refuses an ID that is no UUID, changing nothing', async () => {
       const otherSalon = await insertSalon(db)
       const row = await insertStock({ salonId: otherSalon })
       const ofOther = await insertOrderOf(
@@ -1651,9 +1916,11 @@ describe('Purchase order API', () => {
         items: [{ inventoryId: row, quantity: 1 }],
         deliveryNotes: null,
       }
+      await removeSalon(otherSalon)
       const before = await everythingOfStock()
 
       expectProblem(await receive(ofOther, body, authorization), notFound)
+      expectProblem(await receive(ofOther, body), notFound)
       expectProblem(await receive(UNKNOWN_ID, body), notFound)
       expectRefused(await receive('x', {}), INVALID_ID)
       expect(await everythingOfStock()).toEqual(before)
@@ -1680,7 +1947,6 @@ describe('Purchase order API', () => {
           await insertStock({
             productId,
             currentStock: stock,
-            availableStock: stock,
           }),
         )
       }
@@ -1847,7 +2113,6 @@ describe('Purchase order API', () => {
         salonId: otherSalon,
         productId: own.productId,
         currentStock: '50.00',
-        availableStock: '50.00',
       })
       await insertStock({ productId: foreign })
       await insertOrderOf(
@@ -1969,18 +2234,65 @@ describe('Purchase order API', () => {
       },
     )
 
-    it('refuses a member of a salon who names another salon, and a salon that is not there', async () => {
+    it('refuses a member of a salon who names another salon, and a salon that is not there or was removed', async () => {
       const otherSalon = await insertSalon(db)
+      const removedSalon = await insertSalon(db)
+      await removeSalon(removedSalon)
 
       expectProblem(
         await suggestions({ salonId: otherSalon }, await member('staff')()),
         forbidden,
       )
-      expectRefused(
-        await suggestions({ salonId: UNKNOWN_ID }),
-        INVALID_SUGGESTION_SEARCH,
-        [issue('salonId', 'not_found', NO_SUCH_SALON)],
-      )
+      for (const salon of [UNKNOWN_ID, removedSalon]) {
+        expectRefused(
+          await suggestions({ salonId: salon }),
+          INVALID_SUGGESTION_SEARCH,
+          [issue('salonId', 'not_found', NO_SUCH_SALON)],
+        )
+      }
+    })
+
+    it('reads the cursor, the page and its count at one moment', async () => {
+      const first = await productWith('A', { reorderPoint: '5' }, ['0.00'])
+      await productWith('B', { reorderPoint: '5' }, ['0.00'])
+
+      const { pending, waited } = await db.transaction(async (tx) => {
+        await tx.execute(sql`LOCK TABLE ${inventory} IN ACCESS EXCLUSIVE MODE`)
+        const underWay = suggestions({ salonId, cursor: first.productId }).then(
+          (response) => response,
+        )
+        // The suggestions have found the product of the cursor and wait to
+        // read the stock; another product to order is written meanwhile.
+        const blocked = await waitsFor('inventory')
+        const [added] = await tx
+          .insert(products)
+          .values({
+            salonId,
+            productCode: 'C',
+            name: '商品 C',
+            unit: '個',
+            reorderPoint: '5',
+          })
+          .returning({ id: products.id })
+        await tx.insert(inventory).values({
+          salonId,
+          productId: added?.id ?? '',
+          lotNumber: `LOT-${nextRow()}`,
+          currentStock: '0',
+        })
+
+        return { pending: underWay, waited: blocked }
+      })
+      const response = await pending
+
+      expect(waited).toBe(true)
+      expect(
+        response.body.data.map(
+          ({ productCode }: { productCode: string }) => productCode,
+        ),
+      ).toEqual(['B'])
+      expect(response.body.meta.total).toBe(2)
+      expect((await suggestions()).body.meta.total).toBe(3)
     })
 
     it('refuses a cursor that names no product of the salon', async () => {
@@ -2127,6 +2439,62 @@ describe('Purchase order API', () => {
               order?.approvedAt === null,
       ).toBe(true)
     })
+
+    it.each<
+      [
+        string,
+        OrderStatus,
+        (id: string, row: string) => Test,
+        'approvedAt' | 'cancelledAt' | 'actualDelivery',
+      ]
+    >([
+      ['an approval', 'pending', (id) => approve(id), 'approvedAt'],
+      ['a cancellation', 'shipped', (id) => cancel(id), 'cancelledAt'],
+      [
+        'a receipt',
+        'shipped',
+        (id, row) =>
+          receive(id, {
+            items: [{ inventoryId: row, quantity: 1 }],
+            deliveryNotes: null,
+          }),
+        'actualDelivery',
+      ],
+    ])(
+      'makes %s wait for a request that holds the order, and stamps the change, as its updatedAt, at the moment it is let through',
+      async (_case, status, call, stamp) => {
+        const row = await insertStock()
+        const id = await insertOrderOf(status, [
+          { inventoryId: row, quantity: '1.00', unitPrice: 100 },
+        ])
+
+        const { pending, answeredWhileHeld, releasedAt } = await db.transaction(
+          async (tx) => {
+            await tx
+              .select({ id: purchaseOrders.id })
+              .from(purchaseOrders)
+              .where(eq(purchaseOrders.id, id))
+              .for('update')
+            const underWay = call(id, row).then((response) => response)
+
+            return {
+              pending: underWay,
+              answeredWhileHeld: await answersWithin(underWay, 300),
+              releasedAt: await databaseMoment(tx),
+            }
+          },
+        )
+        const response = await pending
+
+        expect(answeredWhileHeld).toBe(false)
+        expect(response.status).toBe(200)
+        expect(response.body.data[stamp]).toBe(response.body.data.updatedAt)
+        // Written when the wait was over, not when the request began.
+        expect(
+          new Date(response.body.data[stamp]).getTime(),
+        ).toBeGreaterThanOrEqual(releasedAt)
+      },
+    )
 
     it('makes a creation wait for the removal of one of its stock rows, and refuses it as a row that is not there', async () => {
       const removed = await insertStock()
@@ -2329,7 +2697,6 @@ describe('Purchase order API', () => {
     it('makes a receipt wait for a movement of one of its rows, and moves the row from the stock the movement left', async () => {
       const row = await insertStock({
         currentStock: '1.00',
-        availableStock: '1.00',
       })
       const id = await insertOrderOf('shipped', [
         { inventoryId: row, quantity: '2.00', unitPrice: 100 },
@@ -2340,7 +2707,7 @@ describe('Purchase order API', () => {
           await holdRow(tx, row)
           await tx
             .update(inventory)
-            .set({ currentStock: '6.00', availableStock: '6.00' })
+            .set({ currentStock: '6.00' })
             .where(eq(inventory.id, row))
           const underWay = receive(id, {
             items: [{ inventoryId: row, quantity: 2 }],

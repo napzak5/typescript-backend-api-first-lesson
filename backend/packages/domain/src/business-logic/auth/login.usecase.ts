@@ -3,7 +3,7 @@ import type { Locale } from '@beauty-salon-shared/i18n'
 import { authMessages } from '@beauty-salon-shared/i18n/messages/api'
 import { SessionReadMapper } from '../../mappers/read/session.mapper'
 import { SessionWriteMapper } from '../../mappers/write/session.mapper'
-import type { ApiAuthLoginResponse, ClientInfo } from '../../models/auth'
+import type { ApiAuthLoginResponse, ClientWithAddress } from '../../models/auth'
 import { authLoginRequestSchema } from '../../schemas/auth.schema'
 import { type DomainError, DomainErrors, parseWith } from '../../shared'
 import type { AuthUseCaseDependencies } from './_shared/dependencies'
@@ -55,7 +55,7 @@ export class LoginUseCase {
    */
   async execute(
     input: unknown,
-    client: ClientInfo,
+    client: ClientWithAddress,
     language: Locale,
   ): Promise<Result<ApiAuthLoginResponse, DomainError>> {
     const request = parseWith(

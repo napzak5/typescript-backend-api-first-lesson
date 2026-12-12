@@ -55,7 +55,7 @@ export const StartScreen = ({
     .with({ type: 'member' }, ({ salonId }) => (
       <Navigate to={salonHref(salonId)} replace />
     ))
-    .with({ type: 'none' }, () => <NoSalonNotice />)
+    .with({ type: 'none' }, () => <NoSalonNotice kind='screen' />)
     .with({ type: P.union(...UNREAD_TYPES) }, (reason) => (
       <>
         <PageHeader title={title} />

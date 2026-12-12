@@ -59,7 +59,6 @@ export type ReviewWrite = Pick<
   | 'valueRating'
   | 'title'
   | 'comment'
-  | 'isVerified'
 > & { imageUrls: string[] }
 
 /**

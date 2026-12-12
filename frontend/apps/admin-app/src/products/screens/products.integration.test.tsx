@@ -594,7 +594,7 @@ describe('the product ledger of a salon, against the API', () => {
       ),
     )
     expect(text('仕入価格')).toHaveAccessibleDescription(
-      '仕入価格は、0 以上の円の整数で入力してください。',
+      '仕入価格は、0 以上の整数で入力してください。',
     )
     expect(text(/^商品画像の URL/)).toHaveAccessibleDescription(
       expect.stringContaining(
@@ -833,7 +833,7 @@ describe('the product ledger of a salon on a page in English', () => {
       expect.stringContaining('Product code: enter 1 to 100 characters.'),
     )
     expect(text('Purchase price')).toHaveAccessibleDescription(
-      'Enter the purchase price as a whole number of yen from 0.',
+      'Enter the purchase price as a whole number from 0.',
     )
 
     // Act

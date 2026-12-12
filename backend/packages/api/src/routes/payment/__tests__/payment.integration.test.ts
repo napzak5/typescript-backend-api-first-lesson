@@ -1,9 +1,10 @@
 import {
+  customerPoints,
   customers,
   paymentMethods,
   paymentTransactions,
   sales,
-  type salons,
+  salons,
   services,
   type staff,
 } from '@beauty-salon-backend/database'
@@ -107,13 +108,8 @@ const PROPERTIES = [
   'cardBrand',
   'cardLastFour',
   'createdAt',
-  'errorCode',
-  'errorMessage',
-  'failedAt',
   'id',
   'paymentMethodId',
-  'processedAt',
-  'processorTransactionId',
   'refundAmount',
   'refundReason',
   'refundedAt',
@@ -596,14 +592,12 @@ describe('Payments API', () => {
       // One reading of the clock stamps the new row, to the microsecond
       const [stamps] = await db
         .select({
-          processedAt: paymentTransactions.processedAt,
           createdAt: paymentTransactions.createdAt,
           updatedAt: paymentTransactions.updatedAt,
         })
         .from(paymentTransactions)
         .where(eq(paymentTransactions.id, response.body.data.id))
-      expect(stamps?.createdAt).toBe(stamps?.processedAt)
-      expect(stamps?.updatedAt).toBe(stamps?.processedAt)
+      expect(stamps?.updatedAt).toBe(stamps?.createdAt)
       expect(response.headers['content-type']).toBe(JSON_UTF8)
       expect(response.body).toEqual({
         data: {
@@ -613,13 +607,8 @@ describe('Payments API', () => {
           transactionNumber: expect.stringMatching(PAYMENT_NUMBER),
           amount: TOTAL,
           status: 'completed',
-          processorTransactionId: null,
           cardLastFour: null,
           cardBrand: null,
-          errorCode: null,
-          errorMessage: null,
-          processedAt: expect.stringMatching(ISO_TIMESTAMP),
-          failedAt: null,
           refundedAt: null,
           refundAmount: null,
           refundReason: null,
@@ -634,7 +623,6 @@ describe('Payments API', () => {
         links: { sale: `${SALES}/${entered.id}` },
       })
       expect(Object.keys(response.body.data).toSorted()).toEqual(PROPERTIES)
-      expectBetween(response.body.data.processedAt, before, after)
       expectBetween(response.body.data.createdAt, before, after)
       expectBetween(response.body.data.updatedAt, before, after)
       expect(await storedSale(other.id)).toEqual(otherBefore)
@@ -656,25 +644,6 @@ describe('Payments API', () => {
         updatedAt: expect.stringMatching(ISO_TIMESTAMP),
       })
       expectBetween(sale.updatedAt, before, after)
-    })
-
-    it('stores nothing of a payment processor: none is connected', async () => {
-      const entered = await created()
-
-      const { data } = (await process(entered.id)).body
-
-      expect(await storedPayment(data.id)).toMatchObject({
-        status: 'completed',
-        processorTransactionId: null,
-        processorResponse: null,
-        metadata: null,
-        errorCode: null,
-        errorMessage: null,
-        failedAt: null,
-        refundedAt: null,
-        refundAmount: null,
-        refundReason: null,
-      })
     })
 
     it('records a sale that is paid in parts, each part as a payment of its own', async () => {
@@ -717,6 +686,61 @@ describe('Payments API', () => {
       expect(
         afterThird.payments.map((one: { status: string }) => one.status),
       ).toEqual(['completed', 'completed', 'completed'])
+    })
+
+    it('records a payment of a sale of a deleted salon with a payment method of that salon, and refunds it', async () => {
+      const entered = await created()
+      await db
+        .update(salons)
+        .set({ deletedAt: '2026-11-21T00:00:00.000Z' })
+        .where(eq(salons.id, salonId))
+
+      const recorded = await process(entered.id, payment({ amount: 1000 }))
+      const refunded = await refund(
+        recorded.body.data.id,
+        refundOf({ refundAmount: 1000 }),
+      )
+
+      expect([recorded, refunded].map(statusAndCode)).toEqual(['200', '200'])
+      expect(recorded.body.data).toMatchObject({
+        saleId: entered.id,
+        paymentMethodId: cashId,
+        amount: 1000,
+      })
+      expect(refunded.body.data).toMatchObject({
+        status: 'refunded',
+        refundAmount: 1000,
+      })
+      expect((await storedSale(entered.id)).paymentStatus).toBe('refunded')
+    })
+
+    it('records and refunds a payment by points without moving the points of the customer', async () => {
+      const entered = await created()
+      await db
+        .update(customers)
+        .set({ loyaltyPoints: 8000 })
+        .where(eq(customers.id, customerId))
+      const pointId = await insertMethod({
+        method: 'point',
+        displayName: 'ポイント',
+      })
+      const pointsBefore = {
+        customers: await db.select().from(customers),
+        transactions: await db.$count(customerPoints),
+      }
+
+      const recorded = await process(
+        entered.id,
+        payment({ paymentMethodId: pointId }),
+      )
+      const refunded = await refund(recorded.body.data.id)
+
+      expect([recorded, refunded].map(statusAndCode)).toEqual(['200', '200'])
+      expect({
+        customers: await db.select().from(customers),
+        transactions: await db.$count(customerPoints),
+      }).toEqual(pointsBefore)
+      expect(pointsBefore.transactions).toBe(0)
     })
 
     it('gives every payment a number of its own', async () => {
@@ -854,19 +878,6 @@ describe('Payments API', () => {
       expect(response.body.links).toEqual({ sale: `${SALES}/${entered.id}` })
     })
 
-    it.each<[PaymentStatus]>([['pending'], ['processing'], ['failed']])(
-      'takes the whole of a sale next to a payment that is %s: nothing was received with it',
-      async (status) => {
-        const entered = await created()
-        await insertPayment(entered.id, { status })
-
-        const response = await process(entered.id)
-
-        expect(response.status).toBe(200)
-        expect((await storedSale(entered.id)).paymentStatus).toBe('completed')
-      },
-    )
-
     it('takes a payment for a sale without a customer', async () => {
       const entered = await created({ customerId: null })
 
@@ -959,7 +970,7 @@ describe('Payments API', () => {
         ],
         [
           'the status of the payment',
-          { status: 'failed' },
+          { status: 'completed' },
           ['status:unrecognized_keys'],
         ],
         [
@@ -969,13 +980,8 @@ describe('Payments API', () => {
         ],
         [
           'the time of the payment',
-          { processedAt: at('03:42') },
-          ['processedAt:unrecognized_keys'],
-        ],
-        [
-          'what a payment processor answered',
-          { processorTransactionId: 'ch_3Q' },
-          ['processorTransactionId:unrecognized_keys'],
+          { createdAt: at('03:42') },
+          ['createdAt:unrecognized_keys'],
         ],
       ])('refuses %s, and writes nothing', async (_case, overrides, rules) => {
         const entered = await created()
@@ -1770,7 +1776,9 @@ describe('Payments API', () => {
           const entered = await created()
           const recorded = await paid(entered.id)
           const other = await created()
-          const failedId = await insertPayment(other.id, { status: 'failed' })
+          const refundedId = await insertPayment(other.id, {
+            status: 'refunded',
+          })
           const before = await everything()
           const authorization = await signInAs()
 
@@ -1781,7 +1789,7 @@ describe('Payments API', () => {
               refundOf({ refundAmount: TOTAL + 1 }),
               authorization,
             ),
-            await refund(failedId, refundOf(), authorization),
+            await refund(refundedId, refundOf(), authorization),
           ]
 
           for (const response of responses) {
@@ -2316,6 +2324,28 @@ describe('Payments API', () => {
       expect((await storedSale(entered.id)).paymentStatus).toBe('processing')
     })
 
+    it('takes the parts that make up the sale and refuses the rest as nothing is left when more parts arrive together', async () => {
+      const entered = await created()
+
+      const responses = await Promise.all(
+        Array.from({ length: 4 }, () =>
+          process(entered.id, payment({ amount: 2200 })),
+        ),
+      )
+
+      // Three parts of 2,200 make up 6,600; the fourth meets a sale that is paid.
+      expect(tally(responses.map(statusAndCode))).toEqual({
+        '200': 3,
+        '409 3003': 1,
+      })
+      for (const response of responses.filter(({ status }) => status === 409)) {
+        expect(response.body.detail).toBe(NOTHING_LEFT)
+      }
+      expect(await paymentsOf(entered.id)).toHaveLength(3)
+      await expectConsistent(entered.id)
+      expect((await storedSale(entered.id)).paymentStatus).toBe('completed')
+    })
+
     it('refunds a payment once when six refunds of it arrive together', async () => {
       const entered = await created()
       const recorded = await paid(entered.id)
@@ -2475,7 +2505,6 @@ describe('Payments API', () => {
       const after = await databaseClock()
 
       expect([paidNow, refundedNow].map(statusAndCode)).toEqual(['200', '200'])
-      expectBetween(paidNow.body.data.processedAt, until, after)
       expectBetween(paidNow.body.data.createdAt, until, after)
       expectBetween(paidNow.body.data.updatedAt, until, after)
       expectBetween(refundedNow.body.data.refundedAt, until, after)
@@ -2927,12 +2956,14 @@ describe('Payments API', () => {
       it('finds no payment outside the reach, and says why a payment is not refunded', async () => {
         const entered = await created()
         const recorded = await paid(entered.id, { amount: 1000 })
-        const failedId = await insertPayment(entered.id, { status: 'failed' })
+        const refundedId = await insertPayment(entered.id, {
+          status: 'refunded',
+        })
 
         const outcomes = [
           await refundedBy(recorded.id, salonOnly(await salon()), 1000),
           await refundedBy(UNKNOWN_ID, everySalon),
-          await refundedBy(failedId, everySalon),
+          await refundedBy(refundedId, everySalon),
           await refundedBy(recorded.id, everySalon, 1001),
         ]
 
@@ -3004,44 +3035,14 @@ describe('Payments API', () => {
         'payment_transactions_amount_positive',
       ],
       [
-        'a completed payment without the time it was received at',
-        { processedAt: null },
-        'payment_transactions_received_has_time',
+        'a payment that is pending, a status only a sale has',
+        { status: 'pending' },
+        'payment_transactions_status_received',
       ],
       [
-        'a refunded payment without the time it was received at',
-        { status: 'refunded', processedAt: null },
-        'payment_transactions_received_has_time',
-      ],
-      [
-        'a pending payment with a time it was received at',
-        { status: 'pending', processedAt: A_TIME },
-        'payment_transactions_received_has_time',
-      ],
-      [
-        'a failed payment with a time it was received at',
-        { status: 'failed', processedAt: A_TIME },
-        'payment_transactions_received_has_time',
-      ],
-      [
-        'a failed payment without the time it failed at',
-        { status: 'failed', failedAt: null },
-        'payment_transactions_failure_of_failed',
-      ],
-      [
-        'a completed payment with a time it failed at',
-        { failedAt: A_TIME },
-        'payment_transactions_failure_of_failed',
-      ],
-      [
-        'an error code of a payment that did not fail',
-        { errorCode: 'card_declined' },
-        'payment_transactions_failure_of_failed',
-      ],
-      [
-        'an error message of a payment that did not fail',
-        { status: 'pending', errorMessage: 'The card was declined' },
-        'payment_transactions_failure_of_failed',
+        'a payment that is processing, a status only a sale has',
+        { status: 'processing' },
+        'payment_transactions_status_received',
       ],
       [
         'a refunded payment without the time of the refund',

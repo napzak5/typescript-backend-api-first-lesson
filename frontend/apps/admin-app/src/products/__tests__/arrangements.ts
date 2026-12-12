@@ -51,7 +51,7 @@ export const storedProductsOf = async (salon: string) =>
               p."isActive", p."updatedAt"::text
        from products p join salons s on s.id = p."salonId"
        where s.name = $1 and p."deletedAt" is null
-       order by p."productCode", p.id`,
+       order by p."productCode" collate "C", p.id`,
       [salon],
     ),
   )

@@ -27,8 +27,8 @@ export const sellACutToday = (api: TestApi): Promise<unknown> =>
        join services on services."salonId" = made."salonId" and services.name = 'Ladies Cut'
      )
      insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber",
-                                       amount, status, "processedAt")
-     select made.id, payment_methods.id, 'PT-E2E-REPORT', 5500, 'completed', now()
+                                       amount, status)
+     select made.id, payment_methods.id, 'PT-E2E-REPORT', 5500, 'completed'
      from made
      join payment_methods on payment_methods."salonId" = made."salonId"
                          and payment_methods.method = 'cash'`,

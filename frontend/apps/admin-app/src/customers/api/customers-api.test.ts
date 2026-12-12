@@ -32,10 +32,9 @@ import {
 } from './customers-api'
 
 /*
- * That a customer who was removed makes the request of many customers
- * fall back to one request each is met with the real API
- * (`bookings.integration.test.tsx`). Here are the answers a test cannot
- * bring about there.
+ * That a customer who was removed is left out of the request of many
+ * customers is met with the real API (`bookings.integration.test.tsx`).
+ * Here are the answers a test cannot bring about there.
  */
 
 const [hanako, ichiro] = customers
@@ -83,7 +82,7 @@ describe('readCustomers', () => {
     },
   )
 
-  it.each([403, 413, 415])(
+  it.each([400, 403, 413, 415])(
     'should fail on an answer that says nothing a person could act on (%i)',
     async (status) => {
       // Arrange
@@ -94,27 +93,15 @@ describe('readCustomers', () => {
     },
   )
 
-  it('should say why nothing came of the requests one by one, after a customer was not found', async () => {
+  it('should leave out whom the API did not find, and read the others again', async () => {
     // Arrange
-    answering((request) =>
-      request.method === 'POST'
-        ? problem(404)
-        : request.url.endsWith(hanako?.id ?? '')
-          ? record(200, hanako)
-          : problem(429),
-    )
-
-    // Act, Assert
-    expect(await readCustomers(ids)).toEqual({ type: 'tooManyRequests' })
-  })
-
-  it('should leave out who was not found, one by one', async () => {
-    // Arrange
-    answering((request) =>
-      request.method === 'POST' || !request.url.endsWith(hanako?.id ?? '')
-        ? problem(404)
-        : record(200, hanako),
-    )
+    let reads = 0
+    const fetched = answering(() => {
+      reads += 1
+      return reads === 1
+        ? problem(400, [{ field: 'ids.1', rule: 'not_found' }])
+        : record(200, [hanako])
+    })
 
     // Act
     const read = await readCustomers(ids)
@@ -123,6 +110,41 @@ describe('readCustomers', () => {
     expect(read.type === 'found' && [...read.customers.keys()]).toEqual([
       hanako?.id,
     ])
+    expect(await sent(fetched)).toEqual([
+      { ids },
+      { ids: ids.filter((id) => id !== ichiro?.id) },
+    ])
+  })
+
+  it('should say why nothing came of reading the others again, after a customer was not found', async () => {
+    // Arrange
+    let reads = 0
+    answering(() => {
+      reads += 1
+      return reads === 1
+        ? problem(400, [{ field: 'ids.0', rule: 'not_found' }])
+        : problem(429)
+    })
+
+    // Act, Assert
+    expect(await readCustomers(ids)).toEqual({ type: 'tooManyRequests' })
+  })
+
+  it('should find nobody when the API found none of them', async () => {
+    // Arrange
+    const fetched = answering(() =>
+      problem(
+        400,
+        ids.map((_, index) => ({ field: `ids.${index}`, rule: 'not_found' })),
+      ),
+    )
+
+    // Act
+    const read = await readCustomers(ids)
+
+    // Assert
+    expect(read.type === 'found' && read.customers.size).toBe(0)
+    expect(asked(fetched)).toEqual(['POST /customers/batch/get'])
   })
 })
 
@@ -133,7 +155,11 @@ describe('readCustomer', () => {
 
   it.each([
     ...UNREAD,
-    ['a refusal of the account', () => problem(403), 'failed'],
+    [
+      'an account that belongs to no salon any more',
+      () => problem(403),
+      'forbidden',
+    ],
   ])('should say why nothing came of %s', async (_case, answer, type) => {
     // Arrange
     answering(answer)
@@ -178,7 +204,11 @@ describe('findCustomers', () => {
 
   it.each([
     ...UNREAD,
-    ['a refusal of the account', () => problem(403), 'failed'],
+    [
+      'an account that belongs to no salon any more',
+      () => problem(403),
+      'forbidden',
+    ],
     ['a keyword the API does not take', () => problem(400), 'failed'],
   ])('should say why nothing came of %s', async (_case, answer, type) => {
     // Arrange
@@ -282,7 +312,11 @@ describe('readCustomerPage', () => {
 
   it.each([
     ...UNREAD,
-    ['a refusal of the account', () => problem(403), 'failed'],
+    [
+      'an account that belongs to no salon any more',
+      () => problem(403),
+      'forbidden',
+    ],
     ['a cursor the API does not take', () => problem(400), 'failed'],
   ])('should say why nothing came of %s', async (_case, answer, type) => {
     // Arrange

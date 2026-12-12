@@ -9,7 +9,6 @@ namespace BeautySalon.Models {
   @doc("""
     予約ステータス区分 - 予約の進行状態を表す区分。completed・cancelled・no_show からは、どのステータスにも進まない
     
-    draft: 下書き - まだ受け付けていない予約。下書きを作るオペレーションはないが、下書きの予約は確定とキャンセルができる
     pending: 確定待ち - 作成した予約の最初のステータス。サロンの確定を待つ
     confirmed: 確定 - サロンが確定した予約
     in_progress: 施術中 - 施術を始めた予約(start で記録する)。顧客は来店しているので、キャンセルも、無断キャンセルの記録もできない
@@ -18,7 +17,6 @@ namespace BeautySalon.Models {
     no_show: 無断キャンセル - 顧客が連絡なしに来店しなかった予約(no-show で、開始日時から記録する)。スタッフの時間を占有しない
     """)
   enum BookingStatusType {
-    draft,
     pending,
     confirmed,
     in_progress,
@@ -86,7 +84,7 @@ namespace BeautySalon.Models {
     @doc("この施術を担当するスタッフのID。予約と同じサロンのスタッフを指定する。担当スタッフを決めない場合はnull(その施術は、誰の時間も占有しない)")
     staffId: StaffId | null;
 
-    @doc("施術開始予定日時 (UTC)。分単位で指定する(秒と小数は0)。過去の日時も、ほかの明細と重なる日時も指定できる(2人のスタッフが同時に施術する)。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("施術開始予定日時 (UTC)。分単位で指定する(秒と小数は0)。過去の日時も、ほかの明細と重なる日時も指定できる(2人のスタッフが同時に施術する)")
     startTime: utcDateTime;
 
     @doc("この施術に関するメモ（空白だけは指定できない）。メモがない場合はnull")
@@ -134,7 +132,7 @@ namespace BeautySalon.Models {
     @doc("割引額の合計。施術明細の割引額(discountAmount)の合計")
     discountAmount: int32;
 
-    @doc("料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、1円未満を切り捨てる。端数の処理は予約ごとに1回で、明細ごとに丸めて合計しない(適格請求書の消費税額の端数処理の単位、一の適格請求書につき税率の異なるごとに1回(消費税法基本通達 1-8-15)に合わせる。サロンの税率は1つ)。税込価格のサービスの消費税は料金に含まれており、ここには入らない。税率は、算出した時点のサロンの税率で、施術明細を追加・削除すると、その時点の税率で算出し直す")
+    @doc("料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、小数を切り捨てる。端数の処理は予約ごとに1回で、明細ごとに丸めて合計しない(適格請求書の消費税額の端数処理の単位、一の適格請求書につき税率の異なるごとに1回(消費税法基本通達 1-8-15)に合わせる。サロンの税率は1つ)。税込価格のサービスの消費税は料金に含まれており、ここには入らない。税率は、算出した時点のサロンの税率で、施術明細を追加・削除すると、その時点の税率で算出し直す")
     taxAmount: int32;
 
     @doc("請求金額 (subtotal − discountAmount + taxAmount)")
@@ -143,35 +141,20 @@ namespace BeautySalon.Models {
     @doc("事前に受領する内金・デポジット金額。未設定の場合はnull")
     depositAmount: int32 | null;
 
-    @doc("この予約の支払いで利用したポイント数。予約のオペレーションは、この値を記録しない。未設定の場合はnull")
-    pointsUsed: int32 | null;
-
-    @doc("この予約で獲得したポイント数。予約のオペレーションは、この値を記録しない。未設定の場合はnull")
-    pointsEarned: int32 | null;
-
     @doc("顧客からの要望や特記事項。要望がない場合はnull")
     customerRequest: string | null;
 
     @doc("サロン内で共有するメモ。メモがない場合はnull")
     internalNotes: string | null;
 
-    @doc("リマインダーを送信済みかどうか。リマインダーを送る仕組みはなく、予約のオペレーションが入れた予約では常にfalse")
-    reminderSent: boolean;
-
-    @doc("リマインダーを送信した日時。送信していない場合はnull。リマインダーを送る仕組みはなく、予約のオペレーションが入れた予約では常にnull")
-    reminderSentAt: utcDateTime | null;
-
     @doc("予約がキャンセルされた日時。キャンセルされていない場合はnull")
     cancelledAt: utcDateTime | null;
 
-    @doc("キャンセルを実行した利用者のID。キャンセルされていない場合と、キャンセルした利用者の記録がない場合はnull")
+    @doc("キャンセルを実行した利用者のID。キャンセルされていない場合はnull")
     cancelledBy: UserId | null;
 
     @doc("キャンセルが発生した場合の理由。キャンセルされていない場合、または理由が記録されていない場合はnull")
     cancellationReason: string | null;
-
-    @doc("キャンセル料。キャンセルされていない場合はnull。キャンセルされた予約では、料金を決める規則が未定義のため常に0")
-    cancellationFee: int32 | null;
 
     @doc("予約の施術完了を登録した日時。実際の施術終了日時は actualEndTime。完了していない場合はnull")
     completedAt: utcDateTime | null;
@@ -289,7 +272,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    予約キャンセルリクエスト - キャンセル理由を受け取る。いつ、誰がキャンセルしたかと、キャンセル料は、システムが記録する
+    予約キャンセルリクエスト - キャンセル理由を受け取る。いつ、誰がキャンセルしたかは、システムが記録する
     """)
   model BookingCancelRequest {
     @doc("キャンセルが発生した場合の理由（空白だけは指定できない）。理由を記録しない場合はnull")
@@ -301,10 +284,10 @@ namespace BeautySalon.Models {
     実際の日時は、ミリ秒まで記録する(予約の日時と違い、分単位に限らない)。あとから記録できるように、予約の日時や現在の日時との前後は確かめない
     """)
   model BookingCompleteRequest {
-    @doc("実際の施術開始日時 (UTC)。nullの場合は、記録済みの日時(start が記録したもの)を残す。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("実際の施術開始日時 (UTC)。nullの場合は、記録済みの日時(start が記録したもの)を残す")
     actualStartTime: utcDateTime | null;
 
-    @doc("実際の施術終了日時 (UTC)。実際の施術開始日時(このリクエストの値、nullの場合は記録済みの値)より後の日時を指定する。nullの場合は、記録済みの日時を残す。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("実際の施術終了日時 (UTC)。実際の施術開始日時(このリクエストの値、nullの場合は記録済みの値)より後の日時を指定する。nullの場合は、記録済みの日時を残す")
     actualEndTime: utcDateTime | null;
   }
 
@@ -312,7 +295,7 @@ namespace BeautySalon.Models {
     予約日時変更リクエスト - 変更後の開始日時と担当スタッフを受け取る。予約台帳の日時の変更と、顧客本人による日時の変更で使う
     """)
   model BookingRescheduleRequest {
-    @doc("変更後の予約開始日時 (UTC)。分単位で指定する(秒と小数は0)。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("変更後の予約開始日時 (UTC)。分単位で指定する(秒と小数は0)")
     startTime: utcDateTime;
 
     @doc("変更後の担当スタッフのID。予約と同じサロンのスタッフを指定する。担当を変えない場合は現在の担当スタッフのIDを指定する")
@@ -360,7 +343,7 @@ namespace BeautySalon.Models {
 
   @doc("""
     顧客本人に返す予約 - 予約のうち、顧客に見せる項目と、施術明細を返す。値は BookingResponse の同じ名前のプロパティと同じ。
-    サロン内のメモ(internalNotes)、サロンの記録(source、reminderSent、reminderSentAt、actualStartTime、actualEndTime)、
+    サロン内のメモ(internalNotes)、サロンの記録(source、actualStartTime、actualEndTime)、
     誰がキャンセルしたかとその理由(cancelledBy、cancellationReason)は返さない。スタッフが書いた理由は、顧客に向けた文とは限らないためで、
     顧客が自分で書いた理由も返さない。customerId は、本人のものなので返さない
     """)
@@ -407,20 +390,11 @@ namespace BeautySalon.Models {
     @doc("事前に受領する内金・デポジット金額。未設定の場合はnull")
     depositAmount: int32 | null;
 
-    @doc("この予約の支払いで利用したポイント数。未設定の場合はnull")
-    pointsUsed: int32 | null;
-
-    @doc("この予約で獲得したポイント数。未設定の場合はnull")
-    pointsEarned: int32 | null;
-
     @doc("予約のときに伝えた要望や特記事項。要望がない場合はnull")
     customerRequest: string | null;
 
     @doc("予約がキャンセルされた日時。キャンセルされていない場合はnull")
     cancelledAt: utcDateTime | null;
-
-    @doc("キャンセル料。キャンセルされていない場合はnull。キャンセルされた予約では、料金を決める規則が未定義のため常に0")
-    cancellationFee: int32 | null;
 
     @doc("予約の施術が完了した日時。完了していない場合はnull")
     completedAt: utcDateTime | null;
@@ -450,7 +424,7 @@ namespace BeautySalon.Models {
     @doc("担当するスタッフのID。空き枠の staffId を指定する")
     staffId: StaffId;
 
-    @doc("開始日時 (UTC)。空き枠の startTime を指定する。分単位(秒と小数は0)。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("開始日時 (UTC)。空き枠の startTime を指定する。分単位(秒と小数は0)")
     startTime: utcDateTime;
 
     @doc("サロンに伝える要望や特記事項（空白だけは指定できない）。要望がない場合はnull")
@@ -496,15 +470,15 @@ namespace BeautySalon.Models {
     limit?: int32 = 20;
 
     @query
-    @doc("取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor` を指定する。枠にはIDがないので、ページの最後の枠を表す `<startTime>_<staffId>` の形で、その枠より後の枠から返す。その枠が、前のページを読んだあとに埋まっていても、続きを返す。この形でない値は400(`custom`)")
+    @doc("取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor` を指定する。枠にはIDがないので、ページの最後の枠の位置を `<startTime>_<staffId>` の形で表し、その位置より後の枠から返す。位置は、枠でなくてもよい(前のページを読んだあとに埋まった枠も、ほかの日も、ほかのサロンのスタッフも、枠の刻みにない時刻も、そのまま位置として読む)。この形でない値は400(`invalid_format`)")
     cursor?: string;
 
     @query
-    @doc("空き枠を探すスタッフのID。パスのサロンのスタッフを指定する。指定しない場合はサロンのすべてのスタッフの空き枠を返す")
+    @doc("空き枠を探すスタッフのID。パスのサロンのスタッフを指定する。指定しない場合はサロンのすべてのスタッフの空き枠を返す。誰の枠を算出するかを決めるIDなので、パスのサロンのスタッフでない(削除済みを含む)場合は、空の一覧ではなく400(`not_found`)")
     staffId?: StaffId;
 
     @query
-    @doc("予約したい施術メニューのID。パスのサロンのサービスを指定する")
+    @doc("予約したい施術メニューのID。パスのサロンのサービスを指定する。パスのサロンのサービスでない(削除済みを含む)場合は400(`not_found`)")
     serviceId: ServiceId;
 
     @query
@@ -544,7 +518,7 @@ namespace BeautySalon.Models {
     @doc("予約したい施術メニューのID。パスのサロンのサービスを指定する")
     serviceId: ServiceId;
 
-    @doc("希望する施術開始日時 (UTC)。分単位で指定する(秒と小数は0)。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("希望する施術開始日時 (UTC)。分単位で指定する(秒と小数は0)")
     startTime: utcDateTime;
   }
 

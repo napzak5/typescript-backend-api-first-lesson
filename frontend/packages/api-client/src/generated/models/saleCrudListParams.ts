@@ -27,16 +27,13 @@ export type SaleCrudListParams = {
   /** 予約の ID。 */
   bookingId?: ModelsSaleSearchRequestBookingIdParameter;
   /**
-   * 支払いステータス区分 - 決済取引の状態(status)と、売上の支払い状態(paymentStatus)を表す区分
+   * 支払いステータス区分 - 売上の支払い状態(paymentStatus)を表す区分
    *
-   * pending: 支払い待ち - 売上では、何も受け取っていない状態
-   * processing: 処理中 - 売上では、合計金額の一部を受け取った状態
-   * completed: 完了 - 決済取引では、支払いを受け取った状態。売上では、合計金額を受け取った状態
-   * failed: 失敗 - 支払い処理が失敗した状態
-   * refunded: 返金済み - 決済取引では、全額を返金した状態。売上では、受け取った全額を返金した状態
-   * partial_refund: 部分返金 - 決済取引では、一部を返金した状態。売上では、受け取った金額の一部を返金した状態
-   *
-   * 決済代行会社とは接続していないので、通らなかった決済は記録しない。記録した決済取引の状態は completed・refunded・partial_refund のどれかで、売上の支払い状態は failed にならない
+   * pending: 支払い待ち - 何も受け取っていない状態
+   * processing: 処理中 - 合計金額の一部を受け取った状態
+   * completed: 完了 - 合計金額を受け取った状態
+   * refunded: 返金済み - 受け取った全額を返金した状態
+   * partial_refund: 部分返金 - 受け取った金額の一部を返金した状態
    */
   paymentStatus?: ModelsSaleSearchRequestPaymentStatusParameter;
   /** 売上日(saleDate)の下限。この日付以降の売上に一致する */

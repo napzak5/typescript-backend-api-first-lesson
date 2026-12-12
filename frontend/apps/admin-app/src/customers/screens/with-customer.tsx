@@ -3,6 +3,7 @@ import type {
   ModelsCustomerResponse,
   ModelsSalonResponse,
 } from '@beauty-salon-frontend/api-client'
+import { NoSalonNotice } from '@beauty-salon-frontend/session'
 import {
   ButtonLink,
   LoadingIndicator,
@@ -93,7 +94,10 @@ export const honoredNameOf = (customer: Named): LocalizedText =>
  * A screen of a customer of the ledger, below the salon of the address.
  * The customer is read whenever the screen opens. A customer who was
  * removed from the ledger is not found, as one who never was, unless the
- * screen shows such a customer otherwise (`removed`).
+ * screen shows such a customer otherwise (`removed`). An account the API
+ * refuses belongs to no salon any more, since a member of any salon reads
+ * the ledger: it is told so, as at the start of the application, and is
+ * offered nothing to read again.
  *
  * Below the heading, the customer is named as soon as they are read.
  */
@@ -136,6 +140,12 @@ export const WithCustomer = ({
         removed(customerId)
       ),
     )
+    .with({ type: 'forbidden' }, () => (
+      <>
+        <PageHeader title={title} description={salon.name} />
+        <NoSalonNotice />
+      </>
+    ))
     .with({ type: P.union(...UNREAD_TYPES) }, (reason) => (
       <>
         <PageHeader title={title} description={salon.name} />

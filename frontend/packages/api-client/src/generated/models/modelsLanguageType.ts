@@ -6,7 +6,7 @@
 /**
  * エラーの文の言語区分 - エラーレスポンスの title、detail、errors[].message を書く言語
  *
- * en: 英語 - Accept-Language ヘッダーがない、または合う言語がないリクエストにも、この言語で答える
+ * en: 英語
  * ja: 日本語
  */
 export type ModelsLanguageType = typeof ModelsLanguageType[keyof typeof ModelsLanguageType];

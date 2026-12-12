@@ -5,11 +5,11 @@
 
 /**
  * 発注の明細 - 発注のレスポンスの items の要素。何を、いくつ、いくらで頼んだかを表す。
- * 商品コード、商品名、単位は、発注を作成した時点の、在庫の行の商品の値の写しで、あとで商品を変えても変わらない
+ * 商品コード、商品名、単位は、発注を作成した時点の、在庫の行の商品の値の写しで、あとで商品を変えても変わらない。発注は、何を頼んだかの記録だから
  */
 export interface ModelsPurchaseOrderItem {
   /**
-     * 発注した在庫の行の ID。在庫の行を削除したあとは null で、明細は残る
+     * 発注した在庫の行の ID。在庫の行を削除したあとは null
      * @nullable
      */
   inventoryId: string | null;
@@ -21,9 +21,9 @@ export interface ModelsPurchaseOrderItem {
   quantity: number;
   /** 数量の単位。発注を作成した時点の値 */
   unit: string;
-  /** 単価(円) */
+  /** 単価 */
   unitPrice: number;
-  /** 明細の金額(円)。quantity と unitPrice の積を、円未満で四捨五入した値(0.5 は切り上げ) */
+  /** 明細の金額。quantity と unitPrice の積を、整数に四捨五入した値(0.5 は切り上げ) */
   totalPrice: number;
   /**
      * メモ。ない場合はnull

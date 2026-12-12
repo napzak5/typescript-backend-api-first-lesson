@@ -62,8 +62,8 @@ export const MoreThanTheFormHolds: Story = {
             ? {
                 ...entry,
                 effectivePeriod: {
-                  startDate: '2026-04-01T00:00:00+09:00',
-                  endDate: '2027-03-31T00:00:00+09:00',
+                  startDate: '2026-03-31T15:00:00.000Z',
+                  endDate: '2027-03-30T15:00:00.000Z',
                 },
               }
             : entry,

@@ -5,6 +5,7 @@ import {
   WithSalon,
 } from '@beauty-salon-frontend/salon-screens'
 import {
+  Alert,
   ButtonLink,
   LoadingIndicator,
   PageHeader,
@@ -50,6 +51,9 @@ const ValuePart = ({ salon }: { salon: ModelsSalonResponse }) => {
         ))
         .with({ type: 'found' }, ({ report: found }) => (
           <ValueReport report={found} currency={salon.currency} />
+        ))
+        .with({ type: 'beyondNumber' }, () => (
+          <Alert tone='warning'>{say(count.value.beyondNumber)}</Alert>
         ))
         .exhaustive()}
       <ButtonLink href={inventoryHrefOf(salon.id)}>

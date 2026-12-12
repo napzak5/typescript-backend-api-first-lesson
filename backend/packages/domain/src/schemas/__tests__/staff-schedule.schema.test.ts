@@ -613,6 +613,57 @@ describe('staffScheduleUpdateRequestSchema', () => {
       ).toEqual(['2.isAvailable:invalid_type'])
     })
 
+    it('does not look for repetitions among entries with a day that is not a day of the week', () => {
+      expect(
+        rulesBrokenBy([
+          weeklyEntry(),
+          weeklyEntry(),
+          { ...weeklyEntry(), dayOfWeek: 'funday' },
+        ]),
+      ).toEqual(['2.dayOfWeek:invalid_value'])
+    })
+
+    it('does not look for repetitions among entries that lack a property', () => {
+      expect(
+        rulesBrokenBy([weeklyEntry(), weeklyEntry(), { isRecurring: false }]),
+      ).toEqual([
+        '2.dayOfWeek:invalid_value',
+        '2.date:invalid_type',
+        '2.startTime:invalid_type',
+        '2.endTime:invalid_type',
+        '2.breakStartTime:invalid_type',
+        '2.breakEndTime:invalid_type',
+        '2.isAvailable:invalid_type',
+        '2.notes:invalid_type',
+      ])
+    })
+
+    it.each<[string, Record<string, unknown>, string]>([
+      [
+        'a date of a wrong format',
+        { date: '2026-13-45' },
+        '2.date:invalid_format',
+      ],
+      [
+        'a time of a wrong format',
+        { startTime: '25:00' },
+        '2.startTime:invalid_format',
+      ],
+      [
+        'a property the entry does not have',
+        { breakMinutes: 60 },
+        '2.breakMinutes:unrecognized_keys',
+      ],
+    ])('looks for repetitions next to %s', (_case, change, expected) => {
+      expect(
+        rulesBrokenBy([
+          weeklyEntry(),
+          weeklyEntry(),
+          { ...singleDayEntry(), ...change },
+        ]),
+      ).toEqual([expected, '1.dayOfWeek:custom'])
+    })
+
     it('does not take the day of the week of entries of single days, or the date of weekly entries, for a repetition: those are reported by the rule of the entry', () => {
       expect(
         messagesFor([

@@ -5,7 +5,11 @@ import { expectSoundPage } from '../support/checks'
 import { expect, type TestApi, test } from '../support/fixtures'
 import { mainMenuLink } from '../support/main-menu'
 import { box, saveButton, text, value } from '../support/mypage'
-import { chooseWithTheKeyboard, pressWithTheKeyboard } from '../support/screen'
+import {
+  chooseWithTheKeyboard,
+  pressWithTheKeyboard,
+  writeInto,
+} from '../support/screen'
 import {
   enterCredentials,
   heading,
@@ -98,9 +102,7 @@ test.describe('the page and the profile of a customer, in a browser', () => {
     // Enter key in a control sends the form
     await chooseWithTheKeyboard(box(page, 'スパ'))
     await chooseWithTheKeyboard(box(page, 'SMS での連絡を受け取る'))
-    await text(page, '職業').focus()
-    await page.keyboard.press('ControlOrMeta+A')
-    await page.keyboard.type('Illustrator')
+    await writeInto(text(page, '職業'), 'Illustrator')
     await page.keyboard.press('Enter')
 
     // Assert

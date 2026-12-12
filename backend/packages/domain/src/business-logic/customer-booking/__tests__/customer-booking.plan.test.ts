@@ -191,7 +191,6 @@ describe('planCustomerBooking', () => {
       toStatus: 'pending',
       changedBy: USER_ID,
       reason: null,
-      metadata: null,
     })
   })
 

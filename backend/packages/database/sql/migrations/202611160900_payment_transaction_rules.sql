@@ -10,9 +10,15 @@
 --          - A payment that was received (completed, or refunded in
 --            full or in part) has the time it was received at, and no
 --            other payment has one.
+--            202612121100_payments_received_only.sql drops that time and
+--            this constraint, so the step is skipped where the time is
+--            gone (a database created from setup.sql).
 --          - A payment that failed has the time it failed at, and no
 --            other payment has one; only a failed payment has an error
 --            code or an error message.
+--            202612121100_payments_received_only.sql drops these
+--            columns, so the step is skipped where they are gone (a
+--            database created from setup.sql).
 --          - A payment that was refunded has the time and the amount
 --            of the refund, and no other payment has them; only a
 --            refunded payment has a reason. A refund in full is of the
@@ -52,6 +58,11 @@ BEGIN
         SELECT 1 FROM pg_constraint
         WHERE conrelid = 'payment_transactions'::regclass
           AND conname = 'payment_transactions_received_has_time'
+    ) AND EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'payment_transactions'
+          AND column_name = 'processedAt'
     ) THEN
         ALTER TABLE payment_transactions
             ADD CONSTRAINT payment_transactions_received_has_time
@@ -65,6 +76,11 @@ BEGIN
         SELECT 1 FROM pg_constraint
         WHERE conrelid = 'payment_transactions'::regclass
           AND conname = 'payment_transactions_failure_of_failed'
+    ) AND EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'payment_transactions'
+          AND column_name = 'failedAt'
     ) THEN
         ALTER TABLE payment_transactions
             ADD CONSTRAINT payment_transactions_failure_of_failed

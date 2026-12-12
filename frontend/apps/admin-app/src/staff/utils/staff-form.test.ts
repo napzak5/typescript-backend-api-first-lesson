@@ -307,17 +307,17 @@ describe('readStaffEntry', () => {
       { baseSalary: '-1' },
       'baseSalary',
       {
-        en: 'Enter the base salary as a whole number of yen from 0.',
-        ja: '基本給は、0 以上の円の整数で入力してください。',
+        en: 'Enter the base salary as a whole number from 0.',
+        ja: '基本給は、0 以上の整数で入力してください。',
       },
     ],
     [
-      'a salary of a fraction of a yen',
+      'a salary with a fraction',
       { baseSalary: '1000.5' },
       'baseSalary',
       {
-        en: 'Enter the base salary as a whole number of yen from 0.',
-        ja: '基本給は、0 以上の円の整数で入力してください。',
+        en: 'Enter the base salary as a whole number from 0.',
+        ja: '基本給は、0 以上の整数で入力してください。',
       },
     ],
     [
@@ -325,8 +325,8 @@ describe('readStaffEntry', () => {
       { baseSalary: '2147483648' },
       'baseSalary',
       {
-        en: 'Enter the base salary as a whole number of yen from 0.',
-        ja: '基本給は、0 以上の円の整数で入力してください。',
+        en: 'Enter the base salary as a whole number from 0.',
+        ja: '基本給は、0 以上の整数で入力してください。',
       },
     ],
     [

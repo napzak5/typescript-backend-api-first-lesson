@@ -9,7 +9,7 @@ import type { ModelsProductId } from './modelsProductId';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 在庫アラート - 今出ているアラート1件を表す。読むたびに、商品、在庫の行、在庫の移動から求める。ID はなく、アラート種別と、何についてか(商品のアラートでは商品、在庫の行のアラートでは在庫の行)で決まる。
+ * 在庫アラート - 今出ているアラート1件を表す。ID はなく、アラート種別と、何についてか(商品のアラートでは商品、在庫の行のアラートでは在庫の行)で決まる。
  * 商品のアラート(low_stock・overstock)は、サロンに在庫の行がある取り扱い中の商品ごとに、どちらか1件まで出る(最低在庫数は最大在庫数以下なので、両方は出ない)。在庫の行のアラート(expiring・expired)は、在庫の行ごとに、どちらか1件まで出る。在庫があれば使うか捨てるので、取り扱いをやめた商品の行にも出る
  */
 export interface ModelsInventoryAlertResponse {

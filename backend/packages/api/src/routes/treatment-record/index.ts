@@ -1,5 +1,6 @@
 import type { TreatmentRecordUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { addTreatmentPhotosHandler } from './add-treatment-photos.handler'
 import { createTreatmentRecordHandler } from './create-treatment-record.handler'
@@ -35,7 +36,11 @@ export const createTreatmentRecordRouter = (
   const router = Router()
 
   router.get('/', listTreatmentRecordsHandler(dependencies, authenticated))
-  router.post('/', createTreatmentRecordHandler(dependencies, authenticated))
+  router.post(
+    '/',
+    jsonBody,
+    createTreatmentRecordHandler(dependencies, authenticated),
+  )
   router.get(
     '/statistics',
     getTreatmentStatisticsHandler(dependencies, authenticated),
@@ -43,6 +48,7 @@ export const createTreatmentRecordRouter = (
   router.get('/:id', getTreatmentRecordHandler(dependencies, authenticated))
   router.patch(
     '/:id',
+    jsonBody,
     updateTreatmentRecordHandler(dependencies, authenticated),
   )
   router.delete(
@@ -51,6 +57,7 @@ export const createTreatmentRecordRouter = (
   )
   router.post(
     '/:id/photos',
+    jsonBody,
     addTreatmentPhotosHandler(dependencies, authenticated),
   )
   router.delete(

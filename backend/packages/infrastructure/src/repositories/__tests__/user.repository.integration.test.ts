@@ -80,7 +80,11 @@ const tokensOf = async (userId: string) =>
     .map(({ tokenHash }) => tokenHash)
     .toSorted()
 
-const DELETED: UserColumns = { deletedAt: '2026-12-01T00:00:00.000Z' }
+/** What the erasure of a customer leaves of an account: the status, with the time (`users_deleted_has_time`). */
+const DELETED: UserColumns = {
+  status: 'deleted',
+  deletedAt: '2026-12-01T00:00:00.000Z',
+}
 
 describe('UserRepository.findByEmail', () => {
   it('should find the account of the address, of a customer who has no salon', async () => {
@@ -189,16 +193,19 @@ describe('UserRepository.recordFailedLogin', () => {
     expect(instantOf(user?.lockedUntil)).toBe(LOCKED_UNTIL)
   })
 
-  it('should keep a suspended account suspended when its failures reach the threshold', async () => {
+  it('should keep an unverified account unverified when its failures reach the threshold', async () => {
     // Arrange
-    const id = await storedUser({ failedLoginAttempts: 4, status: 'suspended' })
+    const id = await storedUser({
+      failedLoginAttempts: 4,
+      status: 'unverified',
+    })
 
     // Act
     await repository().recordFailedLogin(id, rule)
 
     // Assert
     const user = await userOf(id)
-    expect(user).toMatchObject({ failedLoginAttempts: 5, status: 'suspended' })
+    expect(user).toMatchObject({ failedLoginAttempts: 5, status: 'unverified' })
     expect(instantOf(user?.lockedUntil)).toBe(LOCKED_UNTIL)
   })
 
@@ -228,7 +235,7 @@ describe('UserRepository.recordFailedLogin', () => {
     // Assert
     expect(await userOf(id)).toMatchObject({
       failedLoginAttempts: 4,
-      status: 'active',
+      status: 'deleted',
     })
   })
 })
@@ -268,7 +275,7 @@ describe('UserRepository.recordSuccessfulLogin', () => {
     // Arrange
     const id = await storedUser({
       passwordHash: 'the-stored-hash',
-      status: 'suspended',
+      status: 'unverified',
     })
 
     // Act
@@ -283,7 +290,7 @@ describe('UserRepository.recordSuccessfulLogin', () => {
       type: 'success',
       data: {
         passwordHash: 'the-stored-hash',
-        status: 'suspended',
+        status: 'unverified',
         lastLoginIp: null,
       },
     })
@@ -392,7 +399,7 @@ describe('UserRepository.renewRegistration', () => {
 
   it.each<[string, UserColumns]>([
     ['an account whose address is confirmed', { status: 'active' }],
-    ['a deleted account', { status: 'unverified', ...DELETED }],
+    ['a deleted account', DELETED],
   ])('should renew nothing of %s', async (_, overrides) => {
     // Arrange
     const id = await storedUser({
@@ -475,7 +482,7 @@ describe('UserRepository.confirmEmail', () => {
 
   it('should keep the status of an account that did not wait for its address', async () => {
     // Arrange
-    await storedUser({ ...waiting, status: 'suspended' })
+    await storedUser({ ...waiting, status: 'locked' })
 
     // Act
     const confirmed = await repository().confirmEmail(
@@ -486,7 +493,7 @@ describe('UserRepository.confirmEmail', () => {
     // Assert
     expect(confirmed).toMatchObject({
       type: 'success',
-      data: { emailVerified: true, status: 'suspended' },
+      data: { emailVerified: true, status: 'locked' },
     })
   })
 
@@ -625,7 +632,7 @@ describe('UserRepository.resetPassword', () => {
 
   it.each<[string, Status, Status]>([
     ['an account that waited for its address', 'unverified', 'active'],
-    ['a suspended account', 'suspended', 'suspended'],
+    ['an active account', 'active', 'active'],
   ])('should leave %s %s', async (_, status, after) => {
     // Arrange
     await storedUser({ ...holdingToken, status })
@@ -922,10 +929,10 @@ describe('UserRepository.unlock', () => {
     })
   })
 
-  it('should forget the lock of a suspended account and keep it suspended', async () => {
+  it('should forget the lock of an unverified account and keep it unverified', async () => {
     // Arrange
     const id = await storedUser({
-      status: 'suspended',
+      status: 'unverified',
       failedLoginAttempts: 5,
       lockedUntil: LOCKED_UNTIL,
     })
@@ -936,7 +943,7 @@ describe('UserRepository.unlock', () => {
     // Assert
     expect(unlocked).toMatchObject({
       type: 'success',
-      data: { status: 'suspended', failedLoginAttempts: 0, lockedUntil: null },
+      data: { status: 'unverified', failedLoginAttempts: 0, lockedUntil: null },
     })
   })
 
@@ -947,8 +954,12 @@ describe('UserRepository.unlock', () => {
       { failedLoginAttempts: 5, lockedUntil: NOW },
     ],
     [
-      'a deleted account',
-      { status: 'locked', failedLoginAttempts: 5, ...DELETED },
+      'a deleted account whose lock is ahead',
+      {
+        failedLoginAttempts: 5,
+        lockedUntil: '2026-12-07T04:00:00.000Z',
+        ...DELETED,
+      },
     ],
   ])('should unlock nothing of %s', async (_, overrides) => {
     // Arrange

@@ -149,6 +149,23 @@ describe('the treatment records, when something fails or changes meanwhile, agai
     expect(recordsListed()).toHaveLength(24)
   })
 
+  it('should end the list where the account moved to another salon meanwhile', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    await arrangeMany(-1, 21)
+    await recordMany()
+    await openAs(treatmentsHrefOf(await salonIdOf(TOKYO)), STYLIST)
+    await screen.findByRole('table', { name: '施術記録' })
+    await staffMovedMeanwhile('Hiroshi Tanaka', OSAKA)
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'さらに表示' }))
+
+    // Assert
+    expect(await screen.findByText(REST_UNREAD)).toBeVisible()
+    expect(recordsListed()).toHaveLength(20)
+  })
+
   it('should read the records again when the same conditions are sent again', async () => {
     // Arrange
     const user = userEvent.setup()
@@ -211,6 +228,30 @@ describe('the treatment records, when something fails or changes meanwhile, agai
 
     // Assert
     expect(await screen.findByText('Hiroshi Tanaka')).toBeVisible()
+  })
+
+  it('should tell an account that belongs to no salon any more that a record is not theirs to see', async () => {
+    // Arrange
+    const treatmentId = await treatmentIdOf(YUKI.email)
+    whenAskedFor(`GET /treatments/${treatmentId}`, () =>
+      staffRemovedMeanwhile('Hiroshi Tanaka'),
+    )
+
+    // Act
+    await openAs(treatmentHrefOf(await salonIdOf(TOKYO), treatmentId), STYLIST)
+
+    // Assert
+    expect(
+      await screen.findByText(
+        'このサロンの施術記録は、見られません。施術記録を見られるのは、そのサロンのスタッフと、管理者です。',
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: '自分のサロンの予約へ' }),
+    ).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: 'もう一度読み込む' }),
+    ).toBeNull()
   })
 
   it('should say that the booking of a record could not be read, and show the record when asked again', async () => {

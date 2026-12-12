@@ -88,15 +88,17 @@ export interface IServiceRepository {
     options: DbNewServiceOption[],
   ): Promise<Result<ServiceCreation, DomainError>>
 
+  /** The service with its options, read at one moment. */
   findById(
     salonId: SalonId,
     id: ServiceId,
   ): Promise<Result<ServiceWithOptions | null, DomainError>>
 
   /**
-   * In the order of a menu, without the deleted services. Resolves to null
-   * when the cursor (`after`) names no service of the salon. A deleted
-   * service still says where a page begins, because its row stays.
+   * In the order of a menu, without the deleted services, and with their
+   * number, read at one moment. Resolves to null when the cursor (`after`)
+   * names no service of the salon. A deleted service still says where a
+   * page begins, because its row stays.
    */
   list(
     criteria: ServiceListCriteria,

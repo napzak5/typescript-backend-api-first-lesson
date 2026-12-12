@@ -307,7 +307,6 @@ export class ReviewRepository implements IReviewRepository {
     staffId,
     customerId,
     bookingId,
-    isVerified,
     minRating,
     maxRating,
   }: ReviewListCriteria): Promise<Result<ReviewList | null, DomainError>> {
@@ -316,7 +315,6 @@ export class ReviewRepository implements IReviewRepository {
       staffId === null ? undefined : eq(reviews.staffId, staffId),
       customerId === null ? undefined : eq(reviews.customerId, customerId),
       bookingId === null ? undefined : eq(reviews.bookingId, bookingId),
-      isVerified === null ? undefined : eq(reviews.isVerified, isVerified),
       minRating === null ? undefined : gte(reviews.overallRating, minRating),
       maxRating === null ? undefined : lte(reviews.overallRating, maxRating),
     )

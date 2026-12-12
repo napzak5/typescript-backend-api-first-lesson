@@ -151,16 +151,11 @@ describe('planBooking', () => {
         taxAmount: 700,
         totalAmount: 14300,
         depositAmount: 1000,
-        pointsUsed: null,
-        pointsEarned: null,
         customerRequest: '前回と同じ長さで',
         internalNotes: '電話で受付',
-        reminderSent: false,
-        reminderSentAt: null,
         cancelledAt: null,
         cancelledBy: null,
         cancellationReason: null,
-        cancellationFee: null,
         completedAt: null,
         actualStartTime: null,
         actualEndTime: null,
@@ -205,7 +200,6 @@ describe('planBooking', () => {
         toStatus: 'pending',
         changedBy: USER_ID,
         reason: null,
-        metadata: null,
       },
     })
   })
@@ -255,7 +249,6 @@ describe('planBooking', () => {
       toStatus: 'pending',
       changedBy: actors.ofSalon('staff').userId,
       reason: null,
-      metadata: null,
     })
   })
 

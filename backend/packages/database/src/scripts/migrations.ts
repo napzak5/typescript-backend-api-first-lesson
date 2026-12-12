@@ -1,5 +1,6 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+import { Result } from '@beauty-salon-backend/utility'
 import type postgres from 'postgres'
 
 /**
@@ -29,6 +30,11 @@ export type MigrationOutcome =
   | { type: 'initialized'; recorded: string[] }
   /** The migrations that were missing; none when the database was up to date. */
   | { type: 'migrated'; applied: string[] }
+  /**
+   * A migration failed and was rolled back: the ones before it stay
+   * applied, and none after it was tried.
+   */
+  | { type: 'failed'; applied: string[]; failed: string; error: Error }
 
 /** Serializes concurrent runs. The number only has to be the same for all. */
 const LOCK_KEY = 7_204_211_114
@@ -104,7 +110,8 @@ export const applyBaseline = (
 /**
  * Brings the database up to date. Safe to run on every deployment and from
  * several processes at once: a migration is applied once, by whoever comes
- * first, and a failing one is rolled back and stops the run.
+ * first, and a failing one is rolled back and stops the run, which then
+ * says which one failed and which were applied before it.
  */
 export const migrate = async (
   sql: postgres.Sql,
@@ -126,24 +133,34 @@ export const migrate = async (
 
   const applied: string[] = []
   for (const migration of plan.migrations) {
-    const ran = await sql.begin(async (tx) => {
-      await lock(tx)
+    const ran = await Result.fromPromise(
+      sql.begin(async (tx) => {
+        await lock(tx)
 
-      // Checked under the lock: another process may have just applied it.
-      const recorded = await tx`
-        SELECT 1 FROM migration_history.applied_migrations
-        WHERE name = ${migration.name}
-      `
-      if (recorded.length > 0) {
-        return false
+        // Checked under the lock: another process may have just applied it.
+        const recorded = await tx`
+          SELECT 1 FROM migration_history.applied_migrations
+          WHERE name = ${migration.name}
+        `
+        if (recorded.length > 0) {
+          return false
+        }
+
+        await tx.unsafe(migration.sql)
+        await record(tx, [migration.name])
+        return true
+      }),
+    )
+
+    if (ran.type === 'error') {
+      return {
+        type: 'failed',
+        applied,
+        failed: migration.name,
+        error: ran.error,
       }
-
-      await tx.unsafe(migration.sql)
-      await record(tx, [migration.name])
-      return true
-    })
-
-    if (ran) {
+    }
+    if (ran.data) {
       applied.push(migration.name)
     }
   }

@@ -44,7 +44,7 @@ const OTHER_LINE_ID = '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f2d02'
 /** The day after `DATE`, a Tuesday: the day of the booking that is moved. */
 const BOOKED_DATE = '2026-11-17'
 
-const MOVABLE: BookingStatus[] = ['draft', 'pending', 'confirmed']
+const MOVABLE: BookingStatus[] = ['pending', 'confirmed']
 
 /** A service line of the staff member of the fixtures, for the cut. */
 const line = (
@@ -359,7 +359,7 @@ describe('planCustomerMove', () => {
         planCustomerMove(movedTo('14:00', { status }), mover(), references()),
       )
 
-    it.each<BookingStatus>(['draft', 'pending'])(
+    it.each<BookingStatus>(['pending'])(
       'leaves a booking that is %s what it is, and writes no history',
       (status) => {
         const write = planIn(status)
@@ -378,7 +378,6 @@ describe('planCustomerMove', () => {
         toStatus: 'pending',
         changedBy: USER_ID,
         reason: null,
-        metadata: null,
       })
     })
   })

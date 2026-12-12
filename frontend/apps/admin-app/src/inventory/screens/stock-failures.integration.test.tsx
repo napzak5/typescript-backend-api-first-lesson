@@ -1,3 +1,4 @@
+import { findAccessibilityViolations } from '@beauty-salon-frontend/testing'
 import {
   salonIdOf,
   unreadable,
@@ -31,9 +32,11 @@ import {
   anotherRow,
   carriesNothing,
   displayNameOf,
+  padAlertsOf,
   padRowsOf,
   rowIdOf,
   storedRowsOf,
+  timeZoneUnknownAt,
 } from '../__tests__/arrangements'
 import { openedStock, openedStockEntry } from '../__tests__/screens'
 
@@ -168,6 +171,46 @@ describe('the stock and a new row, when something fails or changes meanwhile, ag
         'ロット番号のすべて。大文字と小文字を区別します。 ロット番号は、100 文字以内で入力してください。',
       )
       expect(codesListed()).toHaveLength(6)
+    })
+
+    it('should say that the rows that expire soon cannot be told for a salon whose time zone the API does not know', async () => {
+      // Arrange
+      await timeZoneUnknownAt(TOKYO)
+
+      // Act
+      await openAs(
+        `${inventoryHrefOf(await salonIdOf(TOKYO))}?view=expiring`,
+        OWNER,
+      )
+
+      // Assert
+      const said = await screen.findByText(
+        'サロンのタイムゾーンが正しくないため、どの在庫の使用期限が近いかがわかりません。タイムゾーンは、設定の画面では直せないので、運営に知らせてください。',
+      )
+      expect(
+        screen.getAllByRole('status').map((status) => status.textContent),
+      ).toContain(said.textContent)
+      expect(screen.queryByRole('table')).toBeNull()
+      expect(await findAccessibilityViolations()).toEqual([])
+    })
+
+    it('should end the rows that expire soon where a page after the first answered that the API does not know the time zone of the salon any more', async () => {
+      // Arrange: more expired rows than a page holds
+      await padAlertsOf(TOKYO, 25)
+      const user = userEvent.setup()
+      await openAs(
+        `${inventoryHrefOf(await salonIdOf(TOKYO))}?view=expiring`,
+        OWNER,
+      )
+      await openedStock('期限切れ間近')
+      whenAskedFor('GET /inventory/expiring', () => timeZoneUnknownAt(TOKYO))
+
+      // Act
+      await user.click(screen.getByRole('button', { name: 'さらに表示' }))
+
+      // Assert
+      expect(await screen.findByText(REST_UNREAD)).toBeVisible()
+      expect(rowsOf('期限切れ間近')).toHaveLength(20)
     })
 
     it('should read the rows anew when the same rows are asked for again', async () => {

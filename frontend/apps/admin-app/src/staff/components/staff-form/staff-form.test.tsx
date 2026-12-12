@@ -134,7 +134,7 @@ describe('StaffForm', () => {
     )
     expect(text('雇用形態')).toHaveValue('正社員')
     expect(screen.getByLabelText('入社日')).toHaveValue('2018-04-01')
-    expect(text('基本給（円）')).toHaveValue('280000')
+    expect(text('基本給')).toHaveValue('280000')
     expect(text('歩合率（%）')).toHaveValue('12.5')
     expect(text('専門')).toHaveValue('カット、カラー')
     expect(text('資格')).toHaveValue('美容師免許、管理美容師')

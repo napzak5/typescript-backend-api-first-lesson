@@ -1,16 +1,20 @@
-import { unreadable } from '@beauty-salon-frontend/testing/api'
+import { unreadable, whenAskedFor } from '@beauty-salon-frontend/testing/api'
 import {
   heading,
   readAgain,
   rowsOf,
 } from '@beauty-salon-frontend/testing/screens'
-import { OWNER } from '@beauty-salon-frontend/testing/seed'
+import { MANAGER, OWNER } from '@beauty-salon-frontend/testing/seed'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openAs, REST_UNREAD } from '../../__tests__/screens'
 import { fileRemovedMeanwhile } from '../../attachments/__tests__/arrangements'
-import { madeStaffMeanwhile } from '../../customers/__tests__/arrangements'
+import {
+  madeStaffMeanwhile,
+  staffRemovedMeanwhile,
+} from '../../customers/__tests__/arrangements'
+import { displayNameOf } from '../../inventory/__tests__/arrangements'
 import { shareLinkEntryHrefOf, shareLinkHrefOf } from '../../navigation'
 import { arrangeShareLink, arrangeShareLinks } from '../__tests__/arrangements'
 import {
@@ -30,6 +34,9 @@ const LINKS = '発行した共有リンク'
 
 const LINKS_UNREAD =
   '共有リンクを読み込めませんでした。通信の状態を確かめて、もう一度お試しください。'
+
+const NOT_THEIRS_TO_SEE =
+  'このサロンのファイルは、見られません。ファイルを見られるのは、そのサロンのスタッフと、管理者です。'
 
 /** Opens the links of a file of 21 links, and waits for the first twenty. */
 const openFileOfManyLinks = async (): Promise<FileOfSalon> => {
@@ -185,6 +192,53 @@ describe('the share links of a file, when something fails or changes meanwhile, 
       ).toBeVisible()
     },
   )
+
+  it('should tell an account that belongs to no salon any more, at the form, that a file is not theirs to see', async () => {
+    // Arrange
+    const manager = await displayNameOf(MANAGER)
+    const file = await consentOfTokyo()
+    whenAskedFor(`GET /attachments/${file.attachmentId}`, () =>
+      staffRemovedMeanwhile(manager),
+    )
+
+    // Act
+    await openAs(shareLinkEntryHrefOf(file.salonId, file.attachmentId), MANAGER)
+
+    // Assert
+    expect(await screen.findByText(NOT_THEIRS_TO_SEE)).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: '自分のサロンの予約へ' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('combobox', { name: '有効期間' })).toBeNull()
+  })
+
+  it('should tell an account that belongs to no salon any more, at a link, that a file is not theirs to see', async () => {
+    // Arrange
+    const manager = await displayNameOf(MANAGER)
+    const file = await consentOfTokyo()
+    const shareLinkId = await arrangeShareLink({
+      attachmentId: file.attachmentId,
+      issuedBy: OWNER,
+    })
+    whenAskedFor(`GET /attachments/${file.attachmentId}`, () =>
+      staffRemovedMeanwhile(manager),
+    )
+
+    // Act
+    await openAs(
+      shareLinkHrefOf(file.salonId, file.attachmentId, shareLinkId),
+      MANAGER,
+    )
+
+    // Assert
+    expect(await screen.findByText(NOT_THEIRS_TO_SEE)).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: '自分のサロンの予約へ' }),
+    ).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: '共有リンクを取り消す' }),
+    ).toBeNull()
+  })
 
   it('should say at a link of a file removed since that the file is not found', async () => {
     // Arrange

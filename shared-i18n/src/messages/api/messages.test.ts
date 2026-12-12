@@ -376,26 +376,24 @@ const MADE: [string, LocalizedText, LocalizedText][] = [
   [
     'bookingMessages.cannotBeRescheduled',
     bookingMessages.cannotBeRescheduled('in_progress', [
-      'draft',
       'pending',
       'confirmed',
     ]),
     {
-      en: 'A booking that is in_progress cannot be rescheduled; its status has to be draft or pending or confirmed',
-      ja: '状態が in_progress の予約は、日時を変更できません。状態は、draft か pending か confirmed でなければなりません',
+      en: 'A booking that is in_progress cannot be rescheduled; its status has to be pending or confirmed',
+      ja: '状態が in_progress の予約は、日時を変更できません。状態は、pending か confirmed でなければなりません',
     },
   ],
   [
     'bookingMessages.servicesAreSettled',
     bookingMessages.servicesAreSettled('no_show', [
-      'draft',
       'pending',
       'confirmed',
       'in_progress',
     ]),
     {
-      en: 'The services of a booking that is no_show cannot be changed; its status has to be draft or pending or confirmed or in_progress',
-      ja: '状態が no_show の予約は、サービスを変更できません。状態は、draft か pending か confirmed か in_progress でなければなりません',
+      en: 'The services of a booking that is no_show cannot be changed; its status has to be pending or confirmed or in_progress',
+      ja: '状態が no_show の予約は、サービスを変更できません。状態は、pending か confirmed か in_progress でなければなりません',
     },
   ],
   [
@@ -502,16 +500,6 @@ const MADE: [string, LocalizedText, LocalizedText][] = [
     {
       en: 'Inventory alert low_stock:0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f0a1c is acknowledged already: an acknowledgement holds while what it was given for lasts',
       ja: '在庫のアラート low_stock:0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f0a1c は、すでに確認されています。確認は、その理由が続く間、有効です',
-    },
-  ],
-  [
-    'inventoryMessages.countedBelowReserved',
-    inventoryMessages.countedBelowReserved(
-      '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f0a1c',
-    ),
-    {
-      en: 'What was counted of stock row 0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f0a1c is below its reserved stock',
-      ja: '在庫の行 0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f0a1c の数えた数量が、引当済みの在庫を下回っています',
     },
   ],
   [

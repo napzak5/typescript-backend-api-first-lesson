@@ -7,7 +7,7 @@ import type { ApiCustomerResponse } from '../../models/customer'
 import { customerBatchGetRequestSchema } from '../../schemas/customer-bulk.schema'
 import { type DomainError, DomainErrors, parseWith } from '../../shared'
 import { mayHandleCustomers } from './_shared/authorization'
-import { customerNotFound, inOrderOf } from './_shared/bulk'
+import { customersNotFound, inOrderOf } from './_shared/bulk'
 import type { CustomerUseCaseDependencies } from './_shared/dependencies'
 
 const MESSAGE = customerMessages.invalidCustomerBatch
@@ -18,7 +18,8 @@ export class BatchGetCustomersUseCase {
   /**
    * The customers of the IDs, in their order. Whether the actor may is
    * decided before the request is read, as for a single get. A customer
-   * that is not there, or was deleted, makes the whole request not found.
+   * that is not there, or was deleted, is refused at its place in the
+   * request, as every other such customer.
    */
   async execute(
     actor: Actor,
@@ -38,9 +39,13 @@ export class BatchGetCustomersUseCase {
       return found
     }
     const foundIds = found.data.map(({ id }) => id)
-    const [missing] = ids.filter((id) => !foundIds.includes(id))
-    if (missing !== undefined) {
-      return Result.error(customerNotFound(missing))
+    const missing = customersNotFound(
+      ids,
+      ids.filter((id) => !foundIds.includes(id)),
+      (index) => `ids.${index}`,
+    )
+    if (missing.length > 0) {
+      return Result.error(DomainErrors.validation(MESSAGE, missing))
     }
 
     return CustomerReadMapper.toApiCustomers(inOrderOf(ids, found.data))

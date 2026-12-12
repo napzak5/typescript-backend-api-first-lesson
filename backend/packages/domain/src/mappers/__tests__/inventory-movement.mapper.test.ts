@@ -56,7 +56,6 @@ describe('InventoryTransactionReadMapper', () => {
   it('keeps null for what is not set, a movement out as a negative quantity, and the largest figures', () => {
     const mapped = InventoryTransactionReadMapper.toApiInventoryTransaction(
       dbInventoryTransaction({
-        inventoryId: null,
         transactionType: 'sale',
         quantity: '-99999999.99',
         balanceBefore: '99999999.99',
@@ -74,7 +73,6 @@ describe('InventoryTransactionReadMapper', () => {
     expect(mapped).toMatchObject({
       type: 'success',
       data: {
-        inventoryId: null,
         quantity: -99_999_999.99,
         balanceBefore: 99_999_999.99,
         balanceAfter: 0,
@@ -103,6 +101,10 @@ describe('InventoryTransactionReadMapper', () => {
   })
 
   it.each([
+    [
+      'a movement without its stock row, which is read with it',
+      { inventoryId: null },
+    ],
     ['a quantity that is not a number', { quantity: 'some' }],
     ['a balance before that is not a number', { balanceBefore: 'none' }],
     ['a balance after that is not a number', { balanceAfter: 'x' }],

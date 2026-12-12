@@ -11,7 +11,7 @@ import type { ModelsPointTransactionResponse } from './modelsPointTransactionRes
 export interface ModelsPointExpiringResponse {
   /** 対象顧客の ID */
   customerId: ModelsCustomerId;
-  /** 有効期限が期間内(期限を過ぎて、まだ失効させていないものを含む)の獲得ポイントのうち、使われずに残っているポイント数の合計。残高を超えない */
+  /** getExpiring が数える獲得ポイントのうち、使われずに残っているポイント数の合計。残高を超えない */
   expiringPoints: number;
   /**
      * transactions の中で最も早い有効期限。該当するポイントがない場合はnull

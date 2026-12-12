@@ -66,7 +66,9 @@ export const readChart = async (customerId: string): Promise<ChartRead> => {
       .returnType<ChartRead>()
       .with({ status: 200 }, ({ data }) => ({ type: 'read', chart: data.data }))
       .with({ status: 404 }, () => ({ type: 'read', chart: null }))
-      // The screens of a customer are behind the same permission as the charts
+      // Read behind the customer of the address, whose screen tells an
+      // account that belongs to no salon so: a 403 here is a salon the
+      // account left meanwhile
       .with({ status: 403 }, () => FAILED)
       .with(P.union(...REFUSED_PARTS), unreadOf)
       .exhaustive(outsideTheContract)
@@ -99,20 +101,21 @@ export const chartListParamsOf = ({
 /**
  * A page of the charts that meet the conditions, the latest made first,
  * with their customers, who are read at once: a chart holds the ID of its
- * customer only.
+ * customer only. `forbidden` is an account that belongs to no salon any
+ * more: a member of any salon reads the charts.
  */
 export const readChartPage = async (
   conditions: ChartConditions,
   cursor: string | undefined,
-): Promise<Page<FoundChart> | Unread> => {
+): Promise<Page<FoundChart> | Forbidden | Unread> => {
   const answer = await medicalChartCrudList({
     ...chartListParamsOf(conditions),
     ...from(cursor),
   }).catch(() => null)
   if (answer?.status !== 200) {
     return match(answer)
-      .returnType<Unread>()
-      .with({ status: 403 }, () => FAILED)
+      .returnType<Forbidden | Unread>()
+      .with({ status: 403 }, () => FORBIDDEN)
       .with(P.union(...REFUSED_PARTS), unreadOf)
       .exhaustive(outsideTheContract)
   }

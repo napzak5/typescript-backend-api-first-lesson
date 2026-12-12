@@ -240,20 +240,20 @@ describe('readProductEntry', () => {
       },
     ],
     [
-      'prices that are no whole numbers of yen',
+      'prices that are no whole numbers',
       { purchasePrice: '-1', retailPrice: '1.5', salonPrice: '3000000000' },
       {
         purchasePrice: {
-          en: 'Enter the purchase price as a whole number of yen from 0.',
-          ja: '仕入価格は、0 以上の円の整数で入力してください。',
+          en: 'Enter the purchase price as a whole number from 0.',
+          ja: '仕入価格は、0 以上の整数で入力してください。',
         },
         retailPrice: {
-          en: 'Enter the list price as a whole number of yen from 0.',
-          ja: '定価は、0 以上の円の整数で入力してください。',
+          en: 'Enter the list price as a whole number from 0.',
+          ja: '定価は、0 以上の整数で入力してください。',
         },
         salonPrice: {
-          en: 'Enter the sale price as a whole number of yen from 0.',
-          ja: '販売価格は、0 以上の円の整数で入力してください。',
+          en: 'Enter the sale price as a whole number from 0.',
+          ja: '販売価格は、0 以上の整数で入力してください。',
         },
       },
     ],
@@ -606,8 +606,8 @@ describe('afterProductWrite', () => {
           ja: '最大在庫数は、最低在庫数と発注点と同じか、それより大きい数にしてください。',
         },
         salonPrice: {
-          en: 'Enter the sale price as a whole number of yen from 0.',
-          ja: '販売価格は、0 以上の円の整数で入力してください。',
+          en: 'Enter the sale price as a whole number from 0.',
+          ja: '販売価格は、0 以上の整数で入力してください。',
         },
         imageUrl: {
           en: 'Enter a URL that begins with http:// or https:// and has a domain name (such as example.com), up to 500 characters.',
@@ -661,12 +661,12 @@ describe('afterProductWrite', () => {
           ja: '単位を、20 文字以内で入力してください。',
         },
         purchasePrice: {
-          en: 'Enter the purchase price as a whole number of yen from 0.',
-          ja: '仕入価格は、0 以上の円の整数で入力してください。',
+          en: 'Enter the purchase price as a whole number from 0.',
+          ja: '仕入価格は、0 以上の整数で入力してください。',
         },
         retailPrice: {
-          en: 'Enter the list price as a whole number of yen from 0.',
-          ja: '定価は、0 以上の円の整数で入力してください。',
+          en: 'Enter the list price as a whole number from 0.',
+          ja: '定価は、0 以上の整数で入力してください。',
         },
         minimumStock: {
           en: 'Enter the minimum stock as a number from 0 to 99,999,999.99, with up to 2 decimal places.',

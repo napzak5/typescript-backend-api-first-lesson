@@ -1,4 +1,4 @@
-import { serviceCategories } from '@beauty-salon-backend/database'
+import { serviceCategories, services } from '@beauty-salon-backend/database'
 import {
   type CategoryId,
   categoryIdSchema,
@@ -6,11 +6,16 @@ import {
   type ServiceCategoryListCriteria,
   salonIdSchema,
 } from '@beauty-salon-backend/domain'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { useTestDatabase } from '../../__tests__/_shared/database'
 import { ServiceCategoryRepository } from '../service-category.repository.impl'
-import { insertCategory, insertSalon, newCategory } from './_shared/rows'
+import {
+  insertCategory,
+  insertSalon,
+  insertService,
+  newCategory,
+} from './_shared/rows'
 
 const databases = useTestDatabase()
 
@@ -222,6 +227,30 @@ describe('ServiceCategoryRepository.list', () => {
     })
   })
 
+  it('should read the page and the number of categories at one moment: a category written while the list waits is in neither', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    await storedCategory(salonId, { name: 'First' })
+
+    // Act
+    const page = await databases.whileHeld(
+      (sql) => sql`lock table service_categories in access exclusive mode`,
+      (sql) =>
+        sql`insert into service_categories ("salonId", name, category) values (${salonId}, 'Written meanwhile', 'cut')`,
+      () => repository().list(everyCategoryOf(salonId)),
+    )
+
+    // Assert
+    expect(page).toMatchObject({
+      type: 'success',
+      data: { categories: [{ name: 'First' }], total: 1 },
+    })
+    expect(await repository().list(everyCategoryOf(salonId))).toMatchObject({
+      type: 'success',
+      data: { total: 2 },
+    })
+  })
+
   it.each([
     ['a category of another salon', 'other'],
     ['a category that is not there', 'unknown'],
@@ -395,6 +424,163 @@ describe('ServiceCategoryRepository.delete', () => {
     })
     expect(await parentOf(child)).toBeNull()
   })
+
+  it('should stamp the subcategories it moves to the top and the services it takes out of the category, and no other row', async () => {
+    // Arrange
+    const db = databases.database()
+    const long = {
+      createdAt: '2026-01-05T09:00:00Z',
+      updatedAt: '2026-01-05T09:00:00Z',
+    }
+    const salonId = await storedSalon()
+    const id = await storedCategory(salonId, long)
+    const child = await storedCategory(salonId, { ...long, parentId: id })
+    const grandchild = await storedCategory(salonId, {
+      ...long,
+      parentId: child,
+    })
+    const other = await storedCategory(salonId, long)
+    const inCategory = await insertService(db, salonId, {
+      ...long,
+      categoryId: id,
+    })
+    const deletedInCategory = await insertService(db, salonId, {
+      ...long,
+      categoryId: id,
+      deletedAt: '2026-01-06T09:00:00Z',
+    })
+    const elsewhere = await insertService(db, salonId, {
+      ...long,
+      categoryId: other,
+    })
+    const categoriesBefore = await db
+      .select()
+      .from(serviceCategories)
+      .where(inArray(serviceCategories.id, [child, grandchild, other]))
+      .orderBy(serviceCategories.name)
+
+    // Act
+    const deleted = await repository().delete(salonId, id)
+
+    // Assert
+    expect(deleted).toEqual({ type: 'success', data: true })
+    const categoriesAfter = await db
+      .select()
+      .from(serviceCategories)
+      .where(inArray(serviceCategories.id, [child, grandchild, other]))
+      .orderBy(serviceCategories.name)
+    expect(categoriesAfter).toEqual(
+      categoriesBefore.map((category) =>
+        category.id === child
+          ? { ...category, parentId: null, updatedAt: expect.any(String) }
+          : category,
+      ),
+    )
+    const movedChild = categoriesAfter.find((row) => row.id === child)
+    expect(movedChild?.updatedAt).not.toBe(movedChild?.createdAt)
+    const servicesAfter = new Map(
+      (
+        await db
+          .select()
+          .from(services)
+          .where(
+            inArray(services.id, [
+              inCategory.id,
+              deletedInCategory.id,
+              elsewhere.id,
+            ]),
+          )
+      ).map((row) => [row.id, row]),
+    )
+    expect(servicesAfter.get(inCategory.id)).toMatchObject({
+      categoryId: null,
+    })
+    expect(servicesAfter.get(inCategory.id)?.updatedAt).not.toBe(
+      servicesAfter.get(inCategory.id)?.createdAt,
+    )
+    expect(servicesAfter.get(deletedInCategory.id)).toMatchObject({
+      categoryId: null,
+      updatedAt: servicesAfter.get(deletedInCategory.id)?.createdAt,
+    })
+    expect(servicesAfter.get(elsewhere.id)).toMatchObject({
+      categoryId: other,
+      updatedAt: servicesAfter.get(elsewhere.id)?.createdAt,
+    })
+  })
+
+  it.each([
+    ['a service', null],
+    [
+      'a deleted service, which the foreign key takes out of the category',
+      '2026-01-06T09:00:00Z',
+    ],
+  ])(
+    'should hold the services it takes out of the category in the order of their IDs, as every write of several services does, the first being %s',
+    async (_case, deletedAt) => {
+      // Arrange
+      const db = databases.database()
+      const long = {
+        createdAt: '2026-01-05T09:00:00Z',
+        updatedAt: '2026-01-05T09:00:00Z',
+      }
+      const salonId = await storedSalon()
+      const id = await storedCategory(salonId)
+      // Stored in the other order than their IDs: a scan of the table finds
+      // the larger first.
+      const larger = await insertService(db, salonId, {
+        ...long,
+        id: '00000000-0000-4000-8000-000000000002',
+        categoryId: id,
+      })
+      const smaller = await insertService(db, salonId, {
+        ...long,
+        id: '00000000-0000-4000-8000-000000000001',
+        categoryId: id,
+        deletedAt,
+      })
+      let largerHeld: unknown = null
+
+      // Act
+      // As a write of several services that holds the smaller and takes the
+      // larger next: while the deletion waits for the smaller, it holds no
+      // other service.
+      const deleted = await databases.whileHeld(
+        (sql) =>
+          sql`select id from services where id = ${smaller.id} for update`,
+        async (sql) => {
+          largerHeld =
+            await sql`select id from services where id = ${larger.id} for update nowait`.then(
+              (rows) => [...rows],
+              (error: unknown) => error,
+            )
+        },
+        () => repository().delete(salonId, id),
+      )
+
+      // Assert
+      expect(largerHeld).toEqual([{ id: larger.id }])
+      expect(deleted).toEqual({ type: 'success', data: true })
+      expect(await repository().findById(salonId, id)).toEqual({
+        type: 'success',
+        data: null,
+      })
+      const servicesAfter = await db
+        .select()
+        .from(services)
+        .where(eq(services.salonId, salonId))
+        .orderBy(services.id)
+      expect(
+        servicesAfter.map((service) => ({
+          id: service.id,
+          categoryId: service.categoryId,
+          stamped: service.updatedAt !== service.createdAt,
+        })),
+      ).toEqual([
+        { id: smaller.id, categoryId: null, stamped: deletedAt === null },
+        { id: larger.id, categoryId: null, stamped: true },
+      ])
+    },
+  )
 
   it('should not delete a category of another salon', async () => {
     // Arrange

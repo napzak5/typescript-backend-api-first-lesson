@@ -24,7 +24,9 @@ import { totalOf } from '../database/count'
 import { describeDatabaseError } from '../database/failure'
 import type { Database } from '../database/index'
 import { containing } from '../database/like'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { rowWritten, written } from '../database/written'
+import { byCodePoint } from './_shared/code-point-order'
 import { uniqueViolation } from './_shared/unique-violation'
 
 const codeUniqueViolation = uniqueViolation('products_code_salon_unique')
@@ -144,41 +146,47 @@ export class ProductRepository implements IProductRepository {
         : eq(products.isForTreatment, isForTreatment),
     )
 
-    return attempt('Failed to list products', undefined, async () => {
-      // Keyset pagination on (productCode, id): the page starts after the
-      // product the cursor names, which must still be there to say where.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({ productCode: products.productCode, id: products.id })
-              .from(products)
-              .where(ofSalon(salonId, after))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${products.productCode}, ${products.id}) > (${cursor.productCode}::varchar, ${cursor.id}::uuid)`
+    // The cursor, the page and the count of what matches are of one
+    // moment (`AT_ONE_MOMENT`).
+    return attempt('Failed to list products', undefined, () =>
+      this.db.transaction(async (tx): Promise<ProductList | null> => {
+        // Keyset pagination on (productCode, id), the code by its code
+        // points: the page starts after the product the cursor names, which
+        // must still be there to say where.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ productCode: products.productCode, id: products.id })
+                .from(products)
+                .where(ofSalon(salonId, after))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${byCodePoint(products.productCode)}, ${products.id}) > (${byCodePoint(sql`${cursor.productCode}::varchar`)}, ${cursor.id}::uuid)`
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select()
           .from(products)
           .where(and(filters, afterCursor))
-          .orderBy(asc(products.productCode), asc(products.id))
+          .orderBy(asc(byCodePoint(products.productCode)), asc(products.id))
           // One extra row tells whether another page follows.
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(products).where(filters),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(products)
+          .where(filters)
 
-      return {
-        products: page.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          products: page.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async update(

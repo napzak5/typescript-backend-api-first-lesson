@@ -55,8 +55,6 @@ const storedRowIsCorrupt = {
 const apiRow = expect.objectContaining({
   id: INVENTORY_ID,
   currentStock: 12.5,
-  availableStock: 10.5,
-  reservedStock: 2,
 })
 
 /** A row whose timestamp cannot be read: it cannot be turned into a response. */
@@ -894,12 +892,15 @@ describe('ListExpiringInventoryUseCase', () => {
     },
   )
 
-  it('resolves a salon of a time zone the runtime does not know to a database error, and lists nothing', async () => {
+  it('refuses a salon of a time zone the runtime does not know as a conflict, and lists nothing', async () => {
     const dependencies = at('2026-11-14T09:00:00.000Z', 'Mars/Olympus_Mons')
 
-    expect(await expiring(dependencies)).toMatchObject({
+    expect(await expiring(dependencies)).toEqual({
       type: 'error',
-      error: { type: 'database', cause: 'Mars/Olympus_Mons' },
+      error: {
+        type: 'conflict',
+        message: inventoryMessages.timeZoneUnknown,
+      },
     })
     expect(dependencies.inventoryRepository.listExpiring).not.toHaveBeenCalled()
   })

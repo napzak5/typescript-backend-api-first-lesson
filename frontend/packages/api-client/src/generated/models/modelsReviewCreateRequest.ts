@@ -8,7 +8,7 @@ import type { ModelsSalonId } from './modelsSalonId';
 
 /**
  * レビュー作成リクエスト - 1回の来店(1件の予約)についての評価と、コメント、画像を受け取る。
- * 検証フラグ、参考になった数、通報の件数、サロンからの返信は、システムやほかの操作が決めるので指定できない
+ * 参考になった数、通報の件数、サロンからの返信は、ほかの操作が決めるので指定できない
  */
 export interface ModelsReviewCreateRequest {
   /** レビュー対象のサロンID。bookingId の予約のサロンを指定する。削除されたサロンは指定できない */
@@ -75,7 +75,7 @@ export interface ModelsReviewCreateRequest {
      */
   comment: string | null;
   /**
-     * 添付画像のURL(http または https、500文字まで)の一覧。画像は受け取らず、すでにどこかにある画像のURLを指定する。添付がない場合は空配列。同じURLの繰り返しは指定できない
+     * 添付画像のURL(500文字まで)の一覧。画像は受け取らず、すでにどこかにある画像のURLを指定する。添付がない場合は空配列。同じURLの繰り返しは指定できない
      * @maxItems 10
      */
   imageUrls: string[];

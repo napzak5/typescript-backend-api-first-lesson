@@ -530,10 +530,9 @@ describe('CreateBookingServiceUseCase', () => {
       {
         type: 'statusDoesNotAllow',
         status: 'completed',
-        allowed: ['draft', 'pending', 'confirmed', 'in_progress'],
+        allowed: ['pending', 'confirmed', 'in_progress'],
       },
       bookingMessages.servicesAreSettled('completed', [
-        'draft',
         'pending',
         'confirmed',
         'in_progress',
@@ -685,10 +684,9 @@ describe('DeleteBookingServiceUseCase', () => {
       {
         type: 'statusDoesNotAllow',
         status: 'no_show',
-        allowed: ['draft', 'pending', 'confirmed', 'in_progress'],
+        allowed: ['pending', 'confirmed', 'in_progress'],
       },
       bookingMessages.servicesAreSettled('no_show', [
-        'draft',
         'pending',
         'confirmed',
         'in_progress',

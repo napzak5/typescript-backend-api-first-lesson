@@ -3,6 +3,7 @@ import type {
   ModelsPaymentMethodType,
   ModelsPaymentResponse,
   ModelsPaymentStatusType,
+  ModelsPaymentTransactionStatusType,
   ModelsSaleResponse,
 } from '@beauty-salon-frontend/api-client'
 import { amountOf, momentNameAt } from '@beauty-salon-frontend/salon-screens'
@@ -30,7 +31,6 @@ const PAYMENT_STATUS_TONES: Record<ModelsPaymentStatusType, BadgeTone> = {
   pending: 'warning',
   processing: 'info',
   completed: 'success',
-  failed: 'danger',
   refunded: 'neutral',
   partial_refund: 'neutral',
 }
@@ -40,12 +40,13 @@ export const paymentStatusToneOf = (
   status: ModelsPaymentStatusType,
 ): BadgeTone => PAYMENT_STATUS_TONES[status]
 
-const PAYMENT_NAMES: Record<ModelsPaymentStatusType, LocalizedText> =
+const PAYMENT_NAMES: Record<ModelsPaymentTransactionStatusType, LocalizedText> =
   adminSaleMessages.paymentStatuses
 
 /** The state of one payment of a sale, in the word the salon uses. */
-export const paymentNameOf = (status: ModelsPaymentStatusType): LocalizedText =>
-  PAYMENT_NAMES[status]
+export const paymentNameOf = (
+  status: ModelsPaymentTransactionStatusType,
+): LocalizedText => PAYMENT_NAMES[status]
 
 /** The kinds of payment that record the card: its last four digits and its brand. */
 export const CARD_METHODS: readonly ModelsPaymentMethodType[] = [
@@ -80,16 +81,6 @@ export const cardNameOf = ({
 >): LocalizedText | null => payments.cardOf(cardBrand, cardLastFour)
 
 /**
- * When a payment was received; for one that was not (it is on its way,
- * or failed), when it was recorded.
- */
-export const receivedAtOf = ({
-  processedAt,
-  createdAt,
-}: Pick<ModelsPaymentResponse, 'processedAt' | 'createdAt'>): string =>
-  processedAt ?? createdAt
-
-/**
  * What was given back of a payment, and when, as far as it was recorded
  * (「￥500、2026年11月20日（金） 11:30」); null when nothing was. Why is
  * said apart: it is a sentence, and a cell of a table keeps to one line.
@@ -109,25 +100,17 @@ export const refundNameOf = (
         refundedAt === null ? null : momentNameAt(refundedAt, timezone),
       )
 
-/** The states of a payment whose amount was received: a refund does not take it back. */
-const RECEIVED: readonly ModelsPaymentStatusType[] = [
-  'completed',
-  'partial_refund',
-  'refunded',
-]
-
 const sumOf = (amounts: readonly number[]): number =>
   amounts.reduce((sum, amount) => sum + amount, 0)
 
-/** What was received for a sale: refunds are not taken off. */
+/**
+ * What was received for a sale: the API records a payment that was
+ * received alone, and a refund does not take it back.
+ */
 export const receivedOf = ({
   payments,
 }: Pick<ModelsSaleResponse, 'payments'>) =>
-  sumOf(
-    payments
-      .filter(({ status }) => RECEIVED.includes(status))
-      .map(({ amount }) => amount),
-  )
+  sumOf(payments.map(({ amount }) => amount))
 
 /** What was given back of the payments of a sale. */
 export const refundedOf = ({

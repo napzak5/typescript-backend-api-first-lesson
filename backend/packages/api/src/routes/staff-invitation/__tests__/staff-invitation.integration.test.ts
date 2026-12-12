@@ -558,12 +558,10 @@ describe('Staff invitation API', () => {
   const accountsInTheWay: [string, () => Promise<Partial<NewUser>>][] = [
     ['an active customer account', async () => ({})],
     ['an admin account', async () => ({ role: 'admin' })],
-    ['an account that is inactive', async () => ({ status: 'inactive' })],
     [
       'an account that is locked for a while',
       async () => ({ status: 'locked', lockedUntil: minutesFromNow(15) }),
     ],
-    ['an account that is suspended', async () => ({ status: 'suspended' })],
     [
       'an account of a customer with a record',
       async () => ({ customerId: await insertCustomer(db) }),
@@ -574,15 +572,6 @@ describe('Staff invitation API', () => {
         status: 'unverified',
         emailVerified: false,
         customerId: await insertCustomer(db),
-      }),
-    ],
-    [
-      'an unconfirmed account that is the one of another staff member',
-      async () => ({
-        status: 'unverified',
-        emailVerified: false,
-        role: 'staff',
-        staffId: await insertStaffRow(),
       }),
     ],
     [
@@ -820,6 +809,7 @@ describe('Staff invitation API', () => {
         () =>
           insertUser(db, {
             email: INVITED,
+            status: 'deleted',
             deletedAt: '2026-11-01T00:00:00.000Z',
           }),
       ],
@@ -872,7 +862,7 @@ describe('Staff invitation API', () => {
       [
         'whom an account names that cannot be used for now',
         (id) =>
-          insertUser(db, { role: 'staff', staffId: id, status: 'suspended' }),
+          insertUser(db, { role: 'staff', staffId: id, status: 'locked' }),
       ],
     ])(
       'refuses to invite a staff member %s with 409, and neither stores nor mails',
@@ -895,6 +885,7 @@ describe('Staff invitation API', () => {
       await insertUser(db, {
         role: 'staff',
         staffId,
+        status: 'deleted',
         deletedAt: '2026-11-01T00:00:00.000Z',
       })
 
@@ -1771,6 +1762,7 @@ describe('Staff invitation API', () => {
         () =>
           insertUser(db, {
             email: INVITED,
+            status: 'deleted',
             deletedAt: '2026-11-01T00:00:00.000Z',
           }),
       ],
@@ -2156,6 +2148,7 @@ describe('Staff invitation API', () => {
     it('creates a new account next to a deleted one that had the address', async () => {
       const deleted = await insertUser(db, {
         email: INVITED,
+        status: 'deleted',
         deletedAt: '2026-11-01T00:00:00.000Z',
       })
       const { token } = await invite()
@@ -2997,6 +2990,7 @@ describe('Staff invitation API', () => {
       await insertUser(db, {
         role: 'staff',
         staffId,
+        status: 'deleted',
         deletedAt: '2026-11-01T00:00:00.000Z',
       })
       await insertUser(db, { role: 'staff', staffId })

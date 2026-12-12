@@ -59,7 +59,7 @@ const statusHeading = (): HTMLElement =>
 /** The state the screen shows, once the booking is read. */
 const shownStatus = async (): Promise<string> =>
   within(await screen.findByRole('region', { name: '状態' })).getByText(
-    /^(下書き|確定待ち|確定|施術中|完了|キャンセル|無断キャンセル)$/,
+    /^(確定待ち|確定|施術中|完了|キャンセル|無断キャンセル)$/,
   ).textContent ?? ''
 
 const buttons = (): string[] =>

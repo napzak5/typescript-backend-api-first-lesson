@@ -72,10 +72,11 @@ export const salePaymentMessages = {
         ja: `${name}（${least.ja}〜${most.ja}）`,
       })
     },
-    amountDescription: (owed: LocalizedText) =>
+    /** The amount is in the currency of the salon, named: 「日本円の整数で入れます。…」 */
+    amountDescription: (currency: LocalizedText, owed: LocalizedText) =>
       text({
-        en: `A whole number of yen. ${owed.en} is left to pay. To take it in parts, enter what was received.`,
-        ja: `円の整数で入れます。未払い残額は${owed.ja}です。分けて受け取るときは、受け取った分を入れます。`,
+        en: `A whole number of ${currency.en}. ${owed.en} is left to pay. To take it in parts, enter what was received.`,
+        ja: `${currency.ja}の整数で入れます。未払い残額は${owed.ja}です。分けて受け取るときは、受け取った分を入れます。`,
       }),
     cardLastFour: text({
       en: 'Last four digits of the card',
@@ -103,8 +104,8 @@ export const salePaymentMessages = {
       ja: '支払い方法を選んでください。',
     }),
     amount: text({
-      en: 'Enter the amount as a whole number of yen, 1 or more.',
-      ja: '金額は、1 以上の円の整数で入力してください。',
+      en: 'Enter the amount as a whole number, 1 or more.',
+      ja: '金額は、1 以上の整数で入力してください。',
     }),
     /** More than is left to pay */
     moreThanOwed: (owed: LocalizedText) =>
@@ -164,7 +165,7 @@ export const salePaymentMessages = {
     }),
     nothingToPay: text({
       en: 'A sale whose total is zero takes no payment.',
-      ja: '合計が 0 円の売上は、受け取る支払いがありません。',
+      ja: '合計が 0 の売上は、受け取る支払いがありません。',
     }),
     paid: text({
       en: 'The total of this sale was received.',
@@ -211,10 +212,11 @@ export const salePaymentMessages = {
     payment: text({ en: 'Payment to refund', ja: '返金する支払い' }),
     submit: text({ en: 'Record the refund', ja: '返金を記録する' }),
     amount: text({ en: 'Amount to refund', ja: '返金する金額' }),
-    amountDescription: (paid: LocalizedText) =>
+    /** The refund is in the currency of the salon, named */
+    amountDescription: (currency: LocalizedText, paid: LocalizedText) =>
       text({
-        en: `A whole number of yen, from 1 to the amount of the payment (${paid.en}). A payment is refunded once: after a partial refund, the rest cannot be refunded and the sale cannot be voided.`,
-        ja: `円の整数で、1 円から支払いの金額（${paid.ja}）まで入れます。1 件の支払いの返金は 1 回です。一部だけ返金すると、残りは返金できず、売上も取り消せなくなります。`,
+        en: `A whole number of ${currency.en}, from 1 to the amount of the payment (${paid.en}). A payment is refunded once: after a partial refund, the rest cannot be refunded and the sale cannot be voided.`,
+        ja: `${currency.ja}の整数で、1 から支払いの金額（${paid.ja}）まで入れます。1 件の支払いの返金は 1 回です。一部だけ返金すると、残りは返金できず、売上も取り消せなくなります。`,
       }),
     reason: text({ en: 'Reason for the refund', ja: '返金の理由' }),
     reasonDescription: text({
@@ -231,10 +233,6 @@ export const salePaymentMessages = {
         en: 'Part of this payment was refunded. A payment is refunded once, so the rest cannot be refunded.',
         ja: 'この支払いは、一部を返金しました。1 件の支払いの返金は 1 回で、残りは返金できません。',
       }),
-      notReceived: text({
-        en: 'This payment was not received, so it cannot be refunded.',
-        ja: 'この支払いは、受け取っていないため、返金できません。',
-      }),
       noSuchPayment: followed(
         text({
           en: 'This sale has no such payment.',
@@ -245,8 +243,8 @@ export const salePaymentMessages = {
     },
     errors: {
       amount: text({
-        en: 'Enter the refund as a whole number of yen, 1 or more.',
-        ja: '返金する金額は、1 以上の円の整数で入力してください。',
+        en: 'Enter the refund as a whole number, 1 or more.',
+        ja: '返金する金額は、1 以上の整数で入力してください。',
       }),
       /** More than the payment was */
       moreThanPaid: (paid: LocalizedText) =>

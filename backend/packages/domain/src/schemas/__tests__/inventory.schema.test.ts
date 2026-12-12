@@ -85,11 +85,7 @@ describe('inventoryCreateRequestSchema', () => {
       { expiryDate: '2026-04-31' },
       ['expiryDate:invalid_format'],
     ],
-    [
-      'stock figures',
-      { currentStock: 1, reservedStock: 0 },
-      [':unrecognized_keys'],
-    ],
+    ['the stock', { currentStock: 1 }, [':unrecognized_keys']],
   ])('refuses %s', (_case, overrides, broken) => {
     expect(
       brokenBy(inventoryCreateRequestSchema, {
@@ -140,8 +136,8 @@ describe('inventoryUpdateRequestSchema', () => {
       [':unrecognized_keys'],
     ],
     [
-      'a figure only movements write',
-      { availableStock: 1 },
+      'the stock, which only movements write',
+      { currentStock: 1 },
       [':unrecognized_keys'],
     ],
     ['a blank shelf', { shelf: '' }, ['shelf:invalid_format']],

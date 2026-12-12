@@ -192,7 +192,7 @@ export const StaffForm = ({
         />
         <FieldRow>
           <TextField
-            label={say(FORM.baseSalary)}
+            label={say(words.baseSalary)}
             name='baseSalary'
             inputMode='numeric'
             autoComplete='off'

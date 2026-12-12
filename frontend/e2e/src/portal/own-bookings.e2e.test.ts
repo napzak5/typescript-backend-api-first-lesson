@@ -1,4 +1,4 @@
-import { CUSTOMER } from '@beauty-salon-frontend/testing/seed'
+import { CUSTOMER, TOKYO } from '@beauty-salon-frontend/testing/seed'
 import type { Locator, Page } from '@playwright/test'
 import { PORTAL } from '../support/applications'
 import {
@@ -6,6 +6,7 @@ import {
   dateControl,
   details,
   HIROSHI,
+  LADIES_CUT,
   MIKA,
   openDay,
   salonId,
@@ -255,6 +256,68 @@ test.describe('the bookings of a customer, in a browser', () => {
     await expect(heading(page, '予約の一覧')).toBeFocused()
     await expect(page).toHaveURL(`${PORTAL.origin}/bookings`)
     await expect(bookingsIn(page, 'これからの予約')).toHaveCount(2)
+  })
+})
+
+/**
+ * Puts a booking of the customer into the database, on the day it is now
+ * in Honolulu: a cut with Mika from 11:30 at the salon in Tokyo. Most of the
+ * time that day is yesterday in Tokyo.
+ */
+const bookTodayInHonolulu = (api: TestApi): Promise<string> =>
+  api.idOf(
+    `with picked as (
+         select salons.id as "salonId", customers.id as "customerId", staff.id as "staffId",
+                services.id as "serviceId", services.price, services.duration,
+                (now() at time zone 'Pacific/Honolulu')::date as day
+         from salons
+         join staff on staff."salonId" = salons.id and staff."displayName" = $2
+         join services on services."salonId" = salons.id and services.name = $3
+         cross join customers
+         where salons.name = $1 and customers.email = $4
+       ), made as (
+         insert into bookings ("bookingNumber", "salonId", "customerId", "staffId", "bookingDate",
+                               "startTime", "endTime", duration, status, subtotal, "totalAmount")
+         select 'BK-E2E-0001', "salonId", "customerId", "staffId", day,
+                (day + '11:30'::time) at time zone 'Asia/Tokyo',
+                (day + '11:30'::time) at time zone 'Asia/Tokyo' + make_interval(mins => duration),
+                duration, 'confirmed', price, price
+         from picked
+         returning id, "staffId", "startTime", "endTime", duration, subtotal
+       ), lines as (
+         insert into booking_services ("bookingId", "serviceId", "staffId", "startTime", "endTime",
+                                       duration, price, "finalPrice", "taxIncluded")
+         select made.id, picked."serviceId", made."staffId", made."startTime", made."endTime",
+                made.duration, made.subtotal, made.subtotal, true
+         from made cross join picked
+       )
+       select id::text from made`,
+    [TOKYO, MIKA, LADIES_CUT, CUSTOMER],
+  )
+
+test.describe('the bookings of a customer, in a browser in another time zone', () => {
+  // Honolulu is nineteen hours behind Tokyo: most of the time it is
+  // another day there
+  test.use({ timezoneId: 'Pacific/Honolulu' })
+
+  test('should count a visit of the day it is where the customer is among those to come, and write it on the clock of the salon', async ({
+    page,
+    api,
+  }) => {
+    // Arrange
+    await bookTodayInHonolulu(api)
+    await page.goto(`${PORTAL.origin}/bookings`)
+
+    // Act
+    await enterCredentials(page, CUSTOMER, api.seedPassword)
+
+    // Assert: 11:30 in Tokyo, which is 16:30 of the day before in Honolulu
+    await expect(bookingsIn(page, 'これからの予約')).toHaveCount(3)
+    await expect(
+      part(page, 'これからの予約').getByRole('link', {
+        name: /11:30〜12:30$/,
+      }),
+    ).toBeVisible()
   })
 })
 

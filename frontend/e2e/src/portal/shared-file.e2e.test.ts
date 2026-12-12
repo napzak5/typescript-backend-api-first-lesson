@@ -1,12 +1,11 @@
 import { readFile } from 'node:fs/promises'
-import type { ShareLinkCrudCreate201 } from '@beauty-salon-frontend/api-client'
-import type { APIRequestContext, Locator, Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import * as z from 'zod'
 import { PORTAL } from '../support/applications'
 import { expectSoundPage } from '../support/checks'
-import { asTheOwner, PDF, PNG, uploadThroughApi } from '../support/files'
+import { PDF, PNG, shareThroughApi } from '../support/files'
 import { expect, type TestApi, test } from '../support/fixtures'
-import { pressWithTheKeyboard, typeInto } from '../support/screen'
+import { part, pressWithTheKeyboard, typeInto } from '../support/screen'
 import { heading } from '../support/sign-in'
 
 /*
@@ -25,47 +24,6 @@ const PHOTO = '施術後のスタイル_正面から見たところ.png'
 /** The password of the link of the consent: the owner tells it apart from the link */
 const PASSWORD = 'umi no mieru heya'
 
-type Shared = ShareLinkCrudCreate201['data']
-
-/** What a test reads of a link it made: the link and its token */
-const sharedSchema = z.object({
-  data: z.object({
-    shareLink: z.object({ id: z.string() }),
-    token: z.string(),
-  }),
-}) satisfies z.ZodType<{
-  data: Pick<Shared, 'token'> & { shareLink: Pick<Shared['shareLink'], 'id'> }
-}>
-
-/**
- * A file the owner of the salon in Tokyo uploads and shares for a day, as
- * the screens of the salon do it, through the API and the storage: the ID
- * of the link, and the address of the portal it is given as.
- */
-const shareThroughApi = async (
-  request: APIRequestContext,
-  api: TestApi,
-  file: { name: string; mimeType: string; buffer: Buffer },
-  password: string | null,
-): Promise<{ id: string; address: string }> => {
-  const attachmentId = await uploadThroughApi(request, api, file)
-  const shared = await request.post(
-    `${api.origin}/api/v1/attachments/${attachmentId}/share-links`,
-    {
-      headers: await asTheOwner(request, api),
-      data: {
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-        maxDownloads: 3,
-        password,
-      },
-    },
-  )
-  expect(shared.status()).toBe(201)
-  const { shareLink, token } = sharedSchema.parse(await shared.json()).data
-
-  return { id: shareLink.id, address: `${PORTAL.origin}/share#token=${token}` }
-}
-
 const countSchema = z.tuple([z.object({ downloadCount: z.number() })])
 
 /** How often the link gave its file */
@@ -77,7 +35,7 @@ const downloadsOf = async (api: TestApi, shareLinkId: string) =>
   )[0].downloadCount
 
 const filePart = (page: Page): Locator =>
-  page.getByRole('region', { name: 'ファイル', exact: true })
+  part(page, 'ファイル', { exact: true })
 
 test.describe('a share link, in a browser', () => {
   test('should let somebody without an account open a file with its password, load it and save it under its name, with the keyboard alone', async ({

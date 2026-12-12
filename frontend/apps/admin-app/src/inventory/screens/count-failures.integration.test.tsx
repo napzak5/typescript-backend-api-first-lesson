@@ -1,8 +1,10 @@
+import { findAccessibilityViolations } from '@beauty-salon-frontend/testing'
 import {
   giveBack,
   refuse,
   salonIdOf,
   takeAway,
+  testApi,
   unreadable,
 } from '@beauty-salon-frontend/testing/api'
 import { readAgain } from '@beauty-salon-frontend/testing/screens'
@@ -24,6 +26,28 @@ import { openedCount, openedValue } from '../__tests__/screens'
  * arranged in the database; what goes well is in
  * `count.integration.test.tsx`.
  */
+
+/**
+ * Makes the stock of a salon worth more than 9,007,199,254,740,991, more
+ * than a number of the report holds exactly: a product at the highest
+ * purchase price the table keeps, in stock as far as a row holds. The API
+ * takes both, but the size of the values is all the test is about.
+ */
+const worthMoreThanANumber = async (
+  salon: string,
+  productCode: string,
+): Promise<void> => {
+  await testApi().query(
+    `with priced as (
+       update products p set "purchasePrice" = 2147483647, "updatedAt" = now()
+         from salons s
+        where s.id = p."salonId" and s.name = $1 and p."productCode" = $2
+       returning p.id)
+     update inventory i set "currentStock" = 99999999, "updatedAt" = now()
+       from priced where i."productId" = priced.id`,
+    [salon, productCode],
+  )
+}
 
 /** The control of what was counted of the row of the colour */
 const countedColour = (): HTMLElement =>
@@ -120,6 +144,24 @@ describe('the count and the value of the stock, when something fails or changes 
       expect(countedColour()).toHaveValue('18')
       expect(await countsOf(TOKYO)).toEqual(before)
     })
+  })
+
+  it('should say that the value is too large to be shown', async () => {
+    // Arrange
+    await worthMoreThanANumber(TOKYO, 'COLOR001')
+
+    // Act
+    await openAs(stockValueHrefOf(await salonIdOf(TOKYO)), OWNER)
+
+    // Assert
+    const said = await screen.findByText(
+      '在庫評価額が大きすぎて正確に数えられないため、表示できません。',
+    )
+    expect(
+      screen.getAllByRole('status').map((status) => status.textContent),
+    ).toContain(said.textContent)
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(await findAccessibilityViolations()).toEqual([])
   })
 
   it('should say that the value could not be read, and show it when asked again', async () => {

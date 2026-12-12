@@ -85,8 +85,6 @@ const resettable: [string, Partial<DbUser>][] = [
   ],
 ]
 const notResettable: [string, Partial<DbUser>][] = [
-  ['a suspended account', { status: 'suspended' }],
-  ['an inactive account', { status: 'inactive' }],
   ['an account with the status deleted', { status: 'deleted' }],
   ['an account locked without an end', { status: 'locked', lockedUntil: null }],
 ]

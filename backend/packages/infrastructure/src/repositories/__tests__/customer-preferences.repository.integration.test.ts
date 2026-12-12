@@ -130,6 +130,33 @@ describe('CustomerPreferencesRepository.findByCustomerId', () => {
       data: { type: 'customerNotFound' },
     })
   })
+
+  it('should read the customer and the preferences at one moment: preferences written while the read waits are not found', async () => {
+    // Arrange
+    const customerId = await storedCustomer()
+
+    // Act
+    const found = await databases.whileHeld(
+      (held) => held`lock table customer_preferences in access exclusive mode`,
+      (held) =>
+        held`insert into customer_preferences ("customerId", "preferredTimeSlots", "avoidStaffIds", "specialRequests") values (${customerId}, '[]', '{}', '香りの弱いものを')`,
+      () => repository().findByCustomerId(customerId),
+    )
+    const later = await repository().findByCustomerId(customerId)
+
+    // Assert
+    expect(found).toMatchObject({
+      type: 'success',
+      data: { type: 'found', preferences: { specialRequests: null } },
+    })
+    expect(later).toMatchObject({
+      type: 'success',
+      data: {
+        type: 'found',
+        preferences: { specialRequests: '香りの弱いものを' },
+      },
+    })
+  })
 })
 
 describe('CustomerPreferencesRepository.update', () => {

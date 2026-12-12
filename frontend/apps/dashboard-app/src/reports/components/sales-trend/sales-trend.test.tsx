@@ -81,7 +81,7 @@ describe('SalesTrend on a page in English', () => {
     expect(
       screen.getByRole('region', { name: 'Sales by interval' }),
     ).toHaveTextContent(
-      'Sales include tax, less discounts. The average per checkout is the sales divided by the number of checkouts (rounded down to a whole amount). The first and the last week or month count only the days within the period.',
+      'Sales include tax, less discounts. The average per checkout is the sales divided by the number of checkouts (rounded down to a whole number). The first and the last week or month count only the days within the period.',
     )
   })
 })

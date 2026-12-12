@@ -16,6 +16,7 @@ import { and, count, desc, eq, gt, lte, type SQL, sql } from 'drizzle-orm'
 import { attempt } from '../database/attempt'
 import { totalOf } from '../database/count'
 import type { Database } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { written } from '../database/written'
 import {
   accountColumns,
@@ -84,41 +85,46 @@ export class SessionRepository implements ISessionRepository {
       gt(sessions.refreshExpiresAt, now),
     )
 
-    return attempt('Failed to list sessions', async () => {
-      // Keyset pagination on (createdAt, id): the page starts after the
-      // session the cursor names, which must still be there to say where.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({ createdAt: sessions.createdAt, id: sessions.id })
-              .from(sessions)
-              .where(and(eq(sessions.id, after), eq(sessions.userId, userId)))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${sessions.createdAt}, ${sessions.id}) < (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
+    return attempt('Failed to list sessions', () =>
+      // The cursor, the page and the total are read at one moment, so that
+      // the total counts the sessions the page is taken from.
+      this.db.transaction(async (tx): Promise<SessionList | null> => {
+        // Keyset pagination on (createdAt, id): the page starts after the
+        // session the cursor names, which must still be there to say where.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ createdAt: sessions.createdAt, id: sessions.id })
+                .from(sessions)
+                .where(and(eq(sessions.id, after), eq(sessions.userId, userId)))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${sessions.createdAt}, ${sessions.id}) < (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select()
           .from(sessions)
           .where(and(notEnded, afterCursor))
           .orderBy(desc(sessions.createdAt), desc(sessions.id))
           // One extra row tells whether another page follows.
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(sessions).where(notEnded),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(sessions)
+          .where(notEnded)
 
-      return {
-        sessions: page.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          sessions: page.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async delete(id: SessionId): Promise<Result<boolean, DomainError>> {

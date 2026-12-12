@@ -312,7 +312,6 @@ export const fullReview: ModelsReviewResponse = {
   comment:
     '写真を見せて相談したら、髪の状態に合わせた染め方を提案してくれました。色もちもよいです。',
   imageUrls: [],
-  isVerified: true,
   helpfulCount: 12,
   reportCount: 0,
   ownerResponse:
@@ -335,7 +334,6 @@ export const reviews: ModelsReviewResponse[] = [
     valueRating: null,
     title: null,
     comment: '仕上がりには満足ですが、予約の時間から 20 分待ちました。',
-    isVerified: false,
     helpfulCount: 0,
     ownerResponse: null,
     ownerRespondedAt: null,

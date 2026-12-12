@@ -25,7 +25,7 @@ const CUT_LINE_ID = '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f2d01'
 const COLOR_LINE_ID = '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f2d02'
 const UNKNOWN_LINE_ID = '0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f2d09'
 
-const UNFINISHED: Status[] = ['draft', 'pending', 'confirmed', 'in_progress']
+const UNFINISHED: Status[] = ['pending', 'confirmed', 'in_progress']
 const FINISHED: Status[] = ['completed', 'cancelled', 'no_show']
 
 /** A time of a day of November 2026 in UTC, `HH:MM`; ten in the morning in Tokyo is 01:00. */

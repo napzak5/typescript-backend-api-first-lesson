@@ -641,6 +641,7 @@ describe('ListAttachmentsUseCase', () => {
       after: null,
       salonId: null,
     })
+    expect(dependencies.salonRepository.exists).not.toHaveBeenCalled()
   })
 
   it.each<['owner' | 'manager' | 'staff']>([['owner'], ['manager'], ['staff']])(
@@ -676,8 +677,10 @@ describe('ListAttachmentsUseCase', () => {
     },
   )
 
-  it('refuses a member of a salon who names another salon, and lists nothing', async () => {
-    const dependencies = attachmentDependencies()
+  it('refuses a member of a salon who names another salon, without asking whether it exists, and lists nothing', async () => {
+    const dependencies = attachmentDependencies({
+      salons: { exists: vi.fn(async () => Result.success(false)) },
+    })
 
     expect(
       await list(
@@ -686,6 +689,7 @@ describe('ListAttachmentsUseCase', () => {
         Result.success({ salonId: OTHER_SALON_ID }),
       ),
     ).toEqual(forbidden)
+    expect(dependencies.salonRepository.exists).not.toHaveBeenCalled()
     expect(dependencies.attachmentRepository.list).not.toHaveBeenCalled()
   })
 
@@ -731,6 +735,8 @@ describe('ListAttachmentsUseCase', () => {
       after: OTHER_ATTACHMENT_ID,
       salonId: OTHER_SALON_ID,
     })
+    // The salon is a filter, and is not looked up.
+    expect(dependencies.salonRepository.exists).not.toHaveBeenCalled()
   })
 
   it('names no next page for the last one, and none for an empty list', async () => {

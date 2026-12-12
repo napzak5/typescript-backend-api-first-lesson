@@ -1,11 +1,10 @@
 import { OWNER } from '@beauty-salon-frontend/testing/seed'
-import type { Locator } from '@playwright/test'
 import * as z from 'zod'
 import { ADMIN } from '../support/applications'
 import { salonId } from '../support/bookings'
 import { expectSoundPage } from '../support/checks'
 import { expect, type TestApi, test } from '../support/fixtures'
-import { part, pressWithTheKeyboard } from '../support/screen'
+import { part, pressWithTheKeyboard, writeInto } from '../support/screen'
 import { enterCredentials, heading } from '../support/sign-in'
 
 /*
@@ -28,14 +27,6 @@ const storedOf = async (api: TestApi) =>
     ),
   )[0]
 
-/** Writes a value in place of what a control holds, as somebody does who works with the keyboard alone. */
-const rewrite = async (control: Locator, value: string): Promise<void> => {
-  await control.focus()
-  await control.press('ControlOrMeta+a')
-  await control.press('Delete')
-  await control.pressSequentially(value)
-}
-
 test.describe('the settings of a salon, in a browser', () => {
   test('should let the owner change the description and the rate of tax, with the keyboard', async ({
     page,
@@ -51,11 +42,11 @@ test.describe('the settings of a salon, in a browser', () => {
       page.getByRole('link', { name: 'サロンの情報を直す' }),
     )
     await expect(heading(page, 'サロンの情報を直す')).toBeFocused()
-    await rewrite(
+    await writeInto(
       page.getByRole('textbox', { name: '紹介' }),
       '渋谷の駅から歩いて 5 分です。',
     )
-    await rewrite(page.getByRole('textbox', { name: '税率（%）' }), '8')
+    await writeInto(page.getByRole('textbox', { name: '税率（%）' }), '8')
     await pressWithTheKeyboard(
       page.getByRole('button', { name: '変更を保存する' }),
     )

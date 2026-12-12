@@ -3,6 +3,7 @@ import type {
   ModelsOrderStatusType,
   ModelsPurchaseOrderCancelRequest,
   ModelsPurchaseOrderResponse,
+  ModelsPurchaseOrderUpdateStatusType,
 } from '@beauty-salon-frontend/api-client'
 import {
   type FormErrors,
@@ -32,11 +33,12 @@ export type OrderAction = 'submit' | 'approve' | 'order' | 'ship' | 'cancel'
 export type OrderMove = Extract<OrderAction, 'submit' | 'order' | 'ship'>
 
 /** The status each move takes an order to. */
-export const MOVED_TO: Record<OrderMove, ModelsOrderStatusType> = {
-  submit: 'pending',
-  order: 'ordered',
-  ship: 'shipped',
-}
+export const MOVED_TO: Record<OrderMove, ModelsPurchaseOrderUpdateStatusType> =
+  {
+    submit: 'pending',
+    order: 'ordered',
+    ship: 'shipped',
+  }
 
 /** What an order of each status takes, in the order of the buttons */
 const NEXT: Record<ModelsOrderStatusType, readonly OrderAction[]> = {

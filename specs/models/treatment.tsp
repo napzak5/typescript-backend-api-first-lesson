@@ -126,14 +126,14 @@ namespace BeautySalon.Models {
     @doc("写真の種別")
     photoType: TreatmentPhotoType;
 
-    @doc("写真の URL(http または https)。1つの施術記録に同じURLの写真は1枚だけ")
+    @doc("写真の URL。1つの施術記録に同じURLの写真は1枚だけ")
     @minLength(1)
     @maxLength(500)
-    photoUrl: string;
+    photoUrl: url;
 
-    @doc("サムネイル画像の URL(http または https)。サムネイルを作成していない場合はnull")
+    @doc("サムネイル画像の URL。サムネイルを作成していない場合はnull")
     @maxLength(500)
-    thumbnailUrl: string | null;
+    thumbnailUrl: url | null;
 
     @doc("撮影アングル（正面、側面など。空白だけは指定できない）。記録しない場合はnull")
     @maxLength(50)
@@ -169,7 +169,6 @@ namespace BeautySalon.Models {
 
   @doc("""
     施術記録レスポンス - サロンが予約の施術について書き残した記録1件を、使用商材と施術写真と一緒に返す。
-    施術記録のサロンは、予約のサロン。
     consultationNotes と staffEvaluation を持つサロンの記録なので、顧客には返さない
     """)
   model TreatmentRecordResponse {
@@ -479,7 +478,7 @@ namespace BeautySalon.Models {
     @doc("アレルギーの種類")
     allergyType: AllergyType;
 
-    @doc("アレルゲンの名称（255文字まで。空白だけは指定できない）。顧客がすでに同じ名称のアレルギーを持つ場合は409。大文字と小文字は区別する")
+    @doc("アレルゲンの名称（空白だけは指定できない）。顧客がすでに同じ名称のアレルギーを持つ場合は409。大文字と小文字は区別する")
     @maxLength(255)
     allergenName: string;
 
@@ -501,7 +500,7 @@ namespace BeautySalon.Models {
     @doc("アレルギーの種類")
     allergyType?: AllergyType;
 
-    @doc("アレルゲンの名称（255文字まで。空白だけは指定できない）。顧客のほかのアレルギーと同じ名称の場合は409")
+    @doc("アレルゲンの名称（空白だけは指定できない）。顧客のほかのアレルギーと同じ名称の場合は409")
     @maxLength(255)
     allergenName?: string;
 
@@ -546,7 +545,7 @@ namespace BeautySalon.Models {
     @doc("施術日。今日まで")
     date: plainDate;
 
-    @doc("施術を受けたサロンの名前（255文字まで。空白だけは指定できない）。自店での施術や、サロンが分からない場合はnull")
+    @doc("施術を受けたサロンの名前（空白だけは指定できない）。自店での施術や、サロンが分からない場合はnull")
     @maxLength(255)
     salonName: string | null;
 
@@ -556,7 +555,7 @@ namespace BeautySalon.Models {
 
   @doc("""
     カルテレスポンス - 顧客1人に1件で、施術の前に確認する情報を返す。
-    顧客のアレルギーはカルテとは別の記録で、listAllergies で取得する。ふだんの頭皮と髪は顧客台帳に、施術のときの状態は施術記録にある。
+    顧客のアレルギーは含まず、listAllergies で取得する。
     medicalConditions はスタッフ向けの情報で、顧客には返さない
     """)
   model MedicalChartResponse {
@@ -593,18 +592,18 @@ namespace BeautySalon.Models {
     @doc("対象の顧客 ID。削除されていない、カルテをまだ持たない顧客を指定する")
     customerId: CustomerId;
 
-    @doc("過去の施術の一覧。50件まで。指定した順に保存する。記録がない場合は空配列")
+    @doc("過去の施術の一覧。指定した順に保存する。記録がない場合は空配列")
     @maxItems(50)
     previousTreatments: PreviousTreatment[];
 
     @doc("施術の前に注意が必要な持病・体調（空白だけは指定できない）。特にない場合はnull")
     medicalConditions: string | null;
 
-    @doc("好みの商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。50件まで。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。特にない場合は空配列")
+    @doc("好みの商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。特にない場合は空配列")
     @maxItems(50)
     preferredProducts: string[];
 
-    @doc("避ける商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。50件まで。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。特にない場合は空配列")
+    @doc("避ける商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。特にない場合は空配列")
     @maxItems(50)
     avoidProducts: string[];
 
@@ -614,18 +613,18 @@ namespace BeautySalon.Models {
 
   @doc("カルテ部分更新リクエスト - 一覧の項目は、指定した一覧全体で置き換える。対象の顧客は変更できない")
   model MedicalChartUpdateRequest {
-    @doc("過去の施術の一覧。50件まで。指定した順に保存する。空配列でクリア")
+    @doc("過去の施術の一覧。指定した順に保存する。空配列でクリア")
     @maxItems(50)
     previousTreatments?: PreviousTreatment[];
 
     @doc("施術の前に注意が必要な持病・体調（空白だけは指定できない）。nullでクリア")
     medicalConditions?: string | null;
 
-    @doc("好みの商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。50件まで。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。空配列でクリア")
+    @doc("好みの商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。空配列でクリア")
     @maxItems(50)
     preferredProducts?: string[];
 
-    @doc("避ける商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。50件まで。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。空配列でクリア")
+    @doc("避ける商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。空配列でクリア")
     @maxItems(50)
     avoidProducts?: string[];
 
@@ -633,7 +632,7 @@ namespace BeautySalon.Models {
     notes?: string | null;
   }
 
-  @doc("カルテ一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。条件の結合と並びは list に書く")
+  @doc("カルテ一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びは list に書く")
   model MedicalChartSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -646,7 +645,7 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("持病・体調、メモ、好みの商材と避ける商材の名前に対する部分一致キーワード（大文字と小文字を区別しない。% と _ は、ただの文字として扱う）。過去の施術のサロン名とメモは検索しない")
+    @doc("持病・体調、メモ、好みの商材と避ける商材の名前に対する部分一致キーワード（空白だけは指定できない。大文字と小文字を区別しない。% と _ は、ただの文字として扱う）。過去の施術のサロン名とメモは検索しない")
     @minLength(1)
     @maxLength(100)
     search?: string;

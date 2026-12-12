@@ -196,13 +196,13 @@ describe('what a customer wrote, against the API', () => {
         [OSAKA, `/salons/${first.salonId}`],
       ])
       expect(saidIn(reviews.at(0) ?? document.body)).toEqual([
-        `2.0${latest?.posted}来店確認済み`,
+        `2.0${latest?.posted}`,
         'Second visit',
         'Not as good as the first time.',
       ])
       expect(saidIn(reviews.at(1) ?? document.body)).toEqual([
         `評価したスタッフ: ${TAKESHI}`,
-        `5.0${earliest?.posted}来店確認済み`,
+        `5.0${earliest?.posted}`,
         WRITTEN.title,
         WRITTEN.comment,
         'サービス 5・スタッフ 5・雰囲気 4・清潔さ 5・価格 4',

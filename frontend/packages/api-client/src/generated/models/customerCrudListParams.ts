@@ -21,19 +21,19 @@ export type CustomerCrudListParams = {
   /** 取得開始位置を示すカーソル */
   cursor?: ModelsCustomerSearchRequestCursorParameter;
   /**
-   * 顧客名(姓・名とそのカナ表記)、メールアドレスに対する部分一致キーワード(大文字小文字を区別しない)。% と _ は、ただの文字として比べる。数字・空白・-+()だけでできていて数字を含むキーワードは、数字だけを取り出して、電話番号(phoneNumber)の数字の並びとも比べる。090-1234、090 1234 5678、09012345678 は、どれも 090-1234-5678 の顧客に一致する。国際表記(+81-90-…)と国内表記(090-…)の違いは吸収しない
+   * 顧客名(姓・名とそのカナ表記)、メールアドレスに対する部分一致キーワード(大文字小文字を区別しない)。% と _ は、ただの文字として比べる。数字・空白・-+()だけでできていて数字を含むキーワードは、数字だけを取り出して、電話番号(phoneNumber)の数字の並びとも比べる。090-1234、090 1234 5678、09012345678 は、どれも 090-1234-5678 の顧客に一致する。空白だけは指定できない
    * @minLength 1
    * @maxLength 100
    */
   search?: ModelsCustomerSearchRequestSearchParameter;
-  /** タグによる絞り込み。指定したタグをすべて持つ顧客に一致する。タグは、大文字と小文字も含めて、全体が同じものだけが一致する */
+  /** タグによる絞り込み。指定したタグをすべて持つ顧客に一致する。タグは、大文字と小文字も含めて、全体が同じものだけが一致する。空白だけのタグは指定できない */
   tags?: ModelsCustomerSearchRequestTagsParameter;
-  /** 登録日時(createdAt)の下限による絞り込み。この日時以降に登録された顧客に一致する。UTC の日付で 1900-01-01 から 2999-12-31 まで */
+  /** 登録日時(createdAt)の下限による絞り込み。この日時以降に登録された顧客に一致する */
   registeredFrom?: ModelsCustomerSearchRequestRegisteredFromParameter;
-  /** 登録日時(createdAt)の上限による絞り込み。この日時以前に登録された顧客に一致する。registeredFromより前の日時は指定できない。UTC の日付で 1900-01-01 から 2999-12-31 まで */
+  /** 登録日時(createdAt)の上限による絞り込み。この日時以前に登録された顧客に一致する。registeredFromより前の日時は指定できない */
   registeredTo?: ModelsCustomerSearchRequestRegisteredToParameter;
   /**
-   * 顧客ステータス区分 - サロンが、顧客の登録と更新で決める、顧客の状態。inactive と blacklisted の顧客は、自分では予約を入れられず、自分の予約の日時も変えられない(自分の予約を読むことと、キャンセルすることはできる)。サロンが予約台帳に入れる予約は、妨げない
+   * 顧客ステータス区分 - サロンが、顧客の登録と更新で決める、顧客の状態
    *
    * active: アクティブ - 通常の顧客
    * inactive: 休眠中 - 長期間利用のない顧客
@@ -42,7 +42,7 @@ export type CustomerCrudListParams = {
    */
   customerStatus?: ModelsCustomerSearchRequestCustomerStatusParameter;
   /**
-   * 会員ランク区分 - 顧客の会員ランク。サロンが、顧客の登録と更新で決める値で、システムは、ランクによって割引や特典を付けず、ポイントや利用額でランクを変えない
+   * 会員ランク区分 - 顧客の会員ランク。サロンが、顧客の登録と更新で決める値で、システムは、ポイントや利用額でランクを変えない
    *
    * regular: 一般会員 - 基本ランク
    * silver: シルバー会員 - 中級ランク

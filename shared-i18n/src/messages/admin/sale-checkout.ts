@@ -128,8 +128,8 @@ export const saleCheckoutMessages = {
       ja: '会計を入れられませんでした。通信の状態を確かめて、もう一度お試しください。',
     }),
     unbillable: text({
-      en: 'The time zone of the salon is not valid, so the date of the sale could not be set and the sale was not entered. Correct the settings of the salon.',
-      ja: 'サロンのタイムゾーンが正しくないため、会計日を決められず、会計を入れられませんでした。サロンの設定を直してください。',
+      en: 'The time zone of the salon is not valid, so the date of the sale could not be set and the sale was not entered. The time zone cannot be corrected on the settings screen: tell the team that runs the site.',
+      ja: 'サロンのタイムゾーンが正しくないため、会計日を決められず、会計を入れられませんでした。タイムゾーンは、設定の画面では直せないので、運営に知らせてください。',
     }),
     forbidden: text({
       en: 'You cannot check out at this salon. Only its staff and administrators can.',

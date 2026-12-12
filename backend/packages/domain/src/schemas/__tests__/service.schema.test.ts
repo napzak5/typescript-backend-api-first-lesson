@@ -194,6 +194,21 @@ const violations: [string, Record<string, unknown>, string[]][] = [
   ],
   ['an empty image URL', { imageUrl: '' }, ['imageUrl:invalid_format']],
   [
+    'an image URL of localhost',
+    { imageUrl: 'http://localhost/images/cut.jpg' },
+    ['imageUrl:invalid_format'],
+  ],
+  [
+    'an image URL of an IPv4 address',
+    { imageUrl: 'http://127.0.0.1/images/cut.jpg' },
+    ['imageUrl:invalid_format'],
+  ],
+  [
+    'an image URL of an IPv6 address',
+    { imageUrl: 'http://[::1]/images/cut.jpg' },
+    ['imageUrl:invalid_format'],
+  ],
+  [
     'an image URL of 501 characters',
     { imageUrl: urlOfLength(501) },
     ['imageUrl:too_big'],
@@ -214,6 +229,11 @@ const violations: [string, Record<string, unknown>, string[]][] = [
   [
     'an entry of the image URLs that is neither http nor https',
     { imageUrls: ['ftp://aoyama.example.com/images/cut.jpg'] },
+    ['imageUrls.0:invalid_format'],
+  ],
+  [
+    'an entry of the image URLs whose host is an IP address',
+    { imageUrls: ['https://192.168.0.10/images/cut.jpg'] },
     ['imageUrls.0:invalid_format'],
   ],
   [

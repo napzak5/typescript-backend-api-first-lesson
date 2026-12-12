@@ -17,14 +17,18 @@ export class ListAttachmentsUseCase {
 
   /**
    * Lists the uploaded attachments the actor reaches, the one uploaded
-   * last first. The cursor of a page is the ID of its last attachment, and
-   * one that names no attachment the list holds is refused.
+   * last first. The cursor of a page is the ID of its last attachment; one
+   * that names no attachment that was uploaded within the reach and the
+   * salon of the query is refused, and one deleted since keeps its place.
    *
    * Whether the actor reaches any attachment is decided before the request
    * is looked at, which is why the query arrives as the caller decoded it.
    * A member of a salon is listed the attachments of that salon and is
    * refused when the query names another; an administrator is listed
    * those of every salon and of none, or of the salon the query names.
+   * That salon is a filter, and is not looked up: one that is not there
+   * matches nothing, and one that was deleted matches the attachments it
+   * left, which the administrators keep.
    */
   async execute(
     actor: Actor,

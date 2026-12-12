@@ -28,10 +28,7 @@ export const ACCOUNT_WORDS = {
       en: 'Email address not confirmed yet',
       ja: 'メールアドレスの確認待ち',
     }),
-    inactive: text({ en: 'Inactive', ja: '無効' }),
     locked: text({ en: 'Locked', ja: 'ロック中' }),
-    suspended: text({ en: 'Suspended', ja: '停止中' }),
-    deleted: text({ en: 'Deleted', ja: '削除済み' }),
   },
   /** What a state that keeps the user out means for them, by the values of the API */
   statusNotes: {
@@ -39,21 +36,9 @@ export const ACCOUNT_WORDS = {
       en: 'The account cannot sign in until its email address is confirmed.',
       ja: 'メールアドレスの確認が済むまで、ログインできません。',
     }),
-    inactive: text({
-      en: 'This account cannot sign in.',
-      ja: 'このアカウントでは、ログインできません。',
-    }),
     locked: text({
       en: 'After wrong passwords in a row, the account cannot sign in anew for 15 minutes. The devices that are signed in can still be used. Only an administrator can lift the lock at once.',
       ja: 'パスワードを続けて誤ったため、15 分の間、新しいログインができません。ログインしている端末は、そのまま使えます。すぐに解くのは、管理者の操作です。',
-    }),
-    suspended: text({
-      en: 'This account is suspended and cannot sign in. An administrator suspended it.',
-      ja: 'このアカウントは止められていて、ログインできません。止めたのは、管理者です。',
-    }),
-    deleted: text({
-      en: 'This account is deleted.',
-      ja: 'このアカウントは、削除されています。',
     }),
   },
   /** Whether an account asks for a code of an authenticator at sign-in, by the values of the API */

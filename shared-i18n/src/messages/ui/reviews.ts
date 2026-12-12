@@ -31,7 +31,6 @@ export const reviewMessages = {
       en: countedIn(count, 'review', 'reviews'),
       ja: `${numberOf(count).ja} 件`,
     }),
-  verified: text({ en: 'Verified visit', ja: '来店確認済み' }),
   pictures: text({ en: 'Pictures', ja: '写真' }),
   response: text({ en: 'Response from the salon', ja: 'サロンからの返信' }),
   /** The orders of a list of reviews */

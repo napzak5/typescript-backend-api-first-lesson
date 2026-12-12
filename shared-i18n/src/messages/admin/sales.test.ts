@@ -22,6 +22,9 @@ const TOTAL = { en: '¥5,500', ja: '￥5,500' }
 const LEAST = { en: '¥1,000', ja: '￥1,000' }
 const MOST = { en: '¥20,000', ja: '￥20,000' }
 
+/** The currency of a salon, as the formats name it */
+const YEN = { en: 'Japanese Yen', ja: '日本円' }
+
 /** A kind of payment, as the words of the business name it */
 const CASH = { en: 'Cash', ja: '現金' }
 const CARD = { en: 'Credit card', ja: 'クレジットカード' }
@@ -148,10 +151,10 @@ const MADE: [string, LocalizedText | null, LocalizedText][] = [
   ],
   [
     'adminSaleMessages.payments.payment.amountDescription',
-    payments.payment.amountDescription(TOTAL),
+    payments.payment.amountDescription(YEN, TOTAL),
     {
-      en: 'A whole number of yen. ¥5,500 is left to pay. To take it in parts, enter what was received.',
-      ja: '円の整数で入れます。未払い残額は￥5,500です。分けて受け取るときは、受け取った分を入れます。',
+      en: 'A whole number of Japanese Yen. ¥5,500 is left to pay. To take it in parts, enter what was received.',
+      ja: '日本円の整数で入れます。未払い残額は￥5,500です。分けて受け取るときは、受け取った分を入れます。',
     },
   ],
   [
@@ -198,10 +201,10 @@ const MADE: [string, LocalizedText | null, LocalizedText][] = [
   ],
   [
     'adminSaleMessages.payments.refund.amountDescription',
-    payments.refund.amountDescription(TOTAL),
+    payments.refund.amountDescription(YEN, TOTAL),
     {
-      en: 'A whole number of yen, from 1 to the amount of the payment (¥5,500). A payment is refunded once: after a partial refund, the rest cannot be refunded and the sale cannot be voided.',
-      ja: '円の整数で、1 円から支払いの金額（￥5,500）まで入れます。1 件の支払いの返金は 1 回です。一部だけ返金すると、残りは返金できず、売上も取り消せなくなります。',
+      en: 'A whole number of Japanese Yen, from 1 to the amount of the payment (¥5,500). A payment is refunded once: after a partial refund, the rest cannot be refunded and the sale cannot be voided.',
+      ja: '日本円の整数で、1 から支払いの金額（￥5,500）まで入れます。1 件の支払いの返金は 1 回です。一部だけ返金すると、残りは返金できず、売上も取り消せなくなります。',
     },
   ],
   [

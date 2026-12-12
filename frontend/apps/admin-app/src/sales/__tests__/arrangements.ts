@@ -125,9 +125,9 @@ export const paySale = async (id: string): Promise<string> =>
   idOf(
     `with paid as (
          insert into payment_transactions ("saleId", "paymentMethodId", "transactionNumber",
-                                           amount, status, "processedAt")
+                                           amount, status)
          select sales.id, payment_methods.id, 'PT-TEST-' || left(sales.id::text, 8),
-                sales."totalAmount", 'completed', now()
+                sales."totalAmount", 'completed'
          from sales
          join payment_methods on payment_methods."salonId" = sales."salonId"
                              and payment_methods.method = 'cash'

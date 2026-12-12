@@ -298,6 +298,26 @@ describe('authRegisterRequestSchema', () => {
     })
   })
 
+  it.each<[string, string, string[]]>([
+    [
+      'refuses 16 code points that NFC turns into 8 as too short',
+      'é'.repeat(8),
+      ['password:too_small'],
+    ],
+    [
+      'accepts 129 code points that NFC turns into 128',
+      `${'p'.repeat(127)}é`,
+      [],
+    ],
+  ])(
+    'counts the length of the password after NFC: %s',
+    (_case, password, expected) => {
+      expect(
+        rulesBrokenBy(authRegisterRequestSchema, registration({ password })),
+      ).toEqual(expected)
+    },
+  )
+
   it.each([
     ['a password of 15 characters', 'violet tram und'],
     ['a password of 15 characters outside the basic plane', BLOSSOM.repeat(15)],

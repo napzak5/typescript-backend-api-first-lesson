@@ -105,12 +105,6 @@ export type CustomerUpdate =
 export type CustomerChange = { id: CustomerId; changes: DbCustomerChanges }
 
 /**
- * The first of the customers to change or delete, in the order given, that
- * is not there or is deleted.
- */
-type CustomerMissing = { type: 'customerNotFound'; id: string }
-
-/**
  * The referrers named by the customers to create or change that are not
  * there, or are deleted.
  */
@@ -122,12 +116,16 @@ export type CustomerBulkCreation =
 
 export type CustomerBulkUpdate =
   | { type: 'updated'; customers: DbCustomer[] }
-  | CustomerMissing
-  | ReferrersMissing
+  /**
+   * The customers to change and the referrers named that are not there, or
+   * are deleted, each in the order given. One of the two is not empty.
+   */
+  | { type: 'namedNotFound'; customers: string[]; referrers: string[] }
 
 export type CustomerBulkDeletion =
   | { type: 'deleted' }
-  | CustomerMissing
+  /** The customers to delete that are not there, or are deleted, in the order given. */
+  | { type: 'customersNotFound'; missing: string[] }
   /**
    * The first of the customers, in the order given, that a booking that
    * is not finished refers to.
@@ -217,8 +215,8 @@ export interface ICustomerRepository {
   findById(id: CustomerId): Promise<Result<DbCustomer | null, DomainError>>
 
   /**
-   * Newest first. Resolves to null when the cursor (`after`) names no
-   * customer.
+   * Newest first, the page and the total read at one moment. Resolves to
+   * null when the cursor (`after`) names no customer.
    */
   list(
     criteria: CustomerListCriteria,

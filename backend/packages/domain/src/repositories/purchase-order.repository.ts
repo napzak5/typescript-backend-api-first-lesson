@@ -118,8 +118,8 @@ export type ReorderSuggestionListing =
 
 /**
  * Persistence of the purchase orders of salons. An order outside the reach
- * of the reader is an order that does not exist. Whether the salon of a
- * request exists is not looked at here.
+ * of the reader, or of a salon that is deleted, is an order that does not
+ * exist. Whether the salon a request names exists is not looked at here.
  *
  * An update, an approval and a cancellation hold the order while they
  * decide, on its status as it is once held (`refusalOfUpdate`,
@@ -144,7 +144,10 @@ export interface IPurchaseOrderRepository {
     id: PurchaseOrderId,
   ): Promise<Result<PurchaseOrderWithItems | null, DomainError>>
 
-  /** The latest orders first, by their dates, then by their IDs downwards. */
+  /**
+   * The latest orders first, by their dates as stored, to the microsecond,
+   * then by their IDs downwards.
+   */
   list(
     criteria: PurchaseOrderListCriteria,
   ): Promise<Result<PurchaseOrderListing, DomainError>>

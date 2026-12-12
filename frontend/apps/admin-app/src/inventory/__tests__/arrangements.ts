@@ -31,7 +31,7 @@ export const storedRowsOf = async (salon: string) =>
          join products p on p.id = i."productId"
          join salons s on s.id = i."salonId"
        where s.name = $1
-       order by p."productCode", i."lotNumber" nulls first, i.id`,
+       order by p."productCode" collate "C", i."lotNumber" collate "C" nulls first, i.id`,
       [salon],
     ),
   )
@@ -66,7 +66,7 @@ export const drawnOf = async (salon: string) =>
          join products p on p.id = i."productId"
          join salons s on s.id = i."salonId"
        where s.name = $1
-       order by p."productCode", i."lotNumber" nulls first, i.id`,
+       order by p."productCode" collate "C", i."lotNumber" collate "C" nulls first, i.id`,
       [salon],
     ),
   )
@@ -90,8 +90,8 @@ export const anotherRow = async ({
   expiryDate?: string | null
 }): Promise<string> =>
   idOf(
-    `insert into inventory ("salonId", "productId", "currentStock", "availableStock", "lotNumber", "expiryDate")
-       select s.id, p.id, $4, $4, $3, $5::date
+    `insert into inventory ("salonId", "productId", "currentStock", "lotNumber", "expiryDate")
+       select s.id, p.id, $4, $3, $5::date
        from products p join salons s on s.id = p."salonId"
        where s.name = $1 and p."productCode" = $2
        returning id::text`,
@@ -174,8 +174,8 @@ export const padRowsOf = async (
        where s.name = $1
        returning id, "salonId"
      )
-     insert into inventory ("salonId", "productId", "currentStock", "availableStock")
-     select "salonId", id, 0, 0 from added`,
+     insert into inventory ("salonId", "productId", "currentStock")
+     select "salonId", id, 0 from added`,
     [salon, count],
   )
 }
@@ -268,24 +268,10 @@ export const recordedEarlier = async (
   )
 }
 
-/** Lets some of the stock of a row have been reserved meanwhile. */
-export const reservedMeanwhile = async (
-  inventoryId: string,
-  reserved: number,
-): Promise<void> => {
-  await testApi().query(
-    `update inventory set "reservedStock" = $2,
-       "availableStock" = "currentStock" - $2::numeric, "updatedAt" = now()
-     where id = $1`,
-    [inventoryId, reserved],
-  )
-}
-
 const countsSchema = z.array(
   z.object({
     productCode: z.string(),
     currentStock: z.string(),
-    availableStock: z.string(),
     counted: z.boolean(),
     countedBy: z.string().nullable(),
   }),
@@ -300,14 +286,14 @@ export const countsOf = async (salon: string) =>
   countsSchema.parse(
     await testApi().query(
       `select p."productCode", i."currentStock"::text,
-              i."availableStock"::text, i."lastCountedAt" is not null as counted,
+              i."lastCountedAt" is not null as counted,
               st."displayName" as "countedBy"
        from inventory i
          join products p on p.id = i."productId"
          join salons s on s.id = i."salonId"
          left join staff st on st.id = i."lastCountedBy"
        where s.name = $1
-       order by p."productCode", i."lotNumber" nulls first, i.id`,
+       order by p."productCode" collate "C", i."lotNumber" collate "C" nulls first, i.id`,
       [salon],
     ),
   )
@@ -343,8 +329,8 @@ export const padAlertsOf = async (
        where s.name = $1
        returning id, "salonId"
      )
-     insert into inventory ("salonId", "productId", "currentStock", "availableStock", "expiryDate")
-     select "salonId", id, 1, 1, date '2025-06-30' from added`,
+     insert into inventory ("salonId", "productId", "currentStock", "expiryDate")
+     select "salonId", id, 1, date '2025-06-30' from added`,
     [salon, count],
   )
 }
@@ -354,7 +340,7 @@ export const usedUpMeanwhile = async (inventoryId: string): Promise<void> => {
   await testApi().query(
     `with used as (
        update inventory i
-       set "currentStock" = 0, "availableStock" = 0, "updatedAt" = now()
+       set "currentStock" = 0, "updatedAt" = now()
        from inventory was
        where i.id = $1 and was.id = i.id
        returning i.id, i."salonId", i."productId", was."currentStock" as stock,
@@ -422,3 +408,16 @@ export const acknowledgementsOf = async (salon: string) =>
       [salon],
     ),
   )
+
+/**
+ * Gives a salon a time zone the API does not know, as a salon written on a
+ * runtime that knew the zone reads on one that does not. The API takes no
+ * such time zone, so only a statement can store it.
+ */
+export const timeZoneUnknownAt = async (salon: string): Promise<void> => {
+  await testApi().query(
+    `update salons set timezone = 'Mars/Olympus', "updatedAt" = now()
+      where name = $1`,
+    [salon],
+  )
+}

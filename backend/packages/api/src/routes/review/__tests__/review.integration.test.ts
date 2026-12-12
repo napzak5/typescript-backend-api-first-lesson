@@ -84,7 +84,6 @@ const PROPERTIES = [
   'helpfulCount',
   'id',
   'imageUrls',
-  'isVerified',
   'overallRating',
   'ownerRespondedAt',
   'ownerResponse',
@@ -252,7 +251,6 @@ describe('Reviews API', () => {
         customerId: by,
         bookingId,
         overallRating: 4,
-        isVerified: true,
         ...overrides,
       })
       .returning({ id: reviews.id })
@@ -475,7 +473,6 @@ describe('Reviews API', () => {
         title: '丁寧なカット',
         comment: '仕上がりに満足しています。',
         imageUrls: [IMAGE_URL],
-        isVerified: true,
         helpfulCount: 0,
         reportCount: 0,
         ownerResponse: null,
@@ -769,7 +766,6 @@ describe('Reviews API', () => {
     })
 
     it.each<NewBooking['status']>([
-      'draft',
       'pending',
       'confirmed',
       'in_progress',
@@ -934,6 +930,33 @@ describe('Reviews API', () => {
 
       expect(response.status).toBe(200)
       expect(response.body.data).toMatchObject({ id, staffId, customerId })
+    })
+
+    it('shows the review of a customer merged into another as the review of the one kept, written at the merge', async () => {
+      const written = '2026-11-20T03:00:00.000Z'
+      const id = await insertReview({ createdAt: written, updatedAt: written })
+      const kept = await insertCustomer(db)
+      const merged = await authorized(
+        request(app).post('/api/v1/customers/merge'),
+        asAdmin,
+      ).send({
+        primaryCustomerId: kept,
+        secondaryCustomerId: customerId,
+        conflictResolution: 'keep_primary',
+      })
+
+      const response = await read(id)
+
+      expect(merged.status).toBe(200)
+      expect(response.status).toBe(200)
+      expect(response.body.data).toMatchObject({
+        id,
+        customerId: kept,
+        createdAt: written,
+      })
+      expect(Date.parse(response.body.data.updatedAt)).toBeGreaterThan(
+        Date.parse(written),
+      )
     })
 
     it('answers 404 for a review that is not there, or of a deleted salon', async () => {
@@ -1132,9 +1155,8 @@ describe('Reviews API', () => {
         named = {
           five: await insertReview({ overallRating: 5, staffId }),
           two: await insertReview({ overallRating: 2, staffId: second }),
-          unverified: await insertReview({
+          three: await insertReview({
             overallRating: 3,
-            isVerified: false,
             customerId: other,
           }),
           elsewhere: await insertReview({
@@ -1159,7 +1181,7 @@ describe('Reviews API', () => {
         expect(namesOf(await list({ salonId }))).toEqual([
           'five',
           'two',
-          'unverified',
+          'three',
         ])
         expect(namesOf(await list({ staffId }))).toEqual(['five'])
         expect(namesOf(await list({ customerId }))).toEqual([
@@ -1172,17 +1194,6 @@ describe('Reviews API', () => {
         ])
       })
 
-      it('filters by whether the visit was verified', async () => {
-        expect(namesOf(await list({ isVerified: 'false' }))).toEqual([
-          'unverified',
-        ])
-        expect(namesOf(await list({ isVerified: 'true' }))).toEqual([
-          'five',
-          'two',
-          'elsewhere',
-        ])
-      })
-
       it('filters by the lowest and the highest overall rating, both included', async () => {
         expect(namesOf(await list({ minRating: '4' }))).toEqual([
           'five',
@@ -1190,10 +1201,10 @@ describe('Reviews API', () => {
         ])
         expect(namesOf(await list({ maxRating: '3' }))).toEqual([
           'two',
-          'unverified',
+          'three',
         ])
         expect(namesOf(await list({ minRating: '3', maxRating: '4' }))).toEqual(
-          ['unverified', 'elsewhere'],
+          ['three', 'elsewhere'],
         )
         expect(namesOf(await list({ minRating: '5', maxRating: '5' }))).toEqual(
           ['five'],
@@ -1223,7 +1234,7 @@ describe('Reviews API', () => {
       it('leaves out the reviews of a deleted salon, under every filter', async () => {
         await deleteSalon(otherSalonId)
 
-        expect(namesOf(await list())).toEqual(['five', 'two', 'unverified'])
+        expect(namesOf(await list())).toEqual(['five', 'two', 'three'])
         expect((await list()).body.meta.total).toBe(3)
         expect((await list({ salonId: otherSalonId })).body.meta.total).toBe(0)
         expect(namesOf(await list({ customerId }))).toEqual(['five', 'two'])
@@ -1236,29 +1247,51 @@ describe('Reviews API', () => {
         expect(namesOf(await list({ salonId }))).toEqual([
           'five',
           'two',
-          'unverified',
+          'three',
         ])
       })
     })
 
-    it('refuses a cursor that names no review that is listed: 400', async () => {
-      const elsewhere = await insertReview({ salonId: otherSalonId })
+    it.each<[string, () => Promise<string>]>([
+      ['no review', async () => UNKNOWN_ID],
+      [
+        'a review of a deleted salon',
+        async () => {
+          const elsewhere = await insertReview({ salonId: otherSalonId })
+          await deleteSalon(otherSalonId)
+          return elsewhere
+        },
+      ],
+    ])('refuses a cursor that names %s: 400', async (_case, cursorOf) => {
       await insertReview()
-      await deleteSalon(otherSalonId)
+      const cursor = await cursorOf()
 
-      for (const cursor of [UNKNOWN_ID, elsewhere]) {
-        const response = await list({ cursor })
+      const response = await list({ cursor })
 
-        expectProblem(response, badRequest)
-        expect(response.body.detail).toBe(INVALID_SEARCH)
-        expect(response.body.errors).toEqual([
-          {
-            field: 'cursor',
-            rule: 'not_found',
-            message: 'Must name a review that is listed',
-          },
-        ])
-      }
+      expectProblem(response, badRequest)
+      expect(response.body.detail).toBe(INVALID_SEARCH)
+      expect(response.body.errors).toEqual([
+        {
+          field: 'cursor',
+          rule: 'not_found',
+          message: 'Must name a review that is listed',
+        },
+      ])
+    })
+
+    it('refuses a cursor that names a review removed since: 400', async () => {
+      await insertReview()
+      const removed = await insertReview()
+      const removal = await authorized(
+        request(app).delete(`${REVIEWS}/${removed}`),
+        asCustomer,
+      )
+
+      const response = await list({ cursor: removed })
+
+      expect(removal.status).toBe(204)
+      expectProblem(response, badRequest)
+      expect(brokenRules(response)).toEqual(['cursor:not_found'])
     })
 
     it('takes as a cursor a review that the filters leave out', async () => {
@@ -1293,9 +1326,9 @@ describe('Reviews API', () => {
         ['salonId:invalid_format'],
       ],
       [
-        'a verification that is not true or false',
-        { isVerified: 'yes' },
-        ['isVerified:invalid_value'],
+        'a filter by a verification, which a review does not have',
+        { isVerified: 'true' },
+        ['isVerified:unrecognized_keys'],
       ],
       ['a lowest rating of 0', { minRating: '0' }, ['minRating:too_small']],
       ['a highest rating of 6', { maxRating: '6' }, ['maxRating:too_big']],
@@ -1786,7 +1819,6 @@ describe('Reviews API', () => {
           staffId: null,
           customerId: null,
           bookingId: null,
-          isVerified: null,
           minRating: null,
           maxRating: null,
         }),

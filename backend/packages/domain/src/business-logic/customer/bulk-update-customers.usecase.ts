@@ -8,7 +8,7 @@ import type { ApiCustomerBulkUpdateResponse } from '../../models/customer'
 import { customerBulkUpdateRequestSchema } from '../../schemas/customer-bulk.schema'
 import { type DomainError, DomainErrors, parseWith } from '../../shared'
 import { mayHandleCustomers } from './_shared/authorization'
-import { atPlace, customerNotFound, referrersNotFound } from './_shared/bulk'
+import { atPlace, customersNotFound, referrersNotFound } from './_shared/bulk'
 import type { CustomerUseCaseDependencies } from './_shared/dependencies'
 import { customerRuleIssues, referredByItself } from './_shared/rules'
 
@@ -20,10 +20,10 @@ export class BulkUpdateCustomersUseCase {
   /**
    * Changes every customer of the request as its item says, or none. Each
    * change holds to the rules of a single update. A customer that is not
-   * there is told before a referrer that is not, and both before an email
-   * or a referral code that is taken. The customers are changed one after
-   * the other in the order of the request, so two customers do not swap
-   * their emails in one request.
+   * there and a referrer that is not are told together, at their places in
+   * the request, before an email or a referral code that is taken. The
+   * customers are changed one after the other in the order of the request,
+   * so two customers do not swap their emails in one request.
    */
   async execute(
     actor: Actor,
@@ -59,17 +59,20 @@ export class BulkUpdateCustomersUseCase {
       .with({ type: 'updated' }, ({ customers }) =>
         Result.success(CustomerReadMapper.toApiBulkUpdate(customers)),
       )
-      .with({ type: 'customerNotFound' }, ({ id }) =>
-        Result.error(customerNotFound(id)),
-      )
-      .with({ type: 'referrersNotFound' }, ({ missing }) =>
+      .with({ type: 'namedNotFound' }, ({ customers, referrers }) =>
         Result.error(
-          referrersNotFound(
-            MESSAGE,
-            items.map(({ changes }) => changes.referredBy),
-            missing,
-            (index) => `items.${index}.updates`,
-          ),
+          DomainErrors.validation(MESSAGE, [
+            ...customersNotFound(
+              items.map(({ id }) => id),
+              customers,
+              (index) => `items.${index}.id`,
+            ),
+            ...referrersNotFound(
+              items.map(({ changes }) => changes.referredBy),
+              referrers,
+              (index) => `items.${index}.updates`,
+            ),
+          ]),
         ),
       )
       .exhaustive()

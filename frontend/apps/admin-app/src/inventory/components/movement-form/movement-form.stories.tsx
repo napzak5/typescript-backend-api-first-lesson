@@ -37,7 +37,7 @@ type Story = StoryObj<typeof meta>
 /** A lot of the colour, for one who keeps the stock: every kind */
 export const ForAKeeper: Story = {}
 
-/** The shampoo, part of it reserved, for a stylist: the kinds of every day */
+/** The shampoo, for a stylist: the kinds of every day */
 export const ForAStylist: Story = {
   args: {
     row: shampooRow,

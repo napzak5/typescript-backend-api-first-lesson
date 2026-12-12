@@ -12,7 +12,7 @@ export interface ModelsCustomerAllergyCreateRequest {
   /** アレルギーの種類 */
   allergyType: ModelsAllergyType;
   /**
-     * アレルゲンの名称（255文字まで。空白だけは指定できない）。顧客がすでに同じ名称のアレルギーを持つ場合は409。大文字と小文字は区別する
+     * アレルゲンの名称（空白だけは指定できない）。顧客がすでに同じ名称のアレルギーを持つ場合は409。大文字と小文字は区別する
      * @maxLength 255
      */
   allergenName: string;

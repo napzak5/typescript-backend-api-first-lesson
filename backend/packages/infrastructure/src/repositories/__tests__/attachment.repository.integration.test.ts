@@ -239,8 +239,10 @@ describe('AttachmentRepository', () => {
      * Two salons and the files of no salon. The salon has three uploaded
      * files: one uploaded on 1 December, and two uploaded a day later at
      * one moment, of which the one with the greater ID comes first; and a
-     * pending file and a deleted one, which no list holds. The other
-     * salon and no salon have an uploaded file each.
+     * pending file, a file deleted after its upload of 3 December and one
+     * deleted while it was pending, which no list holds. The other salon
+     * and no salon have an uploaded file each, and the other salon a file
+     * deleted after its upload too.
      */
     const storedFiles = async () => {
       const salonId = await storedSalon()
@@ -269,6 +271,16 @@ describe('AttachmentRepository', () => {
         status: 'uploaded',
         uploadedAt: '2026-12-05T03:00:00Z',
       })
+      const pendingDeleted = await storedFile(salonId, {
+        id: idOf(8),
+        ...DELETED,
+      })
+      const deletedOfOtherSalon = await storedFile(otherSalon, {
+        id: idOf(9),
+        status: 'uploaded',
+        uploadedAt: '2026-12-06T03:00:00Z',
+        ...DELETED,
+      })
       return {
         salonId,
         otherSalon,
@@ -279,6 +291,8 @@ describe('AttachmentRepository', () => {
         deleted,
         ofOtherSalon,
         ofNoSalon,
+        pendingDeleted,
+        deletedOfOtherSalon,
       }
     }
 
@@ -409,14 +423,44 @@ describe('AttachmentRepository', () => {
       })
     })
 
+    it('should list the page after a file that was deleted since it was uploaded, from the place it had', async () => {
+      // Arrange
+      const files = await storedFiles()
+
+      // Act
+      const listed = await repository().list({
+        reach: reachOf(files.salonId),
+        limit: 2,
+        after: fileIdOf(files.deleted),
+        salonId: null,
+      })
+
+      // Assert
+      expect(listed).toEqual({
+        type: 'success',
+        data: {
+          attachments: [files.sameGreater, files.sameLesser],
+          total: 3,
+          hasMore: true,
+        },
+      })
+    })
+
     it.each<
       [string, (files: Awaited<ReturnType<typeof storedFiles>>) => string]
     >([
       ['a pending file', (files) => files.pending.id],
-      ['a deleted file', (files) => files.deleted.id],
+      [
+        'a file that was deleted before it was uploaded',
+        (files) => files.pendingDeleted.id,
+      ],
       [
         'a file of a salon the reader does not reach',
         (files) => files.ofOtherSalon.id,
+      ],
+      [
+        'a deleted file of a salon the reader does not reach',
+        (files) => files.deletedOfOtherSalon.id,
       ],
       ['an ID that names no file', () => UNKNOWN_ID],
     ])('should list no page after %s', async (_cursor, cursorOf) => {
@@ -433,6 +477,75 @@ describe('AttachmentRepository', () => {
 
       // Assert
       expect(listed).toEqual({ type: 'success', data: null })
+    })
+
+    it.each<[string, FileOverrides]>([
+      ['a file', {}],
+      ['a deleted file', DELETED],
+    ])(
+      'should list the files of the salon named from the place of %s of another salon the reader reaches',
+      async (_cursor, state) => {
+        // Arrange
+        const files = await storedFiles()
+        // Uploaded after the first file of the salon and before its two others
+        const between = await storedFile(files.otherSalon, {
+          status: 'uploaded',
+          uploadedAt: '2026-12-02T00:00:00Z',
+          ...state,
+        })
+
+        // Act
+        const listed = await repository().list({
+          reach: EVERY_SALON,
+          limit: 20,
+          after: fileIdOf(between),
+          salonId: files.salonId,
+        })
+
+        // Assert
+        expect(listed).toEqual({
+          type: 'success',
+          data: { attachments: [files.first], total: 3, hasMore: false },
+        })
+      },
+    )
+
+    it('should read the page and the count at one moment, without a file uploaded while it waited for the table', async () => {
+      // Arrange
+      const files = await storedFiles()
+      const uploader = await storedUser()
+
+      // Act
+      const listed = await databases.whileHeld(
+        (held) => held`lock table attachments in access exclusive mode`,
+        (held) =>
+          held`insert into attachments ("salonId", filename, "contentType", size, "uploadedBy", "uploadExpiresAt", status, "uploadedAt") values (${files.salonId}, 'later.png', 'image/png', 64, ${uploader}, now() + interval '15 minutes', 'uploaded', now())`,
+        () =>
+          repository().list({
+            reach: reachOf(files.salonId),
+            limit: 2,
+            after: null,
+            salonId: null,
+          }),
+      )
+
+      // Assert
+      expect(listed).toEqual({
+        type: 'success',
+        data: {
+          attachments: [files.sameGreater, files.sameLesser],
+          total: 3,
+          hasMore: true,
+        },
+      })
+      expect(
+        await repository().list({
+          reach: reachOf(files.salonId),
+          limit: 20,
+          after: null,
+          salonId: null,
+        }),
+      ).toMatchObject({ type: 'success', data: { total: 4 } })
     })
   })
 

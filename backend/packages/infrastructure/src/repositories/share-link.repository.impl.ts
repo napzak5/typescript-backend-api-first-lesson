@@ -29,6 +29,7 @@ import { attempt } from '../database/attempt'
 import { CLOCK } from '../database/clock'
 import { totalOf } from '../database/count'
 import type { Database } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { rowWritten } from '../database/written'
 
 /**
@@ -102,42 +103,47 @@ export class ShareLinkRepository implements IShareLinkRepository {
   > {
     const ofAttachment = eq(shareLinks.attachmentId, attachmentId)
 
-    return attempt('Failed to list share links', async () => {
-      // Keyset pagination on (createdAt, id), downwards: the page starts
-      // after the link the cursor names, which has to be one of the
-      // attachment.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({ createdAt: shareLinks.createdAt, id: shareLinks.id })
-              .from(shareLinks)
-              .where(and(eq(shareLinks.id, after), ofAttachment))
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${shareLinks.createdAt}, ${shareLinks.id}) < (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
+    // The cursor, the page and the count are read at one moment, so that
+    // the total is that of the list the page is of.
+    return attempt('Failed to list share links', () =>
+      this.db.transaction(async (tx) => {
+        // Keyset pagination on (createdAt, id), downwards: the page starts
+        // after the link the cursor names, which has to be one of the
+        // attachment.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ createdAt: shareLinks.createdAt, id: shareLinks.id })
+                .from(shareLinks)
+                .where(and(eq(shareLinks.id, after), ofAttachment))
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${shareLinks.createdAt}, ${shareLinks.id}) < (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`
 
-      const [found, counted] = await Promise.all([
-        this.db
+        const found = await tx
           .select()
           .from(shareLinks)
           .where(and(ofAttachment, afterCursor))
           .orderBy(desc(shareLinks.createdAt), desc(shareLinks.id))
           // One extra link tells whether another page follows.
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(shareLinks).where(ofAttachment),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(shareLinks)
+          .where(ofAttachment)
 
-      return {
-        shareLinks: found.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: found.length > limit,
-      }
-    })
+        return {
+          shareLinks: found.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: found.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async remove(

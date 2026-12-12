@@ -104,6 +104,11 @@ export class PaymentRepository implements IPaymentRepository {
           // waits until the payment is written. The payment method is the
           // last row a payment holds; whoever holds a payment method holds
           // nothing else.
+          //
+          // A deleted salon is not left out, unlike the payment-method
+          // operations: a salon may be deleted while sales of it are still
+          // unpaid (only bookings that are not finished stop the deletion),
+          // and its ledger is finished with the payment methods it had.
           const [paymentMethod] = await tx
             .select({
               method: paymentMethods.method,
@@ -138,7 +143,6 @@ export class PaymentRepository implements IPaymentRepository {
             .insert(paymentTransactions)
             .values({
               ...plan.write.payment,
-              processedAt: ONE_MOMENT,
               createdAt: ONE_MOMENT,
               updatedAt: ONE_MOMENT,
             })

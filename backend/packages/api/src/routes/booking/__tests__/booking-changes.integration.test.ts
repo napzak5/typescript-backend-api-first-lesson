@@ -72,7 +72,6 @@ const INVALID_RESCHEDULE = 'Invalid booking reschedule'
 type Status = (typeof bookings.status.enumValues)[number]
 
 const STATUSES: Status[] = [
-  'draft',
   'pending',
   'confirmed',
   'in_progress',
@@ -82,7 +81,7 @@ const STATUSES: Status[] = [
 ]
 
 /** A booking is moved until the visit begins. */
-const MOVABLE: Status[] = ['draft', 'pending', 'confirmed']
+const MOVABLE: Status[] = ['pending', 'confirmed']
 const NOT_MOVABLE: Status[] = [
   'in_progress',
   'completed',
@@ -92,7 +91,7 @@ const NOT_MOVABLE: Status[] = [
 
 /** The statuses a customer's bookings are counted by. */
 const COUNTED: Status[] = ['completed', 'cancelled', 'no_show']
-const NOT_COUNTED: Status[] = ['draft', 'pending', 'confirmed', 'in_progress']
+const NOT_COUNTED: Status[] = ['pending', 'confirmed', 'in_progress']
 
 const statusAndCode = (response: Response): string =>
   response.status < 400
@@ -925,7 +924,7 @@ describe('Booking changes API', () => {
 
         expectProblem(response, notAllowed)
         expect(response.body.detail).toBe(
-          `A booking that is ${status} cannot be rescheduled; its status has to be draft or pending or confirmed`,
+          `A booking that is ${status} cannot be rescheduled; its status has to be pending or confirmed`,
         )
         expect(await everythingOf(id)).toEqual(before)
       },
@@ -1001,7 +1000,7 @@ describe('Booking changes API', () => {
         },
       )
 
-      it('is refused when it is the one in charge already, who was deleted since', async () => {
+      it('is refused when the one in charge already is deleted, a state written directly that no request makes', async () => {
         const { id } = await created()
         await db
           .update(staff)
@@ -1014,7 +1013,7 @@ describe('Booking changes API', () => {
         expect(brokenRules(response)).toEqual(['staffId:not_found'])
       })
 
-      it('leaves a line with a staff member who was deleted since: the request does not name them', async () => {
+      it('leaves a line with a staff member who is deleted, a state written directly that no request makes: the request does not name them', async () => {
         const { id, second } = await visit()
         await db
           .update(staff)
@@ -1221,13 +1220,7 @@ describe('Booking changes API', () => {
         },
       )
 
-      it.each<Status>([
-        'draft',
-        'pending',
-        'confirmed',
-        'in_progress',
-        'completed',
-      ])(
+      it.each<Status>(['pending', 'confirmed', 'in_progress', 'completed'])(
         'does not move a booking to the time of one that is %s',
         async (status) => {
           const id = await cutAt('01:00')
@@ -2041,7 +2034,7 @@ describe('Booking changes API', () => {
       ])
     })
 
-    it('answers a body it cannot read before it looks at the token or the account, as every route does', async () => {
+    it('answers a body it cannot read before it looks at the token or the account, as every route that takes a body does, and reads none where a booking is deleted', async () => {
       const { id } = await created()
       const before = await everythingOf(id)
       const notJson = (call: Test, authorization: string | null): Test =>
@@ -2052,7 +2045,6 @@ describe('Booking changes API', () => {
       const responses = [
         await notJson(request(app).patch(`${BOOKINGS}/${id}`), null),
         await notJson(request(app).post(`${BOOKINGS}/${id}/reschedule`), null),
-        await notJson(request(app).delete(`${BOOKINGS}/${id}`), null),
         await notJson(request(app).patch(`${BOOKINGS}/${id}`), asAdmin),
         await notJson(
           request(app).post(`${BOOKINGS}/${id}/reschedule`),
@@ -2061,6 +2053,8 @@ describe('Booking changes API', () => {
         await authorized(request(app).patch(`${BOOKINGS}/${id}`), null)
           .set('Content-Type', 'text/plain')
           .send('the customer will be late'),
+        // The deletion defines no body: what is sent is not read
+        await notJson(request(app).delete(`${BOOKINGS}/${id}`), null),
       ]
 
       expect(responses.map(statusAndCode)).toEqual([
@@ -2068,8 +2062,8 @@ describe('Booking changes API', () => {
         '400 2002',
         '400 2002',
         '400 2002',
-        '400 2002',
         '415 2002',
+        '401 1001',
       ])
       expect(await everythingOf(id)).toEqual(before)
     })
@@ -2751,7 +2745,7 @@ describe('Booking changes API', () => {
         expect(await reschedule(closed, '05:00')).toEqual({
           type: 'statusDoesNotAllow',
           status: 'completed',
-          allowed: ['draft', 'pending', 'confirmed'],
+          allowed: ['pending', 'confirmed'],
         })
         expect(await reschedule(open, '05:00', UNKNOWN_ID)).toEqual({
           type: 'invalid',

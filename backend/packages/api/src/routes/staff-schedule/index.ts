@@ -1,5 +1,6 @@
 import type { StaffScheduleUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { listStaffSchedulesHandler } from './list-staff-schedules.handler'
 import { updateStaffSchedulesHandler } from './update-staff-schedules.handler'
@@ -21,7 +22,11 @@ export const createStaffScheduleRouter = (
   const router = Router({ mergeParams: true })
 
   router.get('/', listStaffSchedulesHandler(dependencies, authenticated))
-  router.put('/', updateStaffSchedulesHandler(dependencies, authenticated))
+  router.put(
+    '/',
+    jsonBody,
+    updateStaffSchedulesHandler(dependencies, authenticated),
+  )
 
   return router
 }

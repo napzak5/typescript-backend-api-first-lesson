@@ -1,5 +1,6 @@
 import type { AvailableSlotUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { checkAvailableSlotHandler } from './check-available-slot.handler'
 import { listAvailableSlotsHandler } from './list-available-slots.handler'
@@ -21,7 +22,11 @@ export const createAvailableSlotRouter = (
   const router = Router({ mergeParams: true })
 
   router.get('/', listAvailableSlotsHandler(dependencies, authenticated))
-  router.post('/check', checkAvailableSlotHandler(dependencies, authenticated))
+  router.post(
+    '/check',
+    jsonBody,
+    checkAvailableSlotHandler(dependencies, authenticated),
+  )
 
   return router
 }

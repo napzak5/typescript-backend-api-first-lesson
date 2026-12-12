@@ -39,19 +39,19 @@ export interface ModelsProductUpdateRequest {
      */
   brand?: string | null;
   /**
-     * 仕入価格(円)。nullでクリア
+     * 仕入価格。nullでクリア
      * @minimum 0
      * @nullable
      */
   purchasePrice?: number | null;
   /**
-     * 希望小売価格(定価、円)。nullでクリア
+     * 希望小売価格(定価)。nullでクリア
      * @minimum 0
      * @nullable
      */
   retailPrice?: number | null;
   /**
-     * サロンの店頭での販売価格(円)。nullでクリア
+     * サロンの店頭での販売価格。nullでクリア
      * @minimum 0
      * @nullable
      */
@@ -101,7 +101,7 @@ export interface ModelsProductUpdateRequest {
      */
   leadTimeDays?: number | null;
   /**
-     * 商品画像の URL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア
+     * 商品画像の URL。nullでクリア
      * @maxLength 500
      * @nullable
      */
@@ -130,7 +130,7 @@ export interface ModelsProductUpdateRequest {
      */
   storageConditions?: string | null;
   /**
-     * 安全データシート(SDS)の URL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア
+     * 安全データシート(SDS)の URL。nullでクリア
      * @maxLength 500
      * @nullable
      */

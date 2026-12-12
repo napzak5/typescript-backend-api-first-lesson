@@ -10,7 +10,7 @@ export interface ModelsSystemReadyResponse {
   /** リクエストを処理できる状態であればtrue。 */
   ready: boolean;
   /**
-     * 応答しない依存先の名前 (`database`)。リクエストを処理できる場合はnull
+     * 失敗したか、応答しなかった依存先の名前 (`database`)。リクエストを処理できる場合はnull
      * @nullable
      */
   reason: string | null;

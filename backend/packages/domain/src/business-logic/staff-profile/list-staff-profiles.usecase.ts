@@ -19,9 +19,11 @@ export class ListStaffProfilesUseCase {
   /**
    * Lists the staff members customers are shown, of all salons or of the
    * ones the filters leave, in the order in which they were registered.
-   * Anyone may. The cursor of a page is the ID of its last staff member; a
-   * staff member who is no longer shown still says where the next page
-   * begins, and only a cursor that names no staff member is refused.
+   * Anyone may. The salon of the filter is not looked up: it selects among
+   * the staff members, and a salon that is not there, or that is deleted,
+   * has none to show. The cursor of a page is the ID of its last staff
+   * member; a staff member who is no longer shown still says where the next
+   * page begins, and only a cursor that names no staff member is refused.
    */
   async execute(
     input: unknown,

@@ -8,7 +8,7 @@ import type { ModelsSalonId } from './modelsSalonId';
 
 /**
  * 在庫レスポンス - サロンにある、1つの商品の1つのロットの在庫を表す。同じサロン・商品の在庫の間で、ロット番号は重ならない(ロット番号のない在庫も1つまで)。
- * currentStock と availableStock は、在庫移動、棚卸、発注の入荷によってのみ変わり、どれも在庫移動を記録する。reservedStock を変えるオペレーションはない
+ * currentStock は、在庫移動、棚卸、発注の入荷によってのみ変わり、どれも在庫移動を記録する
  */
 export interface ModelsInventoryResponse {
   /** 在庫 ID */
@@ -17,14 +17,10 @@ export interface ModelsInventoryResponse {
   salonId: ModelsSalonId;
   /** 在庫の対象となる商品 ID */
   productId: ModelsProductId;
-  /** 現在の在庫数量。引当済みの数量(reservedStock)を含む */
+  /** 現在の在庫数量 */
   currentStock: number;
-  /** 引当中の数量を除いた、利用できる在庫数量。常に currentStock - reservedStock */
-  availableStock: number;
-  /** 引当済み(予約済み)の在庫数量。0以上 currentStock 以下。APIで登録した在庫では0 */
-  reservedStock: number;
   /**
-     * ロット番号。ロット管理をしない場合はnull
+     * ロット番号。ロット番号のない在庫ではnull
      * @nullable
      */
   lotNumber: string | null;

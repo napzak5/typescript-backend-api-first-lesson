@@ -129,8 +129,8 @@ export const BOOKING_ERRORS = {
     ja: '開始の時刻を入力してください。',
   }),
   deposit: text({
-    en: 'Enter the deposit as a whole number of yen, 0 or more.',
-    ja: '予約金は、0 以上の円の整数で入力してください。',
+    en: 'Enter the deposit as a whole number, 0 or more.',
+    ja: '予約金は、0 以上の整数で入力してください。',
   }),
   /** A service the API does not take for a line any more */
   serviceGone: text({

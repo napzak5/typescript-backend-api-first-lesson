@@ -2,8 +2,10 @@ import { Result } from '@beauty-salon-backend/utility'
 import { entityMessages } from '@beauty-salon-shared/i18n/messages/api'
 import { PointReadMapper } from '../../mappers/read/point.mapper'
 import type { Actor } from '../../models/auth'
-import { parseCustomerId } from '../../models/customer'
-import type { ApiPointBalanceResponse } from '../../models/point'
+import {
+  type ApiPointBalanceResponse,
+  parsePointCustomerId,
+} from '../../models/point'
 import { type DomainError, DomainErrors } from '../../shared'
 import { pointReachOf } from './_shared/authorization'
 import type { PointUseCaseDependencies } from './_shared/dependencies'
@@ -25,7 +27,7 @@ export class GetPointBalanceUseCase {
       return Result.error(DomainErrors.forbidden())
     }
 
-    const id = parseCustomerId(customerId)
+    const id = parsePointCustomerId(customerId)
     if (id.type === 'error') {
       return id
     }

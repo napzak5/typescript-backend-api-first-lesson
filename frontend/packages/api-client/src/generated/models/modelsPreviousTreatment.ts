@@ -14,7 +14,7 @@ export interface ModelsPreviousTreatment {
   /** 施術日。今日まで */
   date: string;
   /**
-     * 施術を受けたサロンの名前（255文字まで。空白だけは指定できない）。自店での施術や、サロンが分からない場合はnull
+     * 施術を受けたサロンの名前（空白だけは指定できない）。自店での施術や、サロンが分からない場合はnull
      * @maxLength 255
      * @nullable
      */

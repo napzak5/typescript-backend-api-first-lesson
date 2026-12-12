@@ -53,14 +53,15 @@ import {
   type SQL,
   sql,
 } from 'drizzle-orm'
-import type { PgTransactionConfig } from 'drizzle-orm/pg-core'
 import { match } from 'ts-pattern'
 import { aggregateOf } from '../database/aggregate'
 import { attempt } from '../database/attempt'
 import { CLOCK, CLOCK_ONCE, ONE_MOMENT } from '../database/clock'
 import { totalOf } from '../database/count'
 import type { Database, DatabaseExecutor } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { rowWritten, writtenFor } from '../database/written'
+import { byCodePoint } from './_shared/code-point-order'
 import { detailsOf } from './_shared/treatment-details'
 
 /** The bookings of the salons the reach covers. */
@@ -95,15 +96,6 @@ const shownTo = (
         ),
       ),
   )
-
-/**
- * Reads of one moment: a record with its materials and photos, a page with
- * its count, and the figures of the statistics agree with each other.
- */
-const AT_ONE_MOMENT: PgTransactionConfig = {
-  isolationLevel: 'repeatable read',
-  accessMode: 'read only',
-}
 
 /**
  * The creation of a record as a response shows it, to the millisecond: a
@@ -232,7 +224,7 @@ const figuresOf = async (
     .groupBy(kind)
     .orderBy(
       desc(countDistinct(servicesOfRecords.recordId)),
-      sql`${kind}::text`,
+      asc(byCodePoint(sql`${kind}::text`)),
     )
 
   const topServices = await tx
@@ -244,7 +236,7 @@ const figuresOf = async (
     .groupBy(servicesOfRecords.serviceId)
     .orderBy(
       desc(countDistinct(servicesOfRecords.recordId)),
-      asc(servicesOfRecords.serviceId),
+      asc(byCodePoint(servicesOfRecords.serviceId)),
     )
     .limit(TOP_SERVICES)
 

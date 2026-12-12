@@ -8,7 +8,7 @@ import type { ModelsCustomerId } from './modelsCustomerId';
 import type { ModelsUserId } from './modelsUserId';
 
 /**
- * 顧客のデータの削除の依頼 - 受け付けた時刻の14日後に、消去を実行できるようになる。14日は、誤った依頼や本人の撤回に応じるための猶予期間
+ * 顧客のデータの削除の依頼 - 受け付けた時刻の14日後に、消去を実行できるようになる
  */
 export interface ModelsCustomerDeletionRequestResponse {
   /** 依頼の ID */

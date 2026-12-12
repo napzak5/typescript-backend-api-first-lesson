@@ -8,6 +8,6 @@ import type { ModelsCustomerId } from './modelsCustomerId';
  * 顧客一括登録の結果 - 登録した顧客の ID 一覧を返す
  */
 export interface ModelsCustomerBulkCreateResponse {
-  /** 登録した顧客の ID 一覧。リクエストの items と同じ順序で並ぶ */
+  /** 登録した顧客の ID 一覧 */
   created: ModelsCustomerId[];
 }

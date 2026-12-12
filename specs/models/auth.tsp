@@ -26,18 +26,12 @@ namespace BeautySalon.Models {
     
     active: アクティブ - 利用できる
     unverified: メール未確認 - 登録して、メールアドレスの確認が済んでいない。確認すると active になる
-    inactive: 非アクティブ - 利用を休止している
-    locked: ロック - パスワードやコードを続けて誤って、ロックされた。ロックが止めるのは、パスワードとコードの確認(新しいログインなど)で、発行済みのトークンは使える。ロックが明けたあとの正しいログイン、パスワードの再設定、管理者によるロックの解除で active に戻る
-    suspended: 停止 - 利用を止められている
-    deleted: 削除済み - 削除された
+    locked: ロック - パスワードやコードを続けて誤って、ロックされた。ロックが止めるのは、パスワードとコードの確認(新しいログインなど)。ロックが明けたあとの正しいログイン、パスワードの再設定、管理者によるロックの解除で active に戻る
     """)
   enum UserAccountStatusType {
     active,
     unverified,
-    inactive,
     locked,
-    suspended,
-    deleted,
   }
 
   @doc("""
@@ -79,10 +73,10 @@ namespace BeautySalon.Models {
     @doc("2要素認証の設定状態。enabled のとき、ログインにコードが必要。")
     twoFactorStatus: TwoFactorStatusType;
 
-    @doc("パスワードと、2要素認証のコードを、続けて誤った回数。ログイン、パスワードの変更、2要素認証の設定での誤りを、まとめて数える。正しいログイン、パスワードの再設定と変更、管理者によるロックの解除で0に戻る。")
+    @doc("パスワードと、2要素認証のコードを、続けて誤った回数。ログイン、パスワードの変更、2要素認証の設定での誤りを、まとめて数える。正しいログイン、パスワードの再設定と変更、管理者によるロックの解除、メールアドレスが未確認のアカウントの登録し直し(register)とスタッフの招待の受け入れ(acceptStaffInvitation)で0に戻る。")
     failedLoginAttempts: int32;
 
-    @doc("ロックが明ける日時。この日時を過ぎると、ロックは明けている。ロックされたことがない場合と、正しいログイン、パスワードの再設定、管理者によるロックの解除のあとはnull。status が locked で、この値が null のアカウントは、管理者が解除するまでロックされている。")
+    @doc("ロックが明ける日時。この日時を過ぎると、ロックは明けている。ロックされたことがない場合と、正しいログイン、パスワードの再設定、管理者によるロックの解除、メールアドレスが未確認のアカウントの登録し直し(register)とスタッフの招待の受け入れ(acceptStaffInvitation)のあとはnull。status が locked で、この値が null のアカウントは、管理者が解除するまでロックされている。")
     lockedUntil: utcDateTime | null;
 
     @doc("直近のログイン日時。一度もログインしていない場合はnull。")
@@ -91,7 +85,7 @@ namespace BeautySalon.Models {
     @doc("直近ログイン時のIPアドレス。ログイン履歴がない場合はnull。")
     lastLoginIp: string | null;
 
-    @doc("顧客のアカウントに紐づく、顧客の ID。顧客のアカウントが自分のプロフィールを作るまでと、顧客以外のロールのアカウントではnull。")
+    @doc("顧客のアカウントがプロフィールにしている、顧客の ID。顧客のアカウントが自分のプロフィールを作るまでと、台帳でその顧客が削除されてから、もう一度作るまではnull。顧客以外のロールのアカウントでもnull。")
     customerId: CustomerId | null;
 
     @doc("サロンのロール(owner、manager、staff)のアカウントに紐づく、スタッフの ID。アカウントは、このスタッフのサロンのメンバーになる。紐づけを解除されたアカウントと、顧客と管理者のアカウントではnull。")
@@ -115,8 +109,8 @@ namespace BeautySalon.Models {
     @doc("セッション所有者のユーザーID。")
     userId: UserId;
 
-    @doc("ログインしたときの接続元IPアドレス。取得できなかった場合はnull")
-    ipAddress: string | null;
+    @doc("ログインしたときの接続元IPアドレス。")
+    ipAddress: string;
 
     @doc("ログインしたときの User-Agent ヘッダーの値。ヘッダーがなかった場合はnull")
     userAgent: string | null;
@@ -124,7 +118,7 @@ namespace BeautySalon.Models {
     @doc("現在のアクセストークンの有効期限。発行から15分後で、セッションの有効期限(refreshExpiresAt)が先に来る場合は、その日時。")
     expiresAt: utcDateTime;
 
-    @doc("セッションそのものの有効期限。ログイン時に決まり(通常は8時間後、rememberMe を指定した場合は30日後)、トークンを再発行しても延びない。この日時を過ぎると再発行できない。")
+    @doc("セッションそのものの有効期限。ログイン時に、ログインの rememberMe で決まり、トークンを再発行しても延びない。この日時を過ぎると、アクセストークンも使えず(401、コード 1004)、再発行もできない。")
     refreshExpiresAt: utcDateTime;
 
     @doc("最後にトークンを発行した(ログインまたは再発行した)日時。リクエストのたびには変わらない。")
@@ -158,11 +152,12 @@ namespace BeautySalon.Models {
     """)
   model AuthRegisterRequest {
     @doc("登録に使用するメールアドレス。大文字と小文字を区別せず、小文字にして扱う")
+    @format("email")
     @maxLength(255)
     email: string;
 
     @doc("""
-      設定するパスワード。文字種の組み合わせは求めない。NFC に正規化して扱う(ログインなどで確かめるパスワードも同じ)。
+      設定するパスワード。文字種の組み合わせは求めない。同じ文字を別のコードポイントの並びで入力しても同じパスワードになるように、NFC に正規化して扱い、長さも、正規化したあとのコードポイントの数で数える(ログインなどで確かめるパスワードも同じ)。
       NIST SP 800-63B-4 (3.1.1.2) と OWASP Authentication Cheat Sheet に従い、パスワードが唯一の認証要素になる場合の最小の長さを15文字とし、64文字以上のパスワードも受け付ける。
       推測されやすいパスワードは指定できない(400。rule は blocklisted)。比べるのはパスワードの全体で、一部に含むだけなら指定できる。指定できないのは、次のもの。
       - メールアドレスそのものと、メールアドレスの @ より前(大文字と小文字、空白、記号の違いは無視する)
@@ -179,6 +174,7 @@ namespace BeautySalon.Models {
   @doc("ログインリクエスト。")
   model AuthLoginRequest {
     @doc("ログインに使用するメールアドレス。大文字と小文字を区別しない。")
+    @format("email")
     @maxLength(255)
     email: string;
 
@@ -213,7 +209,7 @@ namespace BeautySalon.Models {
     @doc("トークン種別。常にBearer。")
     token: "Bearer";
 
-    @doc("アクセストークンが有効な残り時間(秒)。通常は900(15分)で、セッションの有効期限が先に来る場合はそれまでの秒数。")
+    @doc("アクセストークンが有効な残り時間(秒)。アクセストークンの有効期限(SessionResponse.expiresAt)までの秒数。")
     expiresIn: int32;
 
     @doc("ログインしたユーザーの情報。")
@@ -231,6 +227,7 @@ namespace BeautySalon.Models {
   @doc("パスワード再設定メールの送信を要求するリクエスト。")
   model AuthPasswordForgotRequest {
     @doc("対象アカウントのメールアドレス。")
+    @format("email")
     @maxLength(255)
     email: string;
   }
@@ -288,6 +285,7 @@ namespace BeautySalon.Models {
   @doc("メールアドレス確認メールの送信を要求するリクエスト。")
   model AuthEmailVerificationSendRequest {
     @doc("確認メールの送信先となるアカウントのメールアドレス。")
+    @format("email")
     @maxLength(255)
     email: string;
   }
@@ -326,7 +324,7 @@ namespace BeautySalon.Models {
     シークレットとバックアップコードはこのレスポンスでのみ返し、ほかのレスポンスには含めない
     """)
   model AuthTwoFactorSetupResponse {
-    @doc("認証アプリに登録するための otpauth:// の URI。QRコードにして表示する。シークレットと、コードの方式(TOTP。SHA-1、6桁、30秒)を含む。")
+    @doc("認証アプリに登録するための otpauth:// の URI。QRコードにして表示する。シークレットと、コードの方式を含む。方式は、認証アプリが前提にしている既定値(TOTP。SHA-1、6桁、30秒)で、ほかの値を無視するアプリでも使える。")
     qrCodeUrl: string;
 
     @doc("手で登録するためのシークレット(Base32 の32文字)。")

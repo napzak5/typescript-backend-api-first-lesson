@@ -1,3 +1,4 @@
+import { UserAccountStatusTypeSchema } from '@beauty-salon-backend/generated'
 import { Result } from '@beauty-salon-backend/utility'
 import { z } from 'zod'
 import { otpauthUri } from '../../business-logic/auth/_shared/two-factor-setup'
@@ -14,9 +15,16 @@ import { timestampSchema } from './columns'
  * A row of `users` → API response. The columns that go out are named one by
  * one, so that a secret (the password hash, a token, the two-factor secret)
  * or a column added later never reaches a response by default.
+ *
+ * The column of the status also has `deleted`, which the erasure of a
+ * customer writes together with `deletedAt`; a deleted account is never
+ * read for a response. The stored status is checked all the same: a row
+ * that had it is a `database` error, not a response the contract does not
+ * allow.
  */
 
 const convertedColumnsSchema = z.object({
+  status: UserAccountStatusTypeSchema,
   lastPasswordChange: timestampSchema.nullable(),
   lockedUntil: timestampSchema.nullable(),
   lastLoginAt: timestampSchema.nullable(),
@@ -25,6 +33,7 @@ const convertedColumnsSchema = z.object({
 }) satisfies z.ZodType<
   Pick<
     ApiUserResponse,
+    | 'status'
     | 'lastPasswordChange'
     | 'lockedUntil'
     | 'lastLoginAt'
@@ -39,7 +48,6 @@ export const UserReadMapper = {
       id,
       email,
       role,
-      status,
       emailVerified,
       twoFactorStatus,
       failedLoginAttempts,
@@ -58,7 +66,6 @@ export const UserReadMapper = {
         id,
         email,
         role,
-        status,
         emailVerified,
         twoFactorStatus,
         failedLoginAttempts,

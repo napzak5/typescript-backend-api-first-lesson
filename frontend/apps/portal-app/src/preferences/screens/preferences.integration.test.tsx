@@ -40,6 +40,7 @@ import { renderAt } from '../../__tests__/screens'
 import {
   accessTokenOf,
   ask,
+  change,
   HIROSHI,
   MIKA,
   NEWCOMER,
@@ -73,20 +74,6 @@ const named = (displayName: string, salon = TOKYO): string =>
   `${displayName}（${salon}）`
 
 // --- What the tests ask of the API, as a client that is no screen does
-
-const change = async (
-  path: string,
-  changes: unknown,
-  accessToken: string,
-): Promise<Response> =>
-  fetch(`${testApi().origin}/api/v1${path}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(changes),
-  })
 
 /** What a customer said they wish for somewhere else: in another tab, or a while ago. */
 const prefers = async (

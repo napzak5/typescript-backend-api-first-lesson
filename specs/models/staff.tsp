@@ -47,7 +47,7 @@ namespace BeautySalon.Models {
   @doc("""
     スタッフ勤務スケジュール更新リクエスト - スタッフの勤務スケジュール全体を置き換える行の一覧。
     ほかの更新リクエストと違い、指定した項目だけを変えるのではなく、一覧の全体を置き換える。空の配列を指定すると、スケジュールは空になる。
-    行は、毎週の7行と1年分の単日の366行を合わせた373件まで指定できる
+    行の数の上限は、毎週の7行と、1年分の単日の行を合わせた数
     """)
   @maxItems(373)
   // A model of its own: a `@maxItems` on the `@body` parameter of the operation would not reach the OpenAPI document
@@ -63,8 +63,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    スタッフ台帳のレスポンス - サロンが雇用主として持つ、スタッフ1人の記録。雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、
-    管理者と、そのサロンの owner だけに返す。
+    スタッフ台帳のレスポンス - サロンが雇用主として持つ、スタッフ1人の記録。雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含む。
     勤務スケジュールは含まない(StaffSchedules の list で取得する)
     """)
   model StaffResponse {
@@ -74,7 +73,7 @@ namespace BeautySalon.Models {
     @doc("所属サロンのID")
     salonId: SalonId;
 
-    @doc("スタッフがログインに使うユーザーアカウントのID。ログインアカウントと紐づいていない場合はnull。登録と更新のリクエストでは指定できない。招待の受け入れと参加が紐づけ、紐づけの解除が外す")
+    @doc("スタッフがログインに使うユーザーアカウントのID。ログインアカウントと紐づいていない場合はnull。登録と更新のリクエストでは指定できない。招待の受け入れと参加が紐づけ、紐づけの解除と、アカウントがほかのスタッフの招待に参加することが外す")
     userId: UserId | null;
 
     @doc("名")
@@ -113,13 +112,13 @@ namespace BeautySalon.Models {
     @doc("得意分野や専門メニューの一覧。ない場合は空配列")
     specialties: string[];
 
-    @doc("自己紹介や経歴の概要 - プロフィール未記入の新人スタッフの場合はnull")
+    @doc("自己紹介や経歴の概要。未設定の場合はnull")
     bio: string | null;
 
     @doc("プロフィール画像のURL - プロフィール画像未設定の場合はnull")
     imageUrl: string | null;
 
-    @doc("実務経験年数 - 経験年数未記載またはアシスタントスタッフの場合はnull")
+    @doc("実務経験年数。未設定の場合はnull")
     yearsOfExperience: int32 | null;
 
     @doc("保有資格名の一覧 (テキスト管理)。ない場合は空配列")
@@ -160,8 +159,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    スタッフ新規登録リクエスト - 所属サロンはパスの salonId で決まり、あとから変えられない。
-    ログインアカウントとの紐づけ(userId)は指定できない。アカウントは、招待で紐づける
+    スタッフ新規登録リクエスト - 所属サロンはパスの salonId で決まる
     """)
   model StaffCreateRequest {
     @doc("名(空白だけは指定できない)")
@@ -188,6 +186,7 @@ namespace BeautySalon.Models {
     displayName: string;
 
     @doc("連絡用メールアドレス。小文字にして保存する。同じサロンの削除されていないスタッフの間で一意。招待メールの宛先になる")
+    @format("email")
     @maxLength(255)
     email: string;
 
@@ -213,14 +212,14 @@ namespace BeautySalon.Models {
     @doc("得意分野や専門メニューの一覧。ない場合は空配列。空白だけの要素と、同じ要素の繰り返しは指定できない")
     specialties: string[];
 
-    @doc("自己紹介や経歴の概要(空白だけは指定できない) - プロフィール未記入の新人スタッフの場合はnull")
+    @doc("自己紹介や経歴の概要(空白だけは指定できない)。未設定の場合はnull")
     bio: string | null;
 
-    @doc("プロフィール画像のURL(http か https)。URL を保存するだけで、画像のファイルは受け取らない - プロフィール画像未設定の場合はnull")
+    @doc("プロフィール画像のURL。URL を保存するだけで、画像のファイルは受け取らない。未設定の場合はnull")
     @maxLength(500)
-    imageUrl: string | null;
+    imageUrl: url | null;
 
-    @doc("実務経験年数 - 経験年数未記載またはアシスタントスタッフの場合はnull")
+    @doc("実務経験年数。未設定の場合はnull")
     @minValue(0)
     @maxValue(100)
     yearsOfExperience: int32 | null;
@@ -267,7 +266,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    スタッフ部分更新リクエスト - 所属サロンと、ログインアカウントとの紐づけ(userId)は変更できない
+    スタッフ部分更新リクエスト
     """)
   model StaffUpdateRequest {
     @doc("名(空白だけは指定できない)")
@@ -294,6 +293,7 @@ namespace BeautySalon.Models {
     displayName?: string;
 
     @doc("連絡用メールアドレス。小文字にして保存する。同じサロンの削除されていないスタッフの間で一意。変更すると、変更の前に送った招待は使えなくなる(元に戻すと、また使える)")
+    @format("email")
     @maxLength(255)
     email?: string;
 
@@ -322,9 +322,9 @@ namespace BeautySalon.Models {
     @doc("自己紹介や経歴の概要(空白だけは指定できない)。nullでクリア")
     bio?: string | null;
 
-    @doc("プロフィール画像のURL(http か https)。URL を保存するだけで、画像のファイルは受け取らない。nullでクリア")
+    @doc("プロフィール画像のURL。URL を保存するだけで、画像のファイルは受け取らない。nullでクリア")
     @maxLength(500)
-    imageUrl?: string | null;
+    imageUrl?: url | null;
 
     @doc("実務経験年数。nullでクリア")
     @minValue(0)
@@ -368,7 +368,7 @@ namespace BeautySalon.Models {
     @maxValue(120)
     bufferTimeAfter?: int32;
 
-    @doc("在籍して勤務しているかどうか。自分自身のスタッフ情報では、falseにできない")
+    @doc("在籍して勤務しているかどうか")
     isActive?: boolean;
   }
 
@@ -411,13 +411,13 @@ namespace BeautySalon.Models {
     @doc("得意分野や専門メニューの一覧。ない場合は空配列")
     specialties: string[];
 
-    @doc("自己紹介や経歴の概要 - プロフィール未記入の新人スタッフの場合はnull")
+    @doc("自己紹介や経歴の概要。未設定の場合はnull")
     bio: string | null;
 
     @doc("プロフィール画像のURL - プロフィール画像未設定の場合はnull")
     imageUrl: string | null;
 
-    @doc("実務経験年数 - 経験年数未記載またはアシスタントスタッフの場合はnull")
+    @doc("実務経験年数。未設定の場合はnull")
     yearsOfExperience: int32 | null;
 
     @doc("保有資格名の一覧 (テキスト管理)。ない場合は空配列")
@@ -438,9 +438,9 @@ namespace BeautySalon.Models {
     @doc("自己紹介や経歴の概要(空白だけは指定できない)。nullでクリア")
     bio?: string | null;
 
-    @doc("プロフィール画像のURL(http か https)。URL を保存するだけで、画像のファイルは受け取らない。nullでクリア")
+    @doc("プロフィール画像のURL。URL を保存するだけで、画像のファイルは受け取らない。nullでクリア")
     @maxLength(500)
-    imageUrl?: string | null;
+    imageUrl?: url | null;
 
     @doc("実務経験年数。nullでクリア")
     @minValue(0)
@@ -466,7 +466,7 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("所属サロンの ID による絞り込み。存在しないサロンと、削除されたサロンを指定した場合は、エラーではなく空の一覧を返す")
+    @doc("所属サロンの ID による絞り込み")
     salonId?: SalonId;
 
     @query
@@ -499,7 +499,7 @@ namespace BeautySalon.Models {
     招待のロールを変えるときは、招待し直す
     """)
   model StaffInvitationCreateRequest {
-    @doc("招待を受け入れるか、招待に参加したアカウントが持つロール。owner を指定できるのは管理者だけ")
+    @doc("招待を受け入れるか、招待に参加したアカウントが持つロール")
     role: SalonRoleType;
   }
 
@@ -521,11 +521,22 @@ namespace BeautySalon.Models {
     @doc("招待を受け入れるか、招待に参加したアカウントが持つロール")
     role: SalonRoleType;
 
-    @doc("招待の有効期限 (UTC)。招待してから7日後。この日時から、招待は使えない")
+    @doc("招待の有効期限 (UTC)。招待してから7日後で、この日時から、招待は使えない。スタッフが私用のメールを読むのは、休みの日だけのこともあるので、7日にしている")
     expiresAt: utcDateTime;
 
     @doc("招待した日時 (UTC)")
     createdAt: utcDateTime;
+  }
+
+  @doc("""
+    スタッフのアカウントステータス区分 - スタッフのアカウントを利用できるかどうか。値の意味は、ユーザーアカウントステータス区分(UserAccountStatusType)の同じ値と同じ。スタッフのアカウントは招待を受け入れて作るので、メールアドレスの確認が済んでいる
+    
+    active: アクティブ - 利用できる
+    locked: ロック - パスワードやコードを続けて誤って、ロックされた
+    """)
+  enum StaffAccountStatusType {
+    active,
+    locked,
   }
 
   @doc("""
@@ -545,7 +556,7 @@ namespace BeautySalon.Models {
     role: SalonRoleType;
 
     @doc("アカウントの稼働状態")
-    status: UserAccountStatusType;
+    status: StaffAccountStatusType;
 
     @doc("2要素認証の設定状態。enabled のとき、ログインにコードが必要")
     twoFactorStatus: TwoFactorStatusType;
@@ -564,7 +575,7 @@ namespace BeautySalon.Models {
     スタッフのアカウントの更新リクエスト - 変えられるのはロールだけ
     """)
   model StaffAccountUpdateRequest {
-    @doc("新しいロール。owner を指定できるのは管理者だけ")
+    @doc("新しいロール")
     role?: SalonRoleType;
   }
 }

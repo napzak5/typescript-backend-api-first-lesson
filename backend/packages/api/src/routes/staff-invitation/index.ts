@@ -1,5 +1,6 @@
 import type { StaffInvitationUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { neverStored } from '../../shared/never-stored'
 import { acceptStaffInvitationHandler } from './accept-staff-invitation.handler'
@@ -27,7 +28,11 @@ export const createStaffInvitationRouter = (
   const router = Router({ mergeParams: true })
 
   router.get('/', getStaffInvitationHandler(dependencies, authenticated))
-  router.post('/', createStaffInvitationHandler(dependencies, authenticated))
+  router.post(
+    '/',
+    jsonBody,
+    createStaffInvitationHandler(dependencies, authenticated),
+  )
   router.delete('/', deleteStaffInvitationHandler(dependencies, authenticated))
 
   return router
@@ -56,9 +61,13 @@ export const createStaffInvitationAcceptanceRouter = (
   // not depend on which of the two routers is mounted first.
   router.use(neverStored)
 
-  router.post('/verify', verifyStaffInvitationHandler(dependencies))
-  router.post('/accept', acceptStaffInvitationHandler(dependencies))
-  router.post('/join', joinStaffInvitationHandler(dependencies, authenticated))
+  router.post('/verify', jsonBody, verifyStaffInvitationHandler(dependencies))
+  router.post('/accept', jsonBody, acceptStaffInvitationHandler(dependencies))
+  router.post(
+    '/join',
+    jsonBody,
+    joinStaffInvitationHandler(dependencies, authenticated),
+  )
 
   return router
 }

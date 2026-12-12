@@ -29,7 +29,6 @@ import {
   countsOf,
   displayNameOf,
   drawnOf,
-  reservedMeanwhile,
   rowIdOf,
   rowRemovedMeanwhile,
   storedMovementsOf,
@@ -63,9 +62,6 @@ const lastCount = async (): Promise<string | null | undefined> =>
     .find((term) => term.textContent === '最後の棚卸し')?.nextElementSibling
     ?.textContent
 
-const BELOW_RESERVED =
-  '数えた数が、引き当てた数を下回る行があります。その間に在庫が引き当てられました。在庫の行を読み直しました。数えた数を確かめて、もう一度記録してください。'
-
 /** The rows of the salon in Tokyo the seed left, none of them counted */
 const UNCOUNTED = [
   'BLEACH001',
@@ -77,7 +73,6 @@ const UNCOUNTED = [
 ].map((productCode) => ({
   productCode,
   currentStock: '20.00',
-  availableStock: '20.00',
   counted: false,
   countedBy: null,
 }))
@@ -137,7 +132,6 @@ describe('the screens of the count and the value of the stock', () => {
           ? {
               ...row,
               currentStock: '18.00',
-              availableStock: '18.00',
               counted: true,
               countedBy: manager,
             }
@@ -221,7 +215,6 @@ describe('the screens of the count and the value of the stock', () => {
     ).toEqual({
       productCode: 'COLOR001',
       currentStock: '19.00',
-      availableStock: '19.00',
       counted: true,
       countedBy: await displayNameOf(OWNER),
     })
@@ -242,7 +235,6 @@ describe('the screens of the count and the value of the stock', () => {
     expect((await countsOf(TOKYO))[0]).toEqual({
       productCode: 'BLEACH001',
       currentStock: '21.50',
-      availableStock: '21.50',
       counted: true,
       countedBy: null,
     })
@@ -262,12 +254,8 @@ describe('the screens of the count and the value of the stock', () => {
   it('should say what is wrong under the rows before sending, and count nothing', async () => {
     // Arrange
     const user = userEvent.setup()
-    await reservedMeanwhile(await rowIdOf(TOKYO, 'SHMP001'), 5)
     await openAs(stockCountHrefOf(await salonIdOf(TOKYO)), MANAGER)
     await openedCount()
-    expect(counted(SHAMPOO)).toHaveAccessibleDescription(
-      /^帳簿の在庫数 20 bottle（うち引き当て 5 bottle）、/,
-    )
 
     // Act
     await user.click(screen.getByRole('button', { name: '記録する' }))
@@ -279,43 +267,17 @@ describe('the screens of the count and the value of the stock', () => {
     expect(counted(POWDER)).toHaveFocus()
 
     // Act
-    await user.type(counted(SHAMPOO), '4.99')
+    await user.type(counted(SHAMPOO), '4.995')
     await user.click(screen.getByRole('button', { name: '記録する' }))
 
     // Assert
     expect(counted(SHAMPOO)).toHaveAccessibleDescription(
-      /引き当てた数の 5 bottle を下回ります。引き当てた在庫も、数えた数に入れてください。/,
+      /数えた数は、0 から 99,999,999.99 までの数（小数は 2 桁まで）で入力してください。/,
     )
     expect(counted(SHAMPOO)).toHaveFocus()
     expect(counted(POWDER)).not.toHaveAccessibleDescription(
       /数えた行がありません/,
     )
-    expect((await countsOf(TOKYO)).map(({ counted: was }) => was)).toEqual(
-      UNCOUNTED.map(() => false),
-    )
-  })
-
-  it('should read the rows anew when stock was reserved meanwhile, and keep the counts entered', async () => {
-    // Arrange
-    const user = userEvent.setup()
-    await openAs(stockCountHrefOf(await salonIdOf(TOKYO)), MANAGER)
-    await openedCount()
-    await user.type(counted(COLOUR), '18')
-    await user.type(counted(SHAMPOO), '3')
-    await reservedMeanwhile(await rowIdOf(TOKYO, 'SHMP001'), 5)
-
-    // Act
-    await user.click(screen.getByRole('button', { name: '記録する' }))
-
-    // Assert
-    expect(await screen.findByText(BELOW_RESERVED)).toBeVisible()
-    await waitFor(() =>
-      expect(counted(SHAMPOO)).toHaveAccessibleDescription(
-        /^帳簿の在庫数 20 bottle（うち引き当て 5 bottle）、/,
-      ),
-    )
-    expect(counted(COLOUR)).toHaveValue('18')
-    expect(counted(SHAMPOO)).toHaveValue('3')
     expect((await countsOf(TOKYO)).map(({ counted: was }) => was)).toEqual(
       UNCOUNTED.map(() => false),
     )
@@ -422,7 +384,7 @@ describe('the screens of the count and the value of the stock', () => {
     await openedValue()
     expect(
       screen.getByText(
-        '在庫評価額の合計は ￥150,000（6 品目）です。在庫数に商品の仕入価格を掛けた額で、仕入価格のない商品は 0 円として数えます。',
+        '在庫評価額の合計は ￥150,000（6 品目）です。在庫数に商品の仕入価格を掛けた額で、仕入価格のない商品は 0 として数えます。',
       ),
     ).toBeVisible()
     expect(rowsOf('カテゴリーごとの在庫評価額')).toEqual([
@@ -550,30 +512,6 @@ describe('the screens of the count and the value of the stock on a page in Engli
     expect(
       screen.getByRole('button', { name: 'Count more stock' }),
     ).toBeVisible()
-  })
-
-  it('should say in English that stock was reserved meanwhile, and read the rows anew', async () => {
-    // Arrange
-    const user = userEvent.setup()
-    await openAs(stockCountHrefOf(await salonIdOf(TOKYO)), MANAGER, 'en')
-    await theCountInEnglish()
-    await user.type(counted(SHAMPOO), '3')
-    await reservedMeanwhile(await rowIdOf(TOKYO, 'SHMP001'), 5)
-
-    // Act
-    await user.click(screen.getByRole('button', { name: 'Record' }))
-
-    // Assert
-    expect(
-      await screen.findByText(
-        'On some rows the count is below what is reserved: stock was reserved meanwhile. The stock rows were loaded again. Check the counts and record them again.',
-      ),
-    ).toBeVisible()
-    await waitFor(() =>
-      expect(counted(SHAMPOO)).toHaveAccessibleDescription(
-        /^On the books: 20 bottle \(5 bottle reserved\), /,
-      ),
-    )
   })
 
   it('should show the value of the stock by categories in English', async () => {

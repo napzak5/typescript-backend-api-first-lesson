@@ -4,6 +4,6 @@
  */
 
 /**
- * 都道府県名による絞り込み(完全一致)。空文字と空白だけの文字列は指定できない
+ * 都道府県名による絞り込み(完全一致)。空白だけの文字列は指定できない
  */
 export type ModelsSalonSearchRequestPrefectureParameter = string;

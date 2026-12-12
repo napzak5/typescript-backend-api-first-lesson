@@ -14,19 +14,19 @@ import {
  * after the API took it or not, and the removal of a product.
  */
 
-/** A price that is not a whole number of yen from 0 */
+/** A price that is not a whole number from 0 */
 const PRICE_ERRORS = {
   purchasePrice: text({
-    en: 'Enter the purchase price as a whole number of yen from 0.',
-    ja: '仕入価格は、0 以上の円の整数で入力してください。',
+    en: 'Enter the purchase price as a whole number from 0.',
+    ja: '仕入価格は、0 以上の整数で入力してください。',
   }),
   retailPrice: text({
-    en: 'Enter the list price as a whole number of yen from 0.',
-    ja: '定価は、0 以上の円の整数で入力してください。',
+    en: 'Enter the list price as a whole number from 0.',
+    ja: '定価は、0 以上の整数で入力してください。',
   }),
   salonPrice: text({
-    en: 'Enter the sale price as a whole number of yen from 0.',
-    ja: '販売価格は、0 以上の円の整数で入力してください。',
+    en: 'Enter the sale price as a whole number from 0.',
+    ja: '販売価格は、0 以上の整数で入力してください。',
   }),
 }
 
@@ -85,8 +85,8 @@ export const productForm = {
       ja: '外すと、取り扱いをやめた商品になり、施術記録の材料に出なくなります。在庫の記録と施術記録は、そのまま残ります。',
     }),
     pricesDescription: text({
-      en: 'Whole numbers of yen. Leave a price empty not to record it (0 is 0 yen).',
-      ja: '円の整数で入力します。空にすると、記録しません（0 は 0 円です）。',
+      en: 'Whole numbers. Leave a price empty not to record it (0 records a price of 0).',
+      ja: '整数で入力します。空にすると、記録しません（0 は、価格 0 として記録します）。',
     }),
     retailPriceDescription: text({
       en: 'The retail price the manufacturer suggests.',

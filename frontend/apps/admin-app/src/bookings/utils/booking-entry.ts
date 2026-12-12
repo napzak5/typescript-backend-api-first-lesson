@@ -104,21 +104,21 @@ export const lineControlOf = (
 
 const SERVICE_CONTROL = /^services\.\d+\.serviceId$/
 /** The largest amount a booking holds */
-const MOST_YEN = 2_147_483_647
+const MOST_AMOUNT = 2_147_483_647
 
 /**
- * An amount in yen, as a person types it: digits of full width count, and
- * so do the commas between them. Nothing is no amount; what is no whole
- * number of yen the API takes is `undefined`.
+ * An amount in the currency of the salon, as a person types it: digits of
+ * full width count, and so do the commas between them. Nothing is no
+ * amount; what is no whole number the API takes is `undefined`.
  */
-export const yenOf = (text: string): number | null | undefined => {
+export const wholeAmountOf = (text: string): number | null | undefined => {
   const digits = text.normalize('NFKC').replaceAll(',', '').trim()
   if (digits === '') {
     return null
   }
   const amount = /^\d+$/.test(digits) ? Number(digits) : Number.NaN
 
-  return amount <= MOST_YEN ? amount : undefined
+  return amount <= MOST_AMOUNT ? amount : undefined
 }
 
 /** What the salon writes down on a booking, beside who comes when for what. */
@@ -129,7 +129,7 @@ export type Notes = Pick<
 
 /** What the salon wrote down, from the controls of `BookingNotesFields`. */
 export const readNotes = (values: FormData): FormRead<Notes, Errors> => {
-  const depositAmount = yenOf(textOf(values, 'depositAmount'))
+  const depositAmount = wholeAmountOf(textOf(values, 'depositAmount'))
   if (depositAmount === undefined) {
     return { type: 'invalid', errors: { depositAmount: ERRORS.deposit } }
   }

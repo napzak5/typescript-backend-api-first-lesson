@@ -33,7 +33,6 @@ import {
   invalidToken,
   malformedBody,
   notAllowed,
-  notFound,
   request,
   routeNotFound,
   tokenExpired,
@@ -261,21 +260,24 @@ describe('Customer bulk API', () => {
       expect(response.status).toBe(200)
     })
 
-    it('answers 404 with the first customer of the request that is missing or deleted', async () => {
+    it('refuses with 400 every ID of a customer that is missing or deleted, at its place', async () => {
       const there = await stored()
       const deleted = await stored({ deletedAt: '2026-11-01T00:00:00Z' })
 
-      const responses = [
-        await batchGet({ ids: [there, deleted, UNKNOWN_ID] }),
-        await batchGet({ ids: [there, UNKNOWN_ID, deleted] }),
-      ]
+      const response = await batchGet({ ids: [deleted, there, UNKNOWN_ID] })
 
-      for (const response of responses) {
-        expectProblem(response, notFound)
-      }
-      expect(responses.map(({ body }) => body.detail)).toEqual([
-        `Customer ${deleted} was not found`,
-        `Customer ${UNKNOWN_ID} was not found`,
+      expectProblem(response, badRequest)
+      expect(response.body.errors).toEqual([
+        {
+          field: 'ids.0',
+          rule: 'not_found',
+          message: 'Must name a customer',
+        },
+        {
+          field: 'ids.2',
+          rule: 'not_found',
+          message: 'Must name a customer',
+        },
       ])
     })
 
@@ -551,7 +553,7 @@ describe('Customer bulk API', () => {
       })
     })
 
-    it('changes none when a customer is missing or deleted, and answers 404 with the first of the request', async () => {
+    it('changes none when customers are missing or deleted, and refuses every one with 400 at its place', async () => {
       const there = await stored()
       const deleted = await stored({ deletedAt: '2026-11-01T00:00:00Z' })
       const before = await rowsOf([there])
@@ -564,8 +566,30 @@ describe('Customer bulk API', () => {
         ],
       })
 
-      expectProblem(response, notFound)
-      expect(response.body.detail).toBe(`Customer ${deleted} was not found`)
+      expectProblem(response, badRequest)
+      expect(brokenRules(response)).toEqual([
+        'items.1.id:not_found',
+        'items.2.id:not_found',
+      ])
+      expect(await rowsOf([there])).toEqual(before)
+    })
+
+    it('tells a missing customer and a missing referrer in one answer', async () => {
+      const there = await stored()
+      const before = await rowsOf([there])
+
+      const response = await bulkUpdate({
+        items: [
+          { id: there, updates: { referredBy: UNKNOWN_ID } },
+          { id: UNKNOWN_ID, updates: { notes: 'changed' } },
+        ],
+      })
+
+      expectProblem(response, badRequest)
+      expect(brokenRules(response)).toEqual([
+        'items.1.id:not_found',
+        'items.0.updates.referredBy:not_found',
+      ])
       expect(await rowsOf([there])).toEqual(before)
     })
 
@@ -736,14 +760,17 @@ describe('Customer bulk API', () => {
       expect((await rowsOf([id]))[0]?.deletedAt).toBeNull()
     })
 
-    it('deletes none when a customer is missing or deleted, and answers 404 with the first of the request', async () => {
+    it('deletes none when customers are missing or deleted, and refuses every one with 400 at its place', async () => {
       const there = await stored()
       const deleted = await stored({ deletedAt: '2026-11-01T00:00:00Z' })
 
       const response = await bulkDelete({ ids: [there, UNKNOWN_ID, deleted] })
 
-      expectProblem(response, notFound)
-      expect(response.body.detail).toBe(`Customer ${UNKNOWN_ID} was not found`)
+      expectProblem(response, badRequest)
+      expect(brokenRules(response)).toEqual([
+        'ids.1:not_found',
+        'ids.2:not_found',
+      ])
       expect((await rowsOf([there]))[0]?.deletedAt).toBeNull()
     })
 
@@ -920,7 +947,7 @@ describe('Customer bulk API', () => {
       ).toEqual([null, null])
     })
 
-    it('makes a bulk update wait for a delete of one of its customers, and then answers 404', async () => {
+    it('makes a bulk update wait for a delete of one of its customers, and then refuses that customer with 400', async () => {
       const [first, second] = [await stored(), await stored()]
       const client = getTestDbClient()
       const deleted = Promise.withResolvers<void>()
@@ -945,7 +972,8 @@ describe('Customer bulk API', () => {
       await removal
       const response = await pending
 
-      expectProblem(response, notFound)
+      expectProblem(response, badRequest)
+      expect(brokenRules(response)).toEqual(['items.1.id:not_found'])
       expect((await rowsOf([first]))[0]?.notes).toBeNull()
     })
   })

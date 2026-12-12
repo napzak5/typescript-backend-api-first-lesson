@@ -1409,6 +1409,23 @@ describe('Sale changes API', () => {
         expect(await everythingOf(entered.id)).toEqual(before)
       })
 
+      it('says that the customer is not the one of the booking where it would say so of the booking, after the staff member', async () => {
+        const entered = await created({ bookingId: await insertBooking() })
+        const before = await everythingOf(entered.id)
+
+        const response = await update(entered.id, {
+          customerId: await insertCustomer(db),
+          staffId: UNKNOWN_ID,
+        })
+
+        expectProblem(response, badRequest)
+        expect(response.body.errors).toEqual([
+          issue('staffId', 'not_found', NOT_STAFF),
+          issue('customerId', 'not_found', NOT_THE_CUSTOMER),
+        ])
+        expect(await everythingOf(entered.id)).toEqual(before)
+      })
+
       it('lets the customer of a sale change when its booking is taken off, or changes with them', async () => {
         const entered = await created({ bookingId: await insertBooking() })
         const otherCustomerId = await insertCustomer(db)
@@ -1562,7 +1579,12 @@ describe('Sale changes API', () => {
         expect(await everythingOf(id)).toEqual(before)
       })
 
-      it.each(PAYMENT_STATUSES.filter((status) => status !== 'pending'))(
+      it.each<PaymentStatus>([
+        'processing',
+        'completed',
+        'refunded',
+        'partial_refund',
+      ])(
         'refuses new lines for a sale whose payment status is %s, and corrects what is not a line',
         async (paymentStatus) => {
           const id = await insertSale({ paymentStatus })
@@ -1590,21 +1612,6 @@ describe('Sale changes API', () => {
           })
         },
       )
-
-      it('replaces the lines of a sale that has payments as long as its payment status is pending', async () => {
-        const entered = await created()
-        await insertPayment(entered.id, await insertPaymentMethod(), {
-          status: 'failed',
-        })
-
-        const response = await update(entered.id, { details: [fee()] })
-
-        expect(response.status).toBe(200)
-        expect(response.body.data.totalAmount).toBe(550)
-        expect(response.body.data.payments).toMatchObject([
-          { saleId: entered.id, status: 'failed' },
-        ])
-      })
     })
 
     describe('what is not there', () => {
@@ -1854,7 +1861,7 @@ describe('Sale changes API', () => {
       async (status) => {
         const entered = await created()
         const methodId = await insertPaymentMethod()
-        await insertPayment(entered.id, methodId, { status: 'failed' })
+        await insertPayment(entered.id, methodId, { status: 'refunded' })
         await insertPayment(entered.id, methodId, { status })
         await insertPayment(entered.id, methodId, { status: 'refunded' })
         const before = await everythingOf(entered.id)
@@ -2805,7 +2812,7 @@ describe('Sale changes API', () => {
         const paymentId = await insertPayment(
           entered.id,
           await insertPaymentMethod(),
-          { status: 'failed' },
+          { status: 'refunded' },
         )
 
         const outcome = dataOf(

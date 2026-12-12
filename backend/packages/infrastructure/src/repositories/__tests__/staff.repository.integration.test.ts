@@ -300,6 +300,28 @@ describe('StaffRepository.list', () => {
     expect(afterOther).toEqual({ type: 'success', data: null })
     expect(afterNone).toEqual({ type: 'success', data: null })
   })
+
+  it('should read the page and its count at one moment: a staff member written while the list waits is in neither', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    const first = await storedMember(salonId)
+
+    // Act
+    const listed = await databases.whileHeld(
+      (held) => held`lock table staff in access exclusive mode`,
+      (held) =>
+        held`insert into staff ("salonId", "firstName", "lastName", "displayName", email, "phoneNumber", specialties, certifications) values (${salonId}, '花子', '鈴木', '鈴木 花子', 'held@example.com', '090-1234-5678', '{}', '{}')`,
+      () => repository().list(staffOf(salonId)),
+    )
+    const later = await repository().list(staffOf(salonId))
+
+    // Assert
+    expect(listed).toMatchObject({
+      type: 'success',
+      data: { staff: [{ id: first }], total: 1, hasMore: false },
+    })
+    expect(later).toMatchObject({ type: 'success', data: { total: 2 } })
+  })
 })
 
 describe('StaffRepository.update', () => {

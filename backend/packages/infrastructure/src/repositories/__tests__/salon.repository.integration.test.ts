@@ -4,7 +4,7 @@ import {
   salonIdSchema,
 } from '@beauty-salon-backend/domain'
 import { entityMessages } from '@beauty-salon-shared/i18n/messages/api'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { useTestDatabase } from '../../__tests__/_shared/database'
 import { SalonRepository } from '../salon.repository.impl'
@@ -35,9 +35,21 @@ const everySalon: SalonListCriteria = {
   features: [],
 }
 
-/** The names of the salons of a list, in its order. */
-const namesOf = (list: { salons: { salon: { name: string } }[] }) =>
-  list.salons.map(({ salon }) => salon.name)
+/** The names of the salons of a list, in its order; null for no list. */
+const namesOf = (list: { salons: { salon: { name: string } }[] } | null) =>
+  list === null ? null : list.salons.map(({ salon }) => salon.name)
+
+/** The moment a salon was last written, in microseconds since the epoch. */
+const stampOf = async (id: string): Promise<bigint> => {
+  const [row] = await databases
+    .database()
+    .select({
+      at: sql<string>`(extract(epoch from ${salons.updatedAt}) * 1000000)::bigint::text`,
+    })
+    .from(salons)
+    .where(eq(salons.id, id))
+  return BigInt(row?.at ?? '0')
+}
 
 /** A salon that the table holds, as a repository is given its ID. */
 const storedSalon = async (
@@ -107,6 +119,40 @@ describe('SalonRepository.create', () => {
     expect(await databases.database().select().from(openingHours)).toHaveLength(
       0,
     )
+  })
+
+  it('should store one of the salons that are created with one email at the same time, and refuse the others', async () => {
+    // Arrange
+    const email = 'same@example.com'
+
+    // Act
+    const created = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        repository().create(newSalon({ email }), []),
+      ),
+    )
+
+    // Assert
+    expect(created.map((result) => result.type).sort()).toEqual([
+      'error',
+      'error',
+      'error',
+      'error',
+      'error',
+      'success',
+    ])
+    expect(created.filter(({ type }) => type === 'error')).toEqual(
+      Array.from({ length: 5 }, () => ({
+        type: 'error',
+        error: {
+          type: 'alreadyExists',
+          entity: entityMessages.salon,
+          field: 'email',
+          value: email,
+        },
+      })),
+    )
+    expect(await databases.database().$count(salons)).toBe(1)
   })
 
   it('should take the email of a salon that was deleted', async () => {
@@ -226,6 +272,38 @@ describe('SalonRepository.list', () => {
     })
   })
 
+  it('should order the salons created at one moment by their IDs, the highest first', async () => {
+    // Arrange
+    const createdAt = '2026-11-02T00:00:00.123456Z'
+    await storedSalon({
+      id: '0193a5b8-7c2e-7d4f-8a1b-000000000001',
+      name: 'Low',
+      createdAt,
+    })
+    await storedSalon({
+      id: '0193a5b8-7c2e-7d4f-8a1b-000000000003',
+      name: 'High',
+      createdAt,
+    })
+    const middle = await storedSalon({
+      id: '0193a5b8-7c2e-7d4f-8a1b-000000000002',
+      name: 'Middle',
+      createdAt,
+    })
+
+    // Act
+    const page = await repository().list(everySalon)
+    const next = await repository().list({ ...everySalon, after: middle.id })
+
+    // Assert
+    expect(page.type === 'success' && namesOf(page.data)).toEqual([
+      'High',
+      'Middle',
+      'Low',
+    ])
+    expect(next.type === 'success' && namesOf(next.data)).toEqual(['Low'])
+  })
+
   it('should start the page after a salon of the cursor that was deleted meanwhile', async () => {
     // Arrange
     await storedSalon({ name: 'Older', createdAt: '2026-11-01T00:00:00Z' })
@@ -244,6 +322,77 @@ describe('SalonRepository.list', () => {
 
     // Assert
     expect(page.type === 'success' && namesOf(page.data)).toEqual(['Older'])
+  })
+
+  it('should start the page after a salon of the cursor that the filters leave out', async () => {
+    // Arrange
+    await storedSalon({
+      name: 'Older',
+      prefecture: '大阪府',
+      createdAt: '2026-11-01T00:00:00Z',
+    })
+    const cursor = await storedSalon({
+      name: 'Cursor',
+      prefecture: '東京都',
+      createdAt: '2026-11-02T00:00:00Z',
+    })
+    await storedSalon({
+      name: 'Newer',
+      prefecture: '大阪府',
+      createdAt: '2026-11-03T00:00:00Z',
+    })
+
+    // Act
+    const page = await repository().list({
+      ...everySalon,
+      prefecture: '大阪府',
+      after: cursor.id,
+    })
+
+    // Assert
+    expect(page).toMatchObject({
+      type: 'success',
+      data: { total: 2, hasMore: false },
+    })
+    expect(page.type === 'success' && namesOf(page.data)).toEqual(['Older'])
+  })
+
+  it('should answer nothing for a cursor that names no salon', async () => {
+    // Arrange
+    await storedSalon()
+
+    // Act
+    const page = await repository().list({
+      ...everySalon,
+      after: salonIdSchema.parse('0193a5b8-7c2e-7d4f-8a1b-3c5d7e9f0a1b'),
+    })
+
+    // Assert
+    expect(page).toEqual({ type: 'success', data: null })
+  })
+
+  it('should read the page and the total at one moment: a salon added while the list waits is in neither', async () => {
+    // Arrange
+    await storedSalon({ name: 'First', createdAt: '2026-11-01T00:00:00Z' })
+    await storedSalon({ name: 'Second', createdAt: '2026-11-02T00:00:00Z' })
+
+    // Act
+    const listed = await databases.whileHeld(
+      (held) => held`lock table salons in access exclusive mode`,
+      (held) =>
+        held`insert into salons (name, prefecture, city, address, "phoneNumber", email, "imageUrls", features, amenities) values ('Added', '東京都', '港区', '南青山1-2-3', '03-1234-5678', 'added@example.com', '{}', '{}', '{}')`,
+      () => repository().list(everySalon),
+    )
+
+    // Assert
+    expect(listed).toMatchObject({
+      type: 'success',
+      data: { total: 2, hasMore: false },
+    })
+    expect(listed.type === 'success' && namesOf(listed.data)).toEqual([
+      'Second',
+      'First',
+    ])
   })
 
   it('should leave out the salons that were deleted', async () => {
@@ -399,6 +548,137 @@ describe('SalonRepository.update', () => {
     })
   })
 
+  it('should give an email to one of two salons that are changed to it at the same time, and refuse the other', async () => {
+    // Arrange
+    const first = await storedSalon()
+    const second = await storedSalon()
+    const email = 'same@example.com'
+
+    // Act
+    const updated = await Promise.all(
+      [first, second].map(({ id }) =>
+        repository().update(id, { email }, { type: 'keep' }),
+      ),
+    )
+
+    // Assert
+    expect(updated.map((result) => result.type).sort()).toEqual([
+      'error',
+      'success',
+    ])
+    expect(updated.find(({ type }) => type === 'error')).toEqual({
+      type: 'error',
+      error: {
+        type: 'alreadyExists',
+        entity: entityMessages.salon,
+        field: 'email',
+        value: email,
+      },
+    })
+    expect(
+      await databases.database().$count(salons, eq(salons.email, email)),
+    ).toBe(1)
+  })
+
+  it('should wait for a change of the salon under way, keep what it wrote and stamp its own change after it', async () => {
+    // Arrange
+    const salon = await storedSalon({ name: 'Before', description: null })
+    let heldAt = 0n
+
+    // Act
+    const updated = await databases.whileHeld(
+      (held) => held`select id from salons where id = ${salon.id} for update`,
+      async (held) => {
+        const [changed] = await held<{ at: string }[]>`
+          update salons set name = 'Renamed', "updatedAt" = clock_timestamp()
+          where id = ${salon.id}
+          returning (extract(epoch from "updatedAt") * 1000000)::bigint::text as at
+        `
+        heldAt = BigInt(changed?.at ?? '0')
+      },
+      () =>
+        repository().update(
+          salon.id,
+          { description: 'Described' },
+          { type: 'keep' },
+        ),
+    )
+
+    // Assert
+    expect(updated).toMatchObject({
+      type: 'success',
+      data: { salon: { name: 'Renamed', description: 'Described' } },
+    })
+    expect(await stampOf(salon.id)).toBeGreaterThan(heldAt)
+  })
+
+  it('should wait for a change of the calendar under way and leave its own calendar whole', async () => {
+    // Arrange
+    const created = await repository().create(newSalon(), [
+      newOpeningHours({ date: '2026-12-07' }),
+    ])
+    const id = salonIdSchema.parse(
+      created.type === 'success' ? created.data.salon.id : '',
+    )
+    const tuesday = newOpeningHours({
+      dayOfWeek: 'tuesday',
+      date: '2026-12-08',
+    })
+
+    // Act
+    const updated = await databases.whileHeld(
+      (held) => held`select id from salons where id = ${id} for update`,
+      async (held) => {
+        await held`delete from opening_hours where "salonId" = ${id}`
+        await held`
+          insert into opening_hours ("salonId", "dayOfWeek", date, "openTime", "closeTime", "isHoliday")
+          values (${id}, 'monday', '2026-12-14', '10:00', '19:00', false),
+                 (${id}, 'wednesday', '2026-12-16', '10:00', '19:00', false)
+        `
+      },
+      () =>
+        repository().update(
+          id,
+          {},
+          { type: 'replace', openingHours: [tuesday] },
+        ),
+    )
+
+    // Assert
+    expect(updated).toMatchObject({
+      type: 'success',
+      data: { openingHours: [{ date: '2026-12-08' }] },
+    })
+    expect(
+      (await databases.database().select().from(openingHours)).map(
+        ({ date }) => date,
+      ),
+    ).toEqual(['2026-12-08'])
+  })
+
+  it('should wait for a delete of the salon under way, and answer nothing once it is deleted', async () => {
+    // Arrange
+    const salon = await storedSalon({ name: 'Before' })
+
+    // Act
+    const updated = await databases.whileHeld(
+      (held) => held`select id from salons where id = ${salon.id} for update`,
+      (held) =>
+        held`update salons set "deletedAt" = clock_timestamp() where id = ${salon.id}`,
+      () =>
+        repository().update(salon.id, { name: 'Renamed' }, { type: 'keep' }),
+    )
+
+    // Assert
+    expect(updated).toEqual({ type: 'success', data: null })
+    const [row] = await databases
+      .database()
+      .select({ name: salons.name })
+      .from(salons)
+      .where(eq(salons.id, salon.id))
+    expect(row?.name).toBe('Before')
+  })
+
   it.each([
     ['a salon that was deleted', { deletedAt: '2026-11-20T09:00:00Z' }],
     ['a salon that is not there', null],
@@ -475,6 +755,30 @@ describe('SalonRepository.delete', () => {
     })
   })
 
+  it('should wait for a delete of the salon under way, and not find the salon once it is deleted', async () => {
+    // Arrange
+    const salon = await storedSalon()
+    let heldAt = 0n
+
+    // Act
+    const deleted = await databases.whileHeld(
+      (held) => held`select id from salons where id = ${salon.id} for update`,
+      async (held) => {
+        const [removed] = await held<{ at: string }[]>`
+          update salons set "deletedAt" = clock_timestamp(), "updatedAt" = clock_timestamp()
+          where id = ${salon.id}
+          returning (extract(epoch from "updatedAt") * 1000000)::bigint::text as at
+        `
+        heldAt = BigInt(removed?.at ?? '0')
+      },
+      () => repository().delete(salon.id),
+    )
+
+    // Assert
+    expect(deleted).toEqual({ type: 'success', data: { type: 'notFound' } })
+    expect(await stampOf(salon.id)).toBe(heldAt)
+  })
+
   it.each([
     ['a salon that was deleted', { deletedAt: '2026-11-20T09:00:00Z' }],
     ['a salon that is not there', null],
@@ -521,6 +825,32 @@ describe('SalonRepository on a database that is gone', () => {
         message,
         cause: expect.objectContaining({ code: 'CONNECTION_ENDED' }),
       },
+    })
+  })
+})
+
+describe('SalonRepository.findById at one moment', () => {
+  it('should read the salon and its calendar at one moment: a day written while the read waits is not in the calendar', async () => {
+    // Arrange
+    const salon = await storedSalon()
+
+    // Act
+    const found = await databases.whileHeld(
+      (held) => held`lock table opening_hours in access exclusive mode`,
+      (held) =>
+        held`insert into opening_hours ("salonId", "dayOfWeek", date, "openTime", "closeTime") values (${salon.id}, 'monday', '2026-12-07', '10:00', '19:00')`,
+      () => repository().findById(salon.id),
+    )
+    const later = await repository().findById(salon.id)
+
+    // Assert
+    expect(found).toMatchObject({
+      type: 'success',
+      data: { salon: { id: salon.id }, openingHours: [] },
+    })
+    expect(later).toMatchObject({
+      type: 'success',
+      data: { openingHours: [{ date: '2026-12-07' }] },
     })
   })
 })

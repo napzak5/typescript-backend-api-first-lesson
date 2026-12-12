@@ -50,11 +50,8 @@ const storedRow = (
   overrides: Parameters<typeof insertStock>[3] = {},
 ) => insertStock(databases.database(), salonId, productId, overrides)
 
-/** What a row holds, all of it available. */
-const stock = (amount: string) => ({
-  currentStock: amount,
-  availableStock: amount,
-})
+/** What a row holds. */
+const stock = (amount: string) => ({ currentStock: amount })
 
 type Product = Awaited<ReturnType<typeof storedProduct>>
 type Row = Awaited<ReturnType<typeof storedRow>>
@@ -364,6 +361,38 @@ describe('InventoryAlertRepository.listFacts', () => {
         ].toSorted((a, b) =>
           compareText(a.acknowledgement.id, b.acknowledgement.id),
         ),
+      },
+    })
+  })
+
+  it('should place the products by the code points of their codes, whatever the collation of the column', async () => {
+    // Arrange
+    await databases.collatedByLanguage('products.productCode')
+    const salonId = await storedSalon()
+    const lowOf = (productCode: string) =>
+      storedProduct(salonId, { productCode, minimumStock: '5.00' })
+    const dashed = await lowOf('a-1')
+    const upper = await lowOf('A10')
+    const plain = await lowOf('a2')
+    for (const product of [dashed, upper, plain]) {
+      await storedRow(salonId, product.id, stock('1.00'))
+    }
+
+    // Act
+    const listed = await repository().listFacts({
+      salonId,
+      lastExpiringDay: '2026-12-31',
+    })
+
+    // Assert
+    expect(inOrder(listed)).toMatchObject({
+      type: 'success',
+      data: {
+        products: [
+          productFactOf(upper, '1.00', 1),
+          productFactOf(dashed, '1.00', 2),
+          productFactOf(plain, '1.00', 3),
+        ],
       },
     })
   })
@@ -681,11 +710,28 @@ describe('InventoryAlertRepository.acknowledge', () => {
     // Assert
     expect(acknowledged).toEqual({
       type: 'success',
-      data: {
-        type: 'unknownTimeZone',
-        salonId,
-        timezone: 'Mars/Olympus_Mons',
-      },
+      data: { type: 'timeZoneUnknown' },
+    })
+    expect(await acknowledgementsOf(low.id)).toEqual([])
+  })
+
+  it('should find no product of a deleted salon, for a reader of every salon', async () => {
+    // Arrange
+    const salonId = await storedSalon({ deletedAt: '2026-12-01T00:00:00Z' })
+    const low = await storedProduct(salonId, { minimumStock: '5.00' })
+    await storedRow(salonId, low.id, stock('2.00'))
+
+    // Act
+    const acknowledged = await repository().acknowledge(
+      EVERY_SALON,
+      requestOf(low),
+      NOW,
+    )
+
+    // Assert
+    expect(acknowledged).toEqual({
+      type: 'success',
+      data: { type: 'notFound' },
     })
     expect(await acknowledgementsOf(low.id)).toEqual([])
   })
@@ -758,7 +804,7 @@ describe('InventoryAlertRepository.acknowledge', () => {
     const acknowledged = await databases.whileHeld(
       (held) => held`select id from inventory where id = ${row.id} for update`,
       (held) =>
-        held`update inventory set "currentStock" = 0, "availableStock" = 0 where id = ${row.id}`,
+        held`update inventory set "currentStock" = 0 where id = ${row.id}`,
       () => repository().acknowledge(reachOf(salonId), requestOf(low), NOW),
     )
 

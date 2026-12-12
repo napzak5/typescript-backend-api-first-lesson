@@ -71,7 +71,7 @@ generated client (as `X-Request-Id`).
 - A Japanese sentence has no 「。」 at its end; two sentences have one between them.
 - `Must be …` is 「〜にしてください」, `Must not …` is 「〜にはできません」 or 「〜は指定できません」, and `Must name a …` is 「〜を指定してください」, in a message named by what is to be named (`aCustomer`).
 - What the request points at is 「この〜」 (「このサロンのスタッフを指定してください」); an ID that points at nothing is told 「存在する〜を指定してください」. A thing that is looked for by the ID of its owner is 「この ID の〜」.
-- The Japanese words are those of the other sentences of the API (顧客, スタッフ, 売上, 支払い, 発注, 施術記録, カルテ), and a word the API has not said yet is that of the screens (void 取り消し, no-show 無断キャンセル, dismiss 却下, reserved 引当済み, erase 消去). A mail says 「サインイン」 and 「サインアウト」, as the screens do.
+- The Japanese words are those of the other sentences of the API (顧客, スタッフ, 売上, 支払い, 発注, 施術記録, カルテ), and a word the API has not said yet is that of the screens (void 取り消し, no-show 無断キャンセル, dismiss 却下, acknowledged 確認済み, erase 消去). A mail says 「サインイン」 and 「サインアウト」, as the screens do.
 - The English names of the entities and the English sentences stay as the API has always said them.
 
 ### A new kind of error

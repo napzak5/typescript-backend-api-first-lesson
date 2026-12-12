@@ -116,7 +116,6 @@ describe('the operations of the booking screens', () => {
 
   describe.each(
     only(
-      'readSlots',
       'book',
       'readOwnBooking',
       'readOwnBookings',
@@ -289,6 +288,12 @@ describe('the operations of the booking screens', () => {
       answering(() => page([]))
 
       expect(await readSlots(SLOTS)).toEqual({ type: 'found', slots: [] })
+    })
+
+    it('should have failed when the API knows no session: the guard of the session says what stands in the way', async () => {
+      answering(() => problem(401))
+
+      expect(await readSlots(SLOTS)).toEqual({ type: 'failed' })
     })
 
     it.each([

@@ -20,8 +20,8 @@ export class RescheduleBookingUseCase {
   constructor(private readonly dependencies: BookingUseCaseDependencies) {}
 
   /**
-   * Moves a booking that is a draft, pending or confirmed to another time
-   * and to another staff member in charge. The service lines move with the
+   * Moves a booking that is pending or confirmed to another time and to
+   * another staff member in charge. The service lines move with the
    * booking, and those of the staff member who was in charge go to the new
    * one. The status stays what it is.
    *

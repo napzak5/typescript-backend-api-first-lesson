@@ -260,8 +260,6 @@ describe('RegisterUseCase', () => {
       'a locked account',
       { status: 'locked', lockedUntil: secondsFromNow(10 * 60) },
     ],
-    ['a suspended account', { status: 'suspended' }],
-    ['an inactive account', { status: 'inactive' }],
     ['an account with the status deleted', { status: 'deleted' }],
     [
       'an active account whose address is not verified',
@@ -296,7 +294,7 @@ describe('RegisterUseCase', () => {
       unverifiedAccount({ emailVerificationExpiry: verificationMailedAgo(5) }),
     ],
     ['an active account', userAccount({ email: EMAIL })],
-    ['a suspended account', userAccount({ email: EMAIL, status: 'suspended' })],
+    ['a locked account', userAccount({ email: EMAIL, status: 'locked' })],
   ])('hashes the password exactly once for %s', async (_case, found) => {
     const { dependencies } = finding(found)
 

@@ -1,5 +1,6 @@
 import type { PurchaseOrderUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { approvePurchaseOrderHandler } from './approve-purchase-order.handler'
 import { cancelPurchaseOrderHandler } from './cancel-purchase-order.handler'
@@ -35,23 +36,33 @@ export const createPurchaseOrderRouter = (
   const router = Router()
 
   router.get('/', listPurchaseOrdersHandler(dependencies, authenticated))
-  router.post('/', createPurchaseOrderHandler(dependencies, authenticated))
+  router.post(
+    '/',
+    jsonBody,
+    createPurchaseOrderHandler(dependencies, authenticated),
+  )
   router.get(
     '/reorder-suggestions',
     listReorderSuggestionsHandler(dependencies, authenticated),
   )
   router.get('/:id', getPurchaseOrderHandler(dependencies, authenticated))
-  router.patch('/:id', updatePurchaseOrderHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updatePurchaseOrderHandler(dependencies, authenticated),
+  )
   router.post(
     '/:id/approve',
     approvePurchaseOrderHandler(dependencies, authenticated),
   )
   router.post(
     '/:id/cancel',
+    jsonBody,
     cancelPurchaseOrderHandler(dependencies, authenticated),
   )
   router.post(
     '/:id/receive',
+    jsonBody,
     receivePurchaseOrderHandler(dependencies, authenticated),
   )
 

@@ -346,9 +346,13 @@ const customerRules: ModelRule[] = [
  */
 const authRules: ModelRule[] = [
   {
+    // An account is read only while it is not deleted: the status `deleted`,
+    // which the erasure of a customer writes with `deletedAt`, is never
+    // shown.
     model: 'Models.UserResponse',
     table: 'users',
     kind: 'response',
+    narrowed: ['status'],
     omittedColumns: [
       'passwordHash',
       'twoFactorSecret',
@@ -522,12 +526,14 @@ const staffRules: ModelRule[] = [
   },
   // The account of a staff member is a user that names the staff member,
   // and such a user has a role of a salon (`users_staff_needs_salon_role`):
-  // of the roles of `user_role`, never 'customer' or 'admin'.
+  // of the roles of `user_role`, never 'customer' or 'admin'. It is made
+  // active by the acceptance of an invitation, so it is never unverified,
+  // and a deleted account is not read.
   {
     model: 'Models.StaffAccountResponse',
     table: 'users',
     kind: 'response',
-    narrowed: ['role'],
+    narrowed: ['role', 'status'],
     omittedColumns: staffAccountHiddenColumns,
   },
   // The salon changes the role of the account and nothing else of it.
@@ -567,14 +573,9 @@ const bookingSystemColumns = [
   'discountAmount',
   'taxAmount',
   'totalAmount',
-  'pointsUsed',
-  'pointsEarned',
-  'reminderSent',
-  'reminderSentAt',
   'cancelledAt',
   'cancelledBy',
   'cancellationReason',
-  'cancellationFee',
   'completedAt',
   'actualStartTime',
   'actualEndTime',
@@ -614,8 +615,6 @@ const bookingServiceSystemColumns = [
 const bookingColumnsOfTheSalon = [
   'internalNotes',
   'source',
-  'reminderSent',
-  'reminderSentAt',
   'actualStartTime',
   'actualEndTime',
   'cancelledBy',
@@ -818,11 +817,14 @@ const paymentRules: ModelRule[] = [
     omittedColumns: ['id', 'saleId', 'createdAt'],
   },
   {
+    // A payment records money the till received: its status is one of
+    // those a received payment has (`payment_transactions_status_received`),
+    // never one that only a sale has.
     model: 'Models.PaymentResponse',
     table: 'paymentTransactions',
     kind: 'response',
-    // jsonb columns without a defined structure.
-    omittedColumns: ['processorResponse', 'metadata'],
+    narrowed: ['status'],
+    omittedColumns: [],
   },
   {
     // Inserts one payment transaction for the sale in the path.
@@ -834,16 +836,9 @@ const paymentRules: ModelRule[] = [
       'saleId',
       'transactionNumber',
       'status',
-      'processorTransactionId',
-      'processorResponse',
-      'errorCode',
-      'errorMessage',
-      'processedAt',
-      'failedAt',
       'refundedAt',
       'refundAmount',
       'refundReason',
-      'metadata',
       'createdAt',
       'updatedAt',
     ],
@@ -893,13 +888,13 @@ const paymentRules: ModelRule[] = [
 ]
 
 /**
- * Columns of `reviews` that a request never writes. The system sets
- * `isVerified`, the helpful and report actions change `helpfulCount` and
- * `reportCount`, and no operation writes the owner response yet.
+ * Columns of `reviews` that a create or an update request never writes. The
+ * helpful and report actions change `helpfulCount` and `reportCount`, and
+ * the response of the salon (`respond`) writes `ownerResponse` and
+ * `ownerRespondedAt`.
  */
 const reviewManagedColumns = [
   'id',
-  'isVerified',
   'helpfulCount',
   'reportCount',
   'ownerResponse',
@@ -956,7 +951,6 @@ const reviewRules: ModelRule[] = [
       'title',
       'comment',
       'imageUrls',
-      'isVerified',
       'reportCount',
       'ownerResponse',
       'ownerRespondedAt',
@@ -1008,8 +1002,6 @@ const productManagedColumns = [
 const inventoryManagedColumns = [
   'id',
   'currentStock',
-  'availableStock',
-  'reservedStock',
   'lastCountedAt',
   'lastCountedBy',
   'createdAt',
@@ -1085,9 +1077,13 @@ const inventoryRules: ModelRule[] = [
     omittedColumns: [...inventoryManagedColumns, 'salonId', 'productId'],
   },
   {
+    // A movement is read with the stock row it moved, which is there: the
+    // movements of a removed row are no longer listed, although the column
+    // is null once the row is removed.
     model: 'Models.InventoryTransactionResponse',
     table: 'inventoryTransactions',
     kind: 'response',
+    nonNullable: ['inventoryId'],
     omittedColumns: [],
   },
   {
@@ -1107,9 +1103,12 @@ const inventoryRules: ModelRule[] = [
   },
   {
     // The items, the supplier and the amounts of an order are not changed.
+    // An update writes an open status only: a receipt delivers an order and
+    // a cancellation cancels it.
     model: 'Models.PurchaseOrderUpdateRequest',
     table: 'purchaseOrders',
     kind: 'update',
+    narrowed: ['status'],
     omittedColumns: [
       ...purchaseOrderManagedColumns,
       'salonId',

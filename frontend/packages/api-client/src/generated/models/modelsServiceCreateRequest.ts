@@ -58,17 +58,17 @@ export interface ModelsServiceCreateRequest {
   /** 採用している価格戦略 */
   pricingStrategy: ModelsPricingStrategyType;
   /**
-     * 画像 URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。画像が登録されていない場合はnull
+     * 画像 URL。画像が登録されていない場合はnull
      * @maxLength 500
      * @nullable
      */
   imageUrl: string | null;
   /** サービス画像の URL 一覧。それぞれ、imageUrl と同じ形の URL に限る。画像がない場合は空配列 */
   imageUrls: string[];
-  /** 必要なスタッフレベル。全スタッフが対応可能な場合はnull */
+  /** 必要なスタッフレベル。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。全スタッフが対応可能な場合はnull */
   requiredStaffLevel: ModelsStaffLevelType | null;
   /**
-     * 1 日あたりの提供上限。日次制限がない場合はnull
+     * 1 日あたりの提供上限。空き枠の一覧と、顧客が自分で入れる予約(日時の変更を含む)だけが使い、サロンが予約台帳に入れる予約は止めない。日次制限がない場合はnull
      * @minimum 1
      * @nullable
      */

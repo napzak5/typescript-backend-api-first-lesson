@@ -356,6 +356,72 @@ describe('ProductRepository.list', () => {
     // Assert
     expect(listed).toEqual({ type: 'success', data: null })
   })
+
+  it('should list a page after a product the filters leave out, from its place', async () => {
+    // Arrange
+    const salonId = await storedShelf()
+    const [inactive] = await databases
+      .database()
+      .select()
+      .from(products)
+      .where(eq(products.productCode, 'B-200'))
+
+    // Act
+    const listed = await repository().list(
+      criteriaOf(salonId, {
+        isActive: true,
+        after: productIdSchema.parse(inactive?.id),
+      }),
+    )
+
+    // Assert
+    expect(codesOf(listed)).toEqual(['C-300'])
+    expect(listed).toMatchObject({
+      type: 'success',
+      data: { total: 2, hasMore: false },
+    })
+  })
+
+  it('should order the codes by their code points, and page by them, whatever the collation of the column', async () => {
+    // Arrange
+    await databases.collatedByLanguage('products.productCode')
+    const salonId = await storedSalon()
+    await storedProduct(salonId, { productCode: 'a-1' })
+    const upper = await storedProduct(salonId, { productCode: 'A10' })
+    await storedProduct(salonId, { productCode: 'a2' })
+
+    // Act
+    const listed = await repository().list(criteriaOf(salonId))
+    const after = await repository().list(
+      criteriaOf(salonId, { after: upper.id }),
+    )
+
+    // Assert
+    expect(codesOf(listed)).toEqual(['A10', 'a-1', 'a2'])
+    expect(codesOf(after)).toEqual(['a-1', 'a2'])
+  })
+
+  it('should read the page and the count at one moment: a product written while the list waits is in neither', async () => {
+    // Arrange
+    const salonId = await storedSalon()
+    await storedProduct(salonId, { productCode: 'A-100' })
+
+    // Act
+    const listed = await databases.whileHeld(
+      (held) => held`lock table products in access exclusive mode`,
+      (held) =>
+        held`insert into products ("salonId", "productCode", name, unit) values (${salonId}, 'B-200', 'Written meanwhile', '本')`,
+      () => repository().list(criteriaOf(salonId)),
+    )
+
+    // Assert
+    expect(codesOf(listed)).toEqual(['A-100'])
+    expect(listed).toMatchObject({ type: 'success', data: { total: 1 } })
+    expect(codesOf(await repository().list(criteriaOf(salonId)))).toEqual([
+      'A-100',
+      'B-200',
+    ])
+  })
 })
 
 describe('ProductRepository.update', () => {
@@ -600,7 +666,7 @@ describe('ProductRepository.delete', () => {
       (held) =>
         held`select id from products where id = ${product.id} for key share`,
       (held) =>
-        held`insert into inventory ("salonId", "productId", "currentStock", "availableStock") values (${salonId}, ${product.id}, 10, 10)`,
+        held`insert into inventory ("salonId", "productId", "currentStock") values (${salonId}, ${product.id}, 10)`,
       () => repository().delete(salonId, product.id),
     )
 

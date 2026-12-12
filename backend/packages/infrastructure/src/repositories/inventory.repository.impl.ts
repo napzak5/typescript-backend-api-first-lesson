@@ -2,6 +2,7 @@ import {
   inventory,
   inventoryTransactions,
   products,
+  salons,
 } from '@beauty-salon-backend/database'
 import {
   type DbInventory,
@@ -37,6 +38,7 @@ import {
   count,
   desc,
   eq,
+  exists,
   getTableColumns,
   gt,
   inArray,
@@ -53,6 +55,7 @@ import { describeDatabaseError } from '../database/failure'
 import type { Database, DatabaseExecutor } from '../database/index'
 import { AT_ONE_MOMENT } from '../database/snapshot'
 import { rowWritten, written, writtenFor } from '../database/written'
+import { byCodePoint } from './_shared/code-point-order'
 import { uniqueViolation } from './_shared/unique-violation'
 
 /**
@@ -101,12 +104,27 @@ const attempt = async <T>(
     toDomainError(message, lotNumber),
   )
 
-/** The rows of the salons the reach covers. */
-const within = (reach: LedgerReach): SQL | undefined =>
-  match(reach)
-    .with({ type: 'everySalon' }, () => undefined)
-    .with({ type: 'salon' }, ({ salonId }) => eq(inventory.salonId, salonId))
-    .exhaustive()
+/**
+ * The rows of the salons the reach covers that are not deleted: a deleted
+ * salon is as if it were not there, and so is its stock.
+ */
+const within = (
+  executor: DatabaseExecutor,
+  reach: LedgerReach,
+): SQL | undefined =>
+  and(
+    match(reach)
+      .returnType<SQL | undefined>()
+      .with({ type: 'everySalon' }, () => undefined)
+      .with({ type: 'salon' }, ({ salonId }) => eq(inventory.salonId, salonId))
+      .exhaustive(),
+    exists(
+      executor
+        .select({ id: salons.id })
+        .from(salons)
+        .where(and(eq(salons.id, inventory.salonId), isNull(salons.deletedAt))),
+    ),
+  )
 
 const inventoryColumns = getTableColumns(inventory)
 
@@ -119,9 +137,10 @@ const inventoryColumns = getTableColumns(inventory)
 const lotOrder = sql<string>`coalesce(${inventory.lotNumber}, '')`
 
 /**
- * Keyset pagination on (product code, lot number, ID): the page starts
- * after the row the cursor names, which must be one the reach covers to
- * say where. Undefined for no cursor, null for a cursor that names no row.
+ * Keyset pagination on (product code, lot number, ID), the texts by their
+ * code points: the page starts after the row the cursor names, which must
+ * be one the reach covers to say where. Undefined for no cursor, null for a
+ * cursor that names no row.
  */
 const afterRowOfStockList = async (
   executor: DatabaseExecutor,
@@ -144,12 +163,13 @@ const afterRowOfStockList = async (
     return null
   }
 
-  return sql`(${products.productCode}, ${lotOrder}, ${inventory.id}) > (${cursor.productCode}::varchar, ${cursor.lot}::varchar, ${cursor.id}::uuid)`
+  return sql`(${byCodePoint(products.productCode)}, ${byCodePoint(lotOrder)}, ${inventory.id}) > (${byCodePoint(sql`${cursor.productCode}::varchar`)}, ${byCodePoint(sql`${cursor.lot}::varchar`)}, ${cursor.id}::uuid)`
 }
 
+/** The order of the lists of stock rows: product code, lot number, ID. */
 const STOCK_LIST_ORDER = [
-  asc(products.productCode),
-  asc(lotOrder),
+  asc(byCodePoint(products.productCode)),
+  asc(byCodePoint(lotOrder)),
   asc(inventory.id),
 ]
 
@@ -206,12 +226,7 @@ export class InventoryRepository implements IInventoryRepository {
 
             const [inserted] = await tx
               .insert(inventory)
-              .values({
-                ...row,
-                currentStock: '0',
-                availableStock: '0',
-                reservedStock: '0',
-              })
+              .values({ ...row, currentStock: '0' })
               .returning()
 
             return inserted === undefined
@@ -233,7 +248,7 @@ export class InventoryRepository implements IInventoryRepository {
       const [row] = await this.db
         .select()
         .from(inventory)
-        .where(and(eq(inventory.id, id), within(reach)))
+        .where(and(eq(inventory.id, id), within(this.db, reach)))
         .limit(1)
 
       return row ?? null
@@ -250,41 +265,43 @@ export class InventoryRepository implements IInventoryRepository {
   }: InventoryListCriteria): Promise<
     Result<InventoryList | null, DomainError>
   > {
-    const filters = and(
-      within(reach),
-      salonId === null ? undefined : eq(inventory.salonId, salonId),
-      productId === null ? undefined : eq(inventory.productId, productId),
-      lotNumber === null ? undefined : eq(inventory.lotNumber, lotNumber),
-    )
+    // The cursor, the page and the count of what matches are of one
+    // moment (`AT_ONE_MOMENT`).
+    return attempt('Failed to list stock rows', undefined, () =>
+      this.db.transaction(async (tx): Promise<InventoryList | null> => {
+        const reached = within(tx, reach)
+        const filters = and(
+          reached,
+          salonId === null ? undefined : eq(inventory.salonId, salonId),
+          productId === null ? undefined : eq(inventory.productId, productId),
+          lotNumber === null ? undefined : eq(inventory.lotNumber, lotNumber),
+        )
 
-    return attempt('Failed to list stock rows', undefined, async () => {
-      const afterCursor = await afterRowOfStockList(
-        this.db,
-        after,
-        within(reach),
-      )
-      if (afterCursor === null) {
-        return null
-      }
+        const afterCursor = await afterRowOfStockList(tx, after, reached)
+        if (afterCursor === null) {
+          return null
+        }
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select(inventoryColumns)
           .from(inventory)
           .innerJoin(products, eq(products.id, inventory.productId))
           .where(and(filters, afterCursor))
           .orderBy(...STOCK_LIST_ORDER)
           // One extra row tells whether another page follows.
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(inventory).where(filters),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(inventory)
+          .where(filters)
 
-      return {
-        rows: page.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          rows: page.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async listLowStock({
@@ -295,57 +312,59 @@ export class InventoryRepository implements IInventoryRepository {
   }: InventoryLowStockCriteria): Promise<
     Result<InventoryList | null, DomainError>
   > {
-    // The stock of each product at the salon, over all its rows.
-    const totals = this.db
-      .select({
-        productId: inventory.productId,
-        stock: sql<string>`sum(${inventory.currentStock})`.as('stock'),
-      })
-      .from(inventory)
-      .where(eq(inventory.salonId, salonId))
-      .groupBy(inventory.productId)
-      .as('totals')
-    const filters = and(
-      eq(inventory.salonId, salonId),
-      eq(products.isActive, true),
-      threshold === null
-        ? sql`${totals.stock} <= ${products.minimumStock}`
-        : sql`${totals.stock} <= ${threshold}::numeric`,
-    )
+    // The cursor, the page and the count of what matches are of one
+    // moment (`AT_ONE_MOMENT`).
+    return attempt('Failed to list low stock', undefined, () =>
+      this.db.transaction(async (tx): Promise<InventoryList | null> => {
+        // The stock of each product at the salon, over all its rows.
+        const totals = tx
+          .select({
+            productId: inventory.productId,
+            stock: sql<string>`sum(${inventory.currentStock})`.as('stock'),
+          })
+          .from(inventory)
+          .where(eq(inventory.salonId, salonId))
+          .groupBy(inventory.productId)
+          .as('totals')
+        const filters = and(
+          eq(inventory.salonId, salonId),
+          eq(products.isActive, true),
+          threshold === null
+            ? sql`${totals.stock} <= ${products.minimumStock}`
+            : sql`${totals.stock} <= ${threshold}::numeric`,
+        )
 
-    return attempt('Failed to list low stock', undefined, async () => {
-      const afterCursor = await afterRowOfStockList(
-        this.db,
-        after,
-        eq(inventory.salonId, salonId),
-      )
-      if (afterCursor === null) {
-        return null
-      }
+        const afterCursor = await afterRowOfStockList(
+          tx,
+          after,
+          eq(inventory.salonId, salonId),
+        )
+        if (afterCursor === null) {
+          return null
+        }
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select(inventoryColumns)
           .from(inventory)
           .innerJoin(products, eq(products.id, inventory.productId))
           .innerJoin(totals, eq(totals.productId, inventory.productId))
           .where(and(filters, afterCursor))
           .orderBy(...STOCK_LIST_ORDER)
-          .limit(limit + 1),
-        this.db
+          .limit(limit + 1)
+        const counted = await tx
           .select({ total: count() })
           .from(inventory)
           .innerJoin(products, eq(products.id, inventory.productId))
           .innerJoin(totals, eq(totals.productId, inventory.productId))
-          .where(filters),
-      ])
+          .where(filters)
 
-      return {
-        rows: page.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          rows: page.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async listExpiring({
@@ -362,46 +381,51 @@ export class InventoryRepository implements IInventoryRepository {
       gt(inventory.currentStock, '0'),
     )
 
-    return attempt('Failed to list expiring stock', undefined, async () => {
-      // Keyset pagination on (expiry date, ID), from a row of the salon
-      // that has an expiry date to say where.
-      const [cursor] =
-        after === null
-          ? []
-          : await this.db
-              .select({ expiryDate: inventory.expiryDate, id: inventory.id })
-              .from(inventory)
-              .where(
-                and(
-                  eq(inventory.id, after),
-                  eq(inventory.salonId, salonId),
-                  isNotNull(inventory.expiryDate),
-                ),
-              )
-      if (after !== null && cursor === undefined) {
-        return null
-      }
-      const afterCursor =
-        cursor === undefined
-          ? undefined
-          : sql`(${inventory.expiryDate}, ${inventory.id}) > (${cursor.expiryDate}::date, ${cursor.id}::uuid)`
+    // The cursor, the page and the count of what matches are of one
+    // moment (`AT_ONE_MOMENT`).
+    return attempt('Failed to list expiring stock', undefined, () =>
+      this.db.transaction(async (tx): Promise<InventoryList | null> => {
+        // Keyset pagination on (expiry date, ID), from a row of the salon
+        // that has an expiry date to say where.
+        const [cursor] =
+          after === null
+            ? []
+            : await tx
+                .select({ expiryDate: inventory.expiryDate, id: inventory.id })
+                .from(inventory)
+                .where(
+                  and(
+                    eq(inventory.id, after),
+                    eq(inventory.salonId, salonId),
+                    isNotNull(inventory.expiryDate),
+                  ),
+                )
+        if (after !== null && cursor === undefined) {
+          return null
+        }
+        const afterCursor =
+          cursor === undefined
+            ? undefined
+            : sql`(${inventory.expiryDate}, ${inventory.id}) > (${cursor.expiryDate}::date, ${cursor.id}::uuid)`
 
-      const [page, counted] = await Promise.all([
-        this.db
+        const page = await tx
           .select()
           .from(inventory)
           .where(and(filters, afterCursor))
           .orderBy(asc(inventory.expiryDate), asc(inventory.id))
-          .limit(limit + 1),
-        this.db.select({ total: count() }).from(inventory).where(filters),
-      ])
+          .limit(limit + 1)
+        const counted = await tx
+          .select({ total: count() })
+          .from(inventory)
+          .where(filters)
 
-      return {
-        rows: page.slice(0, limit),
-        total: totalOf(counted),
-        hasMore: page.length > limit,
-      }
-    })
+        return {
+          rows: page.slice(0, limit),
+          total: totalOf(counted),
+          hasMore: page.length > limit,
+        }
+      }, AT_ONE_MOMENT),
+    )
   }
 
   async update(
@@ -424,7 +448,7 @@ export class InventoryRepository implements IInventoryRepository {
               .select({ requiresLotTracking: products.requiresLotTracking })
               .from(inventory)
               .innerJoin(products, eq(products.id, inventory.productId))
-              .where(and(eq(inventory.id, id), within(reach)))
+              .where(and(eq(inventory.id, id), within(tx, reach)))
               .for('key share', { of: products })
             if (held === undefined) {
               return { type: 'notFound' }
@@ -444,7 +468,7 @@ export class InventoryRepository implements IInventoryRepository {
           const [updated] = await tx
             .update(inventory)
             .set({ ...changes, updatedAt: CLOCK })
-            .where(and(eq(inventory.id, id), within(reach)))
+            .where(and(eq(inventory.id, id), within(tx, reach)))
             .returning()
 
           return updated === undefined
@@ -468,7 +492,7 @@ export class InventoryRepository implements IInventoryRepository {
           const [held] = await tx
             .select({ currentStock: inventory.currentStock })
             .from(inventory)
-            .where(and(eq(inventory.id, id), within(reach)))
+            .where(and(eq(inventory.id, id), within(tx, reach)))
             .for('update')
           if (held === undefined) {
             return { type: 'notFound' }
@@ -507,30 +531,27 @@ export class InventoryRepository implements IInventoryRepository {
             const [held] = await tx
               .select({
                 currentStock: inventory.currentStock,
-                belowReserved: sql<boolean>`${inventory.currentStock} + ${quantity} < ${inventory.reservedStock}`,
+                belowZero: sql<boolean>`${inventory.currentStock} + ${quantity} < 0`,
                 overLimit: sql<boolean>`${inventory.currentStock} + ${quantity} > ${MAX_STOCK}`,
               })
               .from(inventory)
-              .where(and(eq(inventory.id, id), within(reach)))
+              .where(and(eq(inventory.id, id), within(tx, reach)))
               .for('update')
             if (held === undefined) {
               return Result.success({ type: 'notFound' })
             }
-            if (held.belowReserved) {
-              return Result.success({ type: 'belowReserved' })
+            if (held.belowZero) {
+              return Result.success({ type: 'belowZero' })
             }
             if (held.overLimit) {
               return Result.success({ type: 'overLimit' })
             }
 
-            // The reserved stock stays, so what is available moves with
-            // what there is.
             const moved = rowWritten('Update of moved stock row')(
               await tx
                 .update(inventory)
                 .set({
                   currentStock: sql`${inventory.currentStock} + ${quantity}`,
-                  availableStock: sql`${inventory.availableStock} + ${quantity}`,
                   updatedAt: CLOCK,
                 })
                 .where(eq(inventory.id, id))
@@ -607,7 +628,7 @@ export class InventoryRepository implements IInventoryRepository {
         const [row] = await tx
           .select({ id: inventory.id })
           .from(inventory)
-          .where(and(eq(inventory.id, inventoryId), within(reach)))
+          .where(and(eq(inventory.id, inventoryId), within(tx, reach)))
         if (row === undefined) {
           return { type: 'inventoryNotFound' }
         }
@@ -706,7 +727,6 @@ export class InventoryRepository implements IInventoryRepository {
                 counted: sql<string>`${counted}::text`,
                 difference: sql<string>`(${counted} - ${inventory.currentStock})::text`,
                 differs: sql<boolean>`${counted} <> ${inventory.currentStock}`,
-                belowReserved: sql<boolean>`${counted} < ${inventory.reservedStock}`,
               })
               .from(inventory)
               .where(
@@ -727,17 +747,7 @@ export class InventoryRepository implements IInventoryRepository {
                 ),
               })
             }
-            const below = found.find(({ belowReserved }) => belowReserved)
-            if (below !== undefined) {
-              return Result.success({
-                type: 'belowReserved',
-                inventoryId: below.id,
-              })
-            }
-
-            // The reserved stock stays, so what is available is what was
-            // counted less it. A row that does not differ is written too:
-            // it was counted.
+            // A row that does not differ is written too: it was counted.
             const countedRows = writtenFor('Update of counted stock rows')(
               found,
               ({ id }) => id,
@@ -745,7 +755,6 @@ export class InventoryRepository implements IInventoryRepository {
                 .update(inventory)
                 .set({
                   currentStock: counted,
-                  availableStock: sql`${counted} - ${inventory.reservedStock}`,
                   lastCountedAt: countedAt,
                   lastCountedBy: performedBy,
                   updatedAt: countedAt,
@@ -822,8 +831,8 @@ export class InventoryRepository implements IInventoryRepository {
     salonId: SalonId,
     category: string | null,
   ): Promise<Result<DbInventoryValueCategory[], DomainError>> {
-    // Stock times purchase price, without one at 0, rounded half up to the
-    // yen once a category is summed.
+    // Stock times purchase price, without one at 0, rounded half up to a
+    // whole amount once a category is summed.
     const value = sql`round(sum(${inventory.currentStock} * coalesce(${products.purchasePrice}, 0)))`
 
     // One statement reads one snapshot and waits for no lock.
@@ -844,7 +853,10 @@ export class InventoryRepository implements IInventoryRepository {
           ),
         )
         .groupBy(products.category)
-        .orderBy(desc(value), sql`${products.category} asc nulls last`)
+        .orderBy(
+          desc(value),
+          sql`${byCodePoint(products.category)} asc nulls last`,
+        )
         .execute(),
     )
   }

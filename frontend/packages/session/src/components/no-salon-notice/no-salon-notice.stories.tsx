@@ -10,4 +10,10 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-export const NoSalon: Story = {}
+/** Below the heading of a screen whose first read was refused: the customer ledger */
+export const InPlaceOfContent: Story = {}
+
+/** The start of an application, which the notice is */
+export const OwnScreen: Story = {
+  args: { kind: 'screen' },
+}

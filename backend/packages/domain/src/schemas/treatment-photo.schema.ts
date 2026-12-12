@@ -6,7 +6,7 @@ import type {
   ApiTreatmentPhotoBulkCreateRequest,
   ApiTreatmentPhotoCreateRequest,
 } from '../models/treatment-record'
-import { MAX_INTEGER, nonBlankText } from './rules'
+import { MAX_INTEGER, nonBlankText, webAddressUpTo } from './rules'
 
 /**
  * Validation of the photos added to a treatment record. The shapes are
@@ -23,8 +23,8 @@ import { MAX_INTEGER, nonBlankText } from './rules'
 const treatmentPhotoSchema = z
   .strictObject({
     photoType: TreatmentPhotoTypeSchema,
-    photoUrl: z.httpUrl().max(500),
-    thumbnailUrl: z.httpUrl().max(500).nullable(),
+    photoUrl: webAddressUpTo(500),
+    thumbnailUrl: webAddressUpTo(500).nullable(),
     angle: nonBlankText.max(50).nullable(),
     description: nonBlankText.nullable(),
     isPublic: z.boolean(),

@@ -150,6 +150,10 @@ describe('UserReadMapper.toApiUser', () => {
 
   it.each<[string, Partial<DbUser>]>([
     ['a timestamp that is not one', { lastLoginAt: 'yesterday' }],
+    [
+      'the status deleted, which an account that is read never has',
+      { status: 'deleted', deletedAt: '2026-11-20 10:00:00+09' },
+    ],
   ])(
     'reports a stored user with %s as a database error',
     (_case, overrides) => {

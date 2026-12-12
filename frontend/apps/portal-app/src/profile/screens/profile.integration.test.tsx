@@ -1,8 +1,17 @@
+import type {
+  ModelsCustomerUpdateRequest,
+  ModelsPointEarnRequest,
+} from '@beauty-salon-frontend/api-client'
 import { applications } from '@beauty-salon-frontend/brand'
 import { languageStore } from '@beauty-salon-frontend/io'
 import { findAccessibilityViolations } from '@beauty-salon-frontend/testing'
 import { asked } from '@beauty-salon-frontend/testing/answers'
-import { giveBack, takeAway, testApi } from '@beauty-salon-frontend/testing/api'
+import {
+  giveBack,
+  idOf,
+  takeAway,
+  testApi,
+} from '@beauty-salon-frontend/testing/api'
 import {
   address,
   asTheApplicationKeeps,
@@ -22,6 +31,7 @@ import { renderAt } from '../../__tests__/screens'
 import {
   accessTokenOf,
   ask,
+  change,
   NEWCOMER,
   NEWCOMER_PASSWORD,
   registerNewcomer,
@@ -87,11 +97,38 @@ const storedProfile = async (email: string) => {
   return row
 }
 
-/** What a salon writes into its ledger while the customer looks at a screen. */
-const salonWrites = (email: string, assignments: string) =>
-  testApi().query(`update customers set ${assignments} where email = $1`, [
-    email,
-  ])
+/** The customer of the tests, in the ledger of the salons */
+const customerId = (): Promise<string> =>
+  idOf(
+    'select id::text from customers where email = $1 and "deletedAt" is null',
+    [CUSTOMER],
+  )
+
+/** What a member of a salon writes into its ledger of the customer of the tests, while she looks at a screen. */
+const salonWrites = async (
+  changes: ModelsCustomerUpdateRequest,
+): Promise<void> => {
+  const answer = await change(
+    `/customers/${await customerId()}`,
+    changes,
+    await accessTokenOf(STYLIST),
+  )
+  expect(answer.status).toBe(200)
+}
+
+/** Points a member of a salon gives the customer of the tests, while she looks at a screen. */
+const salonGives = async (points: number): Promise<void> => {
+  const earned: ModelsPointEarnRequest = {
+    customerId: await customerId(),
+    points,
+    description: null,
+    referenceType: null,
+    referenceId: null,
+    expiryDate: null,
+  }
+  const answer = await ask('/points/earn', earned, await accessTokenOf(STYLIST))
+  expect(answer.status).toBe(200)
+}
 
 // --- What the tests read on the screen
 
@@ -366,10 +403,8 @@ describe('the page and the profile of a customer, against the API', () => {
       })
       await user.click(screen.getByRole('link', { name: '予約の一覧' }))
       await heading('予約の一覧')
-      await salonWrites(
-        CUSTOMER,
-        `"loyaltyPoints" = 2750, "membershipTier" = 'platinum'`,
-      )
+      await salonGives(250)
+      await salonWrites({ membershipTier: 'platinum' })
 
       // Act
       await user.click(screen.getByRole('link', { name: 'マイページ' }))
@@ -517,10 +552,7 @@ describe('the page and the profile of a customer, against the API', () => {
       // Arrange
       await openForm()
       const user = userEvent.setup()
-      await salonWrites(
-        CUSTOMER,
-        `"phoneNumber" = '03-5550-0142', city = 'Shibuya-ku'`,
-      )
+      await salonWrites({ phoneNumber: '03-5550-0142', city: 'Shibuya-ku' })
       await user.clear(await text('職業'))
       await user.type(await text('職業'), 'Illustrator')
 
@@ -604,7 +636,7 @@ describe('the page and the profile of a customer, against the API', () => {
       await signedInAs(CUSTOMER)
       renderAt('/mypage', { client: asTheApplicationKeeps() })
       await region('お客様の情報')
-      await salonWrites(CUSTOMER, `"phoneNumber" = '03-5550-0142'`)
+      await salonWrites({ phoneNumber: '03-5550-0142' })
 
       // Act
       await userEvent.click(
@@ -683,7 +715,10 @@ describe('the page and the profile of a customer, against the API', () => {
       const user = userEvent.setup()
       await user.clear(await text('職業'))
       await user.type(await text('職業'), 'Illustrator')
-      await salonWrites(CUSTOMER, `"deletedAt" = now()`)
+      await testApi().query(
+        `update customers set "deletedAt" = now() where email = $1`,
+        [CUSTOMER],
+      )
       await testApi().query(
         `update users set "customerId" = null where email = $1`,
         [CUSTOMER],

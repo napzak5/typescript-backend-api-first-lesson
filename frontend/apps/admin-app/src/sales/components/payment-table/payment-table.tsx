@@ -15,7 +15,6 @@ import {
   cardNameOf,
   methodNameOf,
   paymentNameOf,
-  receivedAtOf,
   refundNameOf,
 } from '../../utils/sale-format'
 
@@ -79,10 +78,9 @@ export const PaymentTable = ({
             cell: ({ transactionNumber }) => transactionNumber,
           },
           {
-            key: 'processedAt',
+            key: 'createdAt',
             header: say(words.receivedAt),
-            cell: (payment) =>
-              say(momentNameAt(receivedAtOf(payment), timezone)),
+            cell: ({ createdAt }) => say(momentNameAt(createdAt, timezone)),
           },
           {
             key: 'method',

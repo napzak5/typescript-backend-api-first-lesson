@@ -20,6 +20,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { attempt } from '../database/attempt'
 import { CLOCK } from '../database/clock'
 import type { Database, DatabaseExecutor } from '../database/index'
+import { AT_ONE_MOMENT } from '../database/snapshot'
 import { written } from '../database/written'
 
 /** The columns that are the preferences; no other column of the row is read. */
@@ -99,15 +100,14 @@ export class CustomerPreferencesRepository
   async findByCustomerId(
     customerId: CustomerId,
   ): Promise<Result<CustomerPreferencesLookup, DomainError>> {
-    return attempt(
-      'Failed to find customer preferences',
-      async (): Promise<CustomerPreferencesLookup> => {
-        // Two queries and no join: a customer without a row is still a
-        // customer, and the columns of a row keep their types. Drizzle
-        // answers the nested selection of a left-joined table with null
-        // when its first column is null, which `preferredStaffId` of a
-        // stored row may be.
-        const [customer] = await this.db
+    return attempt('Failed to find customer preferences', () =>
+      // Two queries and no join: a customer without a row is still a
+      // customer, and the columns of a row keep their types. Drizzle
+      // answers the nested selection of a left-joined table with null when
+      // its first column is null, which `preferredStaffId` of a stored row
+      // may be. Both are of one moment (`AT_ONE_MOMENT`).
+      this.db.transaction(async (tx): Promise<CustomerPreferencesLookup> => {
+        const [customer] = await tx
           .select({ id: customers.id })
           .from(customers)
           .where(customerNotDeleted(customerId))
@@ -118,9 +118,9 @@ export class CustomerPreferencesRepository
 
         return {
           type: 'found',
-          preferences: await storedPreferencesOf(this.db, customerId),
+          preferences: await storedPreferencesOf(tx, customerId),
         }
-      },
+      }, AT_ONE_MOMENT),
     )
   }
 

@@ -276,6 +276,25 @@ describe('readCustomerFile', () => {
     })
   })
 
+  it('should take one quote off a value that begins with one, as the ledger marks a value that begins with a quote', async () => {
+    // Act
+    const read = await readCustomerFile(
+      lines(
+        `${NEEDED},occupation,notes`,
+        "山田,花子,hanako@example.com,090-1234-5678,''会社員,'''",
+      ),
+      TODAY,
+    )
+
+    // Assert
+    expect(read).toEqual({
+      type: 'read',
+      customers: [
+        { row: 2, request: { ...BARE, occupation: "'会社員", notes: "''" } },
+      ],
+    })
+  })
+
   it('should give the columns a file leaves out what the form of a registration starts with', async () => {
     // Act
     const read = await readCustomerFile(

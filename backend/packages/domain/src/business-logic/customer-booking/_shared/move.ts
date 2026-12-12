@@ -151,8 +151,9 @@ export const planCustomerMove = (
   if (customer === null) {
     return { type: 'profileNotFound' }
   }
-  // What a booking that is not finished refers to is not deleted. A salon
-  // or a service that is gone all the same offers no slot.
+  // No request deletes what a booking that is not finished refers to, so a
+  // salon or a service that is gone is a row written outside the API. It
+  // offers no slot, as a salon or a service a request names that is gone.
   if (salon === null || service === null) {
     return { type: 'notASlot' }
   }
@@ -199,7 +200,6 @@ export const planCustomerMove = (
               toStatus: status,
               changedBy,
               reason: null,
-              metadata: null,
             },
     },
   }

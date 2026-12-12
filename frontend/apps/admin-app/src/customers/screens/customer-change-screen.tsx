@@ -2,6 +2,7 @@ import {
   NOT_FOUND,
   UNREAD_TYPES,
   unreadMessageOf,
+  whyUnread,
 } from '@beauty-salon-frontend/answers'
 import type {
   ModelsCustomerResponse,
@@ -178,20 +179,29 @@ const CustomerToChange = ({ salon, customer }: CustomerToChangeProps) => {
     return opened(NO_REFERRER)
   }
 
-  return match(read.isFetchedAfterMount ? read.data : undefined)
-    .with(undefined, () => (
-      <LoadingIndicator label={say(referrerWords.loading)} />
-    ))
-    .with({ type: 'found' }, ({ customer: found }) => opened(referrerOf(found)))
-    .with({ type: 'notFound' }, () => opened({ type: 'gone', id: referredBy }))
-    .with({ type: P.union(...UNREAD_TYPES) }, (reason) => (
-      <UnreadNotice
-        message={say(unreadMessageOf(names.referrer, reason))}
-        onRetry={() => void read.refetch()}
-        pending={read.isFetching}
-      />
-    ))
-    .exhaustive()
+  return (
+    match(read.isFetchedAfterMount ? read.data : undefined)
+      .with(undefined, () => (
+        <LoadingIndicator label={say(referrerWords.loading)} />
+      ))
+      .with({ type: 'found' }, ({ customer: found }) =>
+        opened(referrerOf(found)),
+      )
+      .with({ type: 'notFound' }, () =>
+        opened({ type: 'gone', id: referredBy }),
+      )
+      // The referrer is read behind the customer of the address, whose read
+      // tells an account that belongs to no salon so: a 403 here is a salon it
+      // left meanwhile
+      .with({ type: P.union(...UNREAD_TYPES, 'forbidden') }, (reason) => (
+        <UnreadNotice
+          message={say(unreadMessageOf(names.referrer, whyUnread([reason])))}
+          onRetry={() => void read.refetch()}
+          pending={read.isFetching}
+        />
+      ))
+      .exhaustive()
+  )
 }
 
 /** Changes what the ledger keeps of a customer, below the salon of the address. */

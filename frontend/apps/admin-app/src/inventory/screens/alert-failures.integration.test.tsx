@@ -1,3 +1,4 @@
+import { findAccessibilityViolations } from '@beauty-salon-frontend/testing'
 import {
   giveBack,
   refuse,
@@ -12,13 +13,14 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openAs, REST_UNREAD } from '../../__tests__/screens'
 import { staffRemovedMeanwhile } from '../../customers/__tests__/arrangements'
-import { stockAlertsHrefOf } from '../../navigation'
+import { inventoryHrefOf, stockAlertsHrefOf } from '../../navigation'
 import {
   acknowledgedMeanwhile,
   acknowledgementsOf,
   displayNameOf,
   padAlertsOf,
   rowIdOf,
+  timeZoneUnknownAt,
 } from '../__tests__/arrangements'
 import { ALERTS, openedAlerts } from '../__tests__/screens'
 
@@ -84,6 +86,30 @@ describe('the alerts of the stock, when something fails or changes meanwhile, ag
     expect(rowsOf(ALERTS)).toHaveLength(6)
   })
 
+  it('should say that no alerts can be shown for a salon whose time zone the API does not know, and lead back to the stock', async () => {
+    // Arrange
+    await timeZoneUnknownAt(TOKYO)
+    const salonId = await salonIdOf(TOKYO)
+
+    // Act
+    await openAs(stockAlertsHrefOf(salonId), OWNER)
+
+    // Assert
+    const said = await screen.findByText(
+      'サロンのタイムゾーンが正しくないため、どの在庫の使用期限が過ぎたか、近いかがわからず、アラートを出せません。タイムゾーンは、設定の画面では直せないので、運営に知らせてください。',
+    )
+    expect(
+      screen.getAllByRole('status').map((status) => status.textContent),
+    ).toContain(said.textContent)
+    expect(screen.getByRole('link', { name: '在庫へ' })).toHaveAttribute(
+      'href',
+      inventoryHrefOf(salonId),
+    )
+    expect(screen.queryByText(/^今出ているアラート/)).toBeNull()
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(await findAccessibilityViolations()).toEqual([])
+  })
+
   it('should say that the alerts after a page could not be read, and read them when asked again', async () => {
     // Arrange
     const user = userEvent.setup()
@@ -125,6 +151,56 @@ describe('the alerts of the stock, when something fails or changes meanwhile, ag
     // Assert
     expect(await screen.findByText(REST_UNREAD)).toBeVisible()
     expect(rowsOf(ALERTS)).toHaveLength(20)
+  })
+
+  it('should end the alerts where a page after the first answered that the API does not know the time zone of the salon any more', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    await padAlertsOf(TOKYO, 15)
+    await openAs(stockAlertsHrefOf(await salonIdOf(TOKYO)), OWNER)
+    await openedAlerts()
+    whenAskedFor('GET /inventory-alerts', () => timeZoneUnknownAt(TOKYO))
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'さらに表示' }))
+
+    // Assert
+    expect(await screen.findByText(REST_UNREAD)).toBeVisible()
+    expect(rowsOf(ALERTS)).toHaveLength(20)
+  })
+
+  it('should say that no alerts can be shown, and not that someone else saw to the alert, where the API does not know the time zone of the salon any more as an alert is seen to', async () => {
+    // Arrange: the API answers this as it answers an alert seen to meanwhile
+    const user = userEvent.setup()
+    await openAs(stockAlertsHrefOf(await salonIdOf(TOKYO)), OWNER)
+    await openedAlerts()
+    const before = await acknowledgementsOf(TOKYO)
+    await user.click(
+      screen.getByRole('button', {
+        name: /^Hair Color - Natural Brown（ロット .+）の期限切れを確認済みにする$/,
+      }),
+    )
+    whenAskedFor('POST /inventory-alerts/acknowledge', () =>
+      timeZoneUnknownAt(TOKYO),
+    )
+
+    // Act
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: '確認済みにする',
+      }),
+    )
+
+    // Assert
+    expect(
+      await screen.findByText(
+        'サロンのタイムゾーンが正しくないため、どの在庫の使用期限が過ぎたか、近いかがわからず、アラートを出せません。タイムゾーンは、設定の画面では直せないので、運営に知らせてください。',
+      ),
+    ).toBeVisible()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByText(/ほかの人が確認済みにしました/)).toBeNull()
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(await acknowledgementsOf(TOKYO)).toEqual(before)
   })
 
   it('should say when an alert was seen to, without who, while the staff cannot be read', async () => {

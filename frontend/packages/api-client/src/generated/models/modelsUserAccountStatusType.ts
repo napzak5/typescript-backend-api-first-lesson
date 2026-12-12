@@ -8,10 +8,7 @@
  *
  * active: アクティブ - 利用できる
  * unverified: メール未確認 - 登録して、メールアドレスの確認が済んでいない。確認すると active になる
- * inactive: 非アクティブ - 利用を休止している
- * locked: ロック - パスワードやコードを続けて誤って、ロックされた。ロックが止めるのは、パスワードとコードの確認(新しいログインなど)で、発行済みのトークンは使える。ロックが明けたあとの正しいログイン、パスワードの再設定、管理者によるロックの解除で active に戻る
- * suspended: 停止 - 利用を止められている
- * deleted: 削除済み - 削除された
+ * locked: ロック - パスワードやコードを続けて誤って、ロックされた。ロックが止めるのは、パスワードとコードの確認(新しいログインなど)。ロックが明けたあとの正しいログイン、パスワードの再設定、管理者によるロックの解除で active に戻る
  */
 export type ModelsUserAccountStatusType = typeof ModelsUserAccountStatusType[keyof typeof ModelsUserAccountStatusType];
 
@@ -19,8 +16,5 @@ export type ModelsUserAccountStatusType = typeof ModelsUserAccountStatusType[key
 export const ModelsUserAccountStatusType = {
   active: 'active',
   unverified: 'unverified',
-  inactive: 'inactive',
   locked: 'locked',
-  suspended: 'suspended',
-  deleted: 'deleted',
 } as const;

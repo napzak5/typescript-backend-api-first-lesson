@@ -11,7 +11,7 @@ export interface ModelsSaleBreakdownResponse {
   subtotal: number;
   /** 値引額。予約の施術明細の割引額(discountAmount)と、加えるサービスの料金(price)と割引価格(discountPrice)の差額の合計 */
   discountAmount: number;
-  /** 消費税額。税込みでない明細の割引後の金額の合計に、サロンのいまの税率を掛けて1円未満を切り捨てた額。明細ごとではなく、合計に対して1回だけ計算する(適格請求書の端数処理が、税率ごとに1回であるのと同じ) */
+  /** 消費税額。税込みでない明細の割引後の金額の合計に、サロンのいまの税率を掛けて小数を切り捨てた額。明細ごとではなく、合計に対して1回だけ計算する(適格請求書の端数処理が、税率ごとに1回であるのと同じ) */
   taxAmount: number;
   /** 合計金額。subtotal - discountAmount + taxAmount */
   totalAmount: number;

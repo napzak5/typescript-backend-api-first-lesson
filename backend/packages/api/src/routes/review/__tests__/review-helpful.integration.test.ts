@@ -144,7 +144,6 @@ describe('Review helpful API', () => {
         bookingId: booking.id,
         staffId,
         overallRating: 4,
-        isVerified: true,
         createdAt: hourAgo,
         updatedAt: hourAgo,
         ...overrides,
@@ -380,6 +379,18 @@ describe('Review helpful API', () => {
       expect(again.body.data).toEqual({ helpfulCount: 2 })
       expect(await storedReview(id)).toEqual(before)
       expect(await marksOf(id)).toEqual(marksBefore)
+    })
+
+    it('counts the mark of a customer who was deleted since', async () => {
+      const id = await insertReview()
+      const second = await signedInCustomer()
+      await mark(id)
+      await deleteCustomer(customerId)
+
+      const response = await mark(id, second.authorization)
+
+      expect(response.status).toBe(200)
+      expect(response.body.data).toEqual({ helpfulCount: 2 })
     })
 
     it('counts the marks of the review, not the number it was stored with', async () => {

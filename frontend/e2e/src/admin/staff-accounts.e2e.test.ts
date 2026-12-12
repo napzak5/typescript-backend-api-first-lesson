@@ -5,7 +5,11 @@ import { ADMIN, PORTAL } from '../support/applications'
 import { salonId } from '../support/bookings'
 import { expectSoundPage } from '../support/checks'
 import { expect, type TestApi, test } from '../support/fixtures'
-import { chooseWithTheKeyboard, pressWithTheKeyboard } from '../support/screen'
+import {
+  chooseWithTheKeyboard,
+  part,
+  pressWithTheKeyboard,
+} from '../support/screen'
 import {
   ADMIN_START,
   enterCredentials,
@@ -77,9 +81,9 @@ test.describe('the accounts of the staff, in a browser', () => {
     await expect(
       page.getByText('Yui Watanabe さんに、招待メールを送りました。'),
     ).toBeVisible()
-    await expect(
-      page.getByRole('region', { name: '招待', exact: true }),
-    ).toContainText('受け入れ待ち')
+    await expect(part(page, '招待', { exact: true })).toContainText(
+      '受け入れ待ち',
+    )
 
     // Act: the link of the mail, a password, and on to the admin application
     await signOutButton(page).click()
@@ -100,10 +104,7 @@ test.describe('the accounts of the staff, in a browser', () => {
     await signOutButton(page).click()
     await page.goto(`${ADMIN.origin}/salons/${salon}/staff/${member}/account`)
     await enterCredentials(page, OWNER, api.seedPassword)
-    const account = page.getByRole('region', {
-      name: 'ログインアカウント',
-      exact: true,
-    })
+    const account = part(page, 'ログインアカウント', { exact: true })
     await expect(account).toContainText(WATANABE)
     await expect(account).not.toContainText('まだログインしていません')
     await chooseWithTheKeyboard(

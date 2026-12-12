@@ -16,18 +16,18 @@ export interface ModelsSalonUpdateRequest {
      */
   name?: string;
   /**
-     * 名称のカナ表記。空文字と空白だけの文字列は指定できない。nullでクリア
+     * 名称のカナ表記。空白だけの文字列は指定できない。nullでクリア
      * @maxLength 255
      * @nullable
      */
   nameKana?: string | null;
   /**
-     * サロン紹介文。空文字と空白だけの文字列は指定できない。nullでクリア
+     * サロン紹介文。空白だけの文字列は指定できない。nullでクリア
      * @nullable
      */
   description?: string | null;
   /**
-     * 郵便番号。空文字と空白だけの文字列は指定できない。nullでクリア
+     * 郵便番号。空白だけの文字列は指定できない。nullでクリア
      * @maxLength 10
      * @nullable
      */
@@ -51,7 +51,7 @@ export interface ModelsSalonUpdateRequest {
      */
   address?: string;
   /**
-     * 建物名・部屋番号。空文字と空白だけの文字列は指定できない。nullでクリア
+     * 建物名・部屋番号。空白だけの文字列は指定できない。nullでクリア
      * @maxLength 255
      * @nullable
      */
@@ -87,18 +87,18 @@ export interface ModelsSalonUpdateRequest {
      */
   email?: string;
   /**
-     * 公式サイトのURL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア
+     * 公式サイトのURL。nullでクリア
      * @maxLength 500
      * @nullable
      */
   websiteUrl?: string | null;
   /**
-     * ロゴ画像のURL(http か https で、ホスト名がドメイン名の URL に限る)。nullでクリア
+     * ロゴ画像のURL。nullでクリア
      * @maxLength 500
      * @nullable
      */
   logoUrl?: string | null;
-  /** 店舗写真や内装画像のURL(http か https で、ホスト名がドメイン名の URL に限る)の一覧。指定した場合は全件を置き換える。空配列でクリア */
+  /** 店舗写真や内装画像のURLの一覧。指定した場合は全件を置き換える。空配列でクリア */
   imageUrls?: string[];
   /** サービスやこだわりポイント等の特徴タグ一覧(空白だけの文字列は指定できない)。指定した場合は全件を置き換える。空配列でクリア */
   features?: string[];
@@ -122,7 +122,7 @@ export interface ModelsSalonUpdateRequest {
      */
   currency?: string;
   /**
-     * 消費税率(%)。小数は2桁まで。変更しても、すでに算出した予約と売上の金額は変わらない
+     * 消費税率(%)。小数は2桁まで。変更しても、すでに算出した予約の金額は変わらない
      * @minimum 0
      * @maximum 100
      */

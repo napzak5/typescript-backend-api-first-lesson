@@ -352,6 +352,30 @@ describe('CustomerRepository.list', () => {
     ).toEqual({ customers: [first], total: 3, hasMore: false })
   })
 
+  it('should read the page and the total at one moment: a customer added while the list waits is in neither', async () => {
+    // Arrange
+    const [first, second, third] = await storedThree()
+
+    // Act
+    const listed = await databases.whileHeld(
+      (held) => held`lock table customers in access exclusive mode`,
+      (held) =>
+        held`insert into customers ("firstName", "lastName", email, "phoneNumber", tags) values ('花子', '山田', 'later@example.com', '090-1234-5678', '{}')`,
+      () => repository().list(criteriaOf()),
+    )
+
+    // Assert
+    expect(
+      listed.type === 'success' && listed.data !== null
+        ? { ...listed.data, customers: idsOf(listed.data.customers) }
+        : listed,
+    ).toEqual({
+      customers: [third, second, first],
+      total: 3,
+      hasMore: false,
+    })
+  })
+
   it('should list the page after a customer who was deleted since', async () => {
     // Arrange
     const [first, second] = await storedThree()
@@ -765,10 +789,20 @@ describe('CustomerRepository.delete', () => {
     expect(freed).toEqual({ customerId: null })
   })
 
-  it('should delete no customer who has a booking that is not finished', async () => {
+  it('should delete no customer who has a booking that is not finished, and leave the account its profile', async () => {
     // Arrange
-    const id = await storedCustomer()
+    const db = databases.database()
+    const account = await insertUser(db, { role: 'customer' })
+    const id = await storedCustomer({ userId: account.id })
+    await db
+      .update(users)
+      .set({ customerId: id })
+      .where(eq(users.id, account.id))
     await storedBookingOf(id)
+    const [linkBefore] = await db
+      .select({ customerId: users.customerId, updatedAt: users.updatedAt })
+      .from(users)
+      .where(eq(users.id, account.id))
 
     // Act
     const deleted = await repository().delete(id, await storedEditor())
@@ -778,7 +812,17 @@ describe('CustomerRepository.delete', () => {
       type: 'success',
       data: { type: 'bookingsUnfinished' },
     })
-    expect(await customerOf(id)).toMatchObject({ deletedAt: null })
+    expect(await customerOf(id)).toMatchObject({
+      userId: account.id,
+      deletedAt: null,
+    })
+    expect(await versionsOf(id)).toEqual([])
+    const [link] = await db
+      .select({ customerId: users.customerId, updatedAt: users.updatedAt })
+      .from(users)
+      .where(eq(users.id, account.id))
+    expect(link).toEqual(linkBefore)
+    expect(link?.customerId).toBe(id)
   })
 
   it.each<[string, () => Promise<CustomerId>]>([
@@ -1048,7 +1092,7 @@ describe('CustomerRepository.updateMany', () => {
     ])
   })
 
-  it('should change none when a customer is not found, and name the first of the request', async () => {
+  it('should change none when customers are not found, and name every one of them in the order of the request', async () => {
     // Arrange
     const found = await storedCustomer()
     const deleted = await storedCustomer({ deletedAt: DELETED_AT })
@@ -1057,8 +1101,8 @@ describe('CustomerRepository.updateMany', () => {
     const updated = await repository().updateMany(
       [
         { id: found, changes: { lastName: '佐藤' } },
-        { id: deleted, changes: { lastName: '佐藤' } },
         { id: customerIdSchema.parse(UNKNOWN_ID), changes: {} },
+        { id: deleted, changes: { lastName: '佐藤' } },
       ],
       await storedEditor(),
     )
@@ -1066,7 +1110,11 @@ describe('CustomerRepository.updateMany', () => {
     // Assert
     expect(updated).toEqual({
       type: 'success',
-      data: { type: 'customerNotFound', id: deleted },
+      data: {
+        type: 'namedNotFound',
+        customers: [UNKNOWN_ID, deleted],
+        referrers: [],
+      },
     })
     expect(await customerOf(found)).toMatchObject({ lastName: '山田' })
   })
@@ -1084,8 +1132,34 @@ describe('CustomerRepository.updateMany', () => {
     // Assert
     expect(updated).toEqual({
       type: 'success',
-      data: { type: 'referrersNotFound', missing: [UNKNOWN_ID] },
+      data: { type: 'namedNotFound', customers: [], referrers: [UNKNOWN_ID] },
     })
+  })
+
+  it('should name the customers and the referrers that are not found together', async () => {
+    // Arrange
+    const id = await storedCustomer()
+    const deleted = await storedCustomer({ deletedAt: DELETED_AT })
+
+    // Act
+    const updated = await repository().updateMany(
+      [
+        { id, changes: { referredBy: deleted } },
+        { id: customerIdSchema.parse(UNKNOWN_ID), changes: {} },
+      ],
+      await storedEditor(),
+    )
+
+    // Assert
+    expect(updated).toEqual({
+      type: 'success',
+      data: {
+        type: 'namedNotFound',
+        customers: [UNKNOWN_ID],
+        referrers: [deleted],
+      },
+    })
+    expect(await customerOf(id)).toMatchObject({ referredBy: null })
   })
 
   it('should let a change take the email an earlier change of the request gave up', async () => {
@@ -1178,20 +1252,21 @@ describe('CustomerRepository.deleteMany', () => {
     expect(freed).toEqual({ customerId: null })
   })
 
-  it('should delete none when a customer is not found', async () => {
+  it('should delete none when customers are not found, and name every one of them in the order of the request', async () => {
     // Arrange
     const found = await storedCustomer()
+    const gone = await storedCustomer({ deletedAt: DELETED_AT })
 
     // Act
     const deleted = await repository().deleteMany(
-      [found, customerIdSchema.parse(UNKNOWN_ID)],
+      [gone, found, customerIdSchema.parse(UNKNOWN_ID)],
       await storedEditor(),
     )
 
     // Assert
     expect(deleted).toEqual({
       type: 'success',
-      data: { type: 'customerNotFound', id: UNKNOWN_ID },
+      data: { type: 'customersNotFound', missing: [gone, UNKNOWN_ID] },
     })
     expect(await customerOf(found)).toMatchObject({ deletedAt: null })
   })
@@ -1349,7 +1424,8 @@ describe('CustomerRepository.createProfile', () => {
     ],
     [
       'that is deleted',
-      async () => (await storedAccount({ deletedAt: DELETED_AT })).id,
+      async () =>
+        (await storedAccount({ status: 'deleted', deletedAt: DELETED_AT })).id,
     ],
     ['that is none', async () => userIdSchema.parse(UNKNOWN_ID)],
   ])('should create no profile of an account %s', async (_, arrange) => {

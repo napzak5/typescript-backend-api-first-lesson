@@ -90,7 +90,7 @@ export const BookingTreatment = ({
             ))
             .exhaustive(),
         )
-        .with(P.union('draft', 'pending', 'confirmed'), () => (
+        .with(P.union('pending', 'confirmed'), () => (
           <p>{say(WORDS.notBegun)}</p>
         ))
         .with(P.union('cancelled', 'no_show'), () => (

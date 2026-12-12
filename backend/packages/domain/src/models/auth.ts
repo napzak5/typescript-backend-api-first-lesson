@@ -110,9 +110,19 @@ export type SessionRotation = Pick<
   'tokenHash' | 'refreshTokenHash' | 'expiresAt' | 'lastActivityAt'
 >
 
-/** Where a login came from; either part may be unknown. */
+/** Where a request came from; either part may be unknown. */
 export type ClientInfo = {
   ipAddress: string | null
+  userAgent: string | null
+}
+
+/**
+ * Where a login came from, which its session records. The address is
+ * known: the API answers a request without one before it gets this far. A
+ * request without the header names no user agent.
+ */
+export type ClientWithAddress = {
+  ipAddress: string
   userAgent: string | null
 }
 

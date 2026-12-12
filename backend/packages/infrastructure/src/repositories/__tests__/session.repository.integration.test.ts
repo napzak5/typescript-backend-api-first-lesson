@@ -242,7 +242,7 @@ describe('SessionRepository.findByTokenHash', () => {
     await databases
       .database()
       .update(users)
-      .set({ deletedAt: '2026-12-01T00:00:00.000Z' })
+      .set({ status: 'deleted', deletedAt: '2026-12-01T00:00:00.000Z' })
       .where(eq(users.id, userId))
 
     // Act
@@ -396,6 +396,30 @@ describe('SessionRepository.listOfUser', () => {
     expect(listed).toMatchObject({
       type: 'success',
       data: { sessions: [{ id: going }], total: 1, hasMore: false },
+    })
+  })
+
+  it('should go on from the place of a session of the user whose refresh token has ended since the page before', async () => {
+    // Arrange
+    const userId = await storedUser()
+    const older = await storedSession(userId, {
+      createdAt: '2026-12-01T00:00:00.000Z',
+    })
+    const ended = await storedSession(userId, {
+      createdAt: '2026-12-02T00:00:00.000Z',
+      refreshExpiresAt: NOW,
+    })
+
+    // Act
+    const afterEnded = await repository().listOfUser({
+      ...sessionsOfUser(userId),
+      after: ended,
+    })
+
+    // Assert
+    expect(afterEnded).toMatchObject({
+      type: 'success',
+      data: { sessions: [{ id: older }], total: 1, hasMore: false },
     })
   })
 

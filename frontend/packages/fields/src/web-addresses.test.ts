@@ -83,6 +83,11 @@ describe('webAddressError', () => {
       'an address of 501 characters outside the basic plane',
       addressOf(501, '𠮷'),
     ],
+    ['an address with a blank before it', ' https://example.com/a.jpg'],
+    ['an address with a blank after it', 'https://example.com/a.jpg\u3000'],
+    ['an address with a tab in it', 'https://example.com/a\tb.jpg'],
+    ['an address with a line break in it', 'https://example.com/a\nb.jpg'],
+    ['an address with a carriage return in it', 'https://example.com/a\rb.jpg'],
   ])('should say the rule of %s', (_case, address) => {
     expect(webAddressError(address)).toEqual(WEB_ADDRESS_ERROR)
   })
@@ -106,6 +111,7 @@ describe('webAddressLinesError', () => {
     ['an address without a host', 'https://'],
     ['an address at a machine by its number', 'http://192.168.1.10/a.jpg'],
     ['an address of 501 characters', addressOf(501)],
+    ['an address with a tab in it', 'https://images.example.com/a\tb.jpg'],
   ])('should say which line to look at for %s', (_case, address) => {
     expect(
       webAddressLinesError(

@@ -11,7 +11,10 @@
 --            defaults go, and NULL is what an amount that was not set
 --            is. 202611181200_unused_tables_and_columns.sql drops
 --            selectedOptions, so its step is skipped where the column is
---            gone (a database created from setup.sql).
+--            gone (a database created from setup.sql), and so are the
+--            steps on the points and on the cancellation fee, which
+--            202612121000_bookings_without_unused_columns_and_drafts.sql
+--            drops.
 --          - CHECK constraints for what a row can be checked for by
 --            itself. A booking and a line end after they begin, and their
 --            duration is the minutes from the start to the end. No amount
@@ -49,9 +52,23 @@
 DO $$
 BEGIN
     ALTER TABLE bookings ALTER COLUMN "depositAmount" DROP DEFAULT;
-    ALTER TABLE bookings ALTER COLUMN "pointsUsed" DROP DEFAULT;
-    ALTER TABLE bookings ALTER COLUMN "pointsEarned" DROP DEFAULT;
-    ALTER TABLE bookings ALTER COLUMN "cancellationFee" DROP DEFAULT;
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'bookings'
+          AND column_name = 'pointsUsed'
+    ) THEN
+        ALTER TABLE bookings ALTER COLUMN "pointsUsed" DROP DEFAULT;
+        ALTER TABLE bookings ALTER COLUMN "pointsEarned" DROP DEFAULT;
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'bookings'
+          AND column_name = 'cancellationFee'
+    ) THEN
+        ALTER TABLE bookings ALTER COLUMN "cancellationFee" DROP DEFAULT;
+    END IF;
     IF EXISTS (
         SELECT 1 FROM information_schema.columns
         WHERE table_schema = 'public'

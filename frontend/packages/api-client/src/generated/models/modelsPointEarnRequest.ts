@@ -12,7 +12,7 @@ export interface ModelsPointEarnRequest {
   /** ポイントを付与する顧客の ID */
   customerId: ModelsCustomerId;
   /**
-     * 付与するポイント数。付与の後の残高が 2,147,483,647 を超える場合は409
+     * 付与するポイント数
      * @minimum 1
      */
   points: number;
@@ -24,7 +24,7 @@ export interface ModelsPointEarnRequest {
   /** 付与のもとになった記録の種類。referenceId と同時に指定する。参照する記録がない場合はnull */
   referenceType: ModelsPointMovementReferenceType | null;
   /**
-     * 付与のもとになった記録の ID。referenceType と同時に指定する。その顧客の売上・予約を指定する。取り消した売上、ステータスが draft・cancelled・no_show の予約、すでに付与した記録を指定した場合は409。参照する記録がない場合はnull
+     * 付与のもとになった記録の ID。referenceType と同時に指定する。その顧客の、referenceType の種類の記録を指定する(顧客を記録していない売上は、その顧客のものではない)。参照する記録がない場合はnull
      * @nullable
      */
   referenceId: string | null;

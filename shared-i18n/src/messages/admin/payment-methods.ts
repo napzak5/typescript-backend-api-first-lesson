@@ -133,16 +133,16 @@ export const adminPaymentMethodMessages = {
         }),
       ),
     minimum: text({
-      en: 'Smallest amount at a time (yen)',
-      ja: '1 回の金額の下限（円）',
+      en: 'Smallest amount at a time',
+      ja: '1 回の金額の下限',
     }),
     minimumDescription: text({
       en: 'A whole number from 1. Leave it empty for no lower limit.',
       ja: '1 以上の整数。空にすると、下限はありません。',
     }),
     maximum: text({
-      en: 'Largest amount at a time (yen)',
-      ja: '1 回の金額の上限（円）',
+      en: 'Largest amount at a time',
+      ja: '1 回の金額の上限',
     }),
     maximumDescription: text({
       en: 'A whole number no smaller than the smallest amount. Leave it empty for no upper limit.',
@@ -193,12 +193,12 @@ export const adminPaymentMethodMessages = {
         ja: '手数料率は、0 から 100 までの数（小数は 2 桁まで）で入力してください。',
       }),
       minimum: text({
-        en: 'Enter the smallest amount as a whole number of yen from 1.',
-        ja: '下限は、1 以上の円の整数で入力してください。',
+        en: 'Enter the smallest amount as a whole number from 1.',
+        ja: '下限は、1 以上の整数で入力してください。',
       }),
       maximum: text({
-        en: 'Enter the largest amount as a whole number of yen from 1.',
-        ja: '上限は、1 以上の円の整数で入力してください。',
+        en: 'Enter the largest amount as a whole number from 1.',
+        ja: '上限は、1 以上の整数で入力してください。',
       }),
       /** The largest amount is smaller than the smallest */
       range: text({

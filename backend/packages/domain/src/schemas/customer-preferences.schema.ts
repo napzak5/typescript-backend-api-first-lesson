@@ -13,6 +13,7 @@ import {
   noRepeatedEntries,
   orderedTimeSlot,
   timeSlot,
+  webAddressUpTo,
 } from './rules'
 
 /**
@@ -82,7 +83,7 @@ const stylePreferenceSchema = storedStylePreferenceSchema.extend({
   preferredLength: nonBlankText.nullable(),
   preferredColors: texts,
   avoidStyles: texts,
-  inspirationImages: z.array(z.httpUrl().max(500)).check(noRepeatedEntries),
+  inspirationImages: z.array(webAddressUpTo(500)).check(noRepeatedEntries),
 })
 
 export const customerPreferencesUpdateRequestSchema = z

@@ -48,9 +48,7 @@ describe('CountForm', () => {
     )
     expect(
       count('プロフェッショナル シャンプー 500ml'),
-    ).toHaveAccessibleDescription(
-      '帳簿の在庫数 8 本（うち引き当て 2 本）、保管場所 店頭の棚',
-    )
+    ).toHaveAccessibleDescription('帳簿の在庫数 8 本、保管場所 店頭の棚')
     expect(count('ニトリル手袋 M')).toHaveAccessibleDescription(
       '帳簿の在庫数 0 箱',
     )
@@ -102,7 +100,7 @@ describe('CountForm', () => {
     expect(
       count('プロフェッショナル シャンプー 500ml'),
     ).toHaveAccessibleDescription(
-      /引き当てた数の 2 本 を下回ります。引き当てた在庫も、数えた数に入れてください。/,
+      /数えた数は、0 から 99,999,999.99 までの数（小数は 2 桁まで）で入力してください。/,
     )
     expect(expired).toHaveFocus()
   })
@@ -145,9 +143,7 @@ describe('CountForm on a page in English', () => {
     )
     expect(
       count('プロフェッショナル シャンプー 500ml'),
-    ).toHaveAccessibleDescription(
-      'On the books: 8 本 (2 本 reserved), stored at 店頭の棚',
-    )
+    ).toHaveAccessibleDescription('On the books: 8 本, stored at 店頭の棚')
     expect(count('ニトリル手袋 M')).toHaveAccessibleDescription(
       'On the books: 0 箱',
     )
@@ -172,7 +168,7 @@ describe('CountForm on a page in English', () => {
     expect(
       count('プロフェッショナル シャンプー 500ml'),
     ).toHaveAccessibleDescription(
-      /This is below the 2 本 reserved\. Count the reserved stock as well\./,
+      /Enter the count as a number from 0 to 99,999,999\.99 \(up to 2 decimal places\)\./,
     )
 
     // Act

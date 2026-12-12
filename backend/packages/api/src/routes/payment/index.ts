@@ -1,5 +1,6 @@
 import type { PaymentUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { refundPaymentHandler } from './refund-payment.handler'
 
@@ -18,7 +19,11 @@ export const createPaymentRouter = (
 ): Router => {
   const router = Router()
 
-  router.post('/:id/refund', refundPaymentHandler(dependencies, authenticated))
+  router.post(
+    '/:id/refund',
+    jsonBody,
+    refundPaymentHandler(dependencies, authenticated),
+  )
 
   return router
 }

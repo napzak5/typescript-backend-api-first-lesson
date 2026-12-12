@@ -17,6 +17,37 @@ export const nonBlankText = z
   .string()
   .regex(/\S/, asOneString(ruleMessages.notBlank))
 
+const TAB_OR_LINE_BREAK = /[\t\n\r]/
+
+/**
+ * Zod reads a URL without the blanks around it and without the tabs and the
+ * line breaks in it, as a browser does, and what would be stored is not what
+ * the request wrote: such a value is reported as no URL.
+ */
+const asWritten = (context: z.core.ParsePayload<string>): void => {
+  if (
+    context.value !== context.value.trim() ||
+    TAB_OR_LINE_BREAK.test(context.value)
+  ) {
+    context.issues.push({
+      code: 'invalid_format',
+      format: 'url',
+      input: context.value,
+    })
+  }
+}
+
+/**
+ * An address of the web, as the request writes it: http or https, with a
+ * domain name as its host (not an IP address, not `localhost`), nothing
+ * around it and neither a tab nor a line break in it.
+ */
+export const webAddress = z.string().check(asWritten).pipe(z.httpUrl())
+
+/** An address of the web of at most `maximum` characters. */
+export const webAddressUpTo = (maximum: number) =>
+  z.string().check(asWritten).pipe(z.httpUrl().max(maximum))
+
 /** An address that is stored and compared in lower case. */
 export const lowerCaseEmail = z
   .email()

@@ -22,7 +22,6 @@ const BEFORE = new Date('2026-11-20T00:59:59.999Z')
 const AT = new Date(START)
 
 const ACTIONS: [ModelsBookingStatusType, Date, StatusAction[]][] = [
-  ['draft', BEFORE, ['confirm', 'cancel']],
   ['pending', BEFORE, ['confirm', 'cancel']],
   ['pending', AT, ['confirm', 'noShow', 'cancel']],
   ['confirmed', BEFORE, ['start', 'complete', 'cancel']],

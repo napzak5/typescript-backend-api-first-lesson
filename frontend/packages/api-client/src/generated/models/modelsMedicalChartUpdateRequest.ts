@@ -9,7 +9,7 @@ import type { ModelsPreviousTreatment } from './modelsPreviousTreatment';
  */
 export interface ModelsMedicalChartUpdateRequest {
   /**
-     * 過去の施術の一覧。50件まで。指定した順に保存する。空配列でクリア
+     * 過去の施術の一覧。指定した順に保存する。空配列でクリア
      * @maxItems 50
      */
   previousTreatments?: ModelsPreviousTreatment[];
@@ -19,12 +19,12 @@ export interface ModelsMedicalChartUpdateRequest {
      */
   medicalConditions?: string | null;
   /**
-     * 好みの商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。50件まで。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。空配列でクリア
+     * 好みの商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。空配列でクリア
      * @maxItems 50
      */
   preferredProducts?: string[];
   /**
-     * 避ける商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。50件まで。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。空配列でクリア
+     * 避ける商材・ブランドの名前の一覧（100文字まで。空白だけは指定できない）。同じ名前の繰り返しは指定できない（大文字と小文字は区別する）。空配列でクリア
      * @maxItems 50
      */
   avoidProducts?: string[];

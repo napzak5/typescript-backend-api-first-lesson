@@ -8,7 +8,7 @@ import type { ModelsSalesByStaffResponse } from './modelsSalesByStaffResponse';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 期間の売上レポート - サロンの、取り消していない売上のうち、売上日(saleDate)が期間内のものを集計する。支払いが済んでいない売上も数える。返金は、いつ返金したかによらず、返金した決済取引の売上の売上日の側で数える
+ * 期間の売上レポート - サロンの売上を、売上日(saleDate)の期間で集計した値。数える売上と返金は get に書く
  */
 export interface ModelsSalesReportResponse {
   /** 対象サロン ID */
@@ -29,7 +29,7 @@ export interface ModelsSalesReportResponse {
   netSales: number;
   /** 売上の件数 */
   transactionCount: number;
-  /** totalSales を transactionCount で割った額(1円未満を切り捨て)。売上がなければ0 */
+  /** totalSales を transactionCount で割った額(小数を切り捨て)。売上がなければ0 */
   averageTransactionValue: number;
   /** 支払い方法の区分ごとの入金。amount の多い順、同じなら区分の名前の順。まだ受け取っていない額(支払いが済んでいない売上と、一部だけを受け取った売上の残り)は入らず、返金は amount から引くので、amount の合計は totalSales と一致しないことがある */
   salesByMethod: ModelsSalesByMethodResponse[];

@@ -85,7 +85,7 @@ const ALREADY_BEGUN =
 const NOT_ONE_SLOT =
   'The booking has several services, or a service with another staff member than the one in charge, so the customer cannot move it; contact the salon to move it'
 const notMovable = (status: string): string =>
-  `A booking that is ${status} cannot be rescheduled; its status has to be draft or pending or confirmed`
+  `A booking that is ${status} cannot be rescheduled; its status has to be pending or confirmed`
 
 const malformedIds: [string, string][] = [
   ['a word', 'haircut'],
@@ -294,7 +294,6 @@ describe('Customer booking reschedule API', () => {
         toStatus: bookingStatusHistories.toStatus,
         changedBy: bookingStatusHistories.changedBy,
         reason: bookingStatusHistories.reason,
-        metadata: bookingStatusHistories.metadata,
       })
       .from(bookingStatusHistories)
       .where(eq(bookingStatusHistories.bookingId, id))
@@ -566,16 +565,6 @@ describe('Customer booking reschedule API', () => {
       expect(await historyOf(created.id)).toHaveLength(1)
     })
 
-    it('leaves a draft a draft', async () => {
-      const id = await insertBooking(jst('10:00'), inStatus('draft'))
-
-      const response = await reschedule(id)
-
-      expect(response.status).toBe(200)
-      expect(response.body.data.status).toBe('draft')
-      expect(await historyOf(id)).toEqual([])
-    })
-
     it('makes a confirmed booking wait for the salon again, and writes who moved it into the history', async () => {
       const created = await booked()
       expect((await confirm(created.id)).status).toBe(200)
@@ -591,21 +580,18 @@ describe('Customer booking reschedule API', () => {
           toStatus: 'pending',
           changedBy: customer.id,
           reason: null,
-          metadata: null,
         },
         {
           fromStatus: 'pending',
           toStatus: 'confirmed',
           changedBy: admin.id,
           reason: null,
-          metadata: null,
         },
         {
           fromStatus: 'confirmed',
           toStatus: 'pending',
           changedBy: customer.id,
           reason: null,
-          metadata: null,
         },
       ])
     })
@@ -719,6 +705,32 @@ describe('Customer booking reschedule API', () => {
         expect(response.body.data.startTime).toBe(iso(start))
       }
     })
+
+    it.each<[string, () => Promise<void>]>([
+      [
+        'whose salon was deleted',
+        async () => {
+          await db
+            .update(salons)
+            .set({ deletedAt: new Date().toISOString() })
+            .where(eq(salons.id, salonId))
+        },
+      ],
+      [
+        'whose service was deleted',
+        async () => changeService({ deletedAt: new Date().toISOString() }),
+      ],
+    ])(
+      'refuses to move a booking %s, a state written directly that no request makes, as no slot before it looks at the staff member',
+      async (_case, deleteWhatItNames) => {
+        const created = await booked()
+        await deleteWhatItNames()
+        const before = await stored(created.id)
+
+        await expectNoSlot(created.id, to('14:00', UNKNOWN_ID), before)
+        await expectNoSlot(created.id, to(), before)
+      },
+    )
 
     it.each<[string, string]>([
       ['before the salon opens', '09:00'],
@@ -959,7 +971,6 @@ describe('Customer booking reschedule API', () => {
 
   describe('a booking the customer does not move', () => {
     it.each<[NewBooking['status'], string]>([
-      ['draft', '200'],
       ['pending', '200'],
       ['confirmed', '200'],
       ['in_progress', '409 3003'],

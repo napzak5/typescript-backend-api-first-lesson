@@ -65,8 +65,13 @@ export interface ISalonRepository {
   /** Whether there is such a salon, for what belongs to a salon. */
   exists(id: SalonId): Promise<Result<boolean, DomainError>>
 
-  /** Newest first. */
-  list(criteria: SalonListCriteria): Promise<Result<SalonList, DomainError>>
+  /**
+   * Newest first. Null when the cursor names no salon: a cursor of a salon
+   * that was deleted still says where the list goes on.
+   */
+  list(
+    criteria: SalonListCriteria,
+  ): Promise<Result<SalonList | null, DomainError>>
 
   /** Resolves to null when the salon does not exist. */
   update(

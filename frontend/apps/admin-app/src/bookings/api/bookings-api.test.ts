@@ -227,7 +227,7 @@ describe('the functions that call the API', () => {
       { cancellationReason: '体調不良' },
     ],
   ])(
-    '%s should send its request to its operation',
+    'should send the request of %s to its operation',
     async (_name, call, operation, body) => {
       // Arrange
       const fetched = answering(() => problem(409))
@@ -279,7 +279,7 @@ describe('the functions that call the API', () => {
     })
   })
 
-  it('createBooking should send the booking to the ledger, and hand over the booking the API made', async () => {
+  it('should send the booking to the ledger with createBooking, and hand over the booking the API made', async () => {
     // Arrange
     const fetched = answering(() => record(201, booking))
 
@@ -292,7 +292,7 @@ describe('the functions that call the API', () => {
     expect(await sent(fetched)).toEqual([CREATION])
   })
 
-  it('createBooking should say that a member is taken, without telling it from the other conflict', async () => {
+  it('should say with createBooking that a member is taken, without telling it from the other conflict', async () => {
     // Arrange
     answering(() => problem(409))
 
@@ -303,7 +303,7 @@ describe('the functions that call the API', () => {
     expect(outcome).toEqual({ type: 'conflict' })
   })
 
-  it('updateBooking should send the properties it is given and no other', async () => {
+  it('should send with updateBooking the properties it is given and no other', async () => {
     // Arrange
     const fetched = answering(() => problem(404))
 
@@ -327,22 +327,25 @@ describe('the functions that call the API', () => {
     [404, { type: 'notFound' }],
     [403, { type: 'forbidden' }],
     [400, { type: 'failed' }],
-  ])('deleteBooking should tell an answer of %i', async (status, removal) => {
-    // Arrange
-    const fetched = answering(() =>
-      status === 204 ? empty(status) : problem(status),
-    )
+  ])(
+    'should tell an answer of %i with deleteBooking',
+    async (status, removal) => {
+      // Arrange
+      const fetched = answering(() =>
+        status === 204 ? empty(status) : problem(status),
+      )
 
-    // Act
-    const outcome = await deleteBooking(booking.id)
+      // Act
+      const outcome = await deleteBooking(booking.id)
 
-    // Assert
-    expect(outcome).toEqual(removal)
-    expect(asked(fetched)).toEqual([`DELETE /bookings/${booking.id}`])
-  })
+      // Assert
+      expect(outcome).toEqual(removal)
+      expect(asked(fetched)).toEqual([`DELETE /bookings/${booking.id}`])
+    },
+  )
 
   it.each([403, 404, 400])(
-    'checkSlot should have failed on an answer of %i, which the form does not lead to',
+    'should have failed with checkSlot on an answer of %i, which the form does not lead to',
     async (status) => {
       // Arrange
       answering(() => problem(status))
@@ -489,7 +492,7 @@ describe('the attempts that find out why the API refused', () => {
     expect(check).toEqual({ type: 'free', overlapping: [] })
   })
 
-  it('attemptMove should say what was found out about every line when a member is taken where it would be', async () => {
+  it('should say with attemptMove what was found out about every line when a member is taken where it would be', async () => {
     // Arrange
     refusing(booking, conflicting([booking.id, other.id], false))
 
@@ -508,7 +511,7 @@ describe('the attempts that find out why the API refused', () => {
     ['a member could not be checked', () => problem(429), 'tooManyRequests'],
     ['the check did not come through', () => problem(500), 'failed'],
   ])(
-    'attemptMove should not say a member is taken when %s',
+    'should not say with attemptMove that a member is taken when %s',
     async (_case, checked, type) => {
       // Arrange
       refusing(booking, checked)
@@ -521,7 +524,7 @@ describe('the attempts that find out why the API refused', () => {
     },
   )
 
-  it('attemptMove should hand over the booking as it is now when it is no longer moved', async () => {
+  it('should hand over with attemptMove the booking as it is now when it is no longer moved', async () => {
     // Arrange
     const begun = aBooking({ status: 'in_progress' })
     const fetched = refusing(begun, conflicting([], true))
@@ -542,7 +545,7 @@ describe('the attempts that find out why the API refused', () => {
     ['its member could not be checked', () => problem(429), 'tooManyRequests'],
     ['the check did not come through', () => problem(500), 'failed'],
   ])(
-    'attemptAddition should say why the line was refused when %s',
+    'should say with attemptAddition why the line was refused when %s',
     async (_case, checked, type) => {
       // Arrange
       refusing(booking, checked)
@@ -555,7 +558,7 @@ describe('the attempts that find out why the API refused', () => {
     },
   )
 
-  it('attemptAddition should say what overlaps the line when its member is taken', async () => {
+  it('should say with attemptAddition what overlaps the line when its member is taken', async () => {
     // Arrange
     refusing(booking, conflicting([other.id], false))
 
@@ -590,7 +593,7 @@ describe('the attempts that find out why the API refused', () => {
       { type: 'refused', booking: finished },
     ],
   ])(
-    'attemptLineRemoval should tell why %s stays',
+    'should tell with attemptLineRemoval why %s stays',
     async (_case, now, expected) => {
       // Arrange
       refusing(now, conflicting([], true))

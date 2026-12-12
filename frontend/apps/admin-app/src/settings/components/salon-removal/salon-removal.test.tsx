@@ -34,7 +34,7 @@ describe('SalonRemoval', () => {
 
     // Assert
     expect(screen.getByRole('alert')).toHaveTextContent(
-      '終わっていない予約（下書き、確定待ち、確定、施術中）があるため、削除できません。',
+      '終わっていない予約（確定待ち、確定、施術中）があるため、削除できません。',
     )
     expect(
       screen.getByRole('link', { name: '予約台帳を開く' }),
@@ -92,7 +92,7 @@ describe('SalonRemoval on a page in English', () => {
 
     // Assert
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'has bookings that are not finished (draft, awaiting confirmation, confirmed, in progress), so it cannot be removed.',
+      'has bookings that are not finished (awaiting confirmation, confirmed, in progress), so it cannot be removed.',
     )
     expect(
       screen.getByRole('link', { name: 'Open the booking ledger' }),

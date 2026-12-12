@@ -22,7 +22,6 @@ const databases = useTestDatabase()
 
 /** The columns of a booking of each status. */
 const STATUSES: [string, Parameters<typeof insertBooking>[2]][] = [
-  ['draft', { status: 'draft' }],
   ['pending', { status: 'pending' }],
   ['confirmed', { status: 'confirmed' }],
   [
@@ -34,7 +33,7 @@ const STATUSES: [string, Parameters<typeof insertBooking>[2]][] = [
   ['no_show', { status: 'no_show' }],
 ]
 
-const UNFINISHED = new Set(['draft', 'pending', 'confirmed', 'in_progress'])
+const UNFINISHED = new Set(['pending', 'confirmed', 'in_progress'])
 
 /** A salon with a customer, a member of the staff and a service. */
 const aSalon = async () => {

@@ -16,12 +16,12 @@ import {
   unreadOf,
 } from '@beauty-salon-frontend/answers'
 import {
-  type ModelsOrderStatusType,
   type ModelsPurchaseOrderCancelRequest,
   type ModelsPurchaseOrderCreateRequest,
   type ModelsPurchaseOrderReceiveRequest,
   type ModelsPurchaseOrderResponse,
   type ModelsPurchaseOrderUpdateRequest,
+  type ModelsPurchaseOrderUpdateStatusType,
   type ModelsReorderSuggestionResponse,
   type PurchaseOrderCrudListParams,
   purchaseOrderCrudApprove,
@@ -193,7 +193,7 @@ const orderStepOf = (answer: StepAnswer | null): OrderStep =>
 /** Moves an order one status on: a draft to approval, an approved order to ordered, an ordered one to shipped. */
 export const moveOrder = async (
   purchaseOrderId: string,
-  status: ModelsOrderStatusType,
+  status: ModelsPurchaseOrderUpdateStatusType,
 ): Promise<OrderStep> =>
   orderStepOf(
     await purchaseOrderCrudUpdate(purchaseOrderId, { status }).catch(

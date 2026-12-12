@@ -22,24 +22,6 @@ export const toHttpError = (error: unknown): HttpError =>
     }))
     .otherwise(() => ({ type: 'unexpected' }))
 
-/**
- * Rejects a body that is not JSON. Without this the body parser skips it and
- * the request fails later as if the body were missing.
- */
-export const requireJsonBody: RequestHandler<
-  Record<string, string>,
-  ProblemDetails
-> = (req, res, next) => {
-  if (
-    req.headers['content-type'] !== undefined &&
-    req.is('application/json') === false
-  ) {
-    sendProblem(req, res, { type: 'unsupportedMediaType' })
-    return
-  }
-  next()
-}
-
 /** Answers every request that no route took. */
 export const notFoundHandler: RequestHandler<
   Record<string, string>,

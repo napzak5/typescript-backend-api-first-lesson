@@ -10,7 +10,11 @@ import { PORTAL } from '../support/applications'
 import { HIROSHI, salonId } from '../support/bookings'
 import { expectSoundPage } from '../support/checks'
 import { expect, type TestApi, test } from '../support/fixtures'
-import { part, pressWithTheKeyboard } from '../support/screen'
+import {
+  chooseWithTheKeyboard,
+  part,
+  pressWithTheKeyboard,
+} from '../support/screen'
 import { accessTokenOf, enterCredentials, heading } from '../support/sign-in'
 
 /*
@@ -196,9 +200,8 @@ test.describe('the reviews of a salon and who reads them, in a browser', () => {
     // says something: out of the way, so that no button has the colour of
     // one that is pointed at
     await page.mouse.move(0, 0)
-    await helpfulButton(good).focus()
     const unpressed = await surfaceOf(helpfulButton(good))
-    await page.keyboard.press('Space')
+    await chooseWithTheKeyboard(helpfulButton(good))
 
     // Assert: the button is pressed, does not look as it did, and keeps
     // the focus

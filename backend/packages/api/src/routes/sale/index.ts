@@ -3,6 +3,7 @@ import type {
   SaleUseCaseDependencies,
 } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { calculateSaleHandler } from './calculate-sale.handler'
 import { createSaleHandler } from './create-sale.handler'
@@ -38,12 +39,24 @@ export const createSaleRouter = (
   const router = Router()
 
   router.get('/', listSalesHandler(dependencies, authenticated))
-  router.post('/', createSaleHandler(dependencies, authenticated))
-  router.post('/calculate', calculateSaleHandler(dependencies, authenticated))
+  router.post('/', jsonBody, createSaleHandler(dependencies, authenticated))
+  router.post(
+    '/calculate',
+    jsonBody,
+    calculateSaleHandler(dependencies, authenticated),
+  )
   router.get('/:id', getSaleHandler(dependencies, authenticated))
-  router.patch('/:id', updateSaleHandler(dependencies, authenticated))
-  router.post('/:id/void', voidSaleHandler(dependencies, authenticated))
-  router.post('/:id/process', processSaleHandler(dependencies, authenticated))
+  router.patch('/:id', jsonBody, updateSaleHandler(dependencies, authenticated))
+  router.post(
+    '/:id/void',
+    jsonBody,
+    voidSaleHandler(dependencies, authenticated),
+  )
+  router.post(
+    '/:id/process',
+    jsonBody,
+    processSaleHandler(dependencies, authenticated),
+  )
   router.get('/:id/receipt', getSaleReceiptHandler(dependencies, authenticated))
 
   return router

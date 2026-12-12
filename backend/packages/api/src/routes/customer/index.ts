@@ -1,5 +1,6 @@
 import type { CustomerUseCaseDependencies } from '@beauty-salon-backend/domain'
 import { Router } from 'express'
+import { jsonBody } from '../../middleware/json-body'
 import type { Authenticated } from '../../shared/authentication'
 import { batchGetCustomersHandler } from './batch-get-customers.handler'
 import { bulkCreateCustomersHandler } from './bulk-create-customers.handler'
@@ -52,24 +53,50 @@ export const createCustomerRouter = (
   const router = Router()
 
   router.get('/', listCustomersHandler(dependencies, authenticated))
-  router.post('/', createCustomerHandler(dependencies, authenticated))
+  router.post('/', jsonBody, createCustomerHandler(dependencies, authenticated))
   router.post(
     '/batch/get',
+    jsonBody,
     batchGetCustomersHandler(dependencies, authenticated),
   )
-  router.post('/bulk', bulkCreateCustomersHandler(dependencies, authenticated))
-  router.patch('/bulk', bulkUpdateCustomersHandler(dependencies, authenticated))
+  router.post(
+    '/bulk',
+    jsonBody,
+    bulkCreateCustomersHandler(dependencies, authenticated),
+  )
+  router.patch(
+    '/bulk',
+    jsonBody,
+    bulkUpdateCustomersHandler(dependencies, authenticated),
+  )
   router.delete(
     '/bulk',
+    jsonBody,
     bulkDeleteCustomersHandler(dependencies, authenticated),
   )
   router.get('/export', exportCustomersHandler(dependencies, authenticated))
-  router.post('/merge', mergeCustomersHandler(dependencies, authenticated))
+  router.post(
+    '/merge',
+    jsonBody,
+    mergeCustomersHandler(dependencies, authenticated),
+  )
   router.get('/me', getCustomerProfileHandler(dependencies, authenticated))
-  router.post('/me', createCustomerProfileHandler(dependencies, authenticated))
-  router.patch('/me', updateCustomerProfileHandler(dependencies, authenticated))
+  router.post(
+    '/me',
+    jsonBody,
+    createCustomerProfileHandler(dependencies, authenticated),
+  )
+  router.patch(
+    '/me',
+    jsonBody,
+    updateCustomerProfileHandler(dependencies, authenticated),
+  )
   router.get('/:id', getCustomerHandler(dependencies, authenticated))
-  router.patch('/:id', updateCustomerHandler(dependencies, authenticated))
+  router.patch(
+    '/:id',
+    jsonBody,
+    updateCustomerHandler(dependencies, authenticated),
+  )
   router.delete('/:id', deleteCustomerHandler(dependencies, authenticated))
   router.get(
     '/:id/export',

@@ -5,7 +5,7 @@
 
 /**
  * 売上明細 - 会計の1項目(サービス、商品、指名料など)。売上の登録・更新のリクエストとレスポンスで共通に使う。
- * 名前と金額は、会計の時点でレジが決めた値。1件ごとの ID は持たないので、更新は一覧全体を置き換える
+ * 1件ごとの ID は持たない
  */
 export interface ModelsSalesDetail {
   /**
@@ -46,7 +46,7 @@ export interface ModelsSalesDetail {
      */
   taxAmount: number;
   /**
-     * 明細の合計金額。quantity × unitPrice - discountAmount + taxAmount と等しい値を指定する。等しくない場合は400(サーバーが直すと、レジが表示した金額と違う売上が残るため、直さない)
+     * 明細の合計金額。quantity × unitPrice - discountAmount + taxAmount と等しい値を指定する
      * @minimum 0
      */
   totalAmount: number;

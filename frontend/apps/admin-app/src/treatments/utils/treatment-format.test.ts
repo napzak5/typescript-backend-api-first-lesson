@@ -115,7 +115,6 @@ describe('customerInASentence', () => {
 
 describe('isTreated', () => {
   it.each<[ModelsBookingStatusType, boolean]>([
-    ['draft', false],
     ['pending', false],
     ['confirmed', false],
     ['in_progress', true],

@@ -255,6 +255,17 @@ describe('Service category API', () => {
   const storedServices = () =>
     db.select().from(services).orderBy(asc(services.id))
 
+  /** Whether the stored `updatedAt` of the service lies after its `createdAt`. */
+  const serviceHasMoved = async (id: string): Promise<boolean | undefined> => {
+    const [row] = await db
+      .select({
+        moved: sql<boolean>`${services.updatedAt} > ${services.createdAt}`,
+      })
+      .from(services)
+      .where(eq(services.id, id))
+    return row?.moved
+  }
+
   /**
    * Tokens that an operation which needs one refuses, before anything else
    * is looked at: none, one that names no session, one that has run out.
@@ -475,6 +486,11 @@ describe('Service category API', () => {
       [
         'an icon URL that is neither http nor https',
         { iconUrl: 'ftp://aoyama.example.com/icons/cut.svg' },
+        ['iconUrl:invalid_format'],
+      ],
+      [
+        'an icon URL whose host is no domain name',
+        { iconUrl: 'http://127.0.0.1/icons/cut.svg' },
         ['iconUrl:invalid_format'],
       ],
       [
@@ -1705,7 +1721,7 @@ describe('Service category API', () => {
   })
 
   describe('DELETE /api/v1/salons/:salonId/service-categories/:id', () => {
-    it('removes the category: its subcategories become top-level, its services lose their category, and everything else stays as it is', async () => {
+    it('removes the category: its subcategories become top-level, its services lose their category, both with a new updatedAt, and everything else stays as it is', async () => {
       const otherSalonId = await insertSalon(db)
       const cut = await createCategory({ name: 'Cut' })
       const ladies = await createCategory({ name: 'Ladies', parentId: cut.id })
@@ -1759,10 +1775,18 @@ describe('Service category API', () => {
       expect(await storedServices()).toEqual(
         servicesBefore.map((service) =>
           service.id === serviceOfLadies || service.id === anotherOfLadies
-            ? { ...service, categoryId: null }
+            ? { ...service, categoryId: null, updatedAt: expect.any(String) }
             : service,
         ),
       )
+      expect([await hasMoved(bob.id), await hasMoved(fringe.id)]).toEqual([
+        true,
+        true,
+      ])
+      expect([
+        await serviceHasMoved(serviceOfLadies),
+        await serviceHasMoved(anotherOfLadies),
+      ]).toEqual([true, true])
       expect(
         Object.fromEntries(
           (await storedServices()).map(({ id, categoryId }) => [

@@ -17,6 +17,7 @@ import {
   OWNER,
   SAKURA,
   STYLIST,
+  THERAPIST,
   TOKYO,
   VIP,
   YUKI,
@@ -493,6 +494,22 @@ describe('the photos and the statistics of the treatment records, against the AP
         '終わりの日は、始まりの日と同じか、その後にしてください。',
       ),
     )
+  })
+
+  it('should tell a member of another salon that its treatment statistics are not theirs to see, without the period', async () => {
+    // Act
+    await openAs(treatmentStatisticsHrefOf(await salonIdOf(TOKYO)), THERAPIST)
+
+    // Assert
+    expect(
+      await screen.findByText(
+        'このサロンの施術の統計は、見られません。施術の統計を見られるのは、そのサロンのスタッフと、管理者です。',
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: '自分のサロンの予約へ' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('button', { name: '集計する' })).toBeNull()
   })
 
   it.each<
