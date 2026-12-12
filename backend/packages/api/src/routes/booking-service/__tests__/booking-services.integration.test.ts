@@ -120,8 +120,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 const statusAndCode = (response: Response): string =>

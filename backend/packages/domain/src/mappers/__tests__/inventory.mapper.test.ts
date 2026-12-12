@@ -159,7 +159,6 @@ describe('InventoryReadMapper.toApiInventoryPage', () => {
           hasMore: true,
           cursor: INVENTORY_ID,
           nextCursor: INVENTORY_ID,
-          prevCursor: null,
         },
       },
     })

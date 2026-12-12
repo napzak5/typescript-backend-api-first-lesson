@@ -149,7 +149,6 @@ describe('SalonResults', () => {
       story: stories.WithMore,
       count: '41 件のサロンが見つかりました（2 件を表示しています）',
     },
-    { story: stories.NotCounted, count: '2 件を表示しています' },
   ])(
     'should say how many salons there are: $count',
     async ({ story, count }) => {
@@ -295,15 +294,15 @@ describe('SalonResults on a page in English', () => {
     ).toBeVisible()
   })
 
-  it('should say in English how many it shows of a list that was not counted', async () => {
+  it('should say in English how many it shows of a list that goes on', async () => {
     // Arrange
     languageStore.choose('en')
 
     // Act
-    await stories.NotCounted.run()
+    await stories.WithMore.run()
 
     // Assert
-    expect(screen.getByText('Showing 2 items')).toBeVisible()
+    expect(screen.getByText('41 salons found (showing 2)')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Show more' })).toBeVisible()
   })
 })

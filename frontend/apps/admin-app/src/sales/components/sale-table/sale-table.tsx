@@ -26,8 +26,8 @@ export type SaleTableProps = {
   caption: LocalizedText
   /** The sales that were read so far, the latest first; at least one */
   rows: readonly ModelsSaleResponse[]
-  /** How many sales there are; `null` when the API did not count them */
-  total: number | null
+  /** How many sales there are */
+  total: number
   /** The time zone of the salon: the times are those of its clock */
   timezone: string
   /** The currency of the salon */

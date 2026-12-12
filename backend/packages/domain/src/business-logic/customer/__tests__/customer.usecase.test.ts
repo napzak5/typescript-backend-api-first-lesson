@@ -540,7 +540,6 @@ describe('ListCustomersUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -658,7 +657,6 @@ describe('ListCustomersUseCase', () => {
           hasMore: true,
           cursor: REFERRER_ID,
           nextCursor: CUSTOMER_ID,
-          prevCursor: null,
         },
       },
     })
@@ -677,7 +675,6 @@ describe('ListCustomersUseCase', () => {
           hasMore: false,
           cursor: OTHER_CUSTOMER_ID,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -698,7 +695,6 @@ describe('ListCustomersUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

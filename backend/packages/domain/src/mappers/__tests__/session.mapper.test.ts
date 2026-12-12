@@ -169,7 +169,6 @@ describe('SessionReadMapper.toApiSessionPage', () => {
           hasMore: true,
           cursor: THIRD_SESSION_ID,
           nextCursor: OTHER_SESSION_ID,
-          prevCursor: null,
         },
       },
     })
@@ -210,7 +209,6 @@ describe('SessionReadMapper.toApiSessionPage', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

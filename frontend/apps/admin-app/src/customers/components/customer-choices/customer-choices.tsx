@@ -31,8 +31,8 @@ export type ChooseCustomer = (
 export type CustomerChoicesProps = {
   /** The customers that were read so far, in the order of the API; at least one */
   customers: readonly ModelsCustomerResponse[]
-  /** How many customers have the keyword; `null` when the API did not count them */
-  total: number | null
+  /** How many customers have the keyword */
+  total: number
   more: More
   /** Asks for the customers that come next */
   onMore: () => void

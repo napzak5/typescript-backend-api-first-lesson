@@ -581,7 +581,6 @@ describe('ListShareLinksUseCase', () => {
             hasMore: false,
             cursor: null,
             nextCursor: null,
-            prevCursor: null,
           },
         },
       })
@@ -639,7 +638,6 @@ describe('ListShareLinksUseCase', () => {
           hasMore: true,
           cursor: OTHER_SHARE_LINK_ID,
           nextCursor: SHARE_LINK_ID,
-          prevCursor: null,
         },
       },
     })

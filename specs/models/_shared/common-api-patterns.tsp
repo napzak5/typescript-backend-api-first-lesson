@@ -20,7 +20,7 @@ namespace BeautySalon.Models {
     detail: string | null;
 
     @doc("リクエストの URL (パスとクエリ)。")
-    instance: string | null;
+    instance: string;
 
     @doc("エラーの種類を表すコード。画面は、この値で分岐する。")
     code: ErrorCodeType;
@@ -29,7 +29,7 @@ namespace BeautySalon.Models {
     errors: ValidationError[] | null;
 
     @doc("リクエストの ID。レスポンスの X-Request-Id ヘッダーと同じ値で、サーバーのログと照合できる。")
-    correlationId: string | null;
+    correlationId: string;
 
     @doc("エラーを返した日時 (UTC)。")
     timestamp: utcDateTime;
@@ -178,12 +178,6 @@ namespace BeautySalon.Models {
 
     @doc("違反を説明する文。言語は、レスポンスの Content-Language ヘッダーのとおり。")
     message: string;
-
-    @doc("常にnull")
-    value: unknown | null;
-
-    @doc("常にnull")
-    constraint: unknown | null;
   }
 
   @doc("一覧の 1 ページを表すレスポンスモデル。")
@@ -201,7 +195,7 @@ namespace BeautySalon.Models {
   @doc("一覧のページの位置と件数を表すモデル。")
   model PaginationMeta {
     @doc("条件に合う項目の、全体の件数。")
-    total: int32 | null;
+    total: int32;
 
     @doc("1 ページの件数の上限。リクエストの `limit` の値で、指定がなければ 20。")
     limit: int32;
@@ -214,27 +208,18 @@ namespace BeautySalon.Models {
 
     @doc("次のページを読むリクエストの `cursor` に書く値。最後のページの場合はnull")
     nextCursor: string | null;
-
-    @doc("常にnull。一覧は先へだけ進む。")
-    prevCursor: string | null;
   }
 
-  @doc("一覧のページの URL を表すモデル。URL は、パスとクエリ。")
+  @doc("一覧のページの URL を表すモデル。URL は、パスとクエリ。一覧は先へだけ進むので、前のページと最後のページの URL はない。")
   model PaginationLinks {
     @doc("このページの URL。")
     self: string;
 
     @doc("最初のページの URL。")
-    first: string | null;
-
-    @doc("常にnull。一覧は先へだけ進む。")
-    last: string | null;
+    first: string;
 
     @doc("次のページの URL。最後のページの場合はnull")
     next: string | null;
-
-    @doc("常にnull。一覧は先へだけ進む。")
-    prev: string | null;
   }
 
   @doc("成功レスポンスの本文を表すモデル。")
@@ -243,7 +228,7 @@ namespace BeautySalon.Models {
     data: T;
 
     @doc("リクエストの ID と、答えた日時。")
-    meta: ResponseMeta | null;
+    meta: ResponseMeta;
 
     @doc("結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull")
     links: Record<string> | null;
@@ -259,15 +244,12 @@ namespace BeautySalon.Models {
 
     @doc("API の版 (`v1`)。")
     version: string;
-
-    // その他のメタデータ
-    ...Record<unknown>;
   }
 
   @doc("稼働の状態と、依存先ごとの確認の結果を表すモデル。")
   model HealthStatus {
     @doc("全体の状態。`healthy` は、どの依存先も応答した。`unhealthy` は、応答しない依存先がある。")
-    status: "healthy" | "degraded" | "unhealthy";
+    status: "healthy" | "unhealthy";
 
     @doc("API の版 (`v1`)。")
     version: string;
@@ -277,9 +259,6 @@ namespace BeautySalon.Models {
 
     @doc("依存先ごとの確認の結果。")
     checks: HealthCheck[];
-
-    @doc("常にnull")
-    metadata: Record<unknown> | null;
   }
 
   @doc("リクエストを処理できる状態かどうかを表すモデル。")
@@ -297,15 +276,12 @@ namespace BeautySalon.Models {
     name: string;
 
     @doc("依存先の状態。`up` は応答した、`down` は応答しなかった。")
-    status: "up" | "down" | "degraded";
+    status: "up" | "down";
 
     @doc("応答を待った時間 (ミリ秒)。")
-    responseTime: int32 | null;
+    responseTime: int32;
 
     @doc("応答しなかったことの説明。応答した場合はnull")
     error: string | null;
-
-    @doc("常にnull")
-    details: Record<unknown> | null;
   }
 }

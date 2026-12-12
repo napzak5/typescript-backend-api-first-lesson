@@ -5,7 +5,7 @@ import { FAILED, NOT_FOUND, type Page, TOO_MANY_REQUESTS } from './reading'
 const page = (
   items: string[],
   nextCursor: string | null,
-  total: number | null = 5,
+  total = 5,
 ): Page<string> => ({ type: 'found', items, total, nextCursor })
 
 describe('listingOf', () => {
@@ -35,7 +35,6 @@ describe('listingOf', () => {
     expect(listingOf([page(['a'], 'a', 2), page(['b'], 'b', 3)])).toMatchObject(
       { total: 3 },
     )
-    expect(listingOf([page(['a'], null, null)])).toMatchObject({ total: null })
   })
 
   it('should list nothing for a page without an item', () => {

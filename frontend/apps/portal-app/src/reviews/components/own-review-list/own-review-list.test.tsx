@@ -242,16 +242,6 @@ describe('OwnReviewList', () => {
       )
     })
 
-    it('should say how many are shown when the API did not count them', async () => {
-      // Act
-      await stories.NotCounted.run()
-
-      // Assert
-      expect(screen.getByRole('status')).toHaveTextContent(
-        /^3 件を表示しています$/,
-      )
-    })
-
     it('should have no button below the reviews when every review is shown', async () => {
       // Act
       await stories.Complete.run()

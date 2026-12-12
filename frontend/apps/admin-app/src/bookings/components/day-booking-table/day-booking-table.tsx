@@ -25,8 +25,8 @@ export type DayBookingTableProps = {
   caption: LocalizedText
   /** The bookings that were read so far, in the order they begin; at least one */
   rows: readonly BookingRow[]
-  /** How many bookings there are; `null` when the API did not count them */
-  total: number | null
+  /** How many bookings there are */
+  total: number
   /** The time zone of the salon: the times are those of its clock */
   timezone: string
   more: More

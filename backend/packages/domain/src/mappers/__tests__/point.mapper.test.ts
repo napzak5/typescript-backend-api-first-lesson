@@ -180,7 +180,6 @@ describe('PointReadMapper.toApiPointTransactionPage', () => {
           hasMore: true,
           cursor: POINT_TRANSACTION_ID,
           nextCursor: POINT_TRANSACTION_ID,
-          prevCursor: null,
         },
       },
     })

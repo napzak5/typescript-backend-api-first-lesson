@@ -80,8 +80,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 /** What a problem says, without what differs from one request to the next. */
@@ -796,14 +794,11 @@ describe('Share links API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         })
         expect(response.body.links).toEqual({
           self: linksOf(attachmentId),
           first: linksOf(attachmentId),
-          last: null,
           next: null,
-          prev: null,
         })
       },
     )
@@ -883,14 +878,11 @@ describe('Share links API', () => {
         hasMore: true,
         cursor: null,
         nextCursor: ids[1],
-        prevCursor: null,
       })
       expect(one.body.links).toEqual({
         self: `${path}?limit=2`,
         first: `${path}?limit=2`,
-        last: null,
         next: `${path}?limit=2&cursor=${ids[1]}`,
-        prev: null,
       })
       expect(idsIn(two)).toEqual(ids.slice(2, 4))
       expect(two.body.meta).toEqual({
@@ -899,7 +891,6 @@ describe('Share links API', () => {
         hasMore: false,
         cursor: ids[1],
         nextCursor: null,
-        prevCursor: null,
       })
       expect(two.body.links).toMatchObject({
         self: `${path}?limit=2&cursor=${ids[1]}`,

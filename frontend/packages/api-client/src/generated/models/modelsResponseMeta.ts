@@ -13,5 +13,4 @@ export interface ModelsResponseMeta {
   timestamp: string;
   /** API の版 (`v1`)。 */
   version: string;
-  [key: string]: unknown;
 }

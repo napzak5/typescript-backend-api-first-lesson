@@ -714,8 +714,6 @@ describe('Reviews API', () => {
             field: 'bookingId',
             rule: 'not_found',
             message: 'Must name a booking of the customer',
-            value: null,
-            constraint: null,
           },
         ])
       }
@@ -738,8 +736,6 @@ describe('Reviews API', () => {
             field: 'salonId',
             rule: 'not_found',
             message: 'Must name the salon of the booking',
-            value: null,
-            constraint: null,
           },
         ])
       }
@@ -1033,14 +1029,11 @@ describe('Reviews API', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
       expect(response.body.links).toEqual({
         self: REVIEWS,
         first: REVIEWS,
-        last: null,
         next: null,
-        prev: null,
       })
       expect(Object.keys(response.body.data[0]).sort()).toEqual(PROPERTIES)
     })
@@ -1114,9 +1107,7 @@ describe('Reviews API', () => {
       expect(response.body.links).toEqual({
         self: `${REVIEWS}?sortBy=rating&limit=2`,
         first: `${REVIEWS}?sortBy=rating&limit=2`,
-        last: null,
         next: `${REVIEWS}?sortBy=rating&limit=2&cursor=${idOf(6)}`,
-        prev: null,
       })
     })
 
@@ -1265,8 +1256,6 @@ describe('Reviews API', () => {
             field: 'cursor',
             rule: 'not_found',
             message: 'Must name a review that is listed',
-            value: null,
-            constraint: null,
           },
         ])
       }

@@ -297,7 +297,6 @@ describe('ProductReadMapper.toApiProductPage', () => {
           hasMore: true,
           cursor: PRODUCT_ID,
           nextCursor: PRODUCT_ID,
-          prevCursor: null,
         },
       },
     })

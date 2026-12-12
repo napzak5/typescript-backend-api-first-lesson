@@ -420,7 +420,6 @@ describe('SalonReadMapper.toApiSalonPage', () => {
           hasMore: true,
           cursor: SALON_ID,
           nextCursor: OTHER_SALON_ID,
-          prevCursor: null,
         },
       },
     })

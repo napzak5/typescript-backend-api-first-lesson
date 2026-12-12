@@ -44,7 +44,6 @@ describe('ShareLinkReadMapper.toApiShareLinkPage', () => {
           hasMore: true,
           cursor: null,
           nextCursor: OTHER_SHARE_LINK_ID,
-          prevCursor: null,
         },
       },
     })

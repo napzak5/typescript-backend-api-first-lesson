@@ -12,11 +12,8 @@ import type { PointCrudExpire200Links } from './pointCrudExpire200Links';
 export type PointCrudExpire200 = {
   /** オペレーションの結果。 */
   data: ModelsPointExpireResponse;
-  /**
-     * リクエストの ID と、答えた日時。
-     * @nullable
-     */
-  meta: ModelsResponseMeta | null;
+  /** リクエストの ID と、答えた日時。 */
+  meta: ModelsResponseMeta;
   /**
      * 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull
      * @nullable

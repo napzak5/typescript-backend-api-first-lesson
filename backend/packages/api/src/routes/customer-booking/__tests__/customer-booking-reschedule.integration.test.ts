@@ -1190,8 +1190,6 @@ describe('Customer booking reschedule API', () => {
           field: 'staffId',
           rule: 'not_found',
           message: 'Must name a staff member of the salon',
-          value: null,
-          constraint: null,
         },
       ])
       expect(await stored(created.id)).toEqual(before)

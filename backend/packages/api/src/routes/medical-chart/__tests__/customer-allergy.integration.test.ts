@@ -900,7 +900,6 @@ describe('Customer allergy API', () => {
           cursor,
           nextCursor:
             page < expected.length - 1 ? response.body.data[0].id : null,
-          prevCursor: null,
         })
         seen.push(...response.body.data.map(({ id }: { id: string }) => id))
         cursor = response.body.meta.nextCursor
@@ -945,14 +944,11 @@ describe('Customer allergy API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: `${allergiesPathOf(customerId)}?limit=2`,
           first: `${allergiesPathOf(customerId)}?limit=2`,
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -1092,9 +1088,7 @@ describe('Customer allergy API', () => {
       expect(response.body.links).toEqual({
         self: `${path}?limit=2&cursor=${expected[0]}`,
         first: `${path}?limit=2`,
-        last: null,
         next: `${path}?limit=2&cursor=${expected[2]}`,
-        prev: null,
       })
     })
 

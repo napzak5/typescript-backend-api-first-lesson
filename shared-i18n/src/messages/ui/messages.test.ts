@@ -85,11 +85,6 @@ const MADE: [string, LocalizedText, LocalizedText][] = [
     { en: 'Filters (2)', ja: '条件（2）' },
   ],
   [
-    'uiMessages.pagedList.shown',
-    pagedList.shown(counted.items(20)),
-    { en: 'Showing 20 items', ja: '20 件を表示しています' },
-  ],
-  [
     'uiMessages.pagedList.shownOf',
     pagedList.shownOf(counted.people(34), 20, counted.people(20)),
     { en: '34 people (showing 20)', ja: '34 人（20 人を表示しています）' },

@@ -252,7 +252,6 @@ describe('ListSessionsUseCase', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       },
     })
   })
@@ -325,7 +324,6 @@ describe('ListSessionsUseCase', () => {
       hasMore: false,
       cursor: SESSION_ID,
       nextCursor: null,
-      prevCursor: null,
     })
   })
 
@@ -343,7 +341,6 @@ describe('ListSessionsUseCase', () => {
       hasMore: true,
       cursor: null,
       nextCursor: SESSION_ID,
-      prevCursor: null,
     })
   })
 
@@ -360,7 +357,6 @@ describe('ListSessionsUseCase', () => {
         hasMore: false,
         cursor: OLDEST_SESSION_ID,
         nextCursor: null,
-        prevCursor: null,
       },
     })
   })

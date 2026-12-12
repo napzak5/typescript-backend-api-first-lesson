@@ -141,7 +141,6 @@ describe('ListAvailableSlotsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -280,7 +279,6 @@ describe('ListAvailableSlotsUseCase', () => {
             hasMore: false,
             cursor: null,
             nextCursor: null,
-            prevCursor: null,
           },
         },
       })
@@ -344,7 +342,6 @@ describe('ListAvailableSlotsUseCase', () => {
         hasMore: true,
         cursor: null,
         nextCursor: `2026-11-16T04:30:00.000Z_${STAFF_MEMBER_ID}`,
-        prevCursor: null,
       })
     })
 
@@ -367,7 +364,6 @@ describe('ListAvailableSlotsUseCase', () => {
         hasMore: true,
         cursor: cursorAt('13:30'),
         nextCursor: cursorAt('16:00'),
-        prevCursor: null,
       })
     })
 
@@ -384,7 +380,6 @@ describe('ListAvailableSlotsUseCase', () => {
         hasMore: false,
         cursor: cursorAt('16:00'),
         nextCursor: null,
-        prevCursor: null,
       })
     })
 
@@ -433,7 +428,6 @@ describe('ListAvailableSlotsUseCase', () => {
         hasMore: false,
         cursor: cursorAt('17:00'),
         nextCursor: null,
-        prevCursor: null,
       })
     })
 

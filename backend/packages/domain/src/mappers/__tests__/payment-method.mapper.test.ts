@@ -227,7 +227,6 @@ describe('PaymentMethodReadMapper.toApiPaymentMethodPage', () => {
           hasMore: true,
           cursor: PAYMENT_METHOD_ID,
           nextCursor: OTHER_PAYMENT_METHOD_ID,
-          prevCursor: null,
         },
       },
     })

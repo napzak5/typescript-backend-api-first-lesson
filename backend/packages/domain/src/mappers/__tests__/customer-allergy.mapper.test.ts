@@ -39,7 +39,6 @@ describe('CustomerAllergyReadMapper.toApiCustomerAllergyPage', () => {
           hasMore: true,
           cursor: null,
           nextCursor: OTHER_CUSTOMER_ALLERGY_ID,
-          prevCursor: null,
         },
       },
     })

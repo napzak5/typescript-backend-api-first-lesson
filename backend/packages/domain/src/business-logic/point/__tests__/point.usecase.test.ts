@@ -201,7 +201,6 @@ describe('ListPointTransactionsUseCase', () => {
             hasMore: false,
             cursor: null,
             nextCursor: null,
-            prevCursor: null,
           },
         },
       })
@@ -268,7 +267,6 @@ describe('ListPointTransactionsUseCase', () => {
           hasMore: true,
           cursor: OTHER_POINT_TRANSACTION_ID,
           nextCursor: POINT_TRANSACTION_ID,
-          prevCursor: null,
         },
       },
     })

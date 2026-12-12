@@ -77,7 +77,7 @@ const departuresOf = (
   count(source, /\b\w+WriteMapper\.from\w*Request\(\s*request\.data\b/g)
     ? [`${file}: a request that was checked goes past its write mapper`]
     : []),
-  ...(/\bprevCursor\b|\bDEFAULT_LIMIT\b/.test(source)
+  ...(/\bnextCursor\b|\bDEFAULT_LIMIT\b/.test(source)
     ? [`${file}: a page of a list is made outside the mappers`]
     : []),
   ...(file.endsWith('.usecase.ts') &&
@@ -161,7 +161,7 @@ describe('what is read as leaving the flow', () => {
     [
       'a page that the use case makes',
       ANSWER,
-      'return Result.map(SalonReadMapper.toApiSalons(salons), (data) => ({ data, meta: { prevCursor: null } }))',
+      'return Result.map(SalonReadMapper.toApiSalons(salons), (data) => ({ data, meta: { nextCursor: null } }))',
       'a page of a list is made outside the mappers',
     ],
     [

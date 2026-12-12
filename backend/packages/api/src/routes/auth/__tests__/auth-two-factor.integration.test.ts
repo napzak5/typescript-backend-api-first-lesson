@@ -723,8 +723,9 @@ describe('Two-factor authentication', () => {
       const response = await enable(user.authorization, 'wrong password')
 
       expectRejected(response, ['password:incorrect'])
+      // The password that was sent is not repeated: an error says no value
       expect(response.body.errors).toEqual([
-        expect.objectContaining({ message: expect.any(String), value: null }),
+        { field: 'password', rule: 'incorrect', message: expect.any(String) },
       ])
       expect(await userRow(user.id)).toEqual(withOneFailure(before))
       expect((await me(user.authorization)).status).toBe(200)
@@ -894,8 +895,9 @@ describe('Two-factor authentication', () => {
         const response = await verify(user.authorization, codeAtStep(stepAt()))
 
         expectRejected(response, ['code:incorrect'])
+        // The code that was sent is not repeated: an error says no value
         expect(response.body.errors).toEqual([
-          expect.objectContaining({ message: expect.any(String), value: null }),
+          { field: 'code', rule: 'incorrect', message: expect.any(String) },
         ])
         expect(await userRow(user.id)).toEqual(withOneFailure(before))
         expect(mails).toEqual([])

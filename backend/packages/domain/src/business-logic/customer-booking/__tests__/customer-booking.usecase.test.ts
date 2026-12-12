@@ -214,7 +214,6 @@ describe('ListCustomerBookingsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -283,7 +282,6 @@ describe('ListCustomerBookingsUseCase', () => {
           hasMore: true,
           cursor: OTHER_BOOKING_ID,
           nextCursor: BOOKING_ID,
-          prevCursor: null,
         },
       },
     })

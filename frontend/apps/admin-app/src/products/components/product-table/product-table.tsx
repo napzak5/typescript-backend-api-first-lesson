@@ -22,8 +22,8 @@ export type ProductTableProps = {
   caption: string
   /** The products that were read so far, in the order of their codes; at least one */
   rows: readonly ModelsProductResponse[]
-  /** How many products there are; `null` when the API did not count them */
-  total: number | null
+  /** How many products there are */
+  total: number
   currency: string
   more: More
   /** Asks for the products that come next */

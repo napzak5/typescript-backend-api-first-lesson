@@ -35,8 +35,3 @@ export const LoadingMore: Story = {
 export const MoreFailed: Story = {
   args: { total: 41, more: 'failed' },
 }
-
-/** The API did not say how many salons there are */
-export const NotCounted: Story = {
-  args: { total: null, more: 'available' },
-}

@@ -479,7 +479,6 @@ describe('ListServiceCategoriesUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -532,7 +531,6 @@ describe('ListServiceCategoriesUseCase', () => {
           hasMore: true,
           cursor: CURSOR_ID,
           nextCursor: CATEGORY_ID,
-          prevCursor: null,
         },
       },
     })
@@ -551,7 +549,6 @@ describe('ListServiceCategoriesUseCase', () => {
           hasMore: false,
           cursor: OTHER_CATEGORY_ID,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -572,7 +569,6 @@ describe('ListServiceCategoriesUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

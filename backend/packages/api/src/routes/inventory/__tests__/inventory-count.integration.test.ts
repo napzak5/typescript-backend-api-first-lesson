@@ -85,8 +85,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 /** Checks a refusal of the request: its message and, when given, what it broke. */

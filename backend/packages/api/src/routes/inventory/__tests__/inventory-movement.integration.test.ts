@@ -91,8 +91,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 /** Checks a refusal of the request: its message and, when given, what it broke. */
@@ -929,14 +927,11 @@ describe('Inventory movements API', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
       expect(response.body.links).toEqual({
         self: `${PATH}/${id}/movements`,
         first: `${PATH}/${id}/movements`,
-        last: null,
         next: null,
-        prev: null,
       })
     })
 
@@ -1024,14 +1019,11 @@ describe('Inventory movements API', () => {
         hasMore: true,
         cursor: null,
         nextCursor: ids[3],
-        prevCursor: null,
       })
       expect(first.body.links).toEqual({
         self: `${PATH}/${id}/movements?limit=2&transactionType=adjustment`,
         first: `${PATH}/${id}/movements?limit=2&transactionType=adjustment`,
-        last: null,
         next: `${PATH}/${id}/movements?limit=2&transactionType=adjustment&cursor=${ids[3]}`,
-        prev: null,
       })
       expect(second.body.meta).toMatchObject({ cursor: ids[3], hasMore: true })
       expect(third.body.meta).toMatchObject({

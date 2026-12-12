@@ -54,7 +54,6 @@ describe('ListStaffProfilesUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -166,7 +165,6 @@ describe('ListStaffProfilesUseCase', () => {
           hasMore: true,
           cursor: null,
           nextCursor: OTHER_STAFF_MEMBER_ID,
-          prevCursor: null,
         },
       },
     })
@@ -208,20 +206,8 @@ describe('ListStaffProfilesUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
-    })
-  })
-
-  it('never names a previous cursor: pages are only walked forwards', async () => {
-    const result = await list(staffProfileDependencies(), {
-      cursor: OTHER_STAFF_MEMBER_ID,
-    })
-
-    expect(result).toMatchObject({
-      type: 'success',
-      data: { meta: { prevCursor: null } },
     })
   })
 

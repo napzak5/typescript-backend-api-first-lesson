@@ -13,8 +13,4 @@ export interface ModelsValidationError {
   rule: string;
   /** 違反を説明する文。言語は、レスポンスの Content-Language ヘッダーのとおり。 */
   message: string;
-  /** 常にnull */
-  value: unknown;
-  /** 常にnull */
-  constraint: unknown;
 }

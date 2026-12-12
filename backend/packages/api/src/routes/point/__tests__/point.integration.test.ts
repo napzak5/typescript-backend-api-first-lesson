@@ -92,8 +92,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 const statusAndCode = (response: Response): string =>
@@ -682,7 +680,6 @@ describe('Points API', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
     })
 
@@ -727,7 +724,6 @@ describe('Points API', () => {
         hasMore: true,
         cursor: null,
         nextCursor: idOf(5),
-        prevCursor: null,
       })
       expect(ids(second)).toEqual([idOf(4), idOf(3)])
       expect(second.body.meta).toMatchObject({
@@ -740,9 +736,8 @@ describe('Points API', () => {
         total: 5,
         hasMore: false,
         nextCursor: null,
-        prevCursor: null,
       })
-      expect(third.body.links).toMatchObject({ prev: null, last: null })
+      expect(third.body.links).toMatchObject({ next: null })
     })
 
     it('lists a page that is exactly full without another one', async () => {

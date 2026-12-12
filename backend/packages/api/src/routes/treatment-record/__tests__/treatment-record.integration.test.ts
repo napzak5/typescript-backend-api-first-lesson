@@ -111,8 +111,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 /** Checks a refusal of the request: its message and, when given, what it broke. */
@@ -1096,14 +1094,11 @@ describe('Treatment record API', () => {
         hasMore: true,
         cursor: null,
         nextCursor: second,
-        prevCursor: null,
       })
       expect(page.body.links).toEqual({
         self: `${PATH}?limit=2`,
         first: `${PATH}?limit=2`,
-        last: null,
         next: `${PATH}?limit=2&cursor=${second}`,
-        prev: null,
       })
       expect(ids(next)).toEqual([first])
       expect(next.body.meta).toMatchObject({ hasMore: false, nextCursor: null })

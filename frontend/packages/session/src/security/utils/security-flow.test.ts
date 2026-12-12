@@ -186,7 +186,7 @@ const GONE: SessionPage = { type: 'cursorGone' }
 
 const page = (
   sessions: ModelsSessionResponse[],
-  total: number | null,
+  total: number,
   nextCursor: string | null,
 ): SessionPage => ({ type: 'found', items: sessions, total, nextCursor })
 
@@ -303,11 +303,5 @@ describe('the pages of the sessions', () => {
       pageParams: [undefined],
     })
     expect(withoutSessionIn(undefined, phone.id)).toBeUndefined()
-  })
-
-  it('should leave a count the API did not give', () => {
-    expect(
-      withoutSession([page([thisDevice, phone], null, null)], phone.id),
-    ).toEqual([page([thisDevice], null, null)])
   })
 })

@@ -59,8 +59,6 @@ const toProblem = (error: ApiError, language: Locale): Problem => {
           field,
           rule,
           message: said(issueMessage),
-          value: null,
-          constraint: null,
         })),
       }))
       .with({ type: 'unauthenticated', reason: 'missingCredentials' }, () => ({

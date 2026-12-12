@@ -12,5 +12,4 @@ export type ModelsHealthCheckStatus = typeof ModelsHealthCheckStatus[keyof typeo
 export const ModelsHealthCheckStatus = {
   up: 'up',
   down: 'down',
-  degraded: 'degraded',
 } as const;

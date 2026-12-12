@@ -402,14 +402,11 @@ describe('Salon API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: SALONS,
           first: SALONS,
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -441,14 +438,11 @@ describe('Salon API', () => {
         hasMore: true,
         cursor: null,
         nextCursor: b.id,
-        prevCursor: null,
       })
       expect(first.body.links).toEqual({
         self: `${SALONS}?limit=2`,
         first: `${SALONS}?limit=2`,
-        last: null,
         next: `${SALONS}?limit=2&cursor=${b.id}`,
-        prev: null,
       })
 
       const second = await request(app).get(first.body.links.next)
@@ -460,7 +454,6 @@ describe('Salon API', () => {
         hasMore: false,
         cursor: b.id,
         nextCursor: null,
-        prevCursor: null,
       })
     })
 

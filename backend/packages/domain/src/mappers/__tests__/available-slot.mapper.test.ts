@@ -88,7 +88,6 @@ describe('AvailableSlotReadMapper.toApiAvailableSlotPage', () => {
         hasMore: true,
         cursor: `2026-11-16T00:30:00.000Z_${STAFF_MEMBER_ID}`,
         nextCursor: `2026-11-16T01:30:00.000Z_${OTHER_STAFF_MEMBER_ID}`,
-        prevCursor: null,
       },
     })
   })
@@ -106,7 +105,6 @@ describe('AvailableSlotReadMapper.toApiAvailableSlotPage', () => {
       hasMore: false,
       cursor: null,
       nextCursor: null,
-      prevCursor: null,
     })
   })
 
@@ -125,7 +123,6 @@ describe('AvailableSlotReadMapper.toApiAvailableSlotPage', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       },
     })
   })

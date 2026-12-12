@@ -23,8 +23,8 @@ const { sessions: devices } = securityMessages
 export type SessionListProps = {
   /** The sessions that were read so far, the latest first; at least one, that of this device */
   sessions: readonly ModelsSessionResponse[]
-  /** How many sessions the account has; `null` when the API did not count them */
-  total: number | null
+  /** How many sessions the account has */
+  total: number
   /**
    * What comes after the sessions: nothing (`none`), a page that can be
    * asked for (`available`), one that is on its way (`loading`), or one

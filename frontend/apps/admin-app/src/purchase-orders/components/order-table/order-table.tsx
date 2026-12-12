@@ -29,8 +29,8 @@ export type OrderTableProps = {
   currency: string
   /** The screen of an order */
   orderHref: (purchaseOrderId: string) => string
-  /** How many orders there are; `null` when the API did not count them */
-  total: number | null
+  /** How many orders there are */
+  total: number
   more: More
   /** Asks for the orders that come next */
   onMore: () => void

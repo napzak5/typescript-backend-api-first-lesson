@@ -5366,18 +5366,14 @@ export interface components {
              * @description 依存先の状態。`up` は応答した、`down` は応答しなかった。
              * @enum {string}
              */
-            status: "up" | "down" | "degraded";
+            status: "up" | "down";
             /**
              * Format: int32
              * @description 応答を待った時間 (ミリ秒)。
              */
-            responseTime: number | null;
+            responseTime: number;
             /** @description 応答しなかったことの説明。応答した場合はnull */
             error: string | null;
-            /** @description 常にnull */
-            details: {
-                [key: string]: unknown;
-            } | null;
         };
         /** @description 稼働の状態と、依存先ごとの確認の結果を表すモデル。 */
         "Models.HealthStatus": {
@@ -5385,7 +5381,7 @@ export interface components {
              * @description 全体の状態。`healthy` は、どの依存先も応答した。`unhealthy` は、応答しない依存先がある。
              * @enum {string}
              */
-            status: "healthy" | "degraded" | "unhealthy";
+            status: "healthy" | "unhealthy";
             /** @description API の版 (`v1`)。 */
             version: string;
             /**
@@ -5395,10 +5391,6 @@ export interface components {
             timestamp: string;
             /** @description 依存先ごとの確認の結果。 */
             checks: components["schemas"]["Models.HealthCheck"][];
-            /** @description 常にnull */
-            metadata: {
-                [key: string]: unknown;
-            } | null;
         };
         /** @description 在庫アラート確認リクエスト - 確認したのは操作者として記録する */
         "Models.InventoryAlertAcknowledgeRequest": {
@@ -6079,18 +6071,14 @@ export interface components {
          */
 
         "Models.OrderStatusType": "draft" | "pending" | "approved" | "ordered" | "shipped" | "delivered" | "cancelled";
-        /** @description 一覧のページの URL を表すモデル。URL は、パスとクエリ。 */
+        /** @description 一覧のページの URL を表すモデル。URL は、パスとクエリ。一覧は先へだけ進むので、前のページと最後のページの URL はない。 */
         "Models.PaginationLinks": {
             /** @description このページの URL。 */
             self: string;
             /** @description 最初のページの URL。 */
-            first: string | null;
-            /** @description 常にnull。一覧は先へだけ進む。 */
-            last: string | null;
+            first: string;
             /** @description 次のページの URL。最後のページの場合はnull */
             next: string | null;
-            /** @description 常にnull。一覧は先へだけ進む。 */
-            prev: string | null;
         };
         /** @description 一覧のページの位置と件数を表すモデル。 */
         "Models.PaginationMeta": {
@@ -6098,7 +6086,7 @@ export interface components {
              * Format: int32
              * @description 条件に合う項目の、全体の件数。
              */
-            total: number | null;
+            total: number;
             /**
              * Format: int32
              * @description 1 ページの件数の上限。リクエストの `limit` の値で、指定がなければ 20。
@@ -6110,8 +6098,6 @@ export interface components {
             cursor: string | null;
             /** @description 次のページを読むリクエストの `cursor` に書く値。最後のページの場合はnull */
             nextCursor: string | null;
-            /** @description 常にnull。一覧は先へだけ進む。 */
-            prevCursor: string | null;
         };
         /**
          * Format: uuid
@@ -6703,13 +6689,13 @@ export interface components {
             /** @description 今回のエラーを説明する文。言語は、レスポンスの Content-Language ヘッダーのとおり。サーバー内部のエラー (500) など、説明を付けないエラーではnull */
             detail: string | null;
             /** @description リクエストの URL (パスとクエリ)。 */
-            instance: string | null;
+            instance: string;
             /** @description エラーの種類を表すコード。画面は、この値で分岐する。 */
             code: components["schemas"]["Models.ErrorCodeType"];
             /** @description 規則に合わなかった値の一覧。検証エラー (code が 2001) でない場合はnull */
             errors: components["schemas"]["Models.ValidationError"][] | null;
             /** @description リクエストの ID。レスポンスの X-Request-Id ヘッダーと同じ値で、サーバーのログと照合できる。 */
-            correlationId: string | null;
+            correlationId: string;
             /**
              * Format: date-time
              * @description エラーを返した日時 (UTC)。
@@ -7231,8 +7217,6 @@ export interface components {
             timestamp: string;
             /** @description API の版 (`v1`)。 */
             version: string;
-        } & {
-            [key: string]: unknown;
         };
         /**
          * @description レビュー作成リクエスト - 1回の来店(1件の予約)についての評価と、コメント、画像を受け取る。
@@ -9897,10 +9881,6 @@ export interface components {
             rule: string;
             /** @description 違反を説明する文。言語は、レスポンスの Content-Language ヘッダーのとおり。 */
             message: string;
-            /** @description 常にnull */
-            value: unknown;
-            /** @description 常にnull */
-            constraint: unknown;
         };
     };
     responses: never;
@@ -10334,7 +10314,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.UserResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -10453,7 +10433,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.UserResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -10572,7 +10552,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.UserResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -10778,7 +10758,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AttachmentPurgeResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -10864,7 +10844,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ShareLinkResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -11072,7 +11052,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AttachmentUploadUrlResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -11191,7 +11171,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AttachmentResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -11396,7 +11376,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AttachmentResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -11518,7 +11498,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AttachmentDownloadUrlResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -11753,7 +11733,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ShareLinkCreateResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -11896,7 +11876,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AuthTwoFactorBackupCodesResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -12127,7 +12107,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AuthTwoFactorSetupResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -12539,7 +12519,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AuthLoginResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -12769,7 +12749,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.UserResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -12846,7 +12826,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AuthLoginResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -13589,7 +13569,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffInvitationResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -13968,7 +13948,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -14103,7 +14083,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingServiceResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -14245,7 +14225,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingServiceResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -14462,7 +14442,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -14682,7 +14662,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -14816,7 +14796,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -14961,7 +14941,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -15102,7 +15082,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -15221,7 +15201,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -15344,7 +15324,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -15485,7 +15465,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.BookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -15717,7 +15697,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -15849,7 +15829,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerResponse"][];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -15981,7 +15961,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerBulkCreateResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -16113,7 +16093,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerBulkDeleteResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -16256,7 +16236,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerBulkUpdateResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -16395,7 +16375,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerDeletionRequestResponse"][];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -16591,7 +16571,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerProfileResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -16691,7 +16671,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerProfileResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -16823,7 +16803,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerProfileResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -17071,7 +17051,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerBookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -17212,7 +17192,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerBookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -17324,7 +17304,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerBookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -17469,7 +17449,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerBookingResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -17608,7 +17588,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerPreferencesResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -17707,7 +17687,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerPreferencesResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -17839,7 +17819,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -17969,7 +17949,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -18189,7 +18169,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -18330,7 +18310,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerDeletionRequestResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -18442,7 +18422,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerDeletionRequestResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -18583,7 +18563,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerDeletionRequestResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -18903,7 +18883,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerPreferencesResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -19015,7 +18995,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerPreferencesResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -19145,7 +19125,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -19271,7 +19251,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerStatisticsResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -19381,7 +19361,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerVersionResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -19596,7 +19576,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.InventoryResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -19834,7 +19814,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.InventoryAlertResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -19975,7 +19955,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.InventoryAlertSummaryResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -20278,7 +20258,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.InventoryTransactionResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -20410,7 +20390,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.InventoryStockCountResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -20543,7 +20523,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.InventoryValueReportResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -20640,7 +20620,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.InventoryResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -20860,7 +20840,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.InventoryResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -21223,7 +21203,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.MedicalChartResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -21353,7 +21333,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.MedicalChartResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -21576,7 +21556,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerAllergyResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -21820,7 +21800,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.CustomerAllergyResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -21965,7 +21945,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.MedicalChartResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -22099,7 +22079,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PaymentResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -22242,7 +22222,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PointTransactionResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -22372,7 +22352,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PointBalanceResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -22483,7 +22463,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PointExpiringResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -22708,7 +22688,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PointTransactionResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -22840,7 +22820,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PointExpireResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -22961,7 +22941,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PointTransactionResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -23202,7 +23182,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PurchaseOrderResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -23421,7 +23401,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PurchaseOrderResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -23533,7 +23513,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PurchaseOrderResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -23674,7 +23654,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PurchaseOrderResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -23797,7 +23777,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PurchaseOrderResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -23942,7 +23922,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PurchaseOrderResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -24187,7 +24167,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ReviewReportResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -24395,7 +24375,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ReviewResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -24525,7 +24505,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ReviewResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -24706,7 +24686,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ReviewResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -24836,7 +24816,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ReviewHelpfulResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -24948,7 +24928,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ReviewReportResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -25093,7 +25073,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ReviewResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -25336,7 +25316,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SaleResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -25471,7 +25451,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SalesReportResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -25573,7 +25553,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SalesByCategoryResponse"][];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -25675,7 +25655,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SalesByStaffResponse"][];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -25775,7 +25755,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.DailySalesResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -25974,7 +25954,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SalesTrendsResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -26073,7 +26053,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SaleCalculateResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -26192,7 +26172,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SaleResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -26304,7 +26284,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SaleResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -26449,7 +26429,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PaymentResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -26590,7 +26570,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SaleReceiptResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -26713,7 +26693,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SaleResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -26939,7 +26919,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SalonResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -27069,7 +27049,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SalonResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -27261,7 +27241,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SalonResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -27536,7 +27516,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AvailableSlotCheckResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -27786,7 +27766,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PaymentMethodResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -27917,7 +27897,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PaymentMethodResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -28139,7 +28119,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.PaymentMethodResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -28397,7 +28377,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ProductResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -28539,7 +28519,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ProductResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -28761,7 +28741,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ProductResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -28902,7 +28882,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ReviewSummaryResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -29072,7 +29052,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ServiceCategoryResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -29203,7 +29183,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ServiceCategoryResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -29386,7 +29366,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ServiceCategoryResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -29608,7 +29588,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ServiceResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -29742,7 +29722,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ServiceBulkUpdateResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -29873,7 +29853,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ServiceResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -30067,7 +30047,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ServiceResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -30313,7 +30293,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -30455,7 +30435,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -30677,7 +30657,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -30819,7 +30799,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffAccountResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -31041,7 +31021,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffAccountResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -31183,7 +31163,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffInvitationResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -31297,7 +31277,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffInvitationResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -31540,7 +31520,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffSchedule"][];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -31653,7 +31633,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffSchedule"][];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -31785,7 +31765,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.AttachmentDownloadUrlResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -31900,7 +31880,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.SharedFileResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -32087,7 +32067,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffProfileResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -32186,7 +32166,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffProfileResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -32316,7 +32296,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.StaffProfileResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -32396,7 +32376,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.ReviewSummaryResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -32587,7 +32567,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.TreatmentRecordResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -32722,7 +32702,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.TreatmentStatisticsResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -32819,7 +32799,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.TreatmentRecordResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -33028,7 +33008,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.TreatmentRecordResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;
@@ -33162,7 +33142,7 @@ export interface operations {
                         /** @description オペレーションの結果。 */
                         data: components["schemas"]["Models.TreatmentPhotoBulkCreateResponse"];
                         /** @description リクエストの ID と、答えた日時。 */
-                        meta: components["schemas"]["Models.ResponseMeta"] | null;
+                        meta: components["schemas"]["Models.ResponseMeta"];
                         /** @description 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull */
                         links: {
                             [key: string]: string;

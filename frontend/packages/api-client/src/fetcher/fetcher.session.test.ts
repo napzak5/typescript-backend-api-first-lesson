@@ -1,5 +1,6 @@
 import type { StoredSession } from '@beauty-salon-frontend/io'
 import { refuseStorage } from '@beauty-salon-frontend/testing'
+import { record } from '@beauty-salon-frontend/testing/answers'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const API_ORIGIN = 'http://localhost:3000'
@@ -58,16 +59,12 @@ const problem = (status: number, code: string): Response =>
 
 /** The answer of the API to a refresh token it takes. */
 const issued = (session: StoredSession): Response =>
-  json(200, {
-    data: {
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
-      token: 'Bearer',
-      expiresIn: 900,
-      user: { id: session.userId, email: 'hanako@example.com' },
-    },
-    meta: null,
-    links: null,
+  record(200, {
+    accessToken: session.accessToken,
+    refreshToken: session.refreshToken,
+    token: 'Bearer',
+    expiresIn: 900,
+    user: { id: session.userId, email: 'hanako@example.com' },
   })
 
 const PROFILE = { data: { id: 'c_1', firstName: '花子' } }

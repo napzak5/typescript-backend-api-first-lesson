@@ -150,7 +150,7 @@ export const withoutSession = (
       ? {
           ...page,
           items: page.items.filter(({ id }) => id !== sessionId),
-          total: page.total === null ? null : page.total - 1,
+          total: page.total - 1,
         }
       : page,
   )

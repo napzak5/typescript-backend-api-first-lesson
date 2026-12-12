@@ -229,7 +229,6 @@ describe('ListPaymentMethodsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -252,13 +251,10 @@ describe('ListPaymentMethodsUseCase', () => {
       method: 'cash',
       isActive: false,
     })
-    // The page repeats its cursor and names none for the page before it:
-    // pages are only walked forwards.
+    // The page repeats its cursor
     expect(result).toMatchObject({
       type: 'success',
-      data: {
-        meta: { limit: 5, cursor: OTHER_PAYMENT_METHOD_ID, prevCursor: null },
-      },
+      data: { meta: { limit: 5, cursor: OTHER_PAYMENT_METHOD_ID } },
     })
   })
 
@@ -298,7 +294,6 @@ describe('ListPaymentMethodsUseCase', () => {
           hasMore: true,
           cursor: null,
           nextCursor: OTHER_PAYMENT_METHOD_ID,
-          prevCursor: null,
         },
       },
     })

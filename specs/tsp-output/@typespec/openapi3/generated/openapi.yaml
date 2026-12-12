@@ -286,10 +286,8 @@ paths:
                       - $ref: '#/components/schemas/Models.UserResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -428,10 +426,8 @@ paths:
                       - $ref: '#/components/schemas/Models.UserResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -570,10 +566,8 @@ paths:
                       - $ref: '#/components/schemas/Models.UserResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -808,10 +802,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AttachmentPurgeResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -914,10 +906,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ShareLinkResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -1147,10 +1137,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AttachmentUploadUrlResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -1295,10 +1283,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AttachmentResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -1528,10 +1514,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AttachmentResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -1671,10 +1655,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AttachmentDownloadUrlResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -1818,10 +1800,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ShareLinkCreateResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -2113,10 +2093,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AuthTwoFactorBackupCodesResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -2373,10 +2351,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AuthTwoFactorSetupResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -2825,10 +2801,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AuthLoginResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -3084,10 +3058,8 @@ paths:
                       - $ref: '#/components/schemas/Models.UserResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -3173,10 +3145,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AuthLoginResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -3987,10 +3957,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffInvitationResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -4408,10 +4376,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -4573,10 +4539,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingServiceResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -4750,10 +4714,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingServiceResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -5000,10 +4962,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -5129,10 +5089,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -5404,10 +5362,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -5576,10 +5532,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -5748,10 +5702,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -5890,10 +5842,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -6032,10 +5982,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -6204,10 +6152,8 @@ paths:
                       - $ref: '#/components/schemas/Models.BookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -6463,10 +6409,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -6619,10 +6563,8 @@ paths:
                       $ref: '#/components/schemas/Models.CustomerResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -6774,10 +6716,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerBulkCreateResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -6928,10 +6868,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerBulkUpdateResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -7094,10 +7032,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerBulkDeleteResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -7262,10 +7198,8 @@ paths:
                       $ref: '#/components/schemas/Models.CustomerDeletionRequestResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -7478,10 +7412,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerProfileResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -7595,10 +7527,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerProfileResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -7749,10 +7679,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerProfileResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -8035,10 +7963,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerBookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -8207,10 +8133,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerBookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -8337,10 +8261,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerBookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -8509,10 +8431,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerBookingResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -8676,10 +8596,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerPreferencesResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -8788,10 +8706,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerPreferencesResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -8943,10 +8859,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -9103,10 +9017,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -9232,10 +9144,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -9519,10 +9429,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerDeletionRequestResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -9690,10 +9598,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerDeletionRequestResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -9819,10 +9725,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerDeletionRequestResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -10192,10 +10096,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerPreferencesResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -10321,10 +10223,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerPreferencesResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -10481,10 +10381,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -10626,10 +10524,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerStatisticsResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -10764,10 +10660,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerVersionResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -11008,10 +10902,8 @@ paths:
                       - $ref: '#/components/schemas/Models.InventoryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -11279,10 +11171,8 @@ paths:
                       - $ref: '#/components/schemas/Models.InventoryAlertResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -11452,10 +11342,8 @@ paths:
                       - $ref: '#/components/schemas/Models.InventoryAlertSummaryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -11793,10 +11681,8 @@ paths:
                       - $ref: '#/components/schemas/Models.InventoryTransactionResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -11948,10 +11834,8 @@ paths:
                       - $ref: '#/components/schemas/Models.InventoryStockCountResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -12105,10 +11989,8 @@ paths:
                       - $ref: '#/components/schemas/Models.InventoryValueReportResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -12223,10 +12105,8 @@ paths:
                       - $ref: '#/components/schemas/Models.InventoryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -12352,10 +12232,8 @@ paths:
                       - $ref: '#/components/schemas/Models.InventoryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -12884,10 +12762,8 @@ paths:
                       - $ref: '#/components/schemas/Models.MedicalChartResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -13044,10 +12920,8 @@ paths:
                       - $ref: '#/components/schemas/Models.MedicalChartResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -13302,10 +13176,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerAllergyResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -13479,10 +13351,8 @@ paths:
                       - $ref: '#/components/schemas/Models.CustomerAllergyResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -13759,10 +13629,8 @@ paths:
                       - $ref: '#/components/schemas/Models.MedicalChartResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -13919,10 +13787,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PaymentResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -14086,10 +13952,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PointTransactionResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -14246,10 +14110,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PointBalanceResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -14387,10 +14249,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PointExpiringResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -14643,10 +14503,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PointTransactionResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -14798,10 +14656,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PointExpireResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -14941,10 +14797,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PointTransactionResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -15217,10 +15071,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PurchaseOrderResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -15478,10 +15330,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PurchaseOrderResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -15607,10 +15457,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PurchaseOrderResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -15779,10 +15627,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PurchaseOrderResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -15921,10 +15767,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PurchaseOrderResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -16093,10 +15937,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PurchaseOrderResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -16380,10 +16222,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ReviewReportResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -16611,10 +16451,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ReviewResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -16771,10 +16609,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ReviewResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -16870,10 +16706,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ReviewResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -17133,10 +16967,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ReviewHelpfulResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -17263,10 +17095,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ReviewReportResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -17435,10 +17265,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ReviewResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -17712,10 +17540,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SaleResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -17870,10 +17696,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SalesReportResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -17987,10 +17811,8 @@ paths:
                       $ref: '#/components/schemas/Models.SalesByCategoryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -18104,10 +17926,8 @@ paths:
                       $ref: '#/components/schemas/Models.SalesByStaffResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -18219,10 +18039,8 @@ paths:
                       - $ref: '#/components/schemas/Models.DailySalesResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -18436,10 +18254,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SalesTrendsResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -18549,10 +18365,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SaleCalculateResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -18697,10 +18511,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SaleResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -18826,10 +18638,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SaleResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -18998,10 +18808,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PaymentResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -19170,10 +18978,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SaleReceiptResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -19312,10 +19118,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SaleResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -19571,10 +19375,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SalonResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -19731,10 +19533,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SalonResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -19830,10 +19630,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SalonResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -20262,10 +20060,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AvailableSlotCheckResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -20557,10 +20353,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PaymentMethodResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -20722,10 +20516,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PaymentMethodResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -20856,10 +20648,8 @@ paths:
                       - $ref: '#/components/schemas/Models.PaymentMethodResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -21275,10 +21065,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ProductResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -21452,10 +21240,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ProductResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -21586,10 +21372,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ProductResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -21878,10 +21662,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ReviewSummaryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -22082,10 +21864,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ServiceCategoryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -22247,10 +22027,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ServiceCategoryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -22351,10 +22129,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ServiceCategoryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -22724,10 +22500,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ServiceResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -22884,10 +22658,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ServiceBulkUpdateResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -23049,10 +22821,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ServiceResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -23153,10 +22923,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ServiceResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -23566,10 +23334,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -23743,10 +23509,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -23877,10 +23641,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -24174,10 +23936,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffAccountResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -24308,10 +24068,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffAccountResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -24605,10 +24363,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffInvitationResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -24744,10 +24500,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffInvitationResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -25031,10 +24785,8 @@ paths:
                       $ref: '#/components/schemas/Models.StaffSchedule'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -25166,10 +24918,8 @@ paths:
                       $ref: '#/components/schemas/Models.StaffSchedule'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -25321,10 +25071,8 @@ paths:
                       - $ref: '#/components/schemas/Models.AttachmentDownloadUrlResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -25458,10 +25206,8 @@ paths:
                       - $ref: '#/components/schemas/Models.SharedFileResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -25680,10 +25426,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffProfileResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -25792,10 +25536,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffProfileResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -25952,10 +25694,8 @@ paths:
                       - $ref: '#/components/schemas/Models.StaffProfileResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -26052,10 +25792,8 @@ paths:
                       - $ref: '#/components/schemas/Models.ReviewSummaryResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -26268,10 +26006,8 @@ paths:
                       - $ref: '#/components/schemas/Models.TreatmentRecordResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -26426,10 +26162,8 @@ paths:
                       - $ref: '#/components/schemas/Models.TreatmentStatisticsResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -26544,10 +26278,8 @@ paths:
                       - $ref: '#/components/schemas/Models.TreatmentRecordResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -26673,10 +26405,8 @@ paths:
                       - $ref: '#/components/schemas/Models.TreatmentRecordResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -26936,10 +26666,8 @@ paths:
                       - $ref: '#/components/schemas/Models.TreatmentPhotoBulkCreateResponse'
                     description: オペレーションの結果。
                   meta:
-                    type: object
                     allOf:
                       - $ref: '#/components/schemas/Models.ResponseMeta'
-                    nullable: true
                     description: リクエストの ID と、答えた日時。
                   links:
                     type: object
@@ -31969,7 +31697,6 @@ components:
         - status
         - responseTime
         - error
-        - details
       properties:
         name:
           type: string
@@ -31979,22 +31706,15 @@ components:
           enum:
             - up
             - down
-            - degraded
           description: 依存先の状態。`up` は応答した、`down` は応答しなかった。
         responseTime:
           type: integer
           format: int32
-          nullable: true
           description: 応答を待った時間 (ミリ秒)。
         error:
           type: string
           nullable: true
           description: 応答しなかったことの説明。応答した場合はnull
-        details:
-          type: object
-          additionalProperties: {}
-          nullable: true
-          description: 常にnull
       description: 依存先 1 つの確認の結果を表すモデル。
     Models.HealthStatus:
       type: object
@@ -32003,13 +31723,11 @@ components:
         - version
         - timestamp
         - checks
-        - metadata
       properties:
         status:
           type: string
           enum:
             - healthy
-            - degraded
             - unhealthy
           description: 全体の状態。`healthy` は、どの依存先も応答した。`unhealthy` は、応答しない依存先がある。
         version:
@@ -32024,11 +31742,6 @@ components:
           items:
             $ref: '#/components/schemas/Models.HealthCheck'
           description: 依存先ごとの確認の結果。
-        metadata:
-          type: object
-          additionalProperties: {}
-          nullable: true
-          description: 常にnull
       description: 稼働の状態と、依存先ごとの確認の結果を表すモデル。
     Models.InventoryAlertAcknowledgeRequest:
       type: object
@@ -32954,30 +32667,19 @@ components:
       required:
         - self
         - first
-        - last
         - next
-        - prev
       properties:
         self:
           type: string
           description: このページの URL。
         first:
           type: string
-          nullable: true
           description: 最初のページの URL。
-        last:
-          type: string
-          nullable: true
-          description: 常にnull。一覧は先へだけ進む。
         next:
           type: string
           nullable: true
           description: 次のページの URL。最後のページの場合はnull
-        prev:
-          type: string
-          nullable: true
-          description: 常にnull。一覧は先へだけ進む。
-      description: 一覧のページの URL を表すモデル。URL は、パスとクエリ。
+      description: 一覧のページの URL を表すモデル。URL は、パスとクエリ。一覧は先へだけ進むので、前のページと最後のページの URL はない。
     Models.PaginationMeta:
       type: object
       required:
@@ -32986,12 +32688,10 @@ components:
         - hasMore
         - cursor
         - nextCursor
-        - prevCursor
       properties:
         total:
           type: integer
           format: int32
-          nullable: true
           description: 条件に合う項目の、全体の件数。
         limit:
           type: integer
@@ -33008,10 +32708,6 @@ components:
           type: string
           nullable: true
           description: 次のページを読むリクエストの `cursor` に書く値。最後のページの場合はnull
-        prevCursor:
-          type: string
-          nullable: true
-          description: 常にnull。一覧は先へだけ進む。
       description: 一覧のページの位置と件数を表すモデル。
     Models.PaymentId:
       type: string
@@ -33735,7 +33431,6 @@ components:
           description: 今回のエラーを説明する文。言語は、レスポンスの Content-Language ヘッダーのとおり。サーバー内部のエラー (500) など、説明を付けないエラーではnull
         instance:
           type: string
-          nullable: true
           description: リクエストの URL (パスとクエリ)。
         code:
           allOf:
@@ -33749,7 +33444,6 @@ components:
           description: 規則に合わなかった値の一覧。検証エラー (code が 2001) でない場合はnull
         correlationId:
           type: string
-          nullable: true
           description: リクエストの ID。レスポンスの X-Request-Id ヘッダーと同じ値で、サーバーのログと照合できる。
         timestamp:
           type: string
@@ -34593,7 +34287,6 @@ components:
         version:
           type: string
           description: API の版 (`v1`)。
-      additionalProperties: {}
       description: 成功レスポンスが、どのリクエストにいつ答えたものかを表すモデル。
     Models.ReviewCreateRequest:
       type: object
@@ -38599,8 +38292,6 @@ components:
         - field
         - rule
         - message
-        - value
-        - constraint
       properties:
         field:
           type: string
@@ -38611,12 +38302,6 @@ components:
         message:
           type: string
           description: 違反を説明する文。言語は、レスポンスの Content-Language ヘッダーのとおり。
-        value:
-          nullable: true
-          description: 常にnull
-        constraint:
-          nullable: true
-          description: 常にnull
       description: 規則に合わなかった値 1 件を表すモデル。
   securitySchemes:
     BearerAuth:

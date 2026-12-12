@@ -12,11 +12,8 @@ import type { StaffCrudCreate201Links } from './staffCrudCreate201Links';
 export type StaffCrudCreate201 = {
   /** オペレーションの結果。 */
   data: ModelsStaffResponse;
-  /**
-     * リクエストの ID と、答えた日時。
-     * @nullable
-     */
-  meta: ModelsResponseMeta | null;
+  /** リクエストの ID と、答えた日時。 */
+  meta: ModelsResponseMeta;
   /**
      * 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull
      * @nullable

@@ -133,7 +133,7 @@ describe('PagedList', () => {
 })
 
 describe('countOf', () => {
-  it.each<[number | null, number, LocalizedText]>([
+  it.each<[number, number, LocalizedText]>([
     [
       12,
       10,
@@ -142,9 +142,7 @@ describe('countOf', () => {
     [10, 10, { en: '10 items', ja: '10 件' }],
     // A list that grew while it was read says the count of its last page
     [2, 3, { en: '2 items', ja: '2 件' }],
-    [null, 10, { en: 'Showing 10 items', ja: '10 件を表示しています' }],
     [1, 1, { en: '1 item', ja: '1 件' }],
-    [null, 1, { en: 'Showing 1 item', ja: '1 件を表示しています' }],
   ])(
     'should say how many of %s are shown when %i are, in every language',
     (total, shown, said) => {
@@ -177,7 +175,7 @@ describe('countOf', () => {
     expect(count).toEqual(said)
   })
 
-  it.each<[number | null, number, LocalizedText]>([
+  it.each<[number, number, LocalizedText]>([
     [
       3,
       3,
@@ -194,7 +192,6 @@ describe('countOf', () => {
         ja: '24 台の端末でサインインしています（20 台を表示しています）',
       },
     ],
-    [null, 20, { en: 'Showing 20 devices', ja: '20 台を表示しています' }],
   ])(
     'should say the whole in the words it is given, of %s and %i',
     (total, shown, said) => {

@@ -414,7 +414,6 @@ describe('BookingReadMapper.toApiBookingPage', () => {
           hasMore: true,
           cursor: BOOKING_ID,
           nextCursor: BOOKING_ID,
-          prevCursor: null,
         },
       },
     })

@@ -35,8 +35,8 @@ export type ReviewTableProps = {
     | undefined
   /** The screen of a review */
   reviewHref: (reviewId: string) => string
-  /** How many reviews there are; `null` when the API did not count them */
-  total: number | null
+  /** How many reviews there are */
+  total: number
   more: More
   /** Asks for the reviews that come next */
   onMore: () => void

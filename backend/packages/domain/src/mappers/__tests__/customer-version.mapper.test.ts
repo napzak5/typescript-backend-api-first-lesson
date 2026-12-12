@@ -49,7 +49,6 @@ describe('CustomerVersionReadMapper.toApiHistoryPage', () => {
           hasMore: true,
           cursor: VERSION_ID(4),
           nextCursor: VERSION_ID(2),
-          prevCursor: null,
         },
       },
     })

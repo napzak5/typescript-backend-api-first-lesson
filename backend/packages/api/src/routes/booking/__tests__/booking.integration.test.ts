@@ -133,8 +133,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 const statusAndCode = (response: Response): string =>
@@ -1795,14 +1793,11 @@ describe('Bookings API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: BOOKINGS,
           first: BOOKINGS,
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -1823,7 +1818,6 @@ describe('Bookings API', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
     })
 
@@ -1875,7 +1869,6 @@ describe('Bookings API', () => {
           hasMore: true,
           cursor: null,
           nextCursor: inOrder[2],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -1883,7 +1876,6 @@ describe('Bookings API', () => {
           hasMore: true,
           cursor: inOrder[2],
           nextCursor: inOrder[5],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -1891,15 +1883,12 @@ describe('Bookings API', () => {
           hasMore: false,
           cursor: inOrder[5],
           nextCursor: null,
-          prevCursor: null,
         },
       ])
       expect(pages[0]?.body.links).toEqual({
         self: `${BOOKINGS}?limit=3`,
         first: `${BOOKINGS}?limit=3`,
-        last: null,
         next: `${BOOKINGS}?limit=3&cursor=${inOrder[2]}`,
-        prev: null,
       })
     })
 

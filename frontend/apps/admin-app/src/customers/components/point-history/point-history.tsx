@@ -16,8 +16,8 @@ const { history: words } = adminCustomerMessages.points
 export type PointHistoryProps = {
   /** The transactions that were read so far, the latest first */
   transactions: readonly ModelsPointTransactionResponse[]
-  /** How many transactions the customer has; `null` when the API did not count them */
-  total: number | null
+  /** How many transactions the customer has */
+  total: number
   more: More
   /** Asks for the transactions that come next */
   onMore: () => void

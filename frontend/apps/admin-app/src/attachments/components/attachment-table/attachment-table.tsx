@@ -22,8 +22,8 @@ export type AttachmentTableProps = {
   uploaderName: (uploadedBy: string) => LocalizedText
   /** The screen of a file */
   attachmentHref: (attachmentId: string) => string
-  /** How many files there are; `null` when the API did not count them */
-  total: number | null
+  /** How many files there are */
+  total: number
   more: More
   /** Asks for the files that come next */
   onMore: () => void

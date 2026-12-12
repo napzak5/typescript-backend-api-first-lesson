@@ -851,8 +851,6 @@ describe('the language of an error', () => {
           field,
           rule,
           message,
-          value: null,
-          constraint: null,
         })),
       })
       expect(asked.status).toBe(400)
@@ -865,8 +863,6 @@ describe('the language of an error', () => {
           field,
           rule,
           message: messageInJapanese,
-          value: null,
-          constraint: null,
         })),
         correlationId: asked.headers['x-request-id'],
         timestamp: expect.any(String),
@@ -1245,10 +1241,8 @@ describe('GET /api/system/health', () => {
           status: 'up',
           responseTime: expect.any(Number),
           error: null,
-          details: null,
         },
       ],
-      metadata: null,
     })
   })
 

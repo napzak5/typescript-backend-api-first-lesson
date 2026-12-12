@@ -111,8 +111,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 /** The status and the code of a problem; the status alone of a success. */
@@ -1620,14 +1618,11 @@ describe('Customer booking API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: OWN_BOOKINGS,
           first: OWN_BOOKINGS,
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -1777,7 +1772,6 @@ describe('Customer booking API', () => {
             hasMore: true,
             cursor: null,
             nextCursor: ids[1],
-            prevCursor: null,
           },
           {
             total: 5,
@@ -1785,7 +1779,6 @@ describe('Customer booking API', () => {
             hasMore: true,
             cursor: ids[1],
             nextCursor: ids[3],
-            prevCursor: null,
           },
           {
             total: 5,
@@ -1793,15 +1786,12 @@ describe('Customer booking API', () => {
             hasMore: false,
             cursor: ids[3],
             nextCursor: null,
-            prevCursor: null,
           },
         ])
         expect(first.body.links).toEqual({
           self: `${OWN_BOOKINGS}?limit=2`,
           first: `${OWN_BOOKINGS}?limit=2`,
-          last: null,
           next: `${OWN_BOOKINGS}?limit=2&cursor=${ids[1]}`,
-          prev: null,
         })
       })
 

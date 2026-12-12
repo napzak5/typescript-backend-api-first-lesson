@@ -11,7 +11,8 @@ export const queryOf = (url: string): string => {
 
 /**
  * Links of a page of a collection: the request itself with the cursor
- * replaced. Pages are only walked forwards, so there is no `prev` or `last`.
+ * replaced. Pages are only walked forwards, so no link goes back or to the
+ * last page.
  */
 export const pageLinks = (
   collectionPath: string,
@@ -31,8 +32,6 @@ export const pageLinks = (
   return {
     self: pageAt(meta.cursor),
     first: pageAt(null),
-    last: null,
     next: meta.nextCursor === null ? null : pageAt(meta.nextCursor),
-    prev: null,
   }
 }

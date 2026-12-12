@@ -494,7 +494,6 @@ describe('GetCustomerHistoryUseCase', () => {
         hasMore: true,
         cursor: VERSION_ID(4),
         nextCursor: VERSION_ID(2),
-        prevCursor: null,
       })
       expect(last?.type === 'success' && last.data.meta.nextCursor).toBeNull()
       expect(

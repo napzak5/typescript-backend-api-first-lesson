@@ -23,8 +23,8 @@ export type BookingListProps = {
   title: string
   /** The bookings that were read so far, the earliest visit first; at least one */
   rows: readonly Row[]
-  /** How many bookings the list has; `null` when the API did not count them */
-  total: number | null
+  /** How many bookings the list has */
+  total: number
   /**
    * What comes after the bookings: nothing (`none`), a page that can be
    * asked for (`available`), one that is on its way (`loading`), or one

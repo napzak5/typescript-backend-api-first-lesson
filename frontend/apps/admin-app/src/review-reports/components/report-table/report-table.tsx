@@ -39,8 +39,8 @@ export type ReportTableProps = {
     | undefined
   /** Asks to dismiss a report that waits. Without it, the table offers no dismissal */
   onDismiss?: ((report: Report) => void) | undefined
-  /** How many reports there are; `null` when the API did not count them */
-  total: number | null
+  /** How many reports there are */
+  total: number
   more: More
   /** Asks for the reports that come next */
   onMore: () => void

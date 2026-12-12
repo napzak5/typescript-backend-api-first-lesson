@@ -483,7 +483,6 @@ describe('ListCustomerAllergiesUseCase', () => {
             hasMore: false,
             cursor: null,
             nextCursor: null,
-            prevCursor: null,
           },
         }),
       )
@@ -522,7 +521,6 @@ describe('ListCustomerAllergiesUseCase', () => {
           hasMore: true,
           cursor: CUSTOMER_ALLERGY_ID,
           nextCursor: OTHER_CUSTOMER_ALLERGY_ID,
-          prevCursor: null,
         },
       },
     })

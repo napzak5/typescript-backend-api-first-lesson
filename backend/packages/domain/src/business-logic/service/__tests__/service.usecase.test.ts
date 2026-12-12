@@ -790,7 +790,6 @@ describe('ListServicesUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -894,7 +893,6 @@ describe('ListServicesUseCase', () => {
           hasMore: true,
           cursor: THIRD_SERVICE_ID,
           nextCursor: SERVICE_ID,
-          prevCursor: null,
         },
       },
     })
@@ -913,7 +911,6 @@ describe('ListServicesUseCase', () => {
           hasMore: false,
           cursor: OTHER_SERVICE_ID,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -934,7 +931,6 @@ describe('ListServicesUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
