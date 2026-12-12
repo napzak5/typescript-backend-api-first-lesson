@@ -335,7 +335,6 @@ describe('TreatmentRecordReadMapper.toApiTreatmentRecordPage', () => {
           hasMore: true,
           cursor: TREATMENT_RECORD_ID,
           nextCursor: OTHER_TREATMENT_RECORD_ID,
-          prevCursor: null,
         },
       },
     })

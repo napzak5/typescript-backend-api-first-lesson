@@ -152,7 +152,6 @@ describe('ListStaffUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -188,7 +187,6 @@ describe('ListStaffUseCase', () => {
           hasMore: true,
           cursor: STAFF_ID,
           nextCursor: OTHER_STAFF_MEMBER_ID,
-          prevCursor: null,
         },
       },
     })

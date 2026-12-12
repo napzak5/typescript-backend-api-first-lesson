@@ -177,7 +177,6 @@ describe('SessionList', () => {
         stories.WithMore,
         '24 台の端末でサインインしています（3 台を表示しています）',
       ],
-      [stories.NotCounted, '3 台を表示しています'],
     ])(
       'should say how many devices there are and how many are shown: %#',
       async (story, count) => {
@@ -314,7 +313,6 @@ describe('SessionList on a page in English', () => {
   it.each([
     [stories.OnlyThisDevice, 'Signed in on 1 device'],
     [stories.WithMore, 'Signed in on 24 devices (showing 3)'],
-    [stories.NotCounted, 'Showing 3 devices'],
   ])('should count the devices in English: %#, "%s"', async (story, count) => {
     // Arrange
     languageStore.choose('en')

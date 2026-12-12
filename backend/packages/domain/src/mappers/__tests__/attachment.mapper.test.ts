@@ -44,7 +44,6 @@ describe('AttachmentReadMapper.toApiAttachmentPage', () => {
           hasMore: true,
           cursor: null,
           nextCursor: OTHER_ATTACHMENT_ID,
-          prevCursor: null,
         },
       },
     })

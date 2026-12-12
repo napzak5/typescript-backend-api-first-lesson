@@ -930,14 +930,11 @@ describe('Customer API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: CUSTOMERS,
           first: CUSTOMERS,
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -963,14 +960,11 @@ describe('Customer API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: CUSTOMERS,
           first: CUSTOMERS,
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -1003,7 +997,6 @@ describe('Customer API', () => {
           hasMore: true,
           cursor: null,
           nextCursor: ids[1],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -1011,7 +1004,6 @@ describe('Customer API', () => {
           hasMore: true,
           cursor: ids[1],
           nextCursor: ids[3],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -1019,7 +1011,6 @@ describe('Customer API', () => {
           hasMore: true,
           cursor: ids[3],
           nextCursor: ids[5],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -1027,37 +1018,28 @@ describe('Customer API', () => {
           hasMore: false,
           cursor: ids[5],
           nextCursor: null,
-          prevCursor: null,
         },
       ])
       expect(pages.map((page) => page.body.links)).toEqual([
         {
           self: firstPage,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[1]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[1]}`,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[3]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[3]}`,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[5]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[5]}`,
           first: firstPage,
-          last: null,
           next: null,
-          prev: null,
         },
       ])
     })
@@ -1151,7 +1133,6 @@ describe('Customer API', () => {
         hasMore: true,
         cursor: ledger.suzuki,
         nextCursor: ledger.tanaka,
-        prevCursor: null,
       })
     })
 

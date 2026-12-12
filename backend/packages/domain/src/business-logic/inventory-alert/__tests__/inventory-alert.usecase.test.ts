@@ -141,7 +141,6 @@ describe('ListInventoryAlertsUseCase', () => {
             hasMore: false,
             cursor: null,
             nextCursor: null,
-            prevCursor: null,
           },
         },
       })

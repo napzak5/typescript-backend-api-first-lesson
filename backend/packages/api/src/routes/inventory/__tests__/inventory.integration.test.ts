@@ -101,8 +101,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 /** Checks a refusal of the request: its message and, when given, what it broke. */
@@ -873,14 +871,11 @@ describe('Inventory API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: PATH,
           first: PATH,
           next: null,
-          prev: null,
-          last: null,
         },
       })
     })
@@ -1476,8 +1471,6 @@ describe('Inventory API', () => {
         self: `${PATH}/expiring?salonId=${salonId}&limit=2`,
         first: `${PATH}/expiring?salonId=${salonId}&limit=2`,
         next: `${PATH}/expiring?salonId=${salonId}&limit=2&cursor=${ids[0]}`,
-        prev: null,
-        last: null,
       })
     })
 

@@ -513,15 +513,11 @@ describe('Medical chart API', () => {
           field: 'previousTreatments.0.date',
           rule: 'too_big',
           message: 'Must not be in the future',
-          value: null,
-          constraint: null,
         },
         {
           field: 'previousTreatments.2.date',
           rule: 'too_big',
           message: 'Must not be in the future',
-          value: null,
-          constraint: null,
         },
       ])
       expect(await everything()).toEqual([])
@@ -813,14 +809,11 @@ describe('Medical chart API', () => {
         hasMore: true,
         cursor: null,
         nextCursor: second,
-        prevCursor: null,
       })
       expect(page.body.links).toEqual({
         self: `${PATH}?limit=2`,
         first: `${PATH}?limit=2`,
         next: `${PATH}?limit=2&cursor=${second}`,
-        prev: null,
-        last: null,
       })
       expect(next.body.data.map(({ id }: { id: string }) => id)).toEqual([
         first,
@@ -831,7 +824,6 @@ describe('Medical chart API', () => {
         hasMore: false,
         cursor: second,
         nextCursor: null,
-        prevCursor: null,
       })
     })
 

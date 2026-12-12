@@ -3,7 +3,6 @@
  * Do not edit manually.
  */
 import type { ModelsHealthCheck } from './modelsHealthCheck';
-import type { ModelsHealthStatusMetadata } from './modelsHealthStatusMetadata';
 import type { ModelsHealthStatusStatus } from './modelsHealthStatusStatus';
 
 /**
@@ -18,9 +17,4 @@ export interface ModelsHealthStatus {
   timestamp: string;
   /** 依存先ごとの確認の結果。 */
   checks: ModelsHealthCheck[];
-  /**
-     * 常にnull
-     * @nullable
-     */
-  metadata: ModelsHealthStatusMetadata;
 }

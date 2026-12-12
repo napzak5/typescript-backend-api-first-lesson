@@ -405,7 +405,6 @@ describe('ListMedicalChartsUseCase', () => {
             hasMore: false,
             cursor: null,
             nextCursor: null,
-            prevCursor: null,
           },
         }),
       )
@@ -449,7 +448,6 @@ describe('ListMedicalChartsUseCase', () => {
           hasMore: true,
           cursor: MEDICAL_CHART_ID,
           nextCursor: OTHER_MEDICAL_CHART_ID,
-          prevCursor: null,
         },
       },
     })

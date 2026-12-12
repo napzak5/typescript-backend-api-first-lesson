@@ -33,23 +33,17 @@ export const COUNTED = uiMessages.counted
  * How many items a list has, and how many of them are shown while not all
  * are: the `count` of a list read a page at a time. `counted` counts the
  * items (`COUNTED.items`); `whole` says how many there are, as `counted`
- * does when it is not given. When the API did not count them, it says how
- * many are shown.
+ * does when it is not given.
  */
 export const countOf = (
-  total: number | null,
+  total: number,
   shown: number,
   counted: Counted,
   whole: Counted = counted,
-): LocalizedText => {
-  if (total === null) {
-    return uiMessages.pagedList.shown(counted(shown))
-  }
-
-  return shown < total
+): LocalizedText =>
+  shown < total
     ? uiMessages.pagedList.shownOf(whole(total), shown, counted(shown))
     : whole(total)
-}
 
 /** Out of the order of the keyboard: the focus is put there, and it is no control */
 const focusItem = (item: HTMLElement | null | undefined): void => {

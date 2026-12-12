@@ -20,11 +20,8 @@ export interface ModelsProblemDetails {
      * @nullable
      */
   detail: string | null;
-  /**
-     * リクエストの URL (パスとクエリ)。
-     * @nullable
-     */
-  instance: string | null;
+  /** リクエストの URL (パスとクエリ)。 */
+  instance: string;
   /** エラーの種類を表すコード。画面は、この値で分岐する。 */
   code: ModelsErrorCodeType;
   /**
@@ -32,11 +29,8 @@ export interface ModelsProblemDetails {
      * @nullable
      */
   errors: ModelsValidationError[] | null;
-  /**
-     * リクエストの ID。レスポンスの X-Request-Id ヘッダーと同じ値で、サーバーのログと照合できる。
-     * @nullable
-     */
-  correlationId: string | null;
+  /** リクエストの ID。レスポンスの X-Request-Id ヘッダーと同じ値で、サーバーのログと照合できる。 */
+  correlationId: string;
   /** エラーを返した日時 (UTC)。 */
   timestamp: string;
 }

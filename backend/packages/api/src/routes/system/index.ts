@@ -121,10 +121,8 @@ const healthHandler =
             status: reachable ? 'up' : 'down',
             responseTime,
             error: reachable ? null : 'Database is unreachable',
-            details: null,
           },
         ],
-        metadata: null,
       })
   }
 

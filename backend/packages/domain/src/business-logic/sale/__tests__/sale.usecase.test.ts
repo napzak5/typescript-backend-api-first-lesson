@@ -546,7 +546,6 @@ describe('ListSalesUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -761,7 +760,6 @@ describe('ListSalesUseCase', () => {
           hasMore: true,
           cursor: SALE_ID,
           nextCursor: OTHER_SALE_ID,
-          prevCursor: null,
         },
       },
     })
@@ -793,7 +791,6 @@ describe('ListSalesUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

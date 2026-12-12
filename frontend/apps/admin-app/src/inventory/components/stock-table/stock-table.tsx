@@ -33,8 +33,8 @@ export type StockTableProps = {
   products: readonly ModelsProductResponse[]
   /** The day at the salon: a row that expired before it is marked */
   today: string
-  /** How many rows there are; `null` when the API did not count them */
-  total: number | null
+  /** How many rows there are */
+  total: number
   more: More
   /** Asks for the rows that come next */
   onMore: () => void

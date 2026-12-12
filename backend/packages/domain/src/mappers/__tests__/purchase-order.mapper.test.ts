@@ -438,7 +438,6 @@ describe('PurchaseOrderReadMapper.toApiPurchaseOrderPage', () => {
           hasMore: true,
           cursor: PURCHASE_ORDER_ID,
           nextCursor: OTHER_PURCHASE_ORDER_ID,
-          prevCursor: null,
         },
       },
     })
@@ -522,7 +521,6 @@ describe('PurchaseOrderReadMapper.toApiReorderSuggestionPage', () => {
           hasMore: true,
           cursor: PRODUCT_ID,
           nextCursor: OTHER_PRODUCT_ID,
-          prevCursor: null,
         },
       },
     })
@@ -566,7 +564,6 @@ describe('PurchaseOrderReadMapper.toApiReorderSuggestionPage', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

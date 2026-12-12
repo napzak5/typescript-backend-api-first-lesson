@@ -130,7 +130,6 @@ describe('ReviewReportReadMapper.toApiReviewReportPage', () => {
           hasMore: true,
           cursor: REVIEW_REPORT_ID,
           nextCursor: REVIEW_REPORT_ID,
-          prevCursor: null,
         },
       },
     })

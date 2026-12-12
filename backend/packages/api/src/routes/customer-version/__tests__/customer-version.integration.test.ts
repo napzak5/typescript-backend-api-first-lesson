@@ -521,14 +521,11 @@ describe('Customer history, versions and restore API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: `${CUSTOMERS}/${customer.id}/history`,
           first: `${CUSTOMERS}/${customer.id}/history`,
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -685,9 +682,7 @@ describe('Customer history, versions and restore API', () => {
       expect(response.body.links).toEqual({
         self: `${path}?limit=1&cursor=${ids[0]}`,
         first: `${path}?limit=1`,
-        last: null,
         next: `${path}?limit=1&cursor=${ids[1]}`,
-        prev: null,
       })
     })
 

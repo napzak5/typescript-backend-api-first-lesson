@@ -499,7 +499,6 @@ describe('ServiceReadMapper.toApiServicePage', () => {
           hasMore: true,
           cursor: THIRD_SERVICE_ID,
           nextCursor: OTHER_SERVICE_ID,
-          prevCursor: null,
         },
       },
     })

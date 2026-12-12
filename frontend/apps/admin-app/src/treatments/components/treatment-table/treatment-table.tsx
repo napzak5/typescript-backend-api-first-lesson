@@ -33,8 +33,8 @@ export type TreatmentTableProps = {
   caption: string
   /** The records that were read so far, the latest written first; at least one */
   rows: readonly FoundTreatment[]
-  /** How many records there are; `null` when the API did not count them */
-  total: number | null
+  /** How many records there are */
+  total: number
   more: More
   /** Asks for the records that come next */
   onMore: () => void

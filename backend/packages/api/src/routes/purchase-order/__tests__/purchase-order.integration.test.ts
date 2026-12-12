@@ -119,8 +119,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 /** Checks a refusal of the request: its message and, when given, what it broke. */
@@ -886,14 +884,11 @@ describe('Purchase order API', () => {
         hasMore: true,
         cursor: null,
         nextCursor: second,
-        prevCursor: null,
       })
       expect(page.body.links).toEqual({
         self: `${PATH}?limit=2`,
         first: `${PATH}?limit=2`,
-        last: null,
         next: `${PATH}?limit=2&cursor=${second}`,
-        prev: null,
       })
       expect(next.body.data.map(({ id }: { id: string }) => id)).toEqual([
         first,
@@ -1832,7 +1827,6 @@ describe('Purchase order API', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
     })
 
@@ -1909,14 +1903,11 @@ describe('Purchase order API', () => {
         hasMore: true,
         cursor: null,
         nextCursor: ids[1],
-        prevCursor: null,
       })
       expect(page.body.links).toEqual({
         self: base,
         first: base,
-        last: null,
         next: `${base}&cursor=${ids[1]}`,
-        prev: null,
       })
       expect(
         next.body.data.map(({ productId }: { productId: string }) => productId),

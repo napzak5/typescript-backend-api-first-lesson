@@ -17,8 +17,8 @@ const { history: words } = adminCustomerMessages
 export type CustomerHistoryProps = {
   /** The versions that were read so far, the latest first; at least one */
   entries: readonly ModelsCustomerHistoryEntryResponse[]
-  /** How many versions the customer has; `null` when the API did not count them */
-  total: number | null
+  /** How many versions the customer has */
+  total: number
   more: More
   /** Asks for the versions that come next */
   onMore: () => void

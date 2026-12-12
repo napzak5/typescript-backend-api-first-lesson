@@ -66,14 +66,11 @@ const SALON_PAGE: SalonCrudList200 = {
     hasMore: false,
     cursor: null,
     nextCursor: null,
-    prevCursor: null,
   },
   links: {
     self: '/api/v1/salons?limit=20',
-    first: null,
-    last: null,
+    first: '/api/v1/salons?limit=20',
     next: null,
-    prev: null,
   },
 }
 
@@ -104,8 +101,6 @@ const VALIDATION_PROBLEM: ModelsProblemDetails = {
       field: 'email',
       rule: 'format',
       message: 'Invalid email address',
-      value: null,
-      constraint: null,
     },
   ],
   correlationId: 'req-1',

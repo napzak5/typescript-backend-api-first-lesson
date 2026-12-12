@@ -114,7 +114,6 @@ describe('ListPurchaseOrdersUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

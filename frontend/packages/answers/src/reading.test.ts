@@ -34,10 +34,10 @@ const details = (status: number): ModelsProblemDetails => ({
   title: 'Problem',
   status,
   detail: null,
-  instance: null,
+  instance: '/api/v1/salons',
   code: '2001',
   errors: null,
-  correlationId: null,
+  correlationId: '0d4c6e1a-8b2f-4a39-9e57-3c1f6b8a2d40',
   timestamp: '2026-11-20T00:00:00.000Z',
 })
 
@@ -153,15 +153,11 @@ describe('refusedValuesOf', () => {
             field: 'email',
             rule: 'unique',
             message: 'Taken',
-            value: null,
-            constraint: null,
           },
           {
             field: 'phone',
             rule: 'format',
             message: 'Invalid',
-            value: null,
-            constraint: null,
           },
         ],
       }),
@@ -255,11 +251,11 @@ describe('toTheEnd', () => {
   })
 
   it('should read no more than ten pages', async () => {
-    // Arrange: a list that never ends
+    // Arrange: a list that goes on past ten pages
     const readPage = vi.fn(
       async (cursor: string | undefined): Promise<Page<string>> =>
         pageOf([cursor ?? 'start'], {
-          total: null,
+          total: 1000,
           nextCursor: `${cursor ?? ''}+`,
         }),
     )

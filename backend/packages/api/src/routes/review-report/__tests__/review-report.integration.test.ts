@@ -909,14 +909,11 @@ describe('Review report API', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
       expect(response.body.links).toEqual({
         self: REPORTS,
         first: REPORTS,
-        last: null,
         next: null,
-        prev: null,
       })
     })
 
@@ -1019,9 +1016,7 @@ describe('Review report API', () => {
       expect(response.body.links).toEqual({
         self: '/API/V1/REVIEW-REPORTS?limit=1&status=pending',
         first: '/API/V1/REVIEW-REPORTS?limit=1&status=pending',
-        last: null,
         next: `/API/V1/REVIEW-REPORTS?limit=1&status=pending&cursor=${reportId('2')}`,
-        prev: null,
       })
     })
 

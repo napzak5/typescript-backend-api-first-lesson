@@ -308,7 +308,6 @@ describe('ListInventoryMovementsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -391,7 +390,6 @@ describe('ListInventoryMovementsUseCase', () => {
           hasMore: true,
           cursor: INVENTORY_TRANSACTION_ID,
           nextCursor: OTHER_INVENTORY_TRANSACTION_ID,
-          prevCursor: null,
         },
       },
     })

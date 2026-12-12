@@ -15,6 +15,20 @@ type RefusedValue = { field: string; rule: string }
 /** What a test lets the API answer with. */
 type Answer = () => Response | Promise<Response>
 
+/** The ID the API gives the request of every made-up answer, and when it answered */
+const CORRELATION_ID = '0d4c6e1a-8b2f-4a39-9e57-3c1f6b8a2d40'
+const ANSWERED_AT = '2026-11-20T00:00:00.000Z'
+
+/**
+ * What the API says beside every record it answers with: the ID of the
+ * request, when it answered, and its version.
+ */
+export const RESPONSE_META = {
+  correlationId: CORRELATION_ID,
+  timestamp: ANSWERED_AT,
+  version: 'v1',
+}
+
 /** An answer of a status with a body, as JSON of a media type. */
 export const json = (
   status: number,
@@ -40,17 +54,15 @@ const problemDetails = (
       title: 'Problem',
       status,
       detail,
-      instance: null,
+      instance: '/',
       code,
       errors:
         errors?.map((error) => ({
           ...error,
           message: 'Invalid',
-          value: null,
-          constraint: null,
         })) ?? null,
-      correlationId: null,
-      timestamp: '2026-11-20T00:00:00.000Z',
+      correlationId: CORRELATION_ID,
+      timestamp: ANSWERED_AT,
     },
     'application/problem+json',
   )
@@ -71,18 +83,19 @@ export const problemWithCode = (
   detail: string | null = null,
 ): Response => problemDetails(status, code, detail, null)
 
-/** One record, as the API wraps it. */
+/** One record, as the API wraps it: with no link. */
 export const record = (status: number, data: unknown): Response =>
-  json(status, { data, meta: null, links: null })
+  json(status, { data, meta: RESPONSE_META, links: null })
 
 /**
- * A page of a list: its items, the cursor of the page after it, and how
- * many items the list has in all (those of the page, unless a test says).
+ * The first page of a list: its items, the cursor of the page after it, and
+ * how many items the list has in all (those of the page, unless a test
+ * says). Its links lead to itself and to the page after it.
  */
 export const page = (
   items: readonly unknown[],
   nextCursor: string | null = null,
-  total: number | null = items.length,
+  total: number = items.length,
 ): Response =>
   json(200, {
     data: items,
@@ -92,9 +105,15 @@ export const page = (
       hasMore: nextCursor !== null,
       cursor: null,
       nextCursor,
-      prevCursor: null,
     },
-    links: { self: '/', first: null, last: null, next: null, prev: null },
+    links: {
+      self: '/',
+      first: '/',
+      next:
+        nextCursor === null
+          ? null
+          : `/?${new URLSearchParams({ cursor: nextCursor })}`,
+    },
   })
 
 /** An answer of a status with no body: what the API says to a removal, and what a storage says. */

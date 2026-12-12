@@ -16,7 +16,6 @@ import { adminFrameMessages } from './frame'
 
 const NO_ANSWER = text({ en: 'No answer', ja: '応答がありません' })
 const DOWN = text({ en: 'Down', ja: '止まっています' })
-const DEGRADED = text({ en: 'Degraded', ja: '性能が落ちています' })
 
 export const adminOperationMessages = {
   title: adminFrameMessages.navigation.operations,
@@ -62,14 +61,12 @@ export const adminOperationMessages = {
     /** The state the API says it is in, by the values of the API */
     health: {
       healthy: text({ en: 'Healthy', ja: '正常です' }),
-      degraded: DEGRADED,
       unhealthy: DOWN,
     },
     /** The state of what the API depends on, by the values of the API */
     checks: {
       up: text({ en: 'Up', ja: '動いています' }),
       down: DOWN,
-      degraded: DEGRADED,
     },
     /** What the API depends on, by the names the API gives them */
     dependencies: {
@@ -90,7 +87,6 @@ export const adminOperationMessages = {
         ja: 'API が確かめる依存先はありません',
       }),
     },
-    notMeasured: text({ en: 'Could not be measured', ja: '測れませんでした' }),
     /** How long the API waited for what it depends on: 「12 ミリ秒」 */
     millisecondsOf: (milliseconds: number) =>
       text({

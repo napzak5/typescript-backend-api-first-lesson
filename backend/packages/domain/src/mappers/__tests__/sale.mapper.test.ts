@@ -398,7 +398,6 @@ describe('SaleReadMapper.toApiSalePage', () => {
           hasMore: true,
           cursor: SALE_ID,
           nextCursor: SALE_ID,
-          prevCursor: null,
         },
       },
     })

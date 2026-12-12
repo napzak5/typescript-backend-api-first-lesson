@@ -630,7 +630,6 @@ describe('ListAttachmentsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -721,7 +720,6 @@ describe('ListAttachmentsUseCase', () => {
           cursor: OTHER_ATTACHMENT_ID,
           // The last attachment of the page.
           nextCursor: ATTACHMENT_ID,
-          prevCursor: null,
         },
       },
     })

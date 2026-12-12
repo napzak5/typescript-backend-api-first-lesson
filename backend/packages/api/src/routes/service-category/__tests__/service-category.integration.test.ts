@@ -798,14 +798,11 @@ describe('Service category API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: categoriesOf(salonId),
           first: categoriesOf(salonId),
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -824,14 +821,11 @@ describe('Service category API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: categoriesOf(salonId),
           first: categoriesOf(salonId),
-          last: null,
           next: null,
-          prev: null,
         },
       })
       expect(response.body.data.map(({ name }: Category) => name)).toEqual([
@@ -878,7 +872,6 @@ describe('Service category API', () => {
           hasMore: true,
           cursor: null,
           nextCursor: ids[1],
-          prevCursor: null,
         },
         {
           total: 5,
@@ -886,7 +879,6 @@ describe('Service category API', () => {
           hasMore: true,
           cursor: ids[1],
           nextCursor: ids[3],
-          prevCursor: null,
         },
         {
           total: 5,
@@ -894,30 +886,23 @@ describe('Service category API', () => {
           hasMore: false,
           cursor: ids[3],
           nextCursor: null,
-          prevCursor: null,
         },
       ])
       expect(pages.map((page) => page.body.links)).toEqual([
         {
           self: firstPage,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[1]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[1]}`,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[3]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[3]}`,
           first: firstPage,
-          last: null,
           next: null,
-          prev: null,
         },
       ])
     })
@@ -1016,7 +1001,6 @@ describe('Service category API', () => {
         hasMore: false,
         cursor,
         nextCursor: null,
-        prevCursor: null,
       })
     })
 

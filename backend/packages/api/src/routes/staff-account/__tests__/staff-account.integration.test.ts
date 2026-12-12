@@ -175,8 +175,6 @@ const expectTokenRefused = (response: Response): void => {
       field: 'token',
       rule: 'invalid_token',
       message: 'The token is invalid or has expired',
-      value: null,
-      constraint: null,
     },
   ])
   expect(response.headers['cache-control']).toBe('no-store')

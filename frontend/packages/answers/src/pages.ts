@@ -13,8 +13,8 @@ export type Listing<Item> =
   | {
       type: 'listed'
       items: Item[]
-      /** How many items the whole list has; `null` when the API did not count */
-      total: number | null
+      /** How many items the whole list has, as the last page that was read counts them */
+      total: number
       /**
        * What comes after the items: nothing, a page that was not asked for
        * yet (`more`), or one that was asked for and not read (`unread`)
@@ -43,7 +43,8 @@ export const listingOf = <Item>(
   return {
     type: 'listed',
     items: read.flatMap((page) => page.items),
-    total: read.at(-1)?.total ?? null,
+    // The count of the last page that was read; the first is one of them
+    total: read.reduce((_, page) => page.total, first.total),
     rest:
       last.type !== 'found'
         ? 'unread'

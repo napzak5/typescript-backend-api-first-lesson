@@ -12,11 +12,8 @@ import type { SaleCrudGetReceipt200Links } from './saleCrudGetReceipt200Links';
 export type SaleCrudGetReceipt200 = {
   /** オペレーションの結果。 */
   data: ModelsSaleReceiptResponse;
-  /**
-     * リクエストの ID と、答えた日時。
-     * @nullable
-     */
-  meta: ModelsResponseMeta | null;
+  /** リクエストの ID と、答えた日時。 */
+  meta: ModelsResponseMeta;
   /**
      * 結果に関連する URL。`self` は、結果そのものの URL。URL のないオペレーションの場合はnull
      * @nullable

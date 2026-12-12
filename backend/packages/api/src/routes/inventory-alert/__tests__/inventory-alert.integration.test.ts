@@ -91,8 +91,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 /** Checks a refusal of the request: its message and, when given, what it broke. */
@@ -473,14 +471,11 @@ describe('Inventory alert API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: `${PATH}?salonId=${salonId}`,
           first: `${PATH}?salonId=${salonId}`,
-          last: null,
           next: null,
-          prev: null,
         },
       })
       for (const alert of response.body.data) {

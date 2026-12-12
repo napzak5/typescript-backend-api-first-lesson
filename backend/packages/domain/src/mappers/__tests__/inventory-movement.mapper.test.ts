@@ -263,7 +263,6 @@ describe('InventoryTransactionReadMapper.toApiInventoryTransactionPage', () => {
           hasMore: true,
           cursor: INVENTORY_TRANSACTION_ID,
           nextCursor: INVENTORY_TRANSACTION_ID,
-          prevCursor: null,
         },
       },
     })

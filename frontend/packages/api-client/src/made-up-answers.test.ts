@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from 'vitest'
 import type {
   ModelsProblemDetails,
+  ModelsResponseMeta,
   SalonCrudGet200,
   SalonCrudList200,
 } from './index'
@@ -27,16 +28,21 @@ type Wrapping = Omit<SalonCrudGet200, 'data'>
 /** What wraps a page of a list in the answers of the contract: that of the salons, whatever the items. */
 type Paging = Omit<SalonCrudList200, 'data'>
 
+/** The request every made-up answer is to: its ID, and when the API answered */
+const REQUEST: Pick<ModelsResponseMeta, 'correlationId' | 'timestamp'> = {
+  correlationId: '0d4c6e1a-8b2f-4a39-9e57-3c1f6b8a2d40',
+  timestamp: '2026-11-20T00:00:00.000Z',
+}
+
 const PROBLEM: ModelsProblemDetails = {
   type: 'urn:beauty-salon:problem',
   title: 'Problem',
   status: 429,
   detail: null,
-  instance: null,
+  instance: '/',
   code: '2001',
   errors: null,
-  correlationId: null,
-  timestamp: '2026-11-20T00:00:00.000Z',
+  ...REQUEST,
 }
 
 describe('the answers of the API the tests make up', () => {
@@ -58,8 +64,6 @@ describe('the answers of the API the tests make up', () => {
           field: 'name',
           rule: 'required',
           message: 'Invalid',
-          value: null,
-          constraint: null,
         },
       ],
     }
@@ -89,7 +93,10 @@ describe('the answers of the API the tests make up', () => {
 
   it('should wrap one record as the contract wraps one', async () => {
     // Arrange
-    const wrapping: Wrapping = { meta: null, links: null }
+    const wrapping: Wrapping = {
+      meta: { ...REQUEST, version: 'v1' },
+      links: null,
+    }
 
     // Act
     const answer = record(200, { id: 'a' })
@@ -110,9 +117,8 @@ describe('the answers of the API the tests make up', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       },
-      links: { self: '/', first: null, last: null, next: null, prev: null },
+      links: { self: '/', first: '/', next: null },
     }
 
     // Act
@@ -125,33 +131,26 @@ describe('the answers of the API the tests make up', () => {
     })
   })
 
-  it.each<[string, number | null]>([
-    ['a list that counts its items', 7],
-    ['a list that does not', null],
-  ])(
-    'should wrap a page that another follows as the contract wraps a page: %s',
-    async (_, total) => {
-      // Arrange
-      const paging: Paging = {
-        meta: {
-          total,
-          limit: 100,
-          hasMore: true,
-          cursor: null,
-          nextCursor: 'a',
-          prevCursor: null,
-        },
-        links: { self: '/', first: null, last: null, next: null, prev: null },
-      }
+  it('should wrap a page that another follows as the contract wraps a page', async () => {
+    // Arrange
+    const paging: Paging = {
+      meta: {
+        total: 7,
+        limit: 100,
+        hasMore: true,
+        cursor: null,
+        nextCursor: 'a',
+      },
+      links: { self: '/', first: '/', next: '/?cursor=a' },
+    }
 
-      // Act
-      const answer = page([{ id: 'a' }], 'a', total)
+    // Act
+    const answer = page([{ id: 'a' }], 'a', 7)
 
-      // Assert
-      expect(await answer.json()).toStrictEqual({
-        data: [{ id: 'a' }],
-        ...paging,
-      })
-    },
-  )
+    // Assert
+    expect(await answer.json()).toStrictEqual({
+      data: [{ id: 'a' }],
+      ...paging,
+    })
+  })
 })

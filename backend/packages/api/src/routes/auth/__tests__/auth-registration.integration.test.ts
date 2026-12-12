@@ -112,9 +112,9 @@ const visible = (response: Response) => ({
 const expectTokenRefused = (response: Response): void => {
   expectProblem(response, badRequest)
   expect(brokenRules(response)).toEqual(['token:invalid_token'])
-  // The token that was sent is not repeated.
+  // The token that was sent is not repeated: an error says no value
   expect(response.body.errors).toEqual([
-    expect.objectContaining({ message: expect.any(String), value: null }),
+    { field: 'token', rule: 'invalid_token', message: expect.any(String) },
   ])
 }
 

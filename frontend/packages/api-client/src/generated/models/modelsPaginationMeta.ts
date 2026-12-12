@@ -7,11 +7,8 @@
  * 一覧のページの位置と件数を表すモデル。
  */
 export interface ModelsPaginationMeta {
-  /**
-     * 条件に合う項目の、全体の件数。
-     * @nullable
-     */
-  total: number | null;
+  /** 条件に合う項目の、全体の件数。 */
+  total: number;
   /** 1 ページの件数の上限。リクエストの `limit` の値で、指定がなければ 20。 */
   limit: number;
   /** 次のページがあればtrue。 */
@@ -26,9 +23,4 @@ export interface ModelsPaginationMeta {
      * @nullable
      */
   nextCursor: string | null;
-  /**
-     * 常にnull。一覧は先へだけ進む。
-     * @nullable
-     */
-  prevCursor: string | null;
 }

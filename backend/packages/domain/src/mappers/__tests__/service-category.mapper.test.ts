@@ -202,7 +202,6 @@ describe('ServiceCategoryReadMapper.toApiServiceCategoryPage', () => {
           hasMore: true,
           cursor: CATEGORY_ID,
           nextCursor: OTHER_CATEGORY_ID,
-          prevCursor: null,
         },
       },
     })

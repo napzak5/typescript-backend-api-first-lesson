@@ -130,8 +130,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 /** The status and the code of a problem. */
@@ -348,14 +346,11 @@ describe('Available slot API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: `${slotsOf(salonId)}?${searching()}`,
           first: `${slotsOf(salonId)}?${searching()}`,
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -1319,7 +1314,6 @@ describe('Available slot API', () => {
             hasMore: true,
             cursor: null,
             nextCursor: `${iso('13:30')}_${staffId}`,
-            prevCursor: null,
           },
           {
             total: 12,
@@ -1327,7 +1321,6 @@ describe('Available slot API', () => {
             hasMore: true,
             cursor: `${iso('13:30')}_${staffId}`,
             nextCursor: `${iso('16:00')}_${staffId}`,
-            prevCursor: null,
           },
           {
             total: 12,
@@ -1335,7 +1328,6 @@ describe('Available slot API', () => {
             hasMore: false,
             cursor: `${iso('16:00')}_${staffId}`,
             nextCursor: null,
-            prevCursor: null,
           },
         ])
       })
@@ -1358,9 +1350,7 @@ describe('Available slot API', () => {
         expect(response.body.links).toEqual({
           self: page(cursor),
           first: page(null),
-          last: null,
           next: page(`${iso('13:00')}_${staffId}`),
-          prev: null,
         })
       })
 

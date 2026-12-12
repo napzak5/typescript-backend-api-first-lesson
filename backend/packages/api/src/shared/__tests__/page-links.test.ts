@@ -7,7 +7,6 @@ const meta = {
   hasMore: true,
   cursor: null,
   nextCursor: null,
-  prevCursor: null,
 }
 
 describe('pageLinks', () => {
@@ -17,9 +16,7 @@ describe('pageLinks', () => {
     expect(links).toEqual({
       self: '/api/v1/salons',
       first: '/api/v1/salons',
-      last: null,
       next: null,
-      prev: null,
     })
   })
 
@@ -34,9 +31,7 @@ describe('pageLinks', () => {
       self: '/api/v1/salons?limit=2&features=color&features=kids&keyword=a%26b&cursor=page-2',
       first:
         '/api/v1/salons?limit=2&features=color&features=kids&keyword=a%26b',
-      last: null,
       next: '/api/v1/salons?limit=2&features=color&features=kids&keyword=a%26b&cursor=page-3',
-      prev: null,
     })
   })
 })

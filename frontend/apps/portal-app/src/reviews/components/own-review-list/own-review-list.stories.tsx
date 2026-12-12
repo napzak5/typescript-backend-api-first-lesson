@@ -39,11 +39,6 @@ export const MoreFailed: Story = {
   args: { total: 12, more: 'failed' },
 }
 
-/** The API did not say how many there are */
-export const NotCounted: Story = {
-  args: { total: null, more: 'available' },
-}
-
 /** A salon that went between two requests, and a member of the staff their salon no longer shows */
 export const WithoutNames: Story = {
   args: {

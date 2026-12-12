@@ -182,14 +182,6 @@ describe('BookingList', () => {
         screen.getByText('25 件の予約があります（3 件を表示しています）'),
       ).toHaveRole('status')
     })
-
-    it('should say how many are shown when the API did not count them', async () => {
-      // Act
-      await stories.NotCounted.run()
-
-      // Assert
-      expect(screen.getByText('3 件を表示しています')).toHaveRole('status')
-    })
   })
 
   describe('what comes after the bookings', () => {

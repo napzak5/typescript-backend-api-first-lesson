@@ -1009,14 +1009,11 @@ describe('Staff API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: staffOf(salonId),
           first: staffOf(salonId),
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -1035,7 +1032,6 @@ describe('Staff API', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
       for (const member of response.body.data) {
         expect(member).toEqual((await get(member.id)).body.data)
@@ -1080,7 +1076,6 @@ describe('Staff API', () => {
           hasMore: true,
           cursor: null,
           nextCursor: ids[1],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -1088,7 +1083,6 @@ describe('Staff API', () => {
           hasMore: true,
           cursor: ids[1],
           nextCursor: ids[3],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -1096,7 +1090,6 @@ describe('Staff API', () => {
           hasMore: true,
           cursor: ids[3],
           nextCursor: ids[5],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -1104,37 +1097,28 @@ describe('Staff API', () => {
           hasMore: false,
           cursor: ids[5],
           nextCursor: null,
-          prevCursor: null,
         },
       ])
       expect(pages.map((page) => page.body.links)).toEqual([
         {
           self: firstPage,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[1]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[1]}`,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[3]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[3]}`,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[5]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[5]}`,
           first: firstPage,
-          last: null,
           next: null,
-          prev: null,
         },
       ])
     })
@@ -1206,7 +1190,6 @@ describe('Staff API', () => {
         hasMore: false,
         cursor: ledger.inactive,
         nextCursor: null,
-        prevCursor: null,
       })
       expect(idsOf(afterLongDeleted)).toEqual([ledger.third, ledger.fourth])
     })

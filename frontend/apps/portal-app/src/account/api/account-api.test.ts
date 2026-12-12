@@ -6,6 +6,7 @@ import {
   OUTSIDE_THE_CONTRACT,
   pageOfAGateway,
   problem,
+  RESPONSE_META,
   sent,
 } from '@beauty-salon-frontend/testing/answers'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -39,7 +40,7 @@ const INVITATION = {
 
 /** The answer to an invitation, with the links the API puts beside it. */
 const invitation = (links: Record<string, string> | null): Response =>
-  json(200, { data: INVITATION, meta: null, links })
+  json(200, { data: INVITATION, meta: RESPONSE_META, links })
 
 const TOKEN = 'Zm9vYmFy_-0123456789abcdefghijklmnopqrstuvw'
 const PASSWORD = 'kirei na kami de dekakeru'

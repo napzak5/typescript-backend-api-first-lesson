@@ -76,8 +76,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 const pause = (milliseconds: number): Promise<void> =>
@@ -1128,14 +1126,11 @@ describe('Attachments API', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
       expect(response.body.links).toEqual({
         self: PATH,
         first: PATH,
-        last: null,
         next: null,
-        prev: null,
       })
     })
 
@@ -1283,14 +1278,11 @@ describe('Attachments API', () => {
           hasMore: true,
           cursor: null,
           nextCursor: ids[1],
-          prevCursor: null,
         })
         expect(first.body.links).toEqual({
           self: `${PATH}?limit=2`,
           first: `${PATH}?limit=2`,
-          last: null,
           next: `${PATH}?limit=2&cursor=${ids[1]}`,
-          prev: null,
         })
         expect(second.body.data.map(({ id }: { id: string }) => id)).toEqual(
           ids.slice(2, 4),

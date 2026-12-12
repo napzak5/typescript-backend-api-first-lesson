@@ -24,8 +24,8 @@ export type ChartTableProps = {
   caption: string
   /** The charts that were read so far, the latest made first; at least one */
   rows: readonly FoundChart[]
-  /** How many charts there are; `null` when the API did not count them */
-  total: number | null
+  /** How many charts there are */
+  total: number
   more: More
   /** Asks for the charts that come next */
   onMore: () => void

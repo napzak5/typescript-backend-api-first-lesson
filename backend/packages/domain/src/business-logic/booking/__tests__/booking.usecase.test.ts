@@ -617,7 +617,6 @@ describe('ListBookingsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -836,7 +835,6 @@ describe('ListBookingsUseCase', () => {
           hasMore: true,
           cursor: BOOKING_ID,
           nextCursor: OTHER_BOOKING_ID,
-          prevCursor: null,
         },
       },
     })
@@ -868,7 +866,6 @@ describe('ListBookingsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

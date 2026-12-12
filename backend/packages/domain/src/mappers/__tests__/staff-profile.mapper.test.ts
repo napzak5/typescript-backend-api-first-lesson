@@ -162,7 +162,6 @@ describe('StaffProfileReadMapper.toApiStaffProfilePage', () => {
         hasMore: true,
         cursor: STAFF_MEMBER_ID,
         nextCursor: OTHER_STAFF_MEMBER_ID,
-        prevCursor: null,
       },
     })
   })
@@ -181,7 +180,6 @@ describe('StaffProfileReadMapper.toApiStaffProfilePage', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       },
     })
   })

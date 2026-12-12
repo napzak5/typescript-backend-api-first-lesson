@@ -415,7 +415,6 @@ describe('CustomerReadMapper.toApiCustomerPage', () => {
           hasMore: true,
           cursor: REFERRER_ID,
           nextCursor: OTHER_CUSTOMER_ID,
-          prevCursor: null,
         },
       },
     })

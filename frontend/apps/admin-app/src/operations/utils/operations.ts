@@ -72,12 +72,8 @@ export const checkNameOf = (
 ): LocalizedText => CHECK_NAMES[status]
 
 /** How long the API waited for what it depends on, in words. */
-export const responseTimeNameOf = (
-  responseTime: number | null,
-): LocalizedText =>
-  responseTime === null
-    ? system.notMeasured
-    : system.millisecondsOf(responseTime)
+export const responseTimeNameOf = (responseTime: number): LocalizedText =>
+  system.millisecondsOf(responseTime)
 
 /** What the part of an operation that is run by hand says, and asks before it runs. */
 export type RunCopy = {

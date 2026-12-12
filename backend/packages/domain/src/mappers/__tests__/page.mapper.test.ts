@@ -46,7 +46,6 @@ describe('toApiPage', () => {
         hasMore: true,
         cursor: 'item-0',
         nextCursor: 'item-2',
-        prevCursor: null,
       },
     })
   })
@@ -61,7 +60,6 @@ describe('toApiPage', () => {
       hasMore: false,
       cursor: null,
       nextCursor: null,
-      prevCursor: null,
     })
   })
 
@@ -92,7 +90,6 @@ describe('toApiPageEndingAt', () => {
         hasMore: true,
         cursor: 'before-first',
         nextCursor: 'at-second',
-        prevCursor: null,
       },
     })
   })
@@ -111,7 +108,6 @@ describe('toApiPageEndingAt', () => {
       hasMore: false,
       cursor: null,
       nextCursor: null,
-      prevCursor: null,
     })
   })
 

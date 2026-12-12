@@ -20,8 +20,8 @@ const { results: words } = portalSalonMessages
 export type SalonResultsProps = {
   /** The salons that were read so far, in the order of the API; at least one */
   salons: readonly ModelsSalonResponse[]
-  /** How many salons meet the conditions; `null` when the API did not count them */
-  total: number | null
+  /** How many salons meet the conditions */
+  total: number
   /**
    * What comes after the salons: nothing (`none`), a page that can be asked
    * for (`available`), one that is on its way (`loading`), or one that was

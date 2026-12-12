@@ -220,7 +220,6 @@ describe('ListSalonsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

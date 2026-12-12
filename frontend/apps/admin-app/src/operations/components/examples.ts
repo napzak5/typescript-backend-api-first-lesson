@@ -29,10 +29,8 @@ export const aHealth = (
       status: 'up',
       responseTime: 4,
       error: null,
-      details: null,
     },
   ],
-  metadata: null,
   ...changes,
 })
 
@@ -57,7 +55,6 @@ export const WITHOUT_DATABASE: SystemState = {
           status: 'down',
           responseTime: 3002,
           error: 'Database is unreachable',
-          details: null,
         },
       ],
     }),

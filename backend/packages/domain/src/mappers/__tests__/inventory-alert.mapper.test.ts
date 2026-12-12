@@ -189,7 +189,6 @@ describe('InventoryAlertReadMapper.toApiInventoryAlertPage', () => {
           hasMore: true,
           cursor: PRODUCT_ID,
           nextCursor: OTHER_INVENTORY_ID,
-          prevCursor: null,
         },
       },
     })
@@ -259,7 +258,6 @@ describe('InventoryAlertReadMapper.toApiInventoryAlertPage', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

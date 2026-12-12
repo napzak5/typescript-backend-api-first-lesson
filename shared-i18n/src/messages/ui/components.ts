@@ -75,12 +75,6 @@ export const uiMessages = {
     otherActions: text({ en: 'More actions', ja: 'ほかの操作' }),
   },
   pagedList: {
-    /** How many are shown, of a list the API did not count */
-    shown: (shown: LocalizedText) =>
-      text({
-        en: `Showing ${shown.en}`,
-        ja: `${shown.ja}を表示しています`,
-      }),
     /** How many there are, and how many of them are shown so far */
     shownOf: (whole: LocalizedText, count: number, shown: LocalizedText) =>
       text({

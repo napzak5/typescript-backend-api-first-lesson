@@ -41,8 +41,8 @@ export type AlertTableProps = {
   timezone: string
   /** The screen of a stock row */
   rowHref: (inventoryId: string) => string
-  /** How many alerts there are; `null` when the API did not count them */
-  total: number | null
+  /** How many alerts there are */
+  total: number
   more: More
   /** Asks for the alerts that come next */
   onMore: () => void

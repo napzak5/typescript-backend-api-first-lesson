@@ -1,4 +1,8 @@
-import type { ModelsUserRoleType } from '@beauty-salon-frontend/api-client'
+import type {
+  ModelsHealthCheckStatus,
+  ModelsHealthStatusStatus,
+  ModelsUserRoleType,
+} from '@beauty-salon-frontend/api-client'
 import { describe, expect, it } from 'vitest'
 import type { Liveness, Readiness } from '../api/operations-api'
 import { aDeletionRequest } from '../components/examples'
@@ -63,18 +67,16 @@ describe('the state of the system, in words', () => {
     expect(readinessNameOf(readiness)).toEqual({ en, ja })
   })
 
-  it.each<['healthy' | 'degraded' | 'unhealthy', string, string]>([
+  it.each<[ModelsHealthStatusStatus, string, string]>([
     ['healthy', 'Healthy', '正常です'],
-    ['degraded', 'Degraded', '性能が落ちています'],
     ['unhealthy', 'Down', '止まっています'],
   ])('should name the state %s of the API', (status, en, ja) => {
     expect(healthNameOf(status)).toEqual({ en, ja })
   })
 
-  it.each<['up' | 'down' | 'degraded', string, string]>([
+  it.each<[ModelsHealthCheckStatus, string, string]>([
     ['up', 'Up', '動いています'],
     ['down', 'Down', '止まっています'],
-    ['degraded', 'Degraded', '性能が落ちています'],
   ])(
     'should name the state %s of what the API depends on',
     (status, en, ja) => {
@@ -89,15 +91,10 @@ describe('the state of the system, in words', () => {
     ])
   })
 
-  it('should say how long the API waited with the separators of the language, or that it could not tell', () => {
-    expect([
-      responseTimeNameOf(4),
-      responseTimeNameOf(3002),
-      responseTimeNameOf(null),
-    ]).toEqual([
+  it('should say how long the API waited with the separators of the language', () => {
+    expect([responseTimeNameOf(4), responseTimeNameOf(3002)]).toEqual([
       { en: '4 ms', ja: '4 ミリ秒' },
       { en: '3,002 ms', ja: '3,002 ミリ秒' },
-      { en: 'Could not be measured', ja: '測れませんでした' },
     ])
   })
 })

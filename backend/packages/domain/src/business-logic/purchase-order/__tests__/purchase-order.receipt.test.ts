@@ -398,7 +398,6 @@ describe('ListReorderSuggestionsUseCase', () => {
             hasMore: false,
             cursor: null,
             nextCursor: null,
-            prevCursor: null,
           },
         },
       })

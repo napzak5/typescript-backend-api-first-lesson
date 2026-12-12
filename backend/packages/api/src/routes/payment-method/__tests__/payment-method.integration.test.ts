@@ -104,8 +104,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 const statusAndCode = (response: Response): string =>
@@ -843,14 +841,11 @@ describe('Payment methods API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: pathOf(),
           first: pathOf(),
           next: null,
-          prev: null,
-          last: null,
         },
       })
     })
@@ -1091,7 +1086,6 @@ describe('Payment methods API', () => {
           cursor: ordered[1],
           nextCursor: ordered[4],
           hasMore: true,
-          prevCursor: null,
         })
       })
 

@@ -36,8 +36,8 @@ export type ShareLinkListing =
       type: 'listed'
       /** The links that were read so far, the latest issued first */
       shareLinks: readonly ModelsShareLinkResponse[]
-      /** How many links the file has; `null` when the API did not count them */
-      total: number | null
+      /** How many links the file has */
+      total: number
       more: More
     }
 

@@ -44,8 +44,6 @@ const issue = (field: string, rule: string, message: string) => ({
   field,
   rule,
   message,
-  value: null,
-  constraint: null,
 })
 
 const pause = (milliseconds: number): Promise<void> =>

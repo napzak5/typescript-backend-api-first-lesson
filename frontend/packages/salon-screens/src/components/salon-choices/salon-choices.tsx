@@ -15,8 +15,8 @@ const { salonChoices: words } = salonScreenMessages
 export type SalonChoicesProps = {
   /** The salons that were read so far, in the order of the API; at least one */
   salons: readonly ModelsSalonResponse[]
-  /** How many salons there are; `null` when the API did not count them */
-  total: number | null
+  /** How many salons there are */
+  total: number
   more: More
   /** Asks for the salons that come next */
   onMore: () => void

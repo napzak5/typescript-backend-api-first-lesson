@@ -26,6 +26,9 @@ const API = 'https://api.salon.example/api/v1'
 
 const JSON_TYPE = 'application/json; charset=utf-8'
 
+/** The ID of the request that every made-up answer names */
+const CORRELATION_ID = '0d4c6e1a-8b2f-4a39-9e57-3c1f6b8a2d40'
+
 /** What each answer of a table is: its status, or why the request fails. */
 const outcomesOf = (
   table: [string, () => Response | Promise<Response>, string][],
@@ -94,10 +97,10 @@ describe('the answers of the API a test makes up', () => {
         title: 'Problem',
         status: 429,
         detail: null,
-        instance: null,
+        instance: '/',
         code: '2001',
         errors: null,
-        correlationId: null,
+        correlationId: CORRELATION_ID,
         timestamp: '2026-11-20T00:00:00.000Z',
       })
     })
@@ -118,15 +121,11 @@ describe('the answers of the API a test makes up', () => {
             field: 'name',
             rule: 'required',
             message: 'Invalid',
-            value: null,
-            constraint: null,
           },
           {
             field: 'email',
             rule: 'format',
             message: 'Invalid',
-            value: null,
-            constraint: null,
           },
         ],
       })
@@ -152,10 +151,10 @@ describe('the answers of the API a test makes up', () => {
         title: 'Problem',
         status: 409,
         detail: null,
-        instance: null,
+        instance: '/',
         code: '3002',
         errors: null,
-        correlationId: null,
+        correlationId: CORRELATION_ID,
         timestamp: '2026-11-20T00:00:00.000Z',
       })
     })
@@ -184,7 +183,11 @@ describe('the answers of the API a test makes up', () => {
         expect(answer.headers.get('Content-Type')).toBe(JSON_TYPE)
         expect(await answer.json()).toEqual({
           data: { id: 'a' },
-          meta: null,
+          meta: {
+            correlationId: CORRELATION_ID,
+            timestamp: '2026-11-20T00:00:00.000Z',
+            version: 'v1',
+          },
           links: null,
         })
       },
@@ -207,23 +210,22 @@ describe('the answers of the API a test makes up', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
-        links: { self: '/', first: null, last: null, next: null, prev: null },
+        links: { self: '/', first: '/', next: null },
       })
     })
 
-    it('should name the cursor of the page after it, and say that there is more', async () => {
-      expect(await page([{ id: 'a' }], 'a').json()).toMatchObject({
+    it('should name the cursor of the page after it, say that there is more, and link to it', async () => {
+      expect(await page([{ id: 'a' }], 'a/b+c').json()).toMatchObject({
         data: [{ id: 'a' }],
-        meta: { total: 1, hasMore: true, nextCursor: 'a' },
+        meta: { total: 1, hasMore: true, nextCursor: 'a/b+c' },
+        links: { self: '/', first: '/', next: '/?cursor=a%2Fb%2Bc' },
       })
     })
 
-    it.each<[string, number | null]>([
+    it.each<[string, number]>([
       ['more than the page holds', 23],
       ['none', 0],
-      ['a number the API does not count', null],
     ])(
       'should say how many items the list has in all when a test says so: %s',
       async (_, total) => {

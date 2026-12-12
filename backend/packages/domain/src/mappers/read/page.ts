@@ -19,7 +19,6 @@ export const toApiPageEndingAt = <Item>(
     hasMore,
     cursor: after,
     nextCursor: hasMore ? last : null,
-    prevCursor: null,
   },
 })
 

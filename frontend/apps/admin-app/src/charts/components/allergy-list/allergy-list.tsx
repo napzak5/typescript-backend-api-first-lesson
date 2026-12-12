@@ -36,8 +36,8 @@ export type AllergiesShown =
   | {
       type: 'listed'
       allergies: readonly ModelsCustomerAllergyResponse[]
-      /** How many the customer has; `null` when the API did not count */
-      total: number | null
+      /** How many the customer has */
+      total: number
       more: More
     }
 

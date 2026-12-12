@@ -328,7 +328,6 @@ describe('ListTreatmentRecordsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })

@@ -4,29 +4,16 @@
  */
 
 /**
- * 一覧のページの URL を表すモデル。URL は、パスとクエリ。
+ * 一覧のページの URL を表すモデル。URL は、パスとクエリ。一覧は先へだけ進むので、前のページと最後のページの URL はない。
  */
 export interface ModelsPaginationLinks {
   /** このページの URL。 */
   self: string;
-  /**
-     * 最初のページの URL。
-     * @nullable
-     */
-  first: string | null;
-  /**
-     * 常にnull。一覧は先へだけ進む。
-     * @nullable
-     */
-  last: string | null;
+  /** 最初のページの URL。 */
+  first: string;
   /**
      * 次のページの URL。最後のページの場合はnull
      * @nullable
      */
   next: string | null;
-  /**
-     * 常にnull。一覧は先へだけ進む。
-     * @nullable
-     */
-  prev: string | null;
 }

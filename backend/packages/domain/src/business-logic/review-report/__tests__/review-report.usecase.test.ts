@@ -370,7 +370,6 @@ describe('ListReviewReportsUseCase', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
       },
     })
@@ -429,7 +428,6 @@ describe('ListReviewReportsUseCase', () => {
           hasMore: true,
           cursor: OTHER_REVIEW_REPORT_ID,
           nextCursor: REVIEW_REPORT_ID,
-          prevCursor: null,
         },
       },
     })

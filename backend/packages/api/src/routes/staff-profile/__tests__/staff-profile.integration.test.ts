@@ -619,14 +619,11 @@ describe('Staff profile API', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: STAFF_PROFILES,
           first: STAFF_PROFILES,
-          last: null,
           next: null,
-          prev: null,
         },
       })
     })
@@ -644,7 +641,6 @@ describe('Staff profile API', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
       expect(
         response.body.data.map(({ salonId: salon }: StaffProfile) => salon),
@@ -915,7 +911,6 @@ describe('Staff profile API', () => {
           hasMore: true,
           cursor: null,
           nextCursor: ids[1],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -923,7 +918,6 @@ describe('Staff profile API', () => {
           hasMore: true,
           cursor: ids[1],
           nextCursor: ids[3],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -931,7 +925,6 @@ describe('Staff profile API', () => {
           hasMore: true,
           cursor: ids[3],
           nextCursor: ids[5],
-          prevCursor: null,
         },
         {
           total: 7,
@@ -939,37 +932,28 @@ describe('Staff profile API', () => {
           hasMore: false,
           cursor: ids[5],
           nextCursor: null,
-          prevCursor: null,
         },
       ])
       expect(pages.map((page) => page.body.links)).toEqual([
         {
           self: firstPage,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[1]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[1]}`,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[3]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[3]}`,
           first: firstPage,
-          last: null,
           next: `${firstPage}&cursor=${ids[5]}`,
-          prev: null,
         },
         {
           self: `${firstPage}&cursor=${ids[5]}`,
           first: firstPage,
-          last: null,
           next: null,
-          prev: null,
         },
       ])
     })
@@ -1034,7 +1018,6 @@ describe('Staff profile API', () => {
         hasMore: false,
         cursor: rows.elsewhere,
         nextCursor: null,
-        prevCursor: null,
       })
     })
 
@@ -1068,7 +1051,6 @@ describe('Staff profile API', () => {
         hasMore: true,
         cursor: rows.first,
         nextCursor: rows.elsewhere,
-        prevCursor: null,
       })
     })
 

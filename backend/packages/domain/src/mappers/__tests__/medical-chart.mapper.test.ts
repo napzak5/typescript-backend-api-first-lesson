@@ -37,7 +37,6 @@ describe('MedicalChartReadMapper.toApiMedicalChartPage', () => {
           hasMore: true,
           cursor: null,
           nextCursor: OTHER_MEDICAL_CHART_ID,
-          prevCursor: null,
         },
       },
     })

@@ -184,14 +184,11 @@ describe('Sessions of the signed-in user', () => {
           hasMore: false,
           cursor: null,
           nextCursor: null,
-          prevCursor: null,
         },
         links: {
           self: SESSIONS,
           first: SESSIONS,
-          last: null,
           next: null,
-          prev: null,
         },
       })
       const [stored] = await storedSessions(db)
@@ -270,7 +267,6 @@ describe('Sessions of the signed-in user', () => {
         hasMore: false,
         cursor: null,
         nextCursor: null,
-        prevCursor: null,
       })
     })
 
@@ -335,14 +331,11 @@ describe('Sessions of the signed-in user', () => {
         hasMore: true,
         cursor: null,
         nextCursor: ids[1],
-        prevCursor: null,
       })
       expect(first.body.links).toEqual({
         self: `${SESSIONS}?limit=2`,
         first: `${SESSIONS}?limit=2`,
-        last: null,
         next: `${SESSIONS}?limit=2&cursor=${ids[1]}`,
-        prev: null,
       })
       expect(idsOf(second)).toEqual(ids.slice(2, 4))
       expect(second.body.meta).toEqual({
@@ -351,14 +344,11 @@ describe('Sessions of the signed-in user', () => {
         hasMore: true,
         cursor: ids[1],
         nextCursor: ids[3],
-        prevCursor: null,
       })
       expect(second.body.links).toEqual({
         self: `${SESSIONS}?limit=2&cursor=${ids[1]}`,
         first: `${SESSIONS}?limit=2`,
-        last: null,
         next: `${SESSIONS}?limit=2&cursor=${ids[3]}`,
-        prev: null,
       })
       expect(idsOf(third)).toEqual(ids.slice(4))
       expect(third.body.meta).toEqual({
@@ -367,14 +357,11 @@ describe('Sessions of the signed-in user', () => {
         hasMore: false,
         cursor: ids[3],
         nextCursor: null,
-        prevCursor: null,
       })
       expect(third.body.links).toEqual({
         self: `${SESSIONS}?limit=2&cursor=${ids[3]}`,
         first: `${SESSIONS}?limit=2`,
-        last: null,
         next: null,
-        prev: null,
       })
     })
 
@@ -460,7 +447,6 @@ describe('Sessions of the signed-in user', () => {
         hasMore: false,
         cursor: ended.id,
         nextCursor: null,
-        prevCursor: null,
       })
     })
 

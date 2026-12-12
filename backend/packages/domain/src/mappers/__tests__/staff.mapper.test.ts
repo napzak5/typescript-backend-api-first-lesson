@@ -308,7 +308,6 @@ describe('StaffReadMapper.toApiStaffPage', () => {
           hasMore: true,
           cursor: STAFF_MEMBER_ID,
           nextCursor: OTHER_STAFF_MEMBER_ID,
-          prevCursor: null,
         },
       },
     })

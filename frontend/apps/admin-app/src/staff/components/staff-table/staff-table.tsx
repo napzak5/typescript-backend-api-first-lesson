@@ -20,8 +20,8 @@ const { ledger, titles, words } = adminStaffMessages
 export type StaffTableProps = {
   /** The members that were read so far, in the order they were registered in; at least one */
   rows: readonly ModelsStaffResponse[]
-  /** How many members there are; `null` when the API did not count them */
-  total: number | null
+  /** How many members there are */
+  total: number
   more: More
   /** Asks for the members that come next */
   onMore: () => void

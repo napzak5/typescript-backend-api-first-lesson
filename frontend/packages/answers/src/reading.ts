@@ -1,4 +1,7 @@
-import type { ModelsProblemDetails } from '@beauty-salon-frontend/api-client'
+import type {
+  ModelsPaginationMeta,
+  ModelsProblemDetails,
+} from '@beauty-salon-frontend/api-client'
 import type { LocalizedText } from '@beauty-salon-shared/i18n'
 import { answerMessages } from '@beauty-salon-shared/i18n/messages/ui'
 import { match, P } from 'ts-pattern'
@@ -49,8 +52,8 @@ export const refusedValuesOf = ({
 export type Page<Item> = {
   type: 'found'
   items: Item[]
-  /** How many items the whole list has; `null` when the API did not count */
-  total: number | null
+  /** How many items the whole list has */
+  total: number
   /** `null` on the last page */
   nextCursor: string | null
 }
@@ -154,7 +157,7 @@ export const whyUnread = (
 export const isUnread = ({ type }: { type: string }): boolean =>
   UNREAD_TYPES.some((unread) => unread === type)
 
-type ListMeta = { total: number | null; nextCursor: string | null }
+type ListMeta = Pick<ModelsPaginationMeta, 'total' | 'nextCursor'>
 
 export const pageOf = <Item>(items: Item[], meta: ListMeta): Page<Item> => ({
   type: 'found',

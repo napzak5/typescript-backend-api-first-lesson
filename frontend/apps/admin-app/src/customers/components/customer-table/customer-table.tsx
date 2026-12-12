@@ -25,8 +25,8 @@ export type CustomerTableProps = {
   caption: LocalizedText
   /** The customers that were read so far, the latest registered first; at least one */
   rows: readonly ModelsCustomerResponse[]
-  /** How many customers there are; `null` when the API did not count them */
-  total: number | null
+  /** How many customers there are */
+  total: number
   more: More
   /** Asks for the customers that come next */
   onMore: () => void
