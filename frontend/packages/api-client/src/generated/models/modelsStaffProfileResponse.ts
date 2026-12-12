@@ -7,16 +7,16 @@ import type { ModelsStaffId } from './modelsStaffId';
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * スタッフプロフィールのレスポンス - 顧客に見せるスタッフの情報。staff テーブルの1行のうち、公開する項目だけを持つ。
- * 本名、連絡先、雇用の情報(基本給、歩合率、雇用形態、入社日)は含まない。それらはスタッフ台帳(StaffResponse)が返す。
- * プロパティ名と null 許可は DB カラムと一致させている
+ * スタッフプロフィールのレスポンス - 顧客に見せるスタッフの情報。スタッフ台帳の項目のうち、公開する項目だけを持ち、値は台帳と同じ。
+ * 本名、連絡先、雇用の情報(基本給、歩合率、雇用形態、入社日)、予約の受け方の設定、在籍しているかどうか、作成と更新の日時は含まない。
+ * それらはスタッフ台帳(StaffResponse)が返す
  */
 export interface ModelsStaffProfileResponse {
   /** スタッフを一意に識別するID */
   id: ModelsStaffId;
   /** 所属サロンのID */
   salonId: ModelsSalonId;
-  /** 顧客向けに表示するスタッフ名 */
+  /** 顧客向けに表示するスタッフ名。プロフィールが返す名前は、これだけ */
   displayName: string;
   /** 技術レベル */
   level: ModelsStaffLevelType;
@@ -44,6 +44,6 @@ export interface ModelsStaffProfileResponse {
   yearsOfExperience: number | null;
   /** 保有資格名の一覧 (テキスト管理)。ない場合は空配列 */
   certifications: string[];
-  /** 予約を受け付けるかどうか */
+  /** 顧客からの予約を受け付けるかどうか。falseのスタッフ(アシスタントなど)も返すので、予約を受け付けるスタッフだけを並べるかどうかは、画面が決める */
   canReceiveBookings: boolean;
 }

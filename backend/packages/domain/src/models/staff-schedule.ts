@@ -20,7 +20,12 @@ export type ApiStaffScheduleSearchRequest = NonNullable<
 // Database types, inferred from the Drizzle schema
 export type DbStaffSchedule = DeepRequired<typeof staffSchedules.$inferSelect>
 
-/** A row of `staff_schedules` before it is attached to a staff member. */
+/**
+ * A row of `staff_schedules` before it is attached to a staff member:
+ * without `staffId`, because the repository is given the staff member of
+ * the path and writes it into every row. A row has no ID type: no route
+ * names one, the rows of a staff member are read and replaced together.
+ */
 export type DbNewStaffSchedule = DeepRequired<
   Omit<
     typeof staffSchedules.$inferInsert,

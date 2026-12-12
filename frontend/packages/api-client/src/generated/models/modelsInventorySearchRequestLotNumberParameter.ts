@@ -4,6 +4,6 @@
  */
 
 /**
- * ロット番号による絞り込み(完全一致)
+ * ロット番号による絞り込み(完全一致。大文字と小文字を区別する)。空白だけの文字列は指定できない
  */
 export type ModelsInventorySearchRequestLotNumberParameter = string;

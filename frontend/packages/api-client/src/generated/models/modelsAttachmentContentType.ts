@@ -4,11 +4,13 @@
  */
 
 /**
- * 添付ファイルの種類(Content-Type)。受け付けるのは、この4つだけ
- * image/jpeg: JPEG 画像(拡張子 .jpg / .jpeg)
- * image/png: PNG 画像(拡張子 .png)
- * image/webp: WebP 画像(拡張子 .webp)
- * application/pdf: PDF 文書(拡張子 .pdf)
+ * 添付ファイルの種類(Content-Type)。受け付けるのは、この4つだけ。HTML や SVG のように、ブラウザーが実行しうる種類は受け付けない。
+ * ファイル名は、種類に対応する拡張子で終わる。アップロードの完了(complete)は、保存先のファイルの先頭が、種類の形式であることを確かめる
+ *
+ * image/jpeg: JPEG 画像 - 拡張子は .jpg か .jpeg。先頭は FF D8 FF
+ * image/png: PNG 画像 - 拡張子は .png。先頭は 89 50 4E 47 0D 0A 1A 0A
+ * image/webp: WebP 画像 - 拡張子は .webp。先頭は RIFF、4バイトの長さ、WEBP
+ * application/pdf: PDF 文書 - 拡張子は .pdf。先頭は %PDF-
  */
 export type ModelsAttachmentContentType = typeof ModelsAttachmentContentType[keyof typeof ModelsAttachmentContentType];
 

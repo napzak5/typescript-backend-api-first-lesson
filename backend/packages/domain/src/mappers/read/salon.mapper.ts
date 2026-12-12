@@ -26,6 +26,11 @@ import { toApiPage } from './page'
 
 const businessHoursSchema = z.array(storedBusinessHoursSchema).nullable()
 
+/**
+ * The columns whose representation changes. The schema satisfies the API
+ * model for these columns, so one that the contract retypes does not compile
+ * until the mapper follows.
+ */
 const convertedColumnsSchema = z.object({
   latitude: numericSchema.nullable(),
   longitude: numericSchema.nullable(),

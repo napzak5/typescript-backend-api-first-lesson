@@ -12,6 +12,6 @@ export interface ModelsCustomerStatisticsStaffResponse {
   staffId: ModelsStaffId;
   /** スタッフのいまの表示名 */
   displayName: string;
-  /** そのスタッフが担当した(bookings.staffId)、期間の完了した予約の数 */
+  /** そのスタッフが担当した(予約の staffId)、期間の完了した予約の数 */
   bookingCount: number;
 }

@@ -141,7 +141,7 @@ export const getReviewReportCrudListUrl = (params?: ReviewReportCrudListParams,)
 }
 
 /**
- * レビューの通報を、受け付けた順(createdAt と id の昇順)に一覧取得します。admin だけが呼べ、ほかのロールには403を返します。status、reviewId、salonId で絞り込めます。削除したサロンのレビューの通報は含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。cursor が一覧に出る通報のIDでない場合は400を返します。
+ * レビューの通報を一覧取得します。運営が届いた順に処理できるように、受け付けた順(createdAt の昇順。同時刻はIDの昇順)に返します。ページと件数は、同じ時点の値です。通報を扱うのは運営なので、実行できるのは admin だけです。削除されたサロンのレビューの通報は含みません。reviewId と salonId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor の通報は、絞り込みの条件に合わなくてもかまいません。
  * @summary List review reports
  */
 export const reviewReportCrudList = async (params?: ReviewReportCrudListParams, options?: RequestInit): Promise<reviewReportCrudListResponse> => {
@@ -189,7 +189,7 @@ export type ReviewReportCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * レビューの通報を、受け付けた順(createdAt と id の昇順)に一覧取得します。admin だけが呼べ、ほかのロールには403を返します。status、reviewId、salonId で絞り込めます。削除したサロンのレビューの通報は含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。cursor が一覧に出る通報のIDでない場合は400を返します。
+ * レビューの通報を一覧取得します。運営が届いた順に処理できるように、受け付けた順(createdAt の昇順。同時刻はIDの昇順)に返します。ページと件数は、同じ時点の値です。通報を扱うのは運営なので、実行できるのは admin だけです。削除されたサロンのレビューの通報は含みません。reviewId と salonId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor の通報は、絞り込みの条件に合わなくてもかまいません。
  * @summary List review reports
  */
 export function useReviewReportCrudList<TData = Awaited<ReturnType<typeof reviewReportCrudList>>, TError = ModelsProblemDetails>(
@@ -203,7 +203,7 @@ export function useReviewReportCrudList<TData = Awaited<ReturnType<typeof review
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * レビューの通報を、受け付けた順(createdAt と id の昇順)に一覧取得します。admin だけが呼べ、ほかのロールには403を返します。status、reviewId、salonId で絞り込めます。削除したサロンのレビューの通報は含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。cursor が一覧に出る通報のIDでない場合は400を返します。
+ * レビューの通報を一覧取得します。運営が届いた順に処理できるように、受け付けた順(createdAt の昇順。同時刻はIDの昇順)に返します。ページと件数は、同じ時点の値です。通報を扱うのは運営なので、実行できるのは admin だけです。削除されたサロンのレビューの通報は含みません。reviewId と salonId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor の通報は、絞り込みの条件に合わなくてもかまいません。
  * @summary List review reports
  */
 export function useReviewReportCrudList<TData = Awaited<ReturnType<typeof reviewReportCrudList>>, TError = ModelsProblemDetails>(
@@ -217,7 +217,7 @@ export function useReviewReportCrudList<TData = Awaited<ReturnType<typeof review
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * レビューの通報を、受け付けた順(createdAt と id の昇順)に一覧取得します。admin だけが呼べ、ほかのロールには403を返します。status、reviewId、salonId で絞り込めます。削除したサロンのレビューの通報は含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。cursor が一覧に出る通報のIDでない場合は400を返します。
+ * レビューの通報を一覧取得します。運営が届いた順に処理できるように、受け付けた順(createdAt の昇順。同時刻はIDの昇順)に返します。ページと件数は、同じ時点の値です。通報を扱うのは運営なので、実行できるのは admin だけです。削除されたサロンのレビューの通報は含みません。reviewId と salonId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor の通報は、絞り込みの条件に合わなくてもかまいません。
  * @summary List review reports
  */
 export function useReviewReportCrudList<TData = Awaited<ReturnType<typeof reviewReportCrudList>>, TError = ModelsProblemDetails>(
@@ -225,7 +225,7 @@ export function useReviewReportCrudList<TData = Awaited<ReturnType<typeof review
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * レビューの通報を、受け付けた順(createdAt と id の昇順)に一覧取得します。admin だけが呼べ、ほかのロールには403を返します。status、reviewId、salonId で絞り込めます。削除したサロンのレビューの通報は含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。cursor が一覧に出る通報のIDでない場合は400を返します。
+ * レビューの通報を一覧取得します。運営が届いた順に処理できるように、受け付けた順(createdAt の昇順。同時刻はIDの昇順)に返します。ページと件数は、同じ時点の値です。通報を扱うのは運営なので、実行できるのは admin だけです。削除されたサロンのレビューの通報は含みません。reviewId と salonId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor の通報は、絞り込みの条件に合わなくてもかまいません。
  * @summary List review reports
  */
 export function useReviewReportCrudList<TData = Awaited<ReturnType<typeof reviewReportCrudList>>, TError = ModelsProblemDetails>(
@@ -303,7 +303,7 @@ export const getReviewReportCrudDismissUrl = (id: ModelsReviewReportId,) => {
 }
 
 /**
- * レビューに問題がないと判断した通報を却下し、却下した通報を返します。admin だけが呼べ、ほかのロールには403を返します。status を dismissed に、resolvedBy を操作者のユーザーIDに、resolvedAt を却下した日時にし、レビューの reportCount を未処理の通報から数え直します。却下した通報の却下は409、通報が存在しない場合と、削除したサロンのレビューの通報の場合は404を返します。本文は読みません。
+ * レビューに問題がないと判断した通報を却下し、却下した通報を返します。実行できるのは、通報の一覧と同じく admin だけです。status を dismissed に、resolvedBy を実行した admin のユーザーIDに、resolvedAt を却下した日時にし、同時に、レビューの reportCount を、未処理の通報の数から数え直します。すでに却下した通報は409を返します。通報が存在しない場合(通報されたレビューが削除された場合を含む)と、削除されたサロンのレビューの通報の場合は404を返します。規則に反するレビューは、通報を却下せずに、レビューを削除します。レビューの通報も一緒に消えます。links.review は、通報されたレビューを指します。
  * @summary Dismiss review report
  */
 export const reviewReportCrudDismiss = async (id: ModelsReviewReportId, options?: RequestInit): Promise<reviewReportCrudDismissResponse> => {
@@ -356,7 +356,7 @@ const {mutation: mutationOptions} = options ?
     export type ReviewReportCrudDismissMutationVariables = {id: ModelsReviewReportId}
 
     /**
- * レビューに問題がないと判断した通報を却下し、却下した通報を返します。admin だけが呼べ、ほかのロールには403を返します。status を dismissed に、resolvedBy を操作者のユーザーIDに、resolvedAt を却下した日時にし、レビューの reportCount を未処理の通報から数え直します。却下した通報の却下は409、通報が存在しない場合と、削除したサロンのレビューの通報の場合は404を返します。本文は読みません。
+ * レビューに問題がないと判断した通報を却下し、却下した通報を返します。実行できるのは、通報の一覧と同じく admin だけです。status を dismissed に、resolvedBy を実行した admin のユーザーIDに、resolvedAt を却下した日時にし、同時に、レビューの reportCount を、未処理の通報の数から数え直します。すでに却下した通報は409を返します。通報が存在しない場合(通報されたレビューが削除された場合を含む)と、削除されたサロンのレビューの通報の場合は404を返します。規則に反するレビューは、通報を却下せずに、レビューを削除します。レビューの通報も一緒に消えます。links.review は、通報されたレビューを指します。
  * @summary Dismiss review report
  */
 export const useReviewReportCrudDismiss = <TError = ModelsProblemDetails,
@@ -414,7 +414,7 @@ export const getReviewCrudListUrl = (params?: ReviewCrudListParams,) => {
 }
 
 /**
- * サロン、スタッフ、顧客、予約、実来店確認、評価点でレビューを絞り込み、指定した並び順とページネーションで一覧取得し、店舗運営の改善材料を抽出します。ログインなしで呼べます。削除したサロンのレビューは含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。minRatingにmaxRatingより大きい値を指定した場合と、cursorが一覧に出るレビューのIDでない場合は400を返します。
+ * レビューを一覧取得します。並びは sortBy で選びます。どの並びも、同じ値のレビューは投稿日時(createdAt)の新しい順、それも同じならIDの降順です。ページと件数は、同じ時点の値です。サロンを選ぶ人が読むものなので、認証は要りません。アクセストークンは確かめず、無効なトークンや期限の切れたトークンを付けても200を返します。削除されたサロンのレビューは含みません。スタッフや顧客が削除されても、そのレビューは含みます。salonId、staffId、customerId、bookingId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor のレビューは、絞り込みの条件に合わなくてもかまいません。並びの中で、そのレビューより後のものを返します。
  * @summary List reviews
  */
 export const reviewCrudList = async (params?: ReviewCrudListParams, options?: RequestInit): Promise<reviewCrudListResponse> => {
@@ -462,7 +462,7 @@ export type ReviewCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * サロン、スタッフ、顧客、予約、実来店確認、評価点でレビューを絞り込み、指定した並び順とページネーションで一覧取得し、店舗運営の改善材料を抽出します。ログインなしで呼べます。削除したサロンのレビューは含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。minRatingにmaxRatingより大きい値を指定した場合と、cursorが一覧に出るレビューのIDでない場合は400を返します。
+ * レビューを一覧取得します。並びは sortBy で選びます。どの並びも、同じ値のレビューは投稿日時(createdAt)の新しい順、それも同じならIDの降順です。ページと件数は、同じ時点の値です。サロンを選ぶ人が読むものなので、認証は要りません。アクセストークンは確かめず、無効なトークンや期限の切れたトークンを付けても200を返します。削除されたサロンのレビューは含みません。スタッフや顧客が削除されても、そのレビューは含みます。salonId、staffId、customerId、bookingId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor のレビューは、絞り込みの条件に合わなくてもかまいません。並びの中で、そのレビューより後のものを返します。
  * @summary List reviews
  */
 export function useReviewCrudList<TData = Awaited<ReturnType<typeof reviewCrudList>>, TError = ModelsProblemDetails>(
@@ -476,7 +476,7 @@ export function useReviewCrudList<TData = Awaited<ReturnType<typeof reviewCrudLi
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロン、スタッフ、顧客、予約、実来店確認、評価点でレビューを絞り込み、指定した並び順とページネーションで一覧取得し、店舗運営の改善材料を抽出します。ログインなしで呼べます。削除したサロンのレビューは含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。minRatingにmaxRatingより大きい値を指定した場合と、cursorが一覧に出るレビューのIDでない場合は400を返します。
+ * レビューを一覧取得します。並びは sortBy で選びます。どの並びも、同じ値のレビューは投稿日時(createdAt)の新しい順、それも同じならIDの降順です。ページと件数は、同じ時点の値です。サロンを選ぶ人が読むものなので、認証は要りません。アクセストークンは確かめず、無効なトークンや期限の切れたトークンを付けても200を返します。削除されたサロンのレビューは含みません。スタッフや顧客が削除されても、そのレビューは含みます。salonId、staffId、customerId、bookingId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor のレビューは、絞り込みの条件に合わなくてもかまいません。並びの中で、そのレビューより後のものを返します。
  * @summary List reviews
  */
 export function useReviewCrudList<TData = Awaited<ReturnType<typeof reviewCrudList>>, TError = ModelsProblemDetails>(
@@ -490,7 +490,7 @@ export function useReviewCrudList<TData = Awaited<ReturnType<typeof reviewCrudLi
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロン、スタッフ、顧客、予約、実来店確認、評価点でレビューを絞り込み、指定した並び順とページネーションで一覧取得し、店舗運営の改善材料を抽出します。ログインなしで呼べます。削除したサロンのレビューは含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。minRatingにmaxRatingより大きい値を指定した場合と、cursorが一覧に出るレビューのIDでない場合は400を返します。
+ * レビューを一覧取得します。並びは sortBy で選びます。どの並びも、同じ値のレビューは投稿日時(createdAt)の新しい順、それも同じならIDの降順です。ページと件数は、同じ時点の値です。サロンを選ぶ人が読むものなので、認証は要りません。アクセストークンは確かめず、無効なトークンや期限の切れたトークンを付けても200を返します。削除されたサロンのレビューは含みません。スタッフや顧客が削除されても、そのレビューは含みます。salonId、staffId、customerId、bookingId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor のレビューは、絞り込みの条件に合わなくてもかまいません。並びの中で、そのレビューより後のものを返します。
  * @summary List reviews
  */
 export function useReviewCrudList<TData = Awaited<ReturnType<typeof reviewCrudList>>, TError = ModelsProblemDetails>(
@@ -498,7 +498,7 @@ export function useReviewCrudList<TData = Awaited<ReturnType<typeof reviewCrudLi
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロン、スタッフ、顧客、予約、実来店確認、評価点でレビューを絞り込み、指定した並び順とページネーションで一覧取得し、店舗運営の改善材料を抽出します。ログインなしで呼べます。削除したサロンのレビューは含みません。存在しないIDで絞り込んだ場合は空の一覧を返します。minRatingにmaxRatingより大きい値を指定した場合と、cursorが一覧に出るレビューのIDでない場合は400を返します。
+ * レビューを一覧取得します。並びは sortBy で選びます。どの並びも、同じ値のレビューは投稿日時(createdAt)の新しい順、それも同じならIDの降順です。ページと件数は、同じ時点の値です。サロンを選ぶ人が読むものなので、認証は要りません。アクセストークンは確かめず、無効なトークンや期限の切れたトークンを付けても200を返します。削除されたサロンのレビューは含みません。スタッフや顧客が削除されても、そのレビューは含みます。salonId、staffId、customerId、bookingId に存在しないIDを指定した場合は、400ではなく空の一覧を返します。cursor のレビューは、絞り込みの条件に合わなくてもかまいません。並びの中で、そのレビューより後のものを返します。
  * @summary List reviews
  */
 export function useReviewCrudList<TData = Awaited<ReturnType<typeof reviewCrudList>>, TError = ModelsProblemDetails>(
@@ -581,7 +581,7 @@ export const getReviewCrudCreateUrl = () => {
 }
 
 /**
- * 施術完了後に顧客がレビューを投稿し、サービス品質の可視化と信頼獲得につなげます。投稿できるのは、予約の顧客本人(ロール customer で顧客のプロフィールがあるアカウント)だけで、admin とサロンのメンバー、プロフィールのない顧客のアカウント、customerId が自分の顧客IDでないリクエストには403を返します。bookingIdが自分の予約でない場合、salonIdがその予約のサロンでない場合(削除したサロンを含む)、staffIdがその予約を担当したスタッフ(予約の担当者か施術明細のスタッフ)でないか削除されている場合、staffIdがnullでstaffRatingを指定した場合は400を、予約のステータスがcompletedでない場合と、予約のレビューが既に存在する場合は409を返します。投稿すると、サロンの rating と reviewCount を、そのサロンのレビューから数え直します。
+ * 来店した予約のレビューを投稿します。レビューは顧客の声なので、投稿できるのは、予約の顧客本人(ロール customer で、顧客のプロフィールがあるアカウント)だけです。admin、サロンの owner・manager・staff、プロフィールのない顧客のアカウント、プロフィールの顧客が削除されたアカウントには403を返します。customerId が自分の顧客IDでないリクエストも403です。bookingId が自分の予約でない場合(存在しない予約を含む)は400を返します。salonId がその予約のサロンでない場合(削除されたサロンを含む)と、staffId がその予約を担当したスタッフでない場合(削除されたスタッフを含む)も400で、両方が誤っていれば両方を返します。来店した予約だけをレビューできるので、予約のステータスが completed でない場合は409を返します。予約にすでにレビューがある場合も409です。投稿と同時に、サロンの rating と reviewCount を、そのサロンのレビューから数え直します。links.self はレビューを、links.list はレビューの一覧を指します。
  * @summary Create review
  */
 export const reviewCrudCreate = async (modelsReviewCreateRequest: ModelsReviewCreateRequest, options?: RequestInit): Promise<reviewCrudCreateResponse> => {
@@ -634,7 +634,7 @@ const {mutation: mutationOptions} = options ?
     export type ReviewCrudCreateMutationVariables = {data: ModelsReviewCreateRequest}
 
     /**
- * 施術完了後に顧客がレビューを投稿し、サービス品質の可視化と信頼獲得につなげます。投稿できるのは、予約の顧客本人(ロール customer で顧客のプロフィールがあるアカウント)だけで、admin とサロンのメンバー、プロフィールのない顧客のアカウント、customerId が自分の顧客IDでないリクエストには403を返します。bookingIdが自分の予約でない場合、salonIdがその予約のサロンでない場合(削除したサロンを含む)、staffIdがその予約を担当したスタッフ(予約の担当者か施術明細のスタッフ)でないか削除されている場合、staffIdがnullでstaffRatingを指定した場合は400を、予約のステータスがcompletedでない場合と、予約のレビューが既に存在する場合は409を返します。投稿すると、サロンの rating と reviewCount を、そのサロンのレビューから数え直します。
+ * 来店した予約のレビューを投稿します。レビューは顧客の声なので、投稿できるのは、予約の顧客本人(ロール customer で、顧客のプロフィールがあるアカウント)だけです。admin、サロンの owner・manager・staff、プロフィールのない顧客のアカウント、プロフィールの顧客が削除されたアカウントには403を返します。customerId が自分の顧客IDでないリクエストも403です。bookingId が自分の予約でない場合(存在しない予約を含む)は400を返します。salonId がその予約のサロンでない場合(削除されたサロンを含む)と、staffId がその予約を担当したスタッフでない場合(削除されたスタッフを含む)も400で、両方が誤っていれば両方を返します。来店した予約だけをレビューできるので、予約のステータスが completed でない場合は409を返します。予約にすでにレビューがある場合も409です。投稿と同時に、サロンの rating と reviewCount を、そのサロンのレビューから数え直します。links.self はレビューを、links.list はレビューの一覧を指します。
  * @summary Create review
  */
 export const useReviewCrudCreate = <TError = ModelsProblemDetails,
@@ -690,7 +690,7 @@ export const getReviewCrudGetUrl = (id: ModelsReviewId,) => {
 }
 
 /**
- * 単一レビューの詳細を表示し、コメント内容や評価指標を確認します。ログインなしで呼べます。レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。
+ * レビューを1件取得します。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。スタッフや顧客が削除されても、そのレビューは取得できます。links は、投稿と同じです。
  * @summary Get review
  */
 export const reviewCrudGet = async (id: ModelsReviewId, options?: RequestInit): Promise<reviewCrudGetResponse> => {
@@ -738,7 +738,7 @@ export type ReviewCrudGetQueryError = ModelsProblemDetails
 
 
 /**
- * 単一レビューの詳細を表示し、コメント内容や評価指標を確認します。ログインなしで呼べます。レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。
+ * レビューを1件取得します。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。スタッフや顧客が削除されても、そのレビューは取得できます。links は、投稿と同じです。
  * @summary Get review
  */
 export function useReviewCrudGet<TData = Awaited<ReturnType<typeof reviewCrudGet>>, TError = ModelsProblemDetails>(
@@ -752,7 +752,7 @@ export function useReviewCrudGet<TData = Awaited<ReturnType<typeof reviewCrudGet
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 単一レビューの詳細を表示し、コメント内容や評価指標を確認します。ログインなしで呼べます。レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。
+ * レビューを1件取得します。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。スタッフや顧客が削除されても、そのレビューは取得できます。links は、投稿と同じです。
  * @summary Get review
  */
 export function useReviewCrudGet<TData = Awaited<ReturnType<typeof reviewCrudGet>>, TError = ModelsProblemDetails>(
@@ -766,7 +766,7 @@ export function useReviewCrudGet<TData = Awaited<ReturnType<typeof reviewCrudGet
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 単一レビューの詳細を表示し、コメント内容や評価指標を確認します。ログインなしで呼べます。レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。
+ * レビューを1件取得します。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。スタッフや顧客が削除されても、そのレビューは取得できます。links は、投稿と同じです。
  * @summary Get review
  */
 export function useReviewCrudGet<TData = Awaited<ReturnType<typeof reviewCrudGet>>, TError = ModelsProblemDetails>(
@@ -774,7 +774,7 @@ export function useReviewCrudGet<TData = Awaited<ReturnType<typeof reviewCrudGet
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 単一レビューの詳細を表示し、コメント内容や評価指標を確認します。ログインなしで呼べます。レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。
+ * レビューを1件取得します。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。スタッフや顧客が削除されても、そのレビューは取得できます。links は、投稿と同じです。
  * @summary Get review
  */
 export function useReviewCrudGet<TData = Awaited<ReturnType<typeof reviewCrudGet>>, TError = ModelsProblemDetails>(
@@ -857,7 +857,7 @@ export const getReviewCrudUpdateUrl = (id: ModelsReviewId,) => {
 }
 
 /**
- * 顧客が投稿後のレビューの指定した項目だけを修正し、誤記修正や追記を反映します。修正できるのは、レビューを書いた顧客本人(ロール customer で顧客のプロフィールがあるアカウント)だけで、admin とサロンのメンバー、プロフィールのない顧客のアカウント、ほかの顧客のレビューには403を返します。空の本文と、staffId が null のレビューに staffRating を指定した場合は400を、レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。overallRating が変わると、サロンの rating を、そのサロンのレビューから数え直します。
+ * レビューを修正します。修正できるのは、レビューを書いた顧客本人だけです。投稿と同じく、ほかの人は顧客の声を書き換えないので、admin、サロンの owner・manager・staff、プロフィールのない顧客のアカウント、プロフィールの顧客が削除されたアカウントには403を返します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。ほかの顧客のレビューは、404ではなく403です。レビューは誰でも読めるので、あることを隠さないからです。staffId が null のレビューに null 以外の staffRating を指定した場合は400を返します。サロンからの返信、参考になった数、通報の件数は、修正しても変わりません。overallRating が変わると、同時に、サロンの rating を、そのサロンのレビューから数え直します。links は、投稿と同じです。
  * @summary Update review
  */
 export const reviewCrudUpdate = async (id: ModelsReviewId,
@@ -911,7 +911,7 @@ const {mutation: mutationOptions} = options ?
     export type ReviewCrudUpdateMutationVariables = {id: ModelsReviewId;data: ModelsReviewUpdateRequest}
 
     /**
- * 顧客が投稿後のレビューの指定した項目だけを修正し、誤記修正や追記を反映します。修正できるのは、レビューを書いた顧客本人(ロール customer で顧客のプロフィールがあるアカウント)だけで、admin とサロンのメンバー、プロフィールのない顧客のアカウント、ほかの顧客のレビューには403を返します。空の本文と、staffId が null のレビューに staffRating を指定した場合は400を、レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。overallRating が変わると、サロンの rating を、そのサロンのレビューから数え直します。
+ * レビューを修正します。修正できるのは、レビューを書いた顧客本人だけです。投稿と同じく、ほかの人は顧客の声を書き換えないので、admin、サロンの owner・manager・staff、プロフィールのない顧客のアカウント、プロフィールの顧客が削除されたアカウントには403を返します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。ほかの顧客のレビューは、404ではなく403です。レビューは誰でも読めるので、あることを隠さないからです。staffId が null のレビューに null 以外の staffRating を指定した場合は400を返します。サロンからの返信、参考になった数、通報の件数は、修正しても変わりません。overallRating が変わると、同時に、サロンの rating を、そのサロンのレビューから数え直します。links は、投稿と同じです。
  * @summary Update review
  */
 export const useReviewCrudUpdate = <TError = ModelsProblemDetails,
@@ -977,7 +977,7 @@ export const getReviewCrudDeleteUrl = (id: ModelsReviewId,) => {
 }
 
 /**
- * レビューの削除要請に応じて投稿を除去し、コンプライアンスを維持します。削除できるのは、レビューを書いた顧客本人と admin だけで、サロンのメンバー、プロフィールのない顧客のアカウント、ほかの顧客のレビューには403を返します。レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。削除は物理削除で、削除後は一覧・取得・集計の対象外になり、サロンの rating と reviewCount を数え直します。予約は削除できるようになり、顧客は同じ予約にもう一度投稿できます。
+ * レビューを削除します。削除できるのは、レビューを書いた顧客本人と admin です。admin は、規約に反するレビューと、本人から求められたレビューを、どのサロンのものでも、書いた顧客が削除されていても削除できます。サロンが自分に不利なレビューを消せないように、サロンの owner・manager・staff には403を返します。プロフィールのない顧客のアカウント、プロフィールの顧客が削除されたアカウント、ほかの顧客のレビューにも、修正と同じく403を返します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。削除したレビューは、一覧、取得、集計に出ません。もう一度の削除と修正は404です。参考になったの評価、通報、サロンからの返信も、一緒に消えます。削除と同時に、サロンの rating と reviewCount を、そのサロンのレビューから数え直します。削除したあとは、その予約を削除でき、顧客は同じ予約にもう一度レビューを投稿できます。
  * @summary Delete review
  */
 export const reviewCrudDelete = async (id: ModelsReviewId, options?: RequestInit): Promise<reviewCrudDeleteResponse> => {
@@ -1030,7 +1030,7 @@ const {mutation: mutationOptions} = options ?
     export type ReviewCrudDeleteMutationVariables = {id: ModelsReviewId}
 
     /**
- * レビューの削除要請に応じて投稿を除去し、コンプライアンスを維持します。削除できるのは、レビューを書いた顧客本人と admin だけで、サロンのメンバー、プロフィールのない顧客のアカウント、ほかの顧客のレビューには403を返します。レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。削除は物理削除で、削除後は一覧・取得・集計の対象外になり、サロンの rating と reviewCount を数え直します。予約は削除できるようになり、顧客は同じ予約にもう一度投稿できます。
+ * レビューを削除します。削除できるのは、レビューを書いた顧客本人と admin です。admin は、規約に反するレビューと、本人から求められたレビューを、どのサロンのものでも、書いた顧客が削除されていても削除できます。サロンが自分に不利なレビューを消せないように、サロンの owner・manager・staff には403を返します。プロフィールのない顧客のアカウント、プロフィールの顧客が削除されたアカウント、ほかの顧客のレビューにも、修正と同じく403を返します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。削除したレビューは、一覧、取得、集計に出ません。もう一度の削除と修正は404です。参考になったの評価、通報、サロンからの返信も、一緒に消えます。削除と同時に、サロンの rating と reviewCount を、そのサロンのレビューから数え直します。削除したあとは、その予約を削除でき、顧客は同じ予約にもう一度レビューを投稿できます。
  * @summary Delete review
  */
 export const useReviewCrudDelete = <TError = ModelsProblemDetails,
@@ -1096,7 +1096,7 @@ export const getReviewCrudMarkHelpfulUrl = (id: ModelsReviewId,) => {
 }
 
 /**
- * 他の利用者に役立つレビューをマーキングし、信頼性の高い声を強調します。評価できるのは顧客(ロール customer で顧客のプロフィールがあるアカウント)だけで、admin とサロンのメンバー、プロフィールのない顧客のアカウント、自分のレビューには403を返します。1人1回で、同じ顧客の2回目は数を変えずに今の数を返します。参考になった数を、評価した顧客の数から数え直し、評価したあとの値を返します。存在しないレビューと削除したサロンのレビューは404です。本文は読みません。
+ * レビューを「参考になった」と評価し、評価したあとの参考になった数を返します。評価できるのは、顧客(ロール customer で、顧客のプロフィールがあるアカウント)だけです。参考になった順を顧客の評価だけで決め、サロンが自分のレビューを押し上げられないように、admin とサロンの owner・manager・staff には403を返します。プロフィールのない顧客のアカウント、プロフィールの顧客が削除されたアカウント、自分の書いたレビューにも403を返します。1人の顧客が1つのレビューを評価するのは1回です。同じ顧客の2回目は、数を変えずに200で今の数を返すので、何度送っても結果は同じです。評価と同時に、レビューの helpfulCount を、評価した顧客の数から数え直します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。links は null で、レビューは取得で読みます。
  * @summary Mark review as helpful
  */
 export const reviewCrudMarkHelpful = async (id: ModelsReviewId, options?: RequestInit): Promise<reviewCrudMarkHelpfulResponse> => {
@@ -1149,7 +1149,7 @@ const {mutation: mutationOptions} = options ?
     export type ReviewCrudMarkHelpfulMutationVariables = {id: ModelsReviewId}
 
     /**
- * 他の利用者に役立つレビューをマーキングし、信頼性の高い声を強調します。評価できるのは顧客(ロール customer で顧客のプロフィールがあるアカウント)だけで、admin とサロンのメンバー、プロフィールのない顧客のアカウント、自分のレビューには403を返します。1人1回で、同じ顧客の2回目は数を変えずに今の数を返します。参考になった数を、評価した顧客の数から数え直し、評価したあとの値を返します。存在しないレビューと削除したサロンのレビューは404です。本文は読みません。
+ * レビューを「参考になった」と評価し、評価したあとの参考になった数を返します。評価できるのは、顧客(ロール customer で、顧客のプロフィールがあるアカウント)だけです。参考になった順を顧客の評価だけで決め、サロンが自分のレビューを押し上げられないように、admin とサロンの owner・manager・staff には403を返します。プロフィールのない顧客のアカウント、プロフィールの顧客が削除されたアカウント、自分の書いたレビューにも403を返します。1人の顧客が1つのレビューを評価するのは1回です。同じ顧客の2回目は、数を変えずに200で今の数を返すので、何度送っても結果は同じです。評価と同時に、レビューの helpfulCount を、評価した顧客の数から数え直します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。links は null で、レビューは取得で読みます。
  * @summary Mark review as helpful
  */
 export const useReviewCrudMarkHelpful = <TError = ModelsProblemDetails,
@@ -1230,7 +1230,7 @@ export const getReviewCrudReportUrl = (id: ModelsReviewId,) => {
 }
 
 /**
- * 不適切な内容や虚偽が疑われるレビューを運営に通報し、受け付けた通報を返します。通報できるのは、顧客(ロール customer で顧客のプロフィールがあるアカウント)と、レビューのサロンの owner・manager です。admin と staff、ほかのサロンの owner・manager、プロフィールのない顧客のアカウント、自分のレビューには403を返します。1つのレビューを通報できるのは1アカウント1回で、2回目は409です(却下されたあとも同じ)。reason が other で details が null の場合は400を、レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。通報してもレビューは隠しません。レビューの reportCount を、未処理の通報から数え直します。
+ * 規則に反すると思ったレビューを運営(admin)に通報し、受け付けた通報を返します。通報できるのは、顧客(ロール customer で、顧客のプロフィールがあるアカウント)と、レビューのサロンの owner・manager です。顧客は、どのサロンのレビューも通報できます。自分の書いたレビューは、自分で修正や削除ができるので403です。サロンは、レビューを削除できないので、事実と違うレビューなどを運営に知らせるために、自分のサロンのレビューを、誰が書いたものでも通報できます。ほかのサロンのレビューは、404ではなく403です。サロンの staff には、サロンを代表する owner・manager に任せるので403を、admin には、通報を扱う側で、レビューを自分で削除できるので403を返します。プロフィールのない顧客のアカウントと、プロフィールの顧客が削除されたアカウントにも403を返します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。1つのアカウントが1つのレビューを通報できるのは1回で、2回目は409です。通報が却下されたあとも同じです。却下は運営の判断なので、同じアカウントが通報を繰り返して覆すことはできません。通報しても、レビューは隠れず、誰でも読めます。通報と同時に、レビューの reportCount を、未処理の通報の数から数え直します。links.review は、通報されたレビューを指します。
  * @summary Report review
  */
 export const reviewCrudReport = async (id: ModelsReviewId,
@@ -1284,7 +1284,7 @@ const {mutation: mutationOptions} = options ?
     export type ReviewCrudReportMutationVariables = {id: ModelsReviewId;data: ModelsReviewReportRequest}
 
     /**
- * 不適切な内容や虚偽が疑われるレビューを運営に通報し、受け付けた通報を返します。通報できるのは、顧客(ロール customer で顧客のプロフィールがあるアカウント)と、レビューのサロンの owner・manager です。admin と staff、ほかのサロンの owner・manager、プロフィールのない顧客のアカウント、自分のレビューには403を返します。1つのレビューを通報できるのは1アカウント1回で、2回目は409です(却下されたあとも同じ)。reason が other で details が null の場合は400を、レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。通報してもレビューは隠しません。レビューの reportCount を、未処理の通報から数え直します。
+ * 規則に反すると思ったレビューを運営(admin)に通報し、受け付けた通報を返します。通報できるのは、顧客(ロール customer で、顧客のプロフィールがあるアカウント)と、レビューのサロンの owner・manager です。顧客は、どのサロンのレビューも通報できます。自分の書いたレビューは、自分で修正や削除ができるので403です。サロンは、レビューを削除できないので、事実と違うレビューなどを運営に知らせるために、自分のサロンのレビューを、誰が書いたものでも通報できます。ほかのサロンのレビューは、404ではなく403です。サロンの staff には、サロンを代表する owner・manager に任せるので403を、admin には、通報を扱う側で、レビューを自分で削除できるので403を返します。プロフィールのない顧客のアカウントと、プロフィールの顧客が削除されたアカウントにも403を返します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。1つのアカウントが1つのレビューを通報できるのは1回で、2回目は409です。通報が却下されたあとも同じです。却下は運営の判断なので、同じアカウントが通報を繰り返して覆すことはできません。通報しても、レビューは隠れず、誰でも読めます。通報と同時に、レビューの reportCount を、未処理の通報の数から数え直します。links.review は、通報されたレビューを指します。
  * @summary Report review
  */
 export const useReviewCrudReport = <TError = ModelsProblemDetails,
@@ -1360,7 +1360,7 @@ export const getReviewCrudRespondUrl = (id: ModelsReviewId,) => {
 }
 
 /**
- * レビューにサロンからの返信を書き、返信したあとのレビューを返します。ownerResponse に文字列を指定すると返信を書き(すでにあれば置き換えます)、null を指定すると返信を取り下げます。返信を書けるのは、レビューのサロンの owner・manager です。admin は返信を取り下げる(null を指定する)ことだけができ、文字列を指定すると403を返します。staff、顧客(レビューの作者を含む)、ほかのサロンの owner・manager、プロフィールのない顧客のアカウントには403を返します。空白だけの返信は400を、レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。返信を書くと ownerRespondedAt を書いた日時にします。いまと同じ返信を指定した場合と、返信のないレビューに null を指定した場合は、何も書かずに200を返します。レビューの updatedAt とサロンの rating は変わりません。
+ * レビューへのサロンからの返信を書き、返信したあとのレビューを返します。ownerResponse に文字列を指定すると返信を書き(すでにあれば置き換えます)、null を指定すると返信を取り下げます。返信はサロンの公式の発言なので、書けるのは、レビューのサロンの owner・manager です。サロンの staff には、通報と同じく403を返します。admin は、規約に反する返信を、レビューごと消さずに取り下げるために、null を指定することだけができます。運営はサロンの代わりに返信を書かないので、admin が文字列を指定すると403です。顧客(レビューを書いた顧客を含む)にも403を返します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。ほかのサロンのレビューは、404ではなく403です。いまと同じ返信を指定した場合と、返信のないレビューに null を指定した場合は、何も書かずに200で、そのときのレビューを返します。同じリクエストを2回送っても、ownerRespondedAt は変わりません。サロンの rating と reviewCount は変わりません。links は、投稿と同じです。
  * @summary Respond to review
  */
 export const reviewCrudRespond = async (id: ModelsReviewId,
@@ -1414,7 +1414,7 @@ const {mutation: mutationOptions} = options ?
     export type ReviewCrudRespondMutationVariables = {id: ModelsReviewId;data: ModelsReviewRespondRequest}
 
     /**
- * レビューにサロンからの返信を書き、返信したあとのレビューを返します。ownerResponse に文字列を指定すると返信を書き(すでにあれば置き換えます)、null を指定すると返信を取り下げます。返信を書けるのは、レビューのサロンの owner・manager です。admin は返信を取り下げる(null を指定する)ことだけができ、文字列を指定すると403を返します。staff、顧客(レビューの作者を含む)、ほかのサロンの owner・manager、プロフィールのない顧客のアカウントには403を返します。空白だけの返信は400を、レビューが存在しない場合と、削除したサロンのレビューの場合は404を返します。返信を書くと ownerRespondedAt を書いた日時にします。いまと同じ返信を指定した場合と、返信のないレビューに null を指定した場合は、何も書かずに200を返します。レビューの updatedAt とサロンの rating は変わりません。
+ * レビューへのサロンからの返信を書き、返信したあとのレビューを返します。ownerResponse に文字列を指定すると返信を書き(すでにあれば置き換えます)、null を指定すると返信を取り下げます。返信はサロンの公式の発言なので、書けるのは、レビューのサロンの owner・manager です。サロンの staff には、通報と同じく403を返します。admin は、規約に反する返信を、レビューごと消さずに取り下げるために、null を指定することだけができます。運営はサロンの代わりに返信を書かないので、admin が文字列を指定すると403です。顧客(レビューを書いた顧客を含む)にも403を返します。レビューが存在しない場合と、削除されたサロンのレビューの場合は404を返します。ほかのサロンのレビューは、404ではなく403です。いまと同じ返信を指定した場合と、返信のないレビューに null を指定した場合は、何も書かずに200で、そのときのレビューを返します。同じリクエストを2回送っても、ownerRespondedAt は変わりません。サロンの rating と reviewCount は変わりません。links は、投稿と同じです。
  * @summary Respond to review
  */
 export const useReviewCrudRespond = <TError = ModelsProblemDetails,
@@ -1470,7 +1470,7 @@ export const getSalonReviewSummaryGetSummaryUrl = (salonId: ModelsSalonId,) => {
 }
 
 /**
- * サロン全体の平均評価や件数などの概要指標を取得し、ダッシュボード表示に利用します。ログインなしで呼べます。averageRating と totalReviews は、サロンの rating と reviewCount と一致します。サロンが存在しない場合と、削除されている場合は404を返します。
+ * サロンのすべてのレビューを集計します。呼ぶたびにレビューから数えるので、いつも今のレビューの値です。averageRating と totalReviews は、サロンの rating と reviewCount と同じ値です。削除されたスタッフや顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。サロンが存在しない場合と、削除されている場合は404を返します。サロンのレビューそのものは、レビューの一覧を salonId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get salon reviews summary
  */
 export const salonReviewSummaryGetSummary = async (salonId: ModelsSalonId, options?: RequestInit): Promise<salonReviewSummaryGetSummaryResponse> => {
@@ -1518,7 +1518,7 @@ export type SalonReviewSummaryGetSummaryQueryError = ModelsProblemDetails
 
 
 /**
- * サロン全体の平均評価や件数などの概要指標を取得し、ダッシュボード表示に利用します。ログインなしで呼べます。averageRating と totalReviews は、サロンの rating と reviewCount と一致します。サロンが存在しない場合と、削除されている場合は404を返します。
+ * サロンのすべてのレビューを集計します。呼ぶたびにレビューから数えるので、いつも今のレビューの値です。averageRating と totalReviews は、サロンの rating と reviewCount と同じ値です。削除されたスタッフや顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。サロンが存在しない場合と、削除されている場合は404を返します。サロンのレビューそのものは、レビューの一覧を salonId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get salon reviews summary
  */
 export function useSalonReviewSummaryGetSummary<TData = Awaited<ReturnType<typeof salonReviewSummaryGetSummary>>, TError = ModelsProblemDetails>(
@@ -1532,7 +1532,7 @@ export function useSalonReviewSummaryGetSummary<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロン全体の平均評価や件数などの概要指標を取得し、ダッシュボード表示に利用します。ログインなしで呼べます。averageRating と totalReviews は、サロンの rating と reviewCount と一致します。サロンが存在しない場合と、削除されている場合は404を返します。
+ * サロンのすべてのレビューを集計します。呼ぶたびにレビューから数えるので、いつも今のレビューの値です。averageRating と totalReviews は、サロンの rating と reviewCount と同じ値です。削除されたスタッフや顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。サロンが存在しない場合と、削除されている場合は404を返します。サロンのレビューそのものは、レビューの一覧を salonId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get salon reviews summary
  */
 export function useSalonReviewSummaryGetSummary<TData = Awaited<ReturnType<typeof salonReviewSummaryGetSummary>>, TError = ModelsProblemDetails>(
@@ -1546,7 +1546,7 @@ export function useSalonReviewSummaryGetSummary<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロン全体の平均評価や件数などの概要指標を取得し、ダッシュボード表示に利用します。ログインなしで呼べます。averageRating と totalReviews は、サロンの rating と reviewCount と一致します。サロンが存在しない場合と、削除されている場合は404を返します。
+ * サロンのすべてのレビューを集計します。呼ぶたびにレビューから数えるので、いつも今のレビューの値です。averageRating と totalReviews は、サロンの rating と reviewCount と同じ値です。削除されたスタッフや顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。サロンが存在しない場合と、削除されている場合は404を返します。サロンのレビューそのものは、レビューの一覧を salonId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get salon reviews summary
  */
 export function useSalonReviewSummaryGetSummary<TData = Awaited<ReturnType<typeof salonReviewSummaryGetSummary>>, TError = ModelsProblemDetails>(
@@ -1554,7 +1554,7 @@ export function useSalonReviewSummaryGetSummary<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロン全体の平均評価や件数などの概要指標を取得し、ダッシュボード表示に利用します。ログインなしで呼べます。averageRating と totalReviews は、サロンの rating と reviewCount と一致します。サロンが存在しない場合と、削除されている場合は404を返します。
+ * サロンのすべてのレビューを集計します。呼ぶたびにレビューから数えるので、いつも今のレビューの値です。averageRating と totalReviews は、サロンの rating と reviewCount と同じ値です。削除されたスタッフや顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。サロンが存在しない場合と、削除されている場合は404を返します。サロンのレビューそのものは、レビューの一覧を salonId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get salon reviews summary
  */
 export function useSalonReviewSummaryGetSummary<TData = Awaited<ReturnType<typeof salonReviewSummaryGetSummary>>, TError = ModelsProblemDetails>(
@@ -1617,7 +1617,7 @@ export const getStaffReviewSummaryGetStaffSummaryUrl = (staffId: ModelsStaffId,)
 }
 
 /**
- * スタッフ別の平均評価やレビュー数を集計し、人事評価や表彰に用います。ログインなしで呼べます。staffId がそのスタッフのレビューを数えます。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。
+ * staffId がそのスタッフのレビューを集計します。サロンの集計と同じく、呼ぶたびにレビューから数え、削除された顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。スタッフのレビューそのものは、レビューの一覧を staffId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get staff reviews summary
  */
 export const staffReviewSummaryGetStaffSummary = async (staffId: ModelsStaffId, options?: RequestInit): Promise<staffReviewSummaryGetStaffSummaryResponse> => {
@@ -1665,7 +1665,7 @@ export type StaffReviewSummaryGetStaffSummaryQueryError = ModelsProblemDetails
 
 
 /**
- * スタッフ別の平均評価やレビュー数を集計し、人事評価や表彰に用います。ログインなしで呼べます。staffId がそのスタッフのレビューを数えます。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。
+ * staffId がそのスタッフのレビューを集計します。サロンの集計と同じく、呼ぶたびにレビューから数え、削除された顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。スタッフのレビューそのものは、レビューの一覧を staffId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get staff reviews summary
  */
 export function useStaffReviewSummaryGetStaffSummary<TData = Awaited<ReturnType<typeof staffReviewSummaryGetStaffSummary>>, TError = ModelsProblemDetails>(
@@ -1679,7 +1679,7 @@ export function useStaffReviewSummaryGetStaffSummary<TData = Awaited<ReturnType<
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * スタッフ別の平均評価やレビュー数を集計し、人事評価や表彰に用います。ログインなしで呼べます。staffId がそのスタッフのレビューを数えます。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。
+ * staffId がそのスタッフのレビューを集計します。サロンの集計と同じく、呼ぶたびにレビューから数え、削除された顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。スタッフのレビューそのものは、レビューの一覧を staffId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get staff reviews summary
  */
 export function useStaffReviewSummaryGetStaffSummary<TData = Awaited<ReturnType<typeof staffReviewSummaryGetStaffSummary>>, TError = ModelsProblemDetails>(
@@ -1693,7 +1693,7 @@ export function useStaffReviewSummaryGetStaffSummary<TData = Awaited<ReturnType<
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * スタッフ別の平均評価やレビュー数を集計し、人事評価や表彰に用います。ログインなしで呼べます。staffId がそのスタッフのレビューを数えます。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。
+ * staffId がそのスタッフのレビューを集計します。サロンの集計と同じく、呼ぶたびにレビューから数え、削除された顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。スタッフのレビューそのものは、レビューの一覧を staffId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get staff reviews summary
  */
 export function useStaffReviewSummaryGetStaffSummary<TData = Awaited<ReturnType<typeof staffReviewSummaryGetStaffSummary>>, TError = ModelsProblemDetails>(
@@ -1701,7 +1701,7 @@ export function useStaffReviewSummaryGetStaffSummary<TData = Awaited<ReturnType<
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * スタッフ別の平均評価やレビュー数を集計し、人事評価や表彰に用います。ログインなしで呼べます。staffId がそのスタッフのレビューを数えます。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。
+ * staffId がそのスタッフのレビューを集計します。サロンの集計と同じく、呼ぶたびにレビューから数え、削除された顧客のレビューも数えます。レビューの一覧と同じく、認証は要らず、アクセストークンは確かめません。スタッフが存在しない場合と、スタッフかそのサロンが削除されている場合は404を返します。スタッフのレビューそのものは、レビューの一覧を staffId で絞り込んで読みます。links.self は、この集計を指します。
  * @summary Get staff reviews summary
  */
 export function useStaffReviewSummaryGetStaffSummary<TData = Awaited<ReturnType<typeof staffReviewSummaryGetStaffSummary>>, TError = ModelsProblemDetails>(

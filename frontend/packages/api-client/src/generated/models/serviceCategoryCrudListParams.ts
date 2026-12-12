@@ -15,6 +15,6 @@ export type ServiceCategoryCrudListParams = {
   limit?: ModelsServiceCategorySearchRequestLimitParameter;
   /** 取得開始位置を示すカーソル */
   cursor?: ModelsServiceCategorySearchRequestCursorParameter;
-  /** 有効フラグによる絞り込み。指定しない場合は無効なカテゴリも返す */
+  /** 有効フラグによる絞り込み。指定しない場合は無効なカテゴリーも返す */
   isActive?: ModelsServiceCategorySearchRequestIsActiveParameter;
 };

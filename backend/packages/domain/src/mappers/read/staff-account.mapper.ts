@@ -15,9 +15,10 @@ import { timestampSchema } from './columns'
  *
  * The column of the role also has the roles of customers and
  * administrators. A user that names a staff member has neither
- * (`users_staff_needs_salon_role`), and a row that had would not be shown
- * as the account of a staff member. `timestamptz` is read in PostgreSQL's
- * text format and returned as ISO 8601.
+ * (`users_staff_needs_salon_role`). The stored role is checked all the
+ * same: a row that had one of them is a `database` error, not a response
+ * the contract does not allow. `timestamptz` is read in PostgreSQL's text
+ * format and returned as ISO 8601.
  */
 
 const convertedColumnsSchema = z.object({

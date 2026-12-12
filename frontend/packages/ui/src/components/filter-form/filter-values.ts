@@ -11,7 +11,9 @@ export type FilterValues = Record<string, string>
  * chosen since. When the address changes under it (the user went back, or
  * a link took the conditions away), the controls show the conditions of
  * the new address, and what was typed is forgotten. `shownKey` tells one
- * address from another: the query that the conditions make.
+ * address from another: the query that the conditions make. The form is
+ * not given that query as its `key` instead: a form that is built anew
+ * takes the focus from the control or the button that sent it.
  */
 export const useFilterValues = <Values extends FilterValues>(
   shownKey: string,

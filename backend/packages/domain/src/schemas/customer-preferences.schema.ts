@@ -75,6 +75,9 @@ const noOverlappingTimeSlots = (
 
 const texts = z.array(nonBlankText).check(noRepeatedEntries)
 
+// What a request states is held to more than the shape: these are the rules
+// of what a client may write. A stored value is checked against the shape
+// alone (`storedStylePreferenceSchema`), which is what the API model promises.
 const stylePreferenceSchema = storedStylePreferenceSchema.extend({
   preferredLength: nonBlankText.nullable(),
   preferredColors: texts,

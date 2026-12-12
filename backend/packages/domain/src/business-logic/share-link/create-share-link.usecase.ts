@@ -95,6 +95,9 @@ export class CreateShareLinkUseCase {
       expiresAt,
       maxDownloads,
       createdBy: actor.userId,
+      // The moment the end was checked against is the one the link is
+      // created at, so that this check and the CHECK constraint of the
+      // table, which counts from `createdAt`, never disagree.
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
     })

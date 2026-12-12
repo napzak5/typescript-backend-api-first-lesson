@@ -11,9 +11,9 @@ import type { ModelsMembershipTierType } from './modelsMembershipTierType';
 import type { ModelsScalpConditionType } from './modelsScalpConditionType';
 
 /**
- * 顧客本人のプロフィールのレスポンス - customers テーブルの行のうち、本人に見せるカラムだけを返す。
+ * 顧客本人のプロフィールのレスポンス - 顧客台帳の顧客のうち、本人に見せる項目だけを返す。
  * スタッフ用の項目(internalNotes、notes、tags、customerStatus、isActive、referredBy、
- * noShowCount、cancellationCount)と userId は含まない。プロパティ名と null 許可は DB カラムと一致させている
+ * noShowCount、cancellationCount)と userId は含まない。台帳に項目が増えても、ここに加えるまでは、本人には見せない
  */
 export interface ModelsCustomerProfileResponse {
   /** 顧客を一意に識別するID */
@@ -43,17 +43,17 @@ export interface ModelsCustomerProfileResponse {
      */
   lastNameKana: string | null;
   /**
-     * メールアドレス。アカウントのメールアドレスと同じで、プロフィールからは変更できない
+     * メールアドレス。プロフィールを作成したときは、アカウントのメールアドレス。そのあとは台帳の値で、スタッフが台帳で変えると、その値になる(アカウントのメールアドレスは変わらない)。プロフィールからは変更できない
      * @maxLength 255
      */
   email: string;
   /**
-     * 主要連絡先として利用する電話番号
+     * 主要連絡先として利用する電話番号。数字、空白、-、+、(、) で書き、数字は10桁以上
      * @maxLength 20
      */
   phoneNumber: string;
   /**
-     * 緊急連絡用などの予備電話番号。未登録の場合はnull
+     * 緊急連絡用などの予備電話番号。書き方は phoneNumber と同じ。未登録の場合はnull
      * @maxLength 20
      * @nullable
      */
@@ -89,7 +89,7 @@ export interface ModelsCustomerProfileResponse {
      */
   building: string | null;
   /**
-     * 生年月日。1900-01-01以降で、未来の日付は指定できない。未登録の場合はnull
+     * 生年月日。未登録の場合はnull
      * @nullable
      */
   birthDate: string | null;

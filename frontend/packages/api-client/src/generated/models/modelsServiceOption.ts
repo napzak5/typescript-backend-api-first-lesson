@@ -5,19 +5,18 @@
 import type { ModelsServiceOptionType } from './modelsServiceOptionType';
 
 /**
- * サービスオプション - service_options テーブルの1行。サービスに追加できるオプションを表す。
- * サービスのレスポンスでも、登録・更新リクエストでも同じ形を使う。
- * プロパティ名と null 許可は DB カラムと一致させている。
+ * サービスオプション - サービスに追加できるオプション 1 件。サービスのレスポンスと、作成・更新リクエストの options の要素。
+ * オプションだけを扱うオペレーションはなく、1 件ごとの ID も持たないので、更新は一覧全体を置き換える
  */
 export interface ModelsServiceOption {
   /**
-     * オプション名
+     * オプション名。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 255
      */
   name: string;
   /**
-     * オプションの説明。未設定の場合はnull
+     * オプションの説明。空白だけの文字列は指定できない。未設定の場合はnull
      * @nullable
      */
   description: string | null;

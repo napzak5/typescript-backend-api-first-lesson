@@ -19,7 +19,7 @@ export type InventoryCrudListLowStockParams = {
   /** サロン (店舗) の ID。 */
   salonId: ModelsInventoryLowStockSearchRequestSalonIdParameter;
   /**
-   * 在庫僅少とみなす在庫数の閾値。商品ごとに、サロンにあるその商品の在庫の currentStock の合計がこの値以下なら、その商品の在庫に一致する。省略時は商品ごとの最低在庫数(minimumStock)を使う
+   * 在庫僅少とみなす在庫数の閾値。指定すると、どの商品も、商品ごとの最低在庫数(minimumStock)の代わりに、この値と比べる
    * @minimum 0
    * @maximum 99999999.99
    */

@@ -4,6 +4,6 @@
  */
 
 /**
- * 得意分野による絞り込み。specialtiesに指定した値(完全一致)を含むスタッフに一致する
+ * 得意分野による絞り込み(空白だけは指定できない)。specialties のどれかの要素が、指定した値と完全に一致するスタッフに一致する。大文字と小文字、前後の空白も区別する
  */
 export type ModelsStaffProfileSearchRequestSpecialtyParameter = string;

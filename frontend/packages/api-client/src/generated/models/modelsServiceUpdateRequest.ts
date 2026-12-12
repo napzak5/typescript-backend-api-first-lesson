@@ -11,39 +11,39 @@ import type { ModelsServiceStatusType } from './modelsServiceStatusType';
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * サービス部分更新リクエスト - 指定した項目だけを更新する。DB で NULL 許可のカラムは null でクリアできる
+ * サービス部分更新リクエスト - 一覧のプロパティは、指定した一覧全体で置き換える。サービスを持つサロンは変更できない
  */
 export interface ModelsServiceUpdateRequest {
   /**
-     * 所属するサービスカテゴリの ID。同じサロンのカテゴリを指定する。nullでクリア
+     * 所属するカテゴリーの ID。パスのサロンのカテゴリーを指定する。nullでクリア（未分類になる）
      * @nullable
      */
   categoryId?: string | null;
   /**
-     * サービス名
+     * サービス名。空白だけの文字列は指定できない。同じ名前のサービスがあってもよい
      * @minLength 1
      * @maxLength 255
      */
   name?: string;
   /**
-     * 説明文。nullでクリア
+     * 説明文。空白だけの文字列は指定できない。nullでクリア
      * @nullable
      */
   description?: string | null;
   /**
-     * 短めの紹介文。nullでクリア
+     * 短めの紹介文。空白だけの文字列は指定できない。nullでクリア
      * @maxLength 500
      * @nullable
      */
   shortDescription?: string | null;
   /**
-     * 施術時間（分）
+     * 施術時間（分）。上限の 1440 分は 1 日
      * @minimum 1
      * @maximum 1440
      */
   duration?: number;
   /**
-     * 料金。税込かどうかは taxIncluded で示す
+     * 料金。税込かどうかは taxIncluded で示す。保存されている discountPrice より低くするときは、同じリクエストで discountPrice も指定する
      * @minimum 0
      */
   price?: number;
@@ -58,12 +58,12 @@ export interface ModelsServiceUpdateRequest {
   /** 採用している価格戦略 */
   pricingStrategy?: ModelsPricingStrategyType;
   /**
-     * 画像 URL。nullでクリア
+     * 画像 URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。nullでクリア
      * @maxLength 500
      * @nullable
      */
   imageUrl?: string | null;
-  /** サービス画像の URL 一覧。指定した場合は一覧全体を置き換える */
+  /** サービス画像の URL 一覧。それぞれ、imageUrl と同じ形の URL に限る。空配列でクリア */
   imageUrls?: string[];
   /** 必要なスタッフレベル。nullでクリア（全スタッフが対応可能になる） */
   requiredStaffLevel?: ModelsStaffLevelType | null;
@@ -73,32 +73,32 @@ export interface ModelsServiceUpdateRequest {
      * @nullable
      */
   maxBookingsPerDay?: number | null;
-  /** 施術前にカウンセリングが必要かどうか */
+  /** 施術前にカウンセリングが必要かどうか。画面に示すための値で、予約の受け付けは変えない */
   requiresConsultation?: boolean;
-  /** オンライン予約を受け付けるかどうか */
+  /** オンライン予約(顧客が自分で入れる予約)を受け付けるかどうか */
   allowOnlineBooking?: boolean;
-  /** 予約時に必要な要件一覧。同じ要件を重ねて指定できない。指定した場合は一覧全体を置き換える */
+  /** 予約時に必要な要件一覧。同じ要件を重ねて指定できない。空配列でクリア */
   bookingRequirements?: ModelsBookingRequirementType[];
-  /** 複数のサービスを組み合わせたパッケージかどうか。更新後の isPackage と packageServiceIds の組み合わせで検証する */
+  /** 複数のサービスを組み合わせたパッケージかどうか。更新後の isPackage と packageServiceIds の組み合わせで確かめる。指定していないプロパティをサーバーが書き換えることはないので、パッケージにするときは true と構成サービスを、パッケージをやめるときは false と packageServiceIds の空配列を、同じリクエストで指定する。ほかのパッケージに含まれているサービスは、true にできない */
   isPackage?: boolean;
   /**
-     * パッケージに含まれるサービスの ID 一覧。更新後の isPackage が true の場合は、同じサロンの、パッケージではない、このサービス以外のサービスを重複なく2件以上20件以下で指定する。false の場合は空配列
+     * パッケージに含まれるサービス(構成サービス)の ID 一覧。更新後の isPackage が true の場合は、パスのサロンの、削除されていない、パッケージではない、このサービス以外のサービスを、重複なく2件以上指定する。指定した順に保存する。false の場合は空配列。指定しない場合は、構成サービスを変えず、確かめ直すこともしない
      * @maxItems 20
      */
   packageServiceIds?: ModelsServiceId[];
-  /** タグ一覧。指定した場合は一覧全体を置き換える */
+  /** タグ一覧。空白だけの文字列は指定できない。空配列でクリア */
   tags?: string[];
   /**
      * 表示順序
      * @minimum 0
      */
   sortOrder?: number;
-  /** 現在の提供ステータス */
+  /** 現在の提供ステータス。isActive とは別の値で、どの組み合わせも指定できる */
   serviceStatus?: ModelsServiceStatusType;
   /** 提供可能な時期の区分 */
   availability?: ModelsServiceAvailabilityType;
-  /** 有効フラグ */
+  /** 有効フラグ。serviceStatus とは別の値で、どの組み合わせも指定できる */
   isActive?: boolean;
-  /** 追加オプションの一覧。指定した場合は一覧全体を置き換える */
+  /** 追加オプションの一覧。指定した場合は、サービスのオプションをすべて置き換える。空配列ですべて削除。指定しない場合は、オプションを変えない */
   options?: ModelsServiceOption[];
 }

@@ -216,8 +216,11 @@ const soldOf = async (
  * are taken in the order every transaction takes its locks in (the
  * booking, the salon, the customer, the staff members by their IDs), so a
  * sale and a booking that name the same staff members never wait for each
- * other. A delete of one of the rows holds it `FOR UPDATE`: it waits for
- * the sale, or the sale waits for it and does not find the row.
+ * other. Left to the insert, the staff members would be locked in the
+ * order the rows are written (the one of the sale, then those of its
+ * lines), which can be the reverse of the order of their IDs that a booking
+ * locks them in. A delete of one of the rows holds it `FOR UPDATE`: it
+ * waits for the sale, or the sale waits for it and does not find the row.
  *
  * A line names a service or a product without a foreign key, and takes
  * its name and its amounts from the request: those rows are only looked
@@ -515,6 +518,9 @@ export class SaleRepository implements ISaleRepository {
             .set({ ...plan.change.sale, updatedAt: CLOCK })
             .where(eq(sales.id, id))
             .returning()
+          // The sale is held, so the update meets its row: no row is a
+          // write that was skipped (`written`), not a sale that is not
+          // there.
           if (sale === undefined) {
             return null
           }
@@ -572,6 +578,8 @@ export class SaleRepository implements ISaleRepository {
             })
             .where(eq(sales.id, id))
             .returning()
+          // As for a correction: no row is a write that was skipped, not a
+          // sale that is not there.
           if (sale === undefined) {
             return null
           }

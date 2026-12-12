@@ -6,6 +6,7 @@ import { z } from 'zod'
  * spellings, and PostgreSQL always returns the lower-case one. An ID that
  * comes from a request is therefore turned into lower case when it is
  * checked: wherever two IDs are compared as strings, the same row has the
- * same ID.
+ * same ID. The ID schema of every domain is built from this one
+ * (`uuidSchema.brand<'SalonId'>()`), never from `z.uuid()`.
  */
 export const uuidSchema = z.uuid().toLowerCase()

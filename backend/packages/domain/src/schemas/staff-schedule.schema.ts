@@ -53,7 +53,9 @@ const staffScheduleSchema = z
       isAvailable,
     } = context.value
     // An entry that breaks a rule is still compared with the others: a
-    // request learns of all it has to correct at once.
+    // request learns of all it has to correct at once. That is what
+    // `continue: true` is for: Zod skips the check of the array
+    // (`noRepeatedDays`) once an issue without it is there.
     const report = (
       property: string,
       input: unknown,

@@ -7,7 +7,7 @@
  * レビュー通報状態区分 - 通報の処理状態を表す
  *
  * pending: 未処理 - 運営がまだ確かめていない通報。レビューの reportCount が数える
- * dismissed: 却下 - 運営が確かめ、レビューに問題がないと判断した通報
+ * dismissed: 却下 - 運営が確かめ、レビューに問題がないと判断した通報。未処理には戻らない
  */
 export type ModelsReviewReportStatusType = typeof ModelsReviewReportStatusType[keyof typeof ModelsReviewReportStatusType];
 

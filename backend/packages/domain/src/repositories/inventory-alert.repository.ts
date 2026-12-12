@@ -46,6 +46,12 @@ export type InventoryAlertAcknowledging =
   | { type: 'alreadyAcknowledged' }
   | { type: 'acknowledged'; alert: InventoryAlert }
 
+/**
+ * An alert is no row. The repository reads what alerts may come from; which
+ * alerts the facts come to, in which order and on which page, and whether
+ * one is there to acknowledge, is decided by the pure functions of
+ * `business-logic/inventory-alert/_shared/alerts.ts`.
+ */
 export interface IInventoryAlertRepository {
   /** What the alerts of a salon come from, read in one snapshot. */
   listFacts(

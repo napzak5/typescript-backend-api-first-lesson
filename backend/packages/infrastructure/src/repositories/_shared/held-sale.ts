@@ -33,8 +33,11 @@ export type HeldSale = { sale: DbSale; salon: SalonOfSale }
  *
  * The sale is the first row a change holds; nothing that holds a booking,
  * a customer, a staff member or a payment method goes on to hold a sale, so
- * the changes of sales wait for nothing that waits for them. A payment of
- * the sale is written and refunded with the sale held in the same way.
+ * the changes of sales wait for nothing that waits for them. The delete of
+ * a booking is no exception: it ends before it deletes when a sale refers
+ * to the booking, so the check of the foreign key meets no sale to wait
+ * for. A payment of the sale is written and refunded with the sale held in
+ * the same way.
  */
 export const heldSaleOf = async (
   tx: DatabaseExecutor,

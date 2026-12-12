@@ -6,22 +6,21 @@ import type { ModelsProductId } from './modelsProductId';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 在庫新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * 在庫数は0で登録され、入庫は在庫移動(movement)か発注の入荷(receive)で記録する。文字列は空白だけのものを指定できない
+ * 在庫新規登録リクエスト - 文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
  */
 export interface ModelsInventoryCreateRequest {
-  /** 在庫を追加するサロン ID。削除されていないサロンを指定する */
+  /** 在庫を追加するサロン ID */
   salonId: ModelsSalonId;
-  /** 在庫の対象となる商品 ID。salonId のサロンの、削除されていない商品を指定する */
+  /** 在庫の対象となる商品 ID。salonId のサロンの商品を指定する */
   productId: ModelsProductId;
   /**
-     * ロット番号。同じサロン・商品の在庫の間で一意。商品の requiresLotTracking が true なら必須、false なら null
+     * ロット番号。商品の requiresLotTracking が true なら必須、false なら null。同じサロン・商品の在庫の間で重ならない。書かれたとおりに比べ、大文字と小文字、前後の空白が違えば別のロット番号になる。ほかの商品の在庫と同じロット番号は指定できる
      * @maxLength 100
      * @nullable
      */
   lotNumber: string | null;
   /**
-     * 使用期限。期限のない場合はnull。1900-01-01 から 2999-12-31 まで
+     * 使用期限。期限のない場合はnull。期限の切れた在庫も記録できるように、過ぎた日付も指定できる
      * @nullable
      */
   expiryDate: string | null;

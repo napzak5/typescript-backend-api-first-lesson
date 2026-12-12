@@ -70,6 +70,10 @@ const REQUIREMENTS = "https://github.com/napzak5/typescript-backend-api-first-le
   #{
     name: "Salons",
     description: "サロン（店舗）と、その営業時間を扱います。",
+    externalDocs: #{
+      url: "${REQUIREMENTS}/salons.md",
+      description: "サロンの要件",
+    },
   },
   #{
     name: "Staff",
@@ -201,7 +205,7 @@ const REQUIREMENTS = "https://github.com/napzak5/typescript-backend-api-first-le
   },
   #{
     name: "Purchase Orders",
-    description: "仕入先への発注を扱います。",
+    description: "仕入先への発注と、その承認、取り消し、入荷、発注の提案を扱います。",
     externalDocs: #{
       url: "${REQUIREMENTS}/purchase-orders.md",
       description: "発注の要件",
@@ -223,7 +227,7 @@ const REQUIREMENTS = "https://github.com/napzak5/typescript-backend-api-first-le
   
   # 認証
   
-  `Authorization: Bearer <アクセストークン>` で認証します。アクセストークンは、ログインの応答にあります。認証の要らないオペレーションは、それぞれに示してあります。
+  `Authorization: Bearer <アクセストークン>` で認証します。アクセストークンは、ログインの応答にあります。認証の要らないオペレーションは、それぞれに示してあります。認証の要らないオペレーションは、`Authorization` ヘッダーを見ません。無効なアクセストークンが付いていても、答えは同じです。
   
   # 確認の順序
   
@@ -246,11 +250,11 @@ const REQUIREMENTS = "https://github.com/napzak5/typescript-backend-api-first-le
   
   - 本文は JSON です（`Content-Type: application/json`）。
   - クエリと本文に、定義にないキーがあると 400 です（`unrecognized_keys`）。`id` や `createdAt` のようにサーバーが決める値も、リクエストに書けば同じです。クエリのパラメーターを定義していないオペレーションはクエリを、本文を定義していないオペレーションは本文を読みません。
-  - クエリの同じパラメーターを 2 回書くと 400 です（`invalid_type`）。配列のパラメーターは、繰り返して書けます。
+  - クエリの同じパラメーターを 2 回書くと 400 です（`invalid_type`。列挙のパラメーターでは `invalid_value`）。配列のパラメーターは、繰り返して書けます。
   - 作成のリクエストには、すべてのプロパティを書きます。値のないプロパティは null です。
   - 更新は `PATCH` で、書いたプロパティだけを変えます。null は値を消します。プロパティを 1 つも書かない更新は 400 です（`custom`。`field` は空文字）。
   - ID は UUID です。英字は大文字でも小文字でも同じ ID で、レスポンスでは小文字です。UUID でない ID は 400 です（`invalid_format`）。
-  - 日時は UTC の ISO 8601 です。リクエストは `Z` で終わる形で書き、レスポンスはミリ秒まで書きます（`2026-11-20T03:40:00.000Z`）。
+  - 日時は UTC の ISO 8601 です。リクエストは、秒まで書いて `Z` で終えます（`2026-11-20T03:40:00Z`。秒の小数は、書いても書かなくても構いません）。レスポンスはミリ秒まで書きます（`2026-11-20T03:40:00.000Z`）。
   - 日付は `YYYY-MM-DD` です。リクエストでは 1900-01-01 から 2999-12-31 までです。
   - 文字列は、書いたとおりに保存します。前後の空白も除きません。文字数は、Unicode のコードポイントで数えます。
   - クエリの真偽値は、`true` か `false` です。
@@ -265,10 +269,12 @@ const REQUIREMENTS = "https://github.com/napzak5/typescript-backend-api-first-le
   
   # レスポンス
   
-  - 成功の本文は `{ data, meta, links }` です。
+  - 成功の本文は `{ data, meta, links }` です。本文のない成功（204）、ファイルを返すオペレーション、`/api/system` のオペレーションは違います。
+  - ファイルを返すオペレーションは、ファイルの名前を `Content-Disposition` ヘッダーに書きます。CORS で許可したオリジンのページも、このヘッダーを読めます。
   - 値のないプロパティは null です。空文字や既定値には置き換えません。
   - `createdAt` は作成した日時、`updatedAt` は最後に書き込んだ日時です。作成の直後は、2 つは同じ値です。
   - 作成の応答の `Location` ヘッダーは、`links.self` と同じ URL です。
+  - `links` と `Location` の URL は、リクエストのパスから作ります。パスに大文字で書いた ID は、URL に大文字のまま残ることがあります（`/salons/{salonId}/services` の `salonId` など）。大文字でも小文字でも、同じものを指します。
   - どのレスポンスにも `X-Request-Id` ヘッダーがあります。値は、リクエストの `X-Request-Id`（英数字と `_`、`.`、`:`、`-` の 128 文字まで）か、なければ新しい UUID です。本文の `correlationId` も同じ値です。
   - 読み取りは、進行中の書き込みを待ちません。読み始めたときに確定している値を返します。
   
@@ -287,10 +293,10 @@ const REQUIREMENTS = "https://github.com/napzak5/typescript-backend-api-first-le
   - `invalid_format`: UUID、日付、日時、時刻、メールアドレス、URL、決まった書式の文字列の形でない。空白だけの文字列。数値でないクエリの値
   - `invalid_value`: 列挙にない値。`true` でも `false` でもない、クエリの真偽値
   - `too_small`、`too_big`: 数、長さ、件数、日付が範囲の外
-  - `not_multiple_of`: 金額の小数が 2 桁を超える
+  - `not_multiple_of`: 小数が 2 桁を超える
   - `unrecognized_keys`: 定義にないキー
   - `not_found`: クエリ、本文、`cursor` が指すものがない
-  - `custom`: 複数の値にまたがる規則に合わない
+  - `custom`: 型、書式、範囲では表せない規則に合わない（複数の値にまたがる規則、電話番号の数字の数など）
   """)
 namespace BeautySalon {
 

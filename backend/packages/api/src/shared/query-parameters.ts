@@ -31,7 +31,10 @@ export const listParameter = z.union([
  * that are not text their types and leaves the others as they are. Its schema
  * satisfies the search request of the operation for those parameters, so a
  * parameter that the contract renames or drops breaks the build. What it
- * answers is checked as a whole by the schema of the use case.
+ * answers is checked as a whole by the schema of the use case. The schema
+ * is a loose object for that: a parameter it does not name, also one the
+ * API does not define, passes through, and the strict schema of the use
+ * case refuses it by its name.
  */
 export const queryDecoder =
   (schema: z.ZodType, message: LocalizedText) =>

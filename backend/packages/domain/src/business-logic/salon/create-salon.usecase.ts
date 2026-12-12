@@ -17,6 +17,12 @@ export class CreateSalonUseCase {
    * same email is rejected by the unique index, which the repository reports
    * as `alreadyExists`. The index leaves out deleted salons, so their email
    * can be used again.
+   *
+   * `input` is `unknown`: what arrives over HTTP is no request of the
+   * contract until `parseWith` has checked it. Typed as the request before
+   * that, an unchecked value would pass for a checked one, which is a type
+   * assertion in all but name. As `unknown` it cannot be used unchecked, and
+   * it is checked in one place, whoever calls.
    */
   async execute(
     actor: Actor,

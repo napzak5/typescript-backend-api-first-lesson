@@ -96,6 +96,10 @@ const shownTo = (
       ),
   )
 
+/**
+ * Reads of one moment: a record with its materials and photos, a page with
+ * its count, and the figures of the statistics agree with each other.
+ */
 const AT_ONE_MOMENT: PgTransactionConfig = {
   isolationLevel: 'repeatable read',
   accessMode: 'read only',
@@ -133,7 +137,9 @@ const recordOf = async (
  * The record, held with the lock of the write of its `updatedAt`, if the
  * writer reaches it: two writes of its photos come one after the other,
  * and the second counts what the first wrote. An update and a removal of
- * the record wait for it, and it for them.
+ * the record wait for it, and it for them. It is not the lock of a removal
+ * (`FOR UPDATE`): the write of a row that names the record by a foreign
+ * key holds it `FOR KEY SHARE`, and does not wait for this one.
  */
 const heldRecordOf = async (
   executor: DatabaseExecutor,
@@ -402,6 +408,10 @@ export class TreatmentRecordRepository implements ITreatmentRecordRepository {
             return Result.success({ type: 'bookingNotFound' })
           }
 
+          // What the record names is held in the order a booking that is
+          // entered holds what it names (the salon, the customer, the
+          // services, the staff member), so the two never wait for each
+          // other. The products, which a booking does not name, come last.
           const [customer] = await tx
             .select({ id: customers.id })
             .from(customers)
@@ -448,6 +458,9 @@ export class TreatmentRecordRepository implements ITreatmentRecordRepository {
             })
           }
 
+          // Two creations for one booking both hold it to share and both
+          // get here. The unique booking decides: the second waits for the
+          // first to be written, and then writes nothing.
           const [stored] = await tx
             .with(CLOCK_ONCE)
             .insert(treatmentRecords)

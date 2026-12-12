@@ -61,7 +61,9 @@ describe('the ledger of the sales, a page at a time and when a request fails, ag
   })
 
   it('should list the sales a page at a time, and read a page again that did not come', async () => {
-    // Arrange: 51 sales, the oldest of which cannot be read but on a page of its own
+    // Arrange: 51 sales, the oldest of which cannot be read but on a page of its own.
+    // The API reads one row more than a page to know whether another follows,
+    // and does not answer with it: the first page still comes
     await arrangeCounterSales(51)
     const readable = await unreadable(
       'sales',

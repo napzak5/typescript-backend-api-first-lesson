@@ -5,8 +5,7 @@
 import type { ModelsCustomerBulkUpdateItem } from './modelsCustomerBulkUpdateItem';
 
 /**
- * 顧客一括更新リクエスト - 複数の顧客をそれぞれの更新内容で更新する。
- * すべての顧客を1つのトランザクションで更新し、1件でも更新できない場合はどの顧客も更新しない
+ * 顧客一括更新リクエスト - 複数の顧客をそれぞれの更新内容で更新する。1件でも更新できない場合は、どの顧客も更新しない
  */
 export interface ModelsCustomerBulkUpdateRequest {
   /**

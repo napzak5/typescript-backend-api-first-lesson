@@ -7,8 +7,9 @@ import type { ModelsServiceId } from './modelsServiceId';
 import type { ModelsStaffId } from './modelsStaffId';
 
 /**
- * 顧客本人の予約作成リクエスト - 空き枠の一覧が返した枠を1つ指定する。全項目のキーが必須。
- * 予約するのは1つのサービスで、施術時間・料金はサービスの登録内容から決まる。作成した予約のステータスは pending になる
+ * 顧客本人の予約作成リクエスト - 空き枠の一覧が返した枠を1つ指定する。
+ * 予約するのは1つのサービスで、施術時間・料金はサービスの登録内容から決まる。作成した予約のステータスは pending になる。
+ * 予約は、アカウントの顧客のものになる(customerId は指定できない)
  */
 export interface ModelsCustomerBookingCreateRequest {
   /** 予約するサロンのID */
@@ -20,7 +21,7 @@ export interface ModelsCustomerBookingCreateRequest {
   /** 開始日時 (UTC)。空き枠の startTime を指定する。分単位(秒と小数は0)。UTC の日付で 1900-01-01 から 2999-12-31 まで */
   startTime: string;
   /**
-     * サロンに伝える要望や特記事項。要望がない場合はnull
+     * サロンに伝える要望や特記事項（空白だけは指定できない）。要望がない場合はnull
      * @nullable
      */
   customerRequest: string | null;

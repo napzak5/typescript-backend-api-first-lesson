@@ -4,11 +4,11 @@
  */
 
 /**
- * 仕入れ発注キャンセルリクエスト - 全項目のキーが必須
+ * 発注取り消しリクエスト
  */
 export interface ModelsPurchaseOrderCancelRequest {
   /**
-     * キャンセルの理由。空白だけの文字列は指定できない
+     * 取り消す理由。空白だけの文字列は指定できない
      * @minLength 1
      */
   cancellationReason: string;

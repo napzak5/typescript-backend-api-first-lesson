@@ -7,7 +7,12 @@ import { match } from 'ts-pattern'
 import * as z from 'zod/mini'
 import type { AuthCrudRefreshToken200 } from '../generated/models/authCrudRefreshToken200'
 
-/** Where a refresh token is exchanged: the path of the operation `refreshToken` of the API */
+/**
+ * Where a refresh token is exchanged: the path of the operation
+ * `refreshToken` of the API. Written here, as the renewal is sent with
+ * `fetch` here: the generated client calls the fetch function and cannot be
+ * called by it (`renew-session.test.ts` compares the two paths).
+ */
 export const SESSION_RENEWAL_PATH = '/api/v1/auth/refresh'
 
 const RENEWAL_LOCK = 'beauty-salon:session-renewal'

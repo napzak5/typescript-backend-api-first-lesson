@@ -169,7 +169,7 @@ export const getCustomerCrudListUrl = (params?: CustomerCrudListParams,) => {
 }
 
 /**
- * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時の新しい順に並びます。削除済みの顧客は含みません。cursorが顧客を指していない場合は400を返します。
+ * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時(createdAt)の新しい順(同時刻はIDの降順)に並び、削除された顧客は含みません。cursor が削除された顧客を指すときは、その顧客の位置から続けます。registeredFrom と registeredTo は、登録日時を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その顧客も一致します。registeredTo が registeredFrom より前の場合は400を返します。admin と、どのサロンの owner・manager・staff も実行できます(顧客台帳はプラットフォームで1つで、サロンごとに分かれていません)。レスポンスはスタッフ専用の項目を含むので、顧客のアカウントには、自分の顧客についても403を返します。
  * @summary List customers
  */
 export const customerCrudList = async (params?: CustomerCrudListParams, options?: RequestInit): Promise<customerCrudListResponse> => {
@@ -217,7 +217,7 @@ export type CustomerCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時の新しい順に並びます。削除済みの顧客は含みません。cursorが顧客を指していない場合は400を返します。
+ * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時(createdAt)の新しい順(同時刻はIDの降順)に並び、削除された顧客は含みません。cursor が削除された顧客を指すときは、その顧客の位置から続けます。registeredFrom と registeredTo は、登録日時を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その顧客も一致します。registeredTo が registeredFrom より前の場合は400を返します。admin と、どのサロンの owner・manager・staff も実行できます(顧客台帳はプラットフォームで1つで、サロンごとに分かれていません)。レスポンスはスタッフ専用の項目を含むので、顧客のアカウントには、自分の顧客についても403を返します。
  * @summary List customers
  */
 export function useCustomerCrudList<TData = Awaited<ReturnType<typeof customerCrudList>>, TError = ModelsProblemDetails>(
@@ -231,7 +231,7 @@ export function useCustomerCrudList<TData = Awaited<ReturnType<typeof customerCr
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時の新しい順に並びます。削除済みの顧客は含みません。cursorが顧客を指していない場合は400を返します。
+ * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時(createdAt)の新しい順(同時刻はIDの降順)に並び、削除された顧客は含みません。cursor が削除された顧客を指すときは、その顧客の位置から続けます。registeredFrom と registeredTo は、登録日時を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その顧客も一致します。registeredTo が registeredFrom より前の場合は400を返します。admin と、どのサロンの owner・manager・staff も実行できます(顧客台帳はプラットフォームで1つで、サロンごとに分かれていません)。レスポンスはスタッフ専用の項目を含むので、顧客のアカウントには、自分の顧客についても403を返します。
  * @summary List customers
  */
 export function useCustomerCrudList<TData = Awaited<ReturnType<typeof customerCrudList>>, TError = ModelsProblemDetails>(
@@ -245,7 +245,7 @@ export function useCustomerCrudList<TData = Awaited<ReturnType<typeof customerCr
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時の新しい順に並びます。削除済みの顧客は含みません。cursorが顧客を指していない場合は400を返します。
+ * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時(createdAt)の新しい順(同時刻はIDの降順)に並び、削除された顧客は含みません。cursor が削除された顧客を指すときは、その顧客の位置から続けます。registeredFrom と registeredTo は、登録日時を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その顧客も一致します。registeredTo が registeredFrom より前の場合は400を返します。admin と、どのサロンの owner・manager・staff も実行できます(顧客台帳はプラットフォームで1つで、サロンごとに分かれていません)。レスポンスはスタッフ専用の項目を含むので、顧客のアカウントには、自分の顧客についても403を返します。
  * @summary List customers
  */
 export function useCustomerCrudList<TData = Awaited<ReturnType<typeof customerCrudList>>, TError = ModelsProblemDetails>(
@@ -253,7 +253,7 @@ export function useCustomerCrudList<TData = Awaited<ReturnType<typeof customerCr
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時の新しい順に並びます。削除済みの顧客は含みません。cursorが顧客を指していない場合は400を返します。
+ * 絞り込み条件とページネーションを指定して顧客を一覧取得します。登録日時(createdAt)の新しい順(同時刻はIDの降順)に並び、削除された顧客は含みません。cursor が削除された顧客を指すときは、その顧客の位置から続けます。registeredFrom と registeredTo は、登録日時を、レスポンスと同じミリ秒までの値で比べます。レスポンスの createdAt を指定すると、その顧客も一致します。registeredTo が registeredFrom より前の場合は400を返します。admin と、どのサロンの owner・manager・staff も実行できます(顧客台帳はプラットフォームで1つで、サロンごとに分かれていません)。レスポンスはスタッフ専用の項目を含むので、顧客のアカウントには、自分の顧客についても403を返します。
  * @summary List customers
  */
 export function useCustomerCrudList<TData = Awaited<ReturnType<typeof customerCrudList>>, TError = ModelsProblemDetails>(
@@ -336,7 +336,7 @@ export const getCustomerCrudCreateUrl = () => {
 }
 
 /**
- * 顧客を新規登録します。メールアドレスが削除されていない顧客と重複する場合と、紹介コードが既存の顧客(削除済みを含む)と重複する場合は409を、referredByに削除されていない顧客以外を指定した場合は400を返します。
+ * 顧客を新規登録します。実行できるのは、顧客の一覧(list)と同じ利用者です。birthDate が今日より後の場合と、referredBy に存在しない顧客か削除された顧客を指定した場合は400を、メールアドレスが削除されていない顧客と重複する場合と、紹介コードがほかの顧客(削除された顧客を含む)と重複する場合は409を返します。
  * @summary Create a customer
  */
 export const customerCrudCreate = async (modelsCustomerCreateRequest: ModelsCustomerCreateRequest, options?: RequestInit): Promise<customerCrudCreateResponse> => {
@@ -389,7 +389,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudCreateMutationVariables = {data: ModelsCustomerCreateRequest}
 
     /**
- * 顧客を新規登録します。メールアドレスが削除されていない顧客と重複する場合と、紹介コードが既存の顧客(削除済みを含む)と重複する場合は409を、referredByに削除されていない顧客以外を指定した場合は400を返します。
+ * 顧客を新規登録します。実行できるのは、顧客の一覧(list)と同じ利用者です。birthDate が今日より後の場合と、referredBy に存在しない顧客か削除された顧客を指定した場合は400を、メールアドレスが削除されていない顧客と重複する場合と、紹介コードがほかの顧客(削除された顧客を含む)と重複する場合は409を返します。
  * @summary Create a customer
  */
 export const useCustomerCrudCreate = <TError = ModelsProblemDetails,
@@ -465,7 +465,7 @@ export const getCustomerCrudBatchGetUrl = () => {
 }
 
 /**
- * 複数の顧客IDをまとめて取得し、一覧画面の遅延読み込みや外部連携に利用します。顧客はリクエストの ids と同じ順に並びます。同じIDを2回指定した場合は400を、指定した顧客のいずれかが存在しない場合(削除済みを含む)は404を返します。404の detail は、ids の順で最初に見つからなかった顧客です。
+ * 複数の顧客IDをまとめて取得し、一覧画面の遅延読み込みや外部連携に利用します。顧客は、リクエストの ids と同じ順に並びます。実行できるのは、顧客の一覧(list)と同じ利用者です。同じIDを2回指定した場合は400を、指定した顧客のいずれかが存在しない、または削除されている場合は404を返します。404の detail は、ids の順で最初に見つからなかった顧客を伝えます。links.list は、顧客の一覧を指します。
  * @summary Batch get customers
  */
 export const customerCrudBatchGet = async (modelsCustomerBatchGetRequest: ModelsCustomerBatchGetRequest, options?: RequestInit): Promise<customerCrudBatchGetResponse> => {
@@ -518,7 +518,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudBatchGetMutationVariables = {data: ModelsCustomerBatchGetRequest}
 
     /**
- * 複数の顧客IDをまとめて取得し、一覧画面の遅延読み込みや外部連携に利用します。顧客はリクエストの ids と同じ順に並びます。同じIDを2回指定した場合は400を、指定した顧客のいずれかが存在しない場合(削除済みを含む)は404を返します。404の detail は、ids の順で最初に見つからなかった顧客です。
+ * 複数の顧客IDをまとめて取得し、一覧画面の遅延読み込みや外部連携に利用します。顧客は、リクエストの ids と同じ順に並びます。実行できるのは、顧客の一覧(list)と同じ利用者です。同じIDを2回指定した場合は400を、指定した顧客のいずれかが存在しない、または削除されている場合は404を返します。404の detail は、ids の順で最初に見つからなかった顧客を伝えます。links.list は、顧客の一覧を指します。
  * @summary Batch get customers
  */
 export const useCustomerCrudBatchGet = <TError = ModelsProblemDetails,
@@ -594,7 +594,7 @@ export const getCustomerCrudBulkCreateUrl = () => {
 }
 
 /**
- * 複数の顧客を一括登録します。すべての顧客を1つのトランザクションで登録し、1件でも登録できない場合はどの顧客も登録しません。各項目の規則は1件の登録と同じです。referredByに削除されていない既存の顧客以外を指定した場合(同じリクエストで登録する顧客は指定できません)は400を、メールアドレスまたは紹介コードが既存の顧客やリクエスト内の他の顧客と重複する場合は409を返します。400は409より先に返します。
+ * 複数の顧客を一括登録します。1件でも登録できない場合は、どの顧客も登録しません。各項目の規則と、実行できる利用者は、1件の登録(create)と同じです。referredBy に指定できるのは、すでにいる、削除されていない顧客です(同じリクエストで登録する顧客は指定できません)。そうでない referredBy は、すべての項目のものを400で返します。メールアドレスまたは紹介コードが、すでにいる顧客か、リクエストの中のほかの顧客と重複する場合は409を返します。顧客をリクエストの順に1人ずつ登録するので、リクエストの中の重複は、あとの項目で断ります。409の detail は、断った値を伝えます。複数の顧客を登録するので、Location ヘッダーは返さず、links.list が顧客の一覧を指します。
  * @summary Bulk create customers
  */
 export const customerCrudBulkCreate = async (modelsCustomerBulkCreateRequest: ModelsCustomerBulkCreateRequest, options?: RequestInit): Promise<customerCrudBulkCreateResponse> => {
@@ -647,7 +647,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudBulkCreateMutationVariables = {data: ModelsCustomerBulkCreateRequest}
 
     /**
- * 複数の顧客を一括登録します。すべての顧客を1つのトランザクションで登録し、1件でも登録できない場合はどの顧客も登録しません。各項目の規則は1件の登録と同じです。referredByに削除されていない既存の顧客以外を指定した場合(同じリクエストで登録する顧客は指定できません)は400を、メールアドレスまたは紹介コードが既存の顧客やリクエスト内の他の顧客と重複する場合は409を返します。400は409より先に返します。
+ * 複数の顧客を一括登録します。1件でも登録できない場合は、どの顧客も登録しません。各項目の規則と、実行できる利用者は、1件の登録(create)と同じです。referredBy に指定できるのは、すでにいる、削除されていない顧客です(同じリクエストで登録する顧客は指定できません)。そうでない referredBy は、すべての項目のものを400で返します。メールアドレスまたは紹介コードが、すでにいる顧客か、リクエストの中のほかの顧客と重複する場合は409を返します。顧客をリクエストの順に1人ずつ登録するので、リクエストの中の重複は、あとの項目で断ります。409の detail は、断った値を伝えます。複数の顧客を登録するので、Location ヘッダーは返さず、links.list が顧客の一覧を指します。
  * @summary Bulk create customers
  */
 export const useCustomerCrudBulkCreate = <TError = ModelsProblemDetails,
@@ -728,7 +728,7 @@ export const getCustomerCrudBulkUpdateUrl = () => {
 }
 
 /**
- * 複数の顧客をそれぞれの更新内容で一括更新します。すべての顧客を1つのトランザクションで更新し、1件でも更新できない場合はどの顧客も更新しません。各項目の規則は1件の更新と同じです。同じ顧客IDを2回指定した場合は400を、指定した顧客のいずれかが存在しない場合は404を、referredByに削除されていない顧客以外を指定した場合は400を、メールアドレスまたは紹介コードが重複する場合は409を返します。顧客は1人ずつリクエストの順に更新するので、2人のメールアドレスを入れ替える更新は409です。
+ * 複数の顧客を、それぞれの更新内容で一括更新します。1件でも更新できない場合は、どの顧客も更新しません。各項目の規則と、実行できる利用者は、1件の更新(update)と同じです。同じ顧客を2回指定した場合は400を、指定した顧客のいずれかが存在しない、または削除されている場合は404を、referredBy に存在しない顧客か削除された顧客を指定した場合は400を、メールアドレスまたは紹介コードが重複する場合は409を返します。404の detail は、リクエストの順で最初に見つからなかった顧客を、409の detail は、断った値を伝えます。顧客をリクエストの順に1人ずつ更新するので、2人のメールアドレスを入れ替える更新は409です。入れ替えるときは、一方を別のアドレスにする更新を、先に送ります。links.list は、顧客の一覧を指します。
  * @summary Bulk update customers
  */
 export const customerCrudBulkUpdate = async (modelsCustomerBulkUpdateRequest: ModelsCustomerBulkUpdateRequest, options?: RequestInit): Promise<customerCrudBulkUpdateResponse> => {
@@ -781,7 +781,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudBulkUpdateMutationVariables = {data: ModelsCustomerBulkUpdateRequest}
 
     /**
- * 複数の顧客をそれぞれの更新内容で一括更新します。すべての顧客を1つのトランザクションで更新し、1件でも更新できない場合はどの顧客も更新しません。各項目の規則は1件の更新と同じです。同じ顧客IDを2回指定した場合は400を、指定した顧客のいずれかが存在しない場合は404を、referredByに削除されていない顧客以外を指定した場合は400を、メールアドレスまたは紹介コードが重複する場合は409を返します。顧客は1人ずつリクエストの順に更新するので、2人のメールアドレスを入れ替える更新は409です。
+ * 複数の顧客を、それぞれの更新内容で一括更新します。1件でも更新できない場合は、どの顧客も更新しません。各項目の規則と、実行できる利用者は、1件の更新(update)と同じです。同じ顧客を2回指定した場合は400を、指定した顧客のいずれかが存在しない、または削除されている場合は404を、referredBy に存在しない顧客か削除された顧客を指定した場合は400を、メールアドレスまたは紹介コードが重複する場合は409を返します。404の detail は、リクエストの順で最初に見つからなかった顧客を、409の detail は、断った値を伝えます。顧客をリクエストの順に1人ずつ更新するので、2人のメールアドレスを入れ替える更新は409です。入れ替えるときは、一方を別のアドレスにする更新を、先に送ります。links.list は、顧客の一覧を指します。
  * @summary Bulk update customers
  */
 export const useCustomerCrudBulkUpdate = <TError = ModelsProblemDetails,
@@ -862,7 +862,7 @@ export const getCustomerCrudBulkDeleteUrl = () => {
 }
 
 /**
- * 複数の顧客を一括で論理削除します。すべての顧客を1つのトランザクションで削除し、1人でも削除できない場合はどの顧客も削除しません。同じIDを2回指定した場合は400を、指定した顧客のいずれかが存在しない場合は404を、いずれかの顧客に終わっていない予約(draft・pending・confirmed・in_progress。どのサロンの予約でも)がある場合は409を返します。
+ * 複数の顧客を一括で削除します。1人でも削除できない場合は、どの顧客も削除しません。顧客ごとに、1件の削除(delete)と同じことを行い、実行できる利用者も同じです。同じIDを2回指定した場合は400を、指定した顧客のいずれかが存在しない、または削除されている場合は404を、いずれかの顧客に終わっていない予約(draft・pending・confirmed・in_progress。どのサロンの予約でも)がある場合は409を返します。404と409の detail は、リクエストの順で最初の、見つからなかった顧客と、終わっていない予約のある顧客の ID を伝えます。links.list は、顧客の一覧を指します。
  * @summary Bulk delete customers
  */
 export const customerCrudBulkDelete = async (modelsCustomerBulkDeleteRequest: ModelsCustomerBulkDeleteRequest, options?: RequestInit): Promise<customerCrudBulkDeleteResponse> => {
@@ -915,7 +915,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudBulkDeleteMutationVariables = {data: ModelsCustomerBulkDeleteRequest}
 
     /**
- * 複数の顧客を一括で論理削除します。すべての顧客を1つのトランザクションで削除し、1人でも削除できない場合はどの顧客も削除しません。同じIDを2回指定した場合は400を、指定した顧客のいずれかが存在しない場合は404を、いずれかの顧客に終わっていない予約(draft・pending・confirmed・in_progress。どのサロンの予約でも)がある場合は409を返します。
+ * 複数の顧客を一括で削除します。1人でも削除できない場合は、どの顧客も削除しません。顧客ごとに、1件の削除(delete)と同じことを行い、実行できる利用者も同じです。同じIDを2回指定した場合は400を、指定した顧客のいずれかが存在しない、または削除されている場合は404を、いずれかの顧客に終わっていない予約(draft・pending・confirmed・in_progress。どのサロンの予約でも)がある場合は409を返します。404と409の detail は、リクエストの順で最初の、見つからなかった顧客と、終わっていない予約のある顧客の ID を伝えます。links.list は、顧客の一覧を指します。
  * @summary Bulk delete customers
  */
 export const useCustomerCrudBulkDelete = <TError = ModelsProblemDetails,
@@ -971,7 +971,7 @@ export const getCustomerCrudExecuteDeletionRequestsUrl = () => {
 }
 
 /**
- * 予定日時(scheduledAt)を過ぎた進行中のデータの削除の依頼を、予定日時の順にすべて実行し、実行した依頼を返します(なければ空の一覧)。admin だけが実行できます(サロンのメンバーと顧客のアカウントは403)。依頼ごとに1つのトランザクションで、顧客の氏名・連絡先・住所などの個人を特定できる項目を消して顧客を論理削除し、顧客のアカウントを削除済みにしてセッションを消し(前に削除した顧客のアカウントが、そのあと新しいプロフィールを作っていた場合は、アカウントを残します)、好み設定・カルテ・アレルギー・書いたレビュー・参考になったの評価・施術記録の記述と写真・予約の要望とメモを消し、ポイントの残高を失効させ、それまでの版を消して消去(erase)の版を記録します。売上と予約の行は、帳簿書類の保存義務(7年)のために残します。依頼のあとに削除した顧客の依頼も実行します。途中の依頼でエラーになった場合は、そこで止めて500を返します(それまでの依頼は実行済みで、もう一度実行すると残りを実行します)。定期的に呼ぶのは運用の側です。
+ * 予定日時(scheduledAt)を過ぎた進行中のデータの削除の依頼を、予定日時の順にすべて実行し、実行した依頼を、その順に返します(なければ空の一覧)。消去は、どのサロンから見える顧客のデータも変え、プラットフォーム全体についてまとめて行うので、ポイントの失効と同じく、admin だけが実行できます(サロンのメンバーと顧客のアカウントは403)。依頼ごとに、顧客の氏名・連絡先・住所などの個人を特定できる項目を消して、顧客を削除した状態にし、顧客のアカウントを削除済みにしてセッションを消し(前に削除した顧客のアカウントが、そのあと新しいプロフィールを作っていた場合は、アカウントを残します)、好み設定・カルテ・アレルギー・書いたレビュー・参考になったの評価・施術記録の記述と写真・予約の要望とメモを消し、ポイントの残高を失効させ、それまでの版を消して消去(erase)の版を記録します。売上と予約は、帳簿書類の保存義務(7年)のために残します。依頼のあとに削除した顧客の依頼も実行します。同時に取り消された依頼は、実行しません。途中の依頼で失敗して500を返した場合も、それまでの依頼の消去は残り、もう一度実行すると、残りを実行します。決まった時刻に実行する仕組みはなく、管理者が実行します。links は null です。
  * @summary Execute the deletion requests that are due
  */
 export const customerCrudExecuteDeletionRequests = async ( options?: RequestInit): Promise<customerCrudExecuteDeletionRequestsResponse> => {
@@ -1024,7 +1024,7 @@ const {mutation: mutationOptions} = options ?
 
 
     /**
- * 予定日時(scheduledAt)を過ぎた進行中のデータの削除の依頼を、予定日時の順にすべて実行し、実行した依頼を返します(なければ空の一覧)。admin だけが実行できます(サロンのメンバーと顧客のアカウントは403)。依頼ごとに1つのトランザクションで、顧客の氏名・連絡先・住所などの個人を特定できる項目を消して顧客を論理削除し、顧客のアカウントを削除済みにしてセッションを消し(前に削除した顧客のアカウントが、そのあと新しいプロフィールを作っていた場合は、アカウントを残します)、好み設定・カルテ・アレルギー・書いたレビュー・参考になったの評価・施術記録の記述と写真・予約の要望とメモを消し、ポイントの残高を失効させ、それまでの版を消して消去(erase)の版を記録します。売上と予約の行は、帳簿書類の保存義務(7年)のために残します。依頼のあとに削除した顧客の依頼も実行します。途中の依頼でエラーになった場合は、そこで止めて500を返します(それまでの依頼は実行済みで、もう一度実行すると残りを実行します)。定期的に呼ぶのは運用の側です。
+ * 予定日時(scheduledAt)を過ぎた進行中のデータの削除の依頼を、予定日時の順にすべて実行し、実行した依頼を、その順に返します(なければ空の一覧)。消去は、どのサロンから見える顧客のデータも変え、プラットフォーム全体についてまとめて行うので、ポイントの失効と同じく、admin だけが実行できます(サロンのメンバーと顧客のアカウントは403)。依頼ごとに、顧客の氏名・連絡先・住所などの個人を特定できる項目を消して、顧客を削除した状態にし、顧客のアカウントを削除済みにしてセッションを消し(前に削除した顧客のアカウントが、そのあと新しいプロフィールを作っていた場合は、アカウントを残します)、好み設定・カルテ・アレルギー・書いたレビュー・参考になったの評価・施術記録の記述と写真・予約の要望とメモを消し、ポイントの残高を失効させ、それまでの版を消して消去(erase)の版を記録します。売上と予約は、帳簿書類の保存義務(7年)のために残します。依頼のあとに削除した顧客の依頼も実行します。同時に取り消された依頼は、実行しません。途中の依頼で失敗して500を返した場合も、それまでの依頼の消去は残り、もう一度実行すると、残りを実行します。決まった時刻に実行する仕組みはなく、管理者が実行します。links は null です。
  * @summary Execute the deletion requests that are due
  */
 export const useCustomerCrudExecuteDeletionRequests = <TError = ModelsProblemDetails,
@@ -1105,7 +1105,7 @@ export const getCustomerCrudExportUrl = (params?: CustomerCrudExportParams,) => 
 }
 
 /**
- * 一覧と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。admin と owner / manager だけが実行できます。列は CustomerResponse のプロパティで、その順に並び、1行目は列名です。行は一覧と同じ順(登録日時の新しい順、同じならIDの降順)です。null は空のセル、真偽値は true / false、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、改行を含む値はダブルクォートで囲みます。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として読まないよう、先頭に ' を付けます。文字コードは BOM 付きの UTF-8、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。件数と行は1つのスナップショットで読みます。クエリが不正な場合は400を、一致する顧客が10,000人を超える場合は409を返します。
+ * 一覧(list)と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。条件の意味と行の順は一覧と同じで、ページには分けません(limit と cursor は指定できません)。削除された顧客は出しません。台帳の全件を持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です。1行目は列名で、列は顧客のレスポンス(CustomerResponse)のプロパティを、その順に並べます。値は顧客のレスポンスと同じで、null は空のセル、真偽値は true / false、数値はそのまま、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、CR、LF を含む値はダブルクォートで囲み、中のダブルクォートは2つにします。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として実行しないように、先頭に ' を付けます(+ で始まる電話番号にも付きます)。ファイルを読み込んで台帳と照らし合わせるときは、この ' を取ります。文字コードは BOM 付きの UTF-8(表計算ソフトが UTF-8 として読むため)、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。送る前にすべて作るので、失敗したときは、途中までのファイルではなく、エラーを返します。1つのファイルは10,000人までです。すべての行は、同じ時点の台帳の値です。registeredTo が registeredFrom より前の場合は400を、一致する顧客が10,000人を超える場合は409を返します。409の detail は、一致した人数を伝えるので、条件を絞って、もう一度出力します。
  * @summary Export customers as CSV
  */
 export const customerCrudExport = async (params?: CustomerCrudExportParams, options?: RequestInit): Promise<customerCrudExportResponse> => {
@@ -1153,7 +1153,7 @@ export type CustomerCrudExportQueryError = ModelsProblemDetails
 
 
 /**
- * 一覧と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。admin と owner / manager だけが実行できます。列は CustomerResponse のプロパティで、その順に並び、1行目は列名です。行は一覧と同じ順(登録日時の新しい順、同じならIDの降順)です。null は空のセル、真偽値は true / false、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、改行を含む値はダブルクォートで囲みます。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として読まないよう、先頭に ' を付けます。文字コードは BOM 付きの UTF-8、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。件数と行は1つのスナップショットで読みます。クエリが不正な場合は400を、一致する顧客が10,000人を超える場合は409を返します。
+ * 一覧(list)と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。条件の意味と行の順は一覧と同じで、ページには分けません(limit と cursor は指定できません)。削除された顧客は出しません。台帳の全件を持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です。1行目は列名で、列は顧客のレスポンス(CustomerResponse)のプロパティを、その順に並べます。値は顧客のレスポンスと同じで、null は空のセル、真偽値は true / false、数値はそのまま、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、CR、LF を含む値はダブルクォートで囲み、中のダブルクォートは2つにします。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として実行しないように、先頭に ' を付けます(+ で始まる電話番号にも付きます)。ファイルを読み込んで台帳と照らし合わせるときは、この ' を取ります。文字コードは BOM 付きの UTF-8(表計算ソフトが UTF-8 として読むため)、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。送る前にすべて作るので、失敗したときは、途中までのファイルではなく、エラーを返します。1つのファイルは10,000人までです。すべての行は、同じ時点の台帳の値です。registeredTo が registeredFrom より前の場合は400を、一致する顧客が10,000人を超える場合は409を返します。409の detail は、一致した人数を伝えるので、条件を絞って、もう一度出力します。
  * @summary Export customers as CSV
  */
 export function useCustomerCrudExport<TData = Awaited<ReturnType<typeof customerCrudExport>>, TError = ModelsProblemDetails>(
@@ -1167,7 +1167,7 @@ export function useCustomerCrudExport<TData = Awaited<ReturnType<typeof customer
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 一覧と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。admin と owner / manager だけが実行できます。列は CustomerResponse のプロパティで、その順に並び、1行目は列名です。行は一覧と同じ順(登録日時の新しい順、同じならIDの降順)です。null は空のセル、真偽値は true / false、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、改行を含む値はダブルクォートで囲みます。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として読まないよう、先頭に ' を付けます。文字コードは BOM 付きの UTF-8、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。件数と行は1つのスナップショットで読みます。クエリが不正な場合は400を、一致する顧客が10,000人を超える場合は409を返します。
+ * 一覧(list)と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。条件の意味と行の順は一覧と同じで、ページには分けません(limit と cursor は指定できません)。削除された顧客は出しません。台帳の全件を持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です。1行目は列名で、列は顧客のレスポンス(CustomerResponse)のプロパティを、その順に並べます。値は顧客のレスポンスと同じで、null は空のセル、真偽値は true / false、数値はそのまま、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、CR、LF を含む値はダブルクォートで囲み、中のダブルクォートは2つにします。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として実行しないように、先頭に ' を付けます(+ で始まる電話番号にも付きます)。ファイルを読み込んで台帳と照らし合わせるときは、この ' を取ります。文字コードは BOM 付きの UTF-8(表計算ソフトが UTF-8 として読むため)、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。送る前にすべて作るので、失敗したときは、途中までのファイルではなく、エラーを返します。1つのファイルは10,000人までです。すべての行は、同じ時点の台帳の値です。registeredTo が registeredFrom より前の場合は400を、一致する顧客が10,000人を超える場合は409を返します。409の detail は、一致した人数を伝えるので、条件を絞って、もう一度出力します。
  * @summary Export customers as CSV
  */
 export function useCustomerCrudExport<TData = Awaited<ReturnType<typeof customerCrudExport>>, TError = ModelsProblemDetails>(
@@ -1181,7 +1181,7 @@ export function useCustomerCrudExport<TData = Awaited<ReturnType<typeof customer
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 一覧と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。admin と owner / manager だけが実行できます。列は CustomerResponse のプロパティで、その順に並び、1行目は列名です。行は一覧と同じ順(登録日時の新しい順、同じならIDの降順)です。null は空のセル、真偽値は true / false、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、改行を含む値はダブルクォートで囲みます。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として読まないよう、先頭に ' を付けます。文字コードは BOM 付きの UTF-8、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。件数と行は1つのスナップショットで読みます。クエリが不正な場合は400を、一致する顧客が10,000人を超える場合は409を返します。
+ * 一覧(list)と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。条件の意味と行の順は一覧と同じで、ページには分けません(limit と cursor は指定できません)。削除された顧客は出しません。台帳の全件を持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です。1行目は列名で、列は顧客のレスポンス(CustomerResponse)のプロパティを、その順に並べます。値は顧客のレスポンスと同じで、null は空のセル、真偽値は true / false、数値はそのまま、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、CR、LF を含む値はダブルクォートで囲み、中のダブルクォートは2つにします。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として実行しないように、先頭に ' を付けます(+ で始まる電話番号にも付きます)。ファイルを読み込んで台帳と照らし合わせるときは、この ' を取ります。文字コードは BOM 付きの UTF-8(表計算ソフトが UTF-8 として読むため)、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。送る前にすべて作るので、失敗したときは、途中までのファイルではなく、エラーを返します。1つのファイルは10,000人までです。すべての行は、同じ時点の台帳の値です。registeredTo が registeredFrom より前の場合は400を、一致する顧客が10,000人を超える場合は409を返します。409の detail は、一致した人数を伝えるので、条件を絞って、もう一度出力します。
  * @summary Export customers as CSV
  */
 export function useCustomerCrudExport<TData = Awaited<ReturnType<typeof customerCrudExport>>, TError = ModelsProblemDetails>(
@@ -1189,7 +1189,7 @@ export function useCustomerCrudExport<TData = Awaited<ReturnType<typeof customer
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 一覧と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。admin と owner / manager だけが実行できます。列は CustomerResponse のプロパティで、その順に並び、1行目は列名です。行は一覧と同じ順(登録日時の新しい順、同じならIDの降順)です。null は空のセル、真偽値は true / false、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、改行を含む値はダブルクォートで囲みます。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として読まないよう、先頭に ' を付けます。文字コードは BOM 付きの UTF-8、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。件数と行は1つのスナップショットで読みます。クエリが不正な場合は400を、一致する顧客が10,000人を超える場合は409を返します。
+ * 一覧(list)と同じ絞り込み条件に一致する顧客を、1人を1行にした CSV ファイルとして返します。条件の意味と行の順は一覧と同じで、ページには分けません(limit と cursor は指定できません)。削除された顧客は出しません。台帳の全件を持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です。1行目は列名で、列は顧客のレスポンス(CustomerResponse)のプロパティを、その順に並べます。値は顧客のレスポンスと同じで、null は空のセル、真偽値は true / false、数値はそのまま、tags と preferences は JSON の文字列です。カンマ、ダブルクォート、CR、LF を含む値はダブルクォートで囲み、中のダブルクォートは2つにします。=、+、-、@、タブ、CR で始まる文字列の値には、表計算ソフトが式として実行しないように、先頭に ' を付けます(+ で始まる電話番号にも付きます)。ファイルを読み込んで台帳と照らし合わせるときは、この ' を取ります。文字コードは BOM 付きの UTF-8(表計算ソフトが UTF-8 として読むため)、改行は CRLF です(RFC 4180)。ファイルは保存せず、応答の本文として返します。送る前にすべて作るので、失敗したときは、途中までのファイルではなく、エラーを返します。1つのファイルは10,000人までです。すべての行は、同じ時点の台帳の値です。registeredTo が registeredFrom より前の場合は400を、一致する顧客が10,000人を超える場合は409を返します。409の detail は、一致した人数を伝えるので、条件を絞って、もう一度出力します。
  * @summary Export customers as CSV
  */
 export function useCustomerCrudExport<TData = Awaited<ReturnType<typeof customerCrudExport>>, TError = ModelsProblemDetails>(
@@ -1257,7 +1257,7 @@ export const getCustomerProfileGetUrl = () => {
 }
 
 /**
- * ログインしているユーザーのプロフィールを取得します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客のプロフィール(顧客台帳の中の、自分の顧客)を取得します。どの顧客かは、アカウントだけで決まります。実行できるのは、ロール customer のアカウントだけです。admin とサロンのメンバーは、顧客を台帳で扱うので、403を返します。スタッフ用の項目は、レスポンスに含みません。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。
  * @summary Get the signed-in customer's profile
  */
 export const customerProfileGet = async ( options?: RequestInit): Promise<customerProfileGetResponse> => {
@@ -1305,7 +1305,7 @@ export type CustomerProfileGetQueryError = ModelsProblemDetails
 
 
 /**
- * ログインしているユーザーのプロフィールを取得します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客のプロフィール(顧客台帳の中の、自分の顧客)を取得します。どの顧客かは、アカウントだけで決まります。実行できるのは、ロール customer のアカウントだけです。admin とサロンのメンバーは、顧客を台帳で扱うので、403を返します。スタッフ用の項目は、レスポンスに含みません。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。
  * @summary Get the signed-in customer's profile
  */
 export function useCustomerProfileGet<TData = Awaited<ReturnType<typeof customerProfileGet>>, TError = ModelsProblemDetails>(
@@ -1319,7 +1319,7 @@ export function useCustomerProfileGet<TData = Awaited<ReturnType<typeof customer
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログインしているユーザーのプロフィールを取得します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客のプロフィール(顧客台帳の中の、自分の顧客)を取得します。どの顧客かは、アカウントだけで決まります。実行できるのは、ロール customer のアカウントだけです。admin とサロンのメンバーは、顧客を台帳で扱うので、403を返します。スタッフ用の項目は、レスポンスに含みません。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。
  * @summary Get the signed-in customer's profile
  */
 export function useCustomerProfileGet<TData = Awaited<ReturnType<typeof customerProfileGet>>, TError = ModelsProblemDetails>(
@@ -1333,7 +1333,7 @@ export function useCustomerProfileGet<TData = Awaited<ReturnType<typeof customer
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログインしているユーザーのプロフィールを取得します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客のプロフィール(顧客台帳の中の、自分の顧客)を取得します。どの顧客かは、アカウントだけで決まります。実行できるのは、ロール customer のアカウントだけです。admin とサロンのメンバーは、顧客を台帳で扱うので、403を返します。スタッフ用の項目は、レスポンスに含みません。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。
  * @summary Get the signed-in customer's profile
  */
 export function useCustomerProfileGet<TData = Awaited<ReturnType<typeof customerProfileGet>>, TError = ModelsProblemDetails>(
@@ -1341,7 +1341,7 @@ export function useCustomerProfileGet<TData = Awaited<ReturnType<typeof customer
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログインしているユーザーのプロフィールを取得します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客のプロフィール(顧客台帳の中の、自分の顧客)を取得します。どの顧客かは、アカウントだけで決まります。実行できるのは、ロール customer のアカウントだけです。admin とサロンのメンバーは、顧客を台帳で扱うので、403を返します。スタッフ用の項目は、レスポンスに含みません。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。
  * @summary Get the signed-in customer's profile
  */
 export function useCustomerProfileGet<TData = Awaited<ReturnType<typeof customerProfileGet>>, TError = ModelsProblemDetails>(
@@ -1424,7 +1424,7 @@ export const getCustomerProfileCreateUrl = () => {
 }
 
 /**
- * ログインしているユーザーのプロフィールを作成します。メールアドレスはアカウントのものを使います。台帳に同じメールアドレスの顧客がいて、まだどのアカウントにも結び付いていない場合は、その顧客を自分のプロフィールにします(リクエストでnullにした項目は、台帳の値を残します)。すでにプロフィールがある場合、アカウントのメールアドレスを確認していない場合、同じメールアドレスの顧客がほかのアカウントに結び付いている場合は409を返します。
+ * ログインしている顧客のプロフィールを作成します。実行できるのは、プロフィールの取得(get)と同じ利用者です。メールアドレスは、アカウントのものを使います。台帳に、同じメールアドレスの、削除されていない顧客がいて、どのアカウントのプロフィールでもない場合は、新しい顧客を登録せず、その顧客をプロフィールにします(引き継ぎ)。顧客の ID、来店歴、ポイント、スタッフの記録は、そのまま残ります。リクエストで値を書いた項目は台帳の値を置き換え、null にした項目は台帳の値を残します(台帳の値を消すには、作成のあとで更新します)。isActive と customerStatus がどの値の顧客も引き継ぎます。新しい顧客は、スタッフが何も指定せずに登録したときと同じで、membershipTier が regular、customerStatus が active、isActive が true、タグは空、ほかのスタッフ用の項目は null です。すでにプロフィールがある場合、アカウントのメールアドレスを確認していない場合(引き継ぎの根拠は、そのメールアドレスの持ち主であることです)、同じメールアドレスの顧客がほかのアカウントのプロフィールである場合は409を返します。
  * @summary Create the signed-in customer's profile
  */
 export const customerProfileCreate = async (modelsCustomerProfileCreateRequest: ModelsCustomerProfileCreateRequest, options?: RequestInit): Promise<customerProfileCreateResponse> => {
@@ -1477,7 +1477,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerProfileCreateMutationVariables = {data: ModelsCustomerProfileCreateRequest}
 
     /**
- * ログインしているユーザーのプロフィールを作成します。メールアドレスはアカウントのものを使います。台帳に同じメールアドレスの顧客がいて、まだどのアカウントにも結び付いていない場合は、その顧客を自分のプロフィールにします(リクエストでnullにした項目は、台帳の値を残します)。すでにプロフィールがある場合、アカウントのメールアドレスを確認していない場合、同じメールアドレスの顧客がほかのアカウントに結び付いている場合は409を返します。
+ * ログインしている顧客のプロフィールを作成します。実行できるのは、プロフィールの取得(get)と同じ利用者です。メールアドレスは、アカウントのものを使います。台帳に、同じメールアドレスの、削除されていない顧客がいて、どのアカウントのプロフィールでもない場合は、新しい顧客を登録せず、その顧客をプロフィールにします(引き継ぎ)。顧客の ID、来店歴、ポイント、スタッフの記録は、そのまま残ります。リクエストで値を書いた項目は台帳の値を置き換え、null にした項目は台帳の値を残します(台帳の値を消すには、作成のあとで更新します)。isActive と customerStatus がどの値の顧客も引き継ぎます。新しい顧客は、スタッフが何も指定せずに登録したときと同じで、membershipTier が regular、customerStatus が active、isActive が true、タグは空、ほかのスタッフ用の項目は null です。すでにプロフィールがある場合、アカウントのメールアドレスを確認していない場合(引き継ぎの根拠は、そのメールアドレスの持ち主であることです)、同じメールアドレスの顧客がほかのアカウントのプロフィールである場合は409を返します。
  * @summary Create the signed-in customer's profile
  */
 export const useCustomerProfileCreate = <TError = ModelsProblemDetails,
@@ -1553,7 +1553,7 @@ export const getCustomerProfileUpdateUrl = () => {
 }
 
 /**
- * ログインしているユーザーのプロフィールのうち、指定した項目だけを更新します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客のプロフィールを更新します。実行できるのは、プロフィールの取得(get)と同じ利用者です。birthDate が今日より後の場合は400を、プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。
  * @summary Update the signed-in customer's profile
  */
 export const customerProfileUpdate = async (modelsCustomerProfileUpdateRequest: ModelsCustomerProfileUpdateRequest, options?: RequestInit): Promise<customerProfileUpdateResponse> => {
@@ -1606,7 +1606,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerProfileUpdateMutationVariables = {data: ModelsCustomerProfileUpdateRequest}
 
     /**
- * ログインしているユーザーのプロフィールのうち、指定した項目だけを更新します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客のプロフィールを更新します。実行できるのは、プロフィールの取得(get)と同じ利用者です。birthDate が今日より後の場合は400を、プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。
  * @summary Update the signed-in customer's profile
  */
 export const useCustomerProfileUpdate = <TError = ModelsProblemDetails,
@@ -1667,7 +1667,7 @@ export const getCustomerProfileGetPreferencesUrl = () => {
 }
 
 /**
- * ログインしているユーザーの好み設定を取得します。好み設定をまだ保存していない場合は、空の好み設定(一覧は空配列、ほかはnull)を返します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客の好み設定を取得します。台帳の好み設定の取得(CustomerCrud の getPreferences)と同じものを返し、何も設定していない場合は、空の好み設定(一覧は空配列、ほかはnull)です。実行できるのは、プロフィールの取得(get)と同じ利用者です。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。links.self は好み設定を、links.customer はプロフィールを指します。
  * @summary Get the signed-in customer's preferences
  */
 export const customerProfileGetPreferences = async ( options?: RequestInit): Promise<customerProfileGetPreferencesResponse> => {
@@ -1715,7 +1715,7 @@ export type CustomerProfileGetPreferencesQueryError = ModelsProblemDetails
 
 
 /**
- * ログインしているユーザーの好み設定を取得します。好み設定をまだ保存していない場合は、空の好み設定(一覧は空配列、ほかはnull)を返します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客の好み設定を取得します。台帳の好み設定の取得(CustomerCrud の getPreferences)と同じものを返し、何も設定していない場合は、空の好み設定(一覧は空配列、ほかはnull)です。実行できるのは、プロフィールの取得(get)と同じ利用者です。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。links.self は好み設定を、links.customer はプロフィールを指します。
  * @summary Get the signed-in customer's preferences
  */
 export function useCustomerProfileGetPreferences<TData = Awaited<ReturnType<typeof customerProfileGetPreferences>>, TError = ModelsProblemDetails>(
@@ -1729,7 +1729,7 @@ export function useCustomerProfileGetPreferences<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログインしているユーザーの好み設定を取得します。好み設定をまだ保存していない場合は、空の好み設定(一覧は空配列、ほかはnull)を返します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客の好み設定を取得します。台帳の好み設定の取得(CustomerCrud の getPreferences)と同じものを返し、何も設定していない場合は、空の好み設定(一覧は空配列、ほかはnull)です。実行できるのは、プロフィールの取得(get)と同じ利用者です。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。links.self は好み設定を、links.customer はプロフィールを指します。
  * @summary Get the signed-in customer's preferences
  */
 export function useCustomerProfileGetPreferences<TData = Awaited<ReturnType<typeof customerProfileGetPreferences>>, TError = ModelsProblemDetails>(
@@ -1743,7 +1743,7 @@ export function useCustomerProfileGetPreferences<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログインしているユーザーの好み設定を取得します。好み設定をまだ保存していない場合は、空の好み設定(一覧は空配列、ほかはnull)を返します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客の好み設定を取得します。台帳の好み設定の取得(CustomerCrud の getPreferences)と同じものを返し、何も設定していない場合は、空の好み設定(一覧は空配列、ほかはnull)です。実行できるのは、プロフィールの取得(get)と同じ利用者です。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。links.self は好み設定を、links.customer はプロフィールを指します。
  * @summary Get the signed-in customer's preferences
  */
 export function useCustomerProfileGetPreferences<TData = Awaited<ReturnType<typeof customerProfileGetPreferences>>, TError = ModelsProblemDetails>(
@@ -1751,7 +1751,7 @@ export function useCustomerProfileGetPreferences<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * ログインしているユーザーの好み設定を取得します。好み設定をまだ保存していない場合は、空の好み設定(一覧は空配列、ほかはnull)を返します。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客の好み設定を取得します。台帳の好み設定の取得(CustomerCrud の getPreferences)と同じものを返し、何も設定していない場合は、空の好み設定(一覧は空配列、ほかはnull)です。実行できるのは、プロフィールの取得(get)と同じ利用者です。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。links.self は好み設定を、links.customer はプロフィールを指します。
  * @summary Get the signed-in customer's preferences
  */
 export function useCustomerProfileGetPreferences<TData = Awaited<ReturnType<typeof customerProfileGetPreferences>>, TError = ModelsProblemDetails>(
@@ -1834,7 +1834,7 @@ export const getCustomerProfileUpdatePreferencesUrl = () => {
 }
 
 /**
- * ログインしているユーザーの好み設定のうち、指定した項目だけを更新します。項目の規則は、台帳の好み設定の更新と同じです。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客の好み設定を更新します。項目の規則と400は、台帳の好み設定の更新(CustomerCrud の updatePreferences)と同じです。実行できるのは、プロフィールの取得(get)と同じ利用者です。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。links は、好み設定の取得(getPreferences)と同じです。
  * @summary Update the signed-in customer's preferences
  */
 export const customerProfileUpdatePreferences = async (modelsCustomerPreferencesUpdateRequest: ModelsCustomerPreferencesUpdateRequest, options?: RequestInit): Promise<customerProfileUpdatePreferencesResponse> => {
@@ -1887,7 +1887,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerProfileUpdatePreferencesMutationVariables = {data: ModelsCustomerPreferencesUpdateRequest}
 
     /**
- * ログインしているユーザーの好み設定のうち、指定した項目だけを更新します。項目の規則は、台帳の好み設定の更新と同じです。プロフィールをまだ作っていない場合と、顧客レコードが削除された場合は404を返します。
+ * ログインしている顧客の好み設定を更新します。項目の規則と400は、台帳の好み設定の更新(CustomerCrud の updatePreferences)と同じです。実行できるのは、プロフィールの取得(get)と同じ利用者です。プロフィールをまだ作っていない場合と、顧客が台帳から削除された場合は404を返します。links は、好み設定の取得(getPreferences)と同じです。
  * @summary Update the signed-in customer's preferences
  */
 export const useCustomerProfileUpdatePreferences = <TError = ModelsProblemDetails,
@@ -1963,7 +1963,7 @@ export const getCustomerCrudMergeUrl = () => {
 }
 
 /**
- * 重複登録された2人の顧客を1人にまとめ、統合後のメイン顧客を返します。admin と owner / manager だけが実行できます。すべてを1つのトランザクションで行い、断るときは何も変えません。台帳の項目は、両方が同じ値ならその値、片方だけが値を持つならその値、両方が異なる値なら conflictResolution で決めます。どちらかの顧客を指す紹介元は値がないものとして扱い、サブを紹介元にしていたほかの顧客はメインを紹介元にします。メインがサブの紹介コードを受け継ぐときは、サブの紹介コードを外します。サブの予約・売上・施術記録・レビューはメインのものになり、来店回数などは予約から数え直します。サブだけがアカウントに紐づいていれば、そのアカウントをメインに紐づけます。サブのポイント残高は、移行(transferred)の取引で、残っている付与ごとに同じ有効期限でメインに移します。好み設定はサブだけにあれば移し、両方にあれば conflictResolution で選んだ行の値を残します。カルテはサブだけにあれば移し、両方にあれば何も落とさずに合わせます(施術歴はメインのあとにサブのもの、製品の一覧は両方を合わせ、既往歴とメモは値が違えば空行でつなぐ)。アレルギーはサブにだけあるものを移し、両方にあるアレルゲンは重いほうの記録を残します。サブの「参考になった」はメインのものにし、自分のレビューへの投票と重複する投票は消します。2人と、紹介元がメインに変わった顧客に版(merge)を記録し、サブは論理削除します。IDが不正な場合、同じ顧客を指定した場合、存在しない顧客や削除した顧客を指定した場合は400を、両方の顧客が別々のログインアカウントに紐づいている場合と、どちらかの顧客に進行中のデータの削除の依頼がある場合と、2人のポイント残高の合計が 2,147,483,647 を超える場合、2人のカルテを合わせると施術歴か製品の一覧が50件を超える場合は409を返します。
+ * 重複して登録された2人の顧客を1人にまとめ、統合後の、残す顧客(メイン)を返します。統合は、統合する顧客(サブ)を削除するので、実行できるのは、顧客の削除(delete)と同じ利用者です。断るときは、何も変えません。台帳の項目は、両方が同じ値ならその値、片方だけが値を持つならその値、両方が違う値なら conflictResolution で決めます。どちらかの顧客を指す紹介元は、値がないものとして扱い、サブを紹介元にしていた、削除されていないほかの顧客は、メインを紹介元にします。メインがサブの紹介コードを受け継ぐときは、サブの紹介コードを外します。サブの予約・売上・施術記録・レビューはメインのものになり、来店回数と来店日は、2人とも予約から数え直します。サブだけがアカウントのプロフィールなら、そのアカウントをメインに紐づけます。サブのポイント残高は、移行(transferred)の取引で、使われずに残っているポイントを、同じ有効期限でメインに移します。好み設定は、サブだけにあれば移し、両方にあれば、conflictResolution で選んだほうの値をまとめて残します。カルテは、サブだけにあれば移し、両方にあれば、conflictResolution によらず、何も落とさずに合わせます(施術歴と製品の一覧は、メインのもののあとに、メインにないサブのものを続け、既往歴とメモは、値が違えば、メインの値、空行、サブの値の順につなぐ)。アレルギーは、サブにだけあるアレルゲンを移し、両方にあるアレルゲン(allergenName が完全に同じもの)は、重篤度の重いほうの記録を、同じ重篤度ならメインの記録を残します。サブの「参考になった」の評価はメインのものにし、統合でメイン自身のレビューへの評価になるものと、メインも評価していたレビューへのサブの評価は消して、そのレビューの helpfulCount を数え直します。2人と、紹介元がメインに変わった顧客に、版(merge)を記録します。同じ顧客を2回指定した場合と、存在しない顧客か削除された顧客を指定した場合は400を返します(顧客をパスではなく本文で指定するので、404ではありません)。2人が別々のアカウントのプロフィールである場合、どちらかの顧客に進行中のデータの削除の依頼がある場合(detail は、その顧客の ID を伝えます。依頼を取り消してから、統合します)、2人のポイント残高の合計が 2,147,483,647 を超える場合、2人のカルテを合わせると施術歴か製品の一覧が50件を超える場合は409を返します。links.self は統合後のメインを、links.list は顧客の一覧を指します。
  * @summary Merge customer records
  */
 export const customerCrudMerge = async (modelsCustomerMergeRequest: ModelsCustomerMergeRequest, options?: RequestInit): Promise<customerCrudMergeResponse> => {
@@ -2016,7 +2016,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudMergeMutationVariables = {data: ModelsCustomerMergeRequest}
 
     /**
- * 重複登録された2人の顧客を1人にまとめ、統合後のメイン顧客を返します。admin と owner / manager だけが実行できます。すべてを1つのトランザクションで行い、断るときは何も変えません。台帳の項目は、両方が同じ値ならその値、片方だけが値を持つならその値、両方が異なる値なら conflictResolution で決めます。どちらかの顧客を指す紹介元は値がないものとして扱い、サブを紹介元にしていたほかの顧客はメインを紹介元にします。メインがサブの紹介コードを受け継ぐときは、サブの紹介コードを外します。サブの予約・売上・施術記録・レビューはメインのものになり、来店回数などは予約から数え直します。サブだけがアカウントに紐づいていれば、そのアカウントをメインに紐づけます。サブのポイント残高は、移行(transferred)の取引で、残っている付与ごとに同じ有効期限でメインに移します。好み設定はサブだけにあれば移し、両方にあれば conflictResolution で選んだ行の値を残します。カルテはサブだけにあれば移し、両方にあれば何も落とさずに合わせます(施術歴はメインのあとにサブのもの、製品の一覧は両方を合わせ、既往歴とメモは値が違えば空行でつなぐ)。アレルギーはサブにだけあるものを移し、両方にあるアレルゲンは重いほうの記録を残します。サブの「参考になった」はメインのものにし、自分のレビューへの投票と重複する投票は消します。2人と、紹介元がメインに変わった顧客に版(merge)を記録し、サブは論理削除します。IDが不正な場合、同じ顧客を指定した場合、存在しない顧客や削除した顧客を指定した場合は400を、両方の顧客が別々のログインアカウントに紐づいている場合と、どちらかの顧客に進行中のデータの削除の依頼がある場合と、2人のポイント残高の合計が 2,147,483,647 を超える場合、2人のカルテを合わせると施術歴か製品の一覧が50件を超える場合は409を返します。
+ * 重複して登録された2人の顧客を1人にまとめ、統合後の、残す顧客(メイン)を返します。統合は、統合する顧客(サブ)を削除するので、実行できるのは、顧客の削除(delete)と同じ利用者です。断るときは、何も変えません。台帳の項目は、両方が同じ値ならその値、片方だけが値を持つならその値、両方が違う値なら conflictResolution で決めます。どちらかの顧客を指す紹介元は、値がないものとして扱い、サブを紹介元にしていた、削除されていないほかの顧客は、メインを紹介元にします。メインがサブの紹介コードを受け継ぐときは、サブの紹介コードを外します。サブの予約・売上・施術記録・レビューはメインのものになり、来店回数と来店日は、2人とも予約から数え直します。サブだけがアカウントのプロフィールなら、そのアカウントをメインに紐づけます。サブのポイント残高は、移行(transferred)の取引で、使われずに残っているポイントを、同じ有効期限でメインに移します。好み設定は、サブだけにあれば移し、両方にあれば、conflictResolution で選んだほうの値をまとめて残します。カルテは、サブだけにあれば移し、両方にあれば、conflictResolution によらず、何も落とさずに合わせます(施術歴と製品の一覧は、メインのもののあとに、メインにないサブのものを続け、既往歴とメモは、値が違えば、メインの値、空行、サブの値の順につなぐ)。アレルギーは、サブにだけあるアレルゲンを移し、両方にあるアレルゲン(allergenName が完全に同じもの)は、重篤度の重いほうの記録を、同じ重篤度ならメインの記録を残します。サブの「参考になった」の評価はメインのものにし、統合でメイン自身のレビューへの評価になるものと、メインも評価していたレビューへのサブの評価は消して、そのレビューの helpfulCount を数え直します。2人と、紹介元がメインに変わった顧客に、版(merge)を記録します。同じ顧客を2回指定した場合と、存在しない顧客か削除された顧客を指定した場合は400を返します(顧客をパスではなく本文で指定するので、404ではありません)。2人が別々のアカウントのプロフィールである場合、どちらかの顧客に進行中のデータの削除の依頼がある場合(detail は、その顧客の ID を伝えます。依頼を取り消してから、統合します)、2人のポイント残高の合計が 2,147,483,647 を超える場合、2人のカルテを合わせると施術歴か製品の一覧が50件を超える場合は409を返します。links.self は統合後のメインを、links.list は顧客の一覧を指します。
  * @summary Merge customer records
  */
 export const useCustomerCrudMerge = <TError = ModelsProblemDetails,
@@ -2082,7 +2082,7 @@ export const getCustomerCrudGetUrl = (id: ModelsCustomerId,) => {
 }
 
 /**
- * IDを指定して顧客を1件取得します。削除済みの顧客は404を返します。
+ * IDを指定して顧客を1件取得します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客が存在しない、または削除されている場合は404を返します。
  * @summary Get a customer
  */
 export const customerCrudGet = async (id: ModelsCustomerId, options?: RequestInit): Promise<customerCrudGetResponse> => {
@@ -2130,7 +2130,7 @@ export type CustomerCrudGetQueryError = ModelsProblemDetails
 
 
 /**
- * IDを指定して顧客を1件取得します。削除済みの顧客は404を返します。
+ * IDを指定して顧客を1件取得します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客が存在しない、または削除されている場合は404を返します。
  * @summary Get a customer
  */
 export function useCustomerCrudGet<TData = Awaited<ReturnType<typeof customerCrudGet>>, TError = ModelsProblemDetails>(
@@ -2144,7 +2144,7 @@ export function useCustomerCrudGet<TData = Awaited<ReturnType<typeof customerCru
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定して顧客を1件取得します。削除済みの顧客は404を返します。
+ * IDを指定して顧客を1件取得します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客が存在しない、または削除されている場合は404を返します。
  * @summary Get a customer
  */
 export function useCustomerCrudGet<TData = Awaited<ReturnType<typeof customerCrudGet>>, TError = ModelsProblemDetails>(
@@ -2158,7 +2158,7 @@ export function useCustomerCrudGet<TData = Awaited<ReturnType<typeof customerCru
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定して顧客を1件取得します。削除済みの顧客は404を返します。
+ * IDを指定して顧客を1件取得します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客が存在しない、または削除されている場合は404を返します。
  * @summary Get a customer
  */
 export function useCustomerCrudGet<TData = Awaited<ReturnType<typeof customerCrudGet>>, TError = ModelsProblemDetails>(
@@ -2166,7 +2166,7 @@ export function useCustomerCrudGet<TData = Awaited<ReturnType<typeof customerCru
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * IDを指定して顧客を1件取得します。削除済みの顧客は404を返します。
+ * IDを指定して顧客を1件取得します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客が存在しない、または削除されている場合は404を返します。
  * @summary Get a customer
  */
 export function useCustomerCrudGet<TData = Awaited<ReturnType<typeof customerCrudGet>>, TError = ModelsProblemDetails>(
@@ -2254,7 +2254,7 @@ export const getCustomerCrudUpdateUrl = (id: ModelsCustomerId,) => {
 }
 
 /**
- * 指定した項目だけを更新します。メールアドレスが削除されていないほかの顧客と重複する場合と、紹介コードがほかの顧客(削除済みを含む)と重複する場合は409を、referredByに削除されていない顧客以外、またはこの顧客自身を指定した場合は400を返します。
+ * 顧客を更新します。実行できるのは、顧客の一覧(list)と同じ利用者です。birthDate が今日より後の場合と、referredBy にこの顧客自身、存在しない顧客、削除された顧客を指定した場合は400を、顧客が存在しない、または削除されている場合は404を、メールアドレスが削除されていないほかの顧客と重複する場合と、紹介コードがほかの顧客(削除された顧客を含む)と重複する場合は409を返します。
  * @summary Update a customer
  */
 export const customerCrudUpdate = async (id: ModelsCustomerId,
@@ -2308,7 +2308,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudUpdateMutationVariables = {id: ModelsCustomerId;data: ModelsCustomerUpdateRequest}
 
     /**
- * 指定した項目だけを更新します。メールアドレスが削除されていないほかの顧客と重複する場合と、紹介コードがほかの顧客(削除済みを含む)と重複する場合は409を、referredByに削除されていない顧客以外、またはこの顧客自身を指定した場合は400を返します。
+ * 顧客を更新します。実行できるのは、顧客の一覧(list)と同じ利用者です。birthDate が今日より後の場合と、referredBy にこの顧客自身、存在しない顧客、削除された顧客を指定した場合は400を、顧客が存在しない、または削除されている場合は404を、メールアドレスが削除されていないほかの顧客と重複する場合と、紹介コードがほかの顧客(削除された顧客を含む)と重複する場合は409を返します。
  * @summary Update a customer
  */
 export const useCustomerCrudUpdate = <TError = ModelsProblemDetails,
@@ -2379,7 +2379,7 @@ export const getCustomerCrudDeleteUrl = (id: ModelsCustomerId,) => {
 }
 
 /**
- * 顧客を論理削除します。削除後は一覧・取得の対象外になり、メールアドレスは別の顧客の登録に使えるようになります。admin と、サロンの owner / manager が実行できます。終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)がある顧客は削除できず、409を返します。どのサロンの予約でも同じです。先に予約を完了、キャンセル、または削除してください。
+ * 顧客を削除します。削除した顧客は、復元(restore)するまで、存在しない顧客と同じ答えになります。変更履歴と版、復元、削除の依頼の確認と取り消しだけは、削除した顧客も扱います。削除した顧客のメールアドレスは、別の顧客が使えるようになり、その顧客をプロフィールにしていたアカウントは、プロフィールのないアカウントに戻ります。admin と、どのサロンの owner・manager も実行できます(staff と顧客のアカウントは403)。顧客が存在しない、またはすでに削除されている場合は404を、顧客に終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約。どのサロンの予約でも)がある場合は409を返します。先に、予約を完了、キャンセル、または削除します。
  * @summary Delete a customer
  */
 export const customerCrudDelete = async (id: ModelsCustomerId, options?: RequestInit): Promise<customerCrudDeleteResponse> => {
@@ -2432,7 +2432,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudDeleteMutationVariables = {id: ModelsCustomerId}
 
     /**
- * 顧客を論理削除します。削除後は一覧・取得の対象外になり、メールアドレスは別の顧客の登録に使えるようになります。admin と、サロンの owner / manager が実行できます。終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約)がある顧客は削除できず、409を返します。どのサロンの予約でも同じです。先に予約を完了、キャンセル、または削除してください。
+ * 顧客を削除します。削除した顧客は、復元(restore)するまで、存在しない顧客と同じ答えになります。変更履歴と版、復元、削除の依頼の確認と取り消しだけは、削除した顧客も扱います。削除した顧客のメールアドレスは、別の顧客が使えるようになり、その顧客をプロフィールにしていたアカウントは、プロフィールのないアカウントに戻ります。admin と、どのサロンの owner・manager も実行できます(staff と顧客のアカウントは403)。顧客が存在しない、またはすでに削除されている場合は404を、顧客に終わっていない予約(ステータスが draft・pending・confirmed・in_progress の予約。どのサロンの予約でも)がある場合は409を返します。先に、予約を完了、キャンセル、または削除します。
  * @summary Delete a customer
  */
 export const useCustomerCrudDelete = <TError = ModelsProblemDetails,
@@ -2513,7 +2513,7 @@ export const getCustomerCrudRequestDeletionUrl = (id: ModelsCustomerId,) => {
 }
 
 /**
- * 顧客のデータの削除の依頼(個人情報保護法の利用停止等の請求)を受け付けて記録し、受け付けた依頼を返します。本人の確認はサロンが行います。admin と owner / manager だけが実行できます。消去は、受け付けた時刻の14日後(scheduledAt)から実行でき(executeDeletionRequests)、それまでは取り消せます。依頼のあいだも、顧客はいつもどおり扱えます。IDと本文が不正な場合は400を、顧客が存在しない、または削除されている場合は404を、その顧客に進行中の依頼がある場合は409を返します。
+ * 顧客のデータの削除の依頼(個人情報保護法の利用停止等の請求)を受け付けて記録し、受け付けた依頼を返します。依頼したのが本人かどうかは、サロンが確かめます。実行できるのは、顧客の削除(delete)と同じ利用者です(顧客本人のアカウントは403)。消去は、受け付けた時刻の14日後(scheduledAt)から実行でき(executeDeletionRequests)、それまでは取り消せます。依頼を受け付けても、消去を実行するまで、顧客のデータは何も変わらず、顧客はいつもどおり扱えます。顧客が存在しない、または削除されている場合は404を返します(削除した顧客の依頼は、復元してから受け付けます)。その顧客に進行中の依頼がある場合は409を返し、detail で進行中の依頼の ID を伝えます。取り消した依頼と、実行した依頼は、新しい依頼を妨げません。links.self は依頼の確認(getDeletionRequest)を、links.customer は顧客を指します。
  * @summary Request the deletion of the data of a customer
  */
 export const customerCrudRequestDeletion = async (id: ModelsCustomerId,
@@ -2567,7 +2567,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudRequestDeletionMutationVariables = {id: ModelsCustomerId;data: ModelsCustomerDeletionRequestCreateRequest}
 
     /**
- * 顧客のデータの削除の依頼(個人情報保護法の利用停止等の請求)を受け付けて記録し、受け付けた依頼を返します。本人の確認はサロンが行います。admin と owner / manager だけが実行できます。消去は、受け付けた時刻の14日後(scheduledAt)から実行でき(executeDeletionRequests)、それまでは取り消せます。依頼のあいだも、顧客はいつもどおり扱えます。IDと本文が不正な場合は400を、顧客が存在しない、または削除されている場合は404を、その顧客に進行中の依頼がある場合は409を返します。
+ * 顧客のデータの削除の依頼(個人情報保護法の利用停止等の請求)を受け付けて記録し、受け付けた依頼を返します。依頼したのが本人かどうかは、サロンが確かめます。実行できるのは、顧客の削除(delete)と同じ利用者です(顧客本人のアカウントは403)。消去は、受け付けた時刻の14日後(scheduledAt)から実行でき(executeDeletionRequests)、それまでは取り消せます。依頼を受け付けても、消去を実行するまで、顧客のデータは何も変わらず、顧客はいつもどおり扱えます。顧客が存在しない、または削除されている場合は404を返します(削除した顧客の依頼は、復元してから受け付けます)。その顧客に進行中の依頼がある場合は409を返し、detail で進行中の依頼の ID を伝えます。取り消した依頼と、実行した依頼は、新しい依頼を妨げません。links.self は依頼の確認(getDeletionRequest)を、links.customer は顧客を指します。
  * @summary Request the deletion of the data of a customer
  */
 export const useCustomerCrudRequestDeletion = <TError = ModelsProblemDetails,
@@ -2633,7 +2633,7 @@ export const getCustomerCrudGetDeletionRequestUrl = (id: ModelsCustomerId,) => {
 }
 
 /**
- * 顧客のデータの削除の依頼のうち、最新のもの(進行中、取り消し、完了のいずれか)を返します。admin と owner / manager だけが実行できます。削除した顧客と、データを消去した顧客の依頼も返します。IDが不正な場合は400を、顧客が存在しない場合と、依頼がない場合は404を返します。
+ * 顧客のデータの削除の依頼のうち、最新のものを、状態(進行中、取り消し、完了)によらず返します。サロンが、消去が終わったことを確かめて本人に通知できるように、削除した顧客と、データを消去した顧客の依頼も返します。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客が存在しない場合と、依頼がない場合は404を返します。links は、依頼の受け付け(requestDeletion)と同じです。
  * @summary Get the deletion request of a customer
  */
 export const customerCrudGetDeletionRequest = async (id: ModelsCustomerId, options?: RequestInit): Promise<customerCrudGetDeletionRequestResponse> => {
@@ -2681,7 +2681,7 @@ export type CustomerCrudGetDeletionRequestQueryError = ModelsProblemDetails
 
 
 /**
- * 顧客のデータの削除の依頼のうち、最新のもの(進行中、取り消し、完了のいずれか)を返します。admin と owner / manager だけが実行できます。削除した顧客と、データを消去した顧客の依頼も返します。IDが不正な場合は400を、顧客が存在しない場合と、依頼がない場合は404を返します。
+ * 顧客のデータの削除の依頼のうち、最新のものを、状態(進行中、取り消し、完了)によらず返します。サロンが、消去が終わったことを確かめて本人に通知できるように、削除した顧客と、データを消去した顧客の依頼も返します。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客が存在しない場合と、依頼がない場合は404を返します。links は、依頼の受け付け(requestDeletion)と同じです。
  * @summary Get the deletion request of a customer
  */
 export function useCustomerCrudGetDeletionRequest<TData = Awaited<ReturnType<typeof customerCrudGetDeletionRequest>>, TError = ModelsProblemDetails>(
@@ -2695,7 +2695,7 @@ export function useCustomerCrudGetDeletionRequest<TData = Awaited<ReturnType<typ
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客のデータの削除の依頼のうち、最新のもの(進行中、取り消し、完了のいずれか)を返します。admin と owner / manager だけが実行できます。削除した顧客と、データを消去した顧客の依頼も返します。IDが不正な場合は400を、顧客が存在しない場合と、依頼がない場合は404を返します。
+ * 顧客のデータの削除の依頼のうち、最新のものを、状態(進行中、取り消し、完了)によらず返します。サロンが、消去が終わったことを確かめて本人に通知できるように、削除した顧客と、データを消去した顧客の依頼も返します。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客が存在しない場合と、依頼がない場合は404を返します。links は、依頼の受け付け(requestDeletion)と同じです。
  * @summary Get the deletion request of a customer
  */
 export function useCustomerCrudGetDeletionRequest<TData = Awaited<ReturnType<typeof customerCrudGetDeletionRequest>>, TError = ModelsProblemDetails>(
@@ -2709,7 +2709,7 @@ export function useCustomerCrudGetDeletionRequest<TData = Awaited<ReturnType<typ
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客のデータの削除の依頼のうち、最新のもの(進行中、取り消し、完了のいずれか)を返します。admin と owner / manager だけが実行できます。削除した顧客と、データを消去した顧客の依頼も返します。IDが不正な場合は400を、顧客が存在しない場合と、依頼がない場合は404を返します。
+ * 顧客のデータの削除の依頼のうち、最新のものを、状態(進行中、取り消し、完了)によらず返します。サロンが、消去が終わったことを確かめて本人に通知できるように、削除した顧客と、データを消去した顧客の依頼も返します。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客が存在しない場合と、依頼がない場合は404を返します。links は、依頼の受け付け(requestDeletion)と同じです。
  * @summary Get the deletion request of a customer
  */
 export function useCustomerCrudGetDeletionRequest<TData = Awaited<ReturnType<typeof customerCrudGetDeletionRequest>>, TError = ModelsProblemDetails>(
@@ -2717,7 +2717,7 @@ export function useCustomerCrudGetDeletionRequest<TData = Awaited<ReturnType<typ
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客のデータの削除の依頼のうち、最新のもの(進行中、取り消し、完了のいずれか)を返します。admin と owner / manager だけが実行できます。削除した顧客と、データを消去した顧客の依頼も返します。IDが不正な場合は400を、顧客が存在しない場合と、依頼がない場合は404を返します。
+ * 顧客のデータの削除の依頼のうち、最新のものを、状態(進行中、取り消し、完了)によらず返します。サロンが、消去が終わったことを確かめて本人に通知できるように、削除した顧客と、データを消去した顧客の依頼も返します。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客が存在しない場合と、依頼がない場合は404を返します。links は、依頼の受け付け(requestDeletion)と同じです。
  * @summary Get the deletion request of a customer
  */
 export function useCustomerCrudGetDeletionRequest<TData = Awaited<ReturnType<typeof customerCrudGetDeletionRequest>>, TError = ModelsProblemDetails>(
@@ -2790,7 +2790,7 @@ export const getCustomerCrudCancelDeletionRequestUrl = (id: ModelsCustomerId,) =
 }
 
 /**
- * 顧客の進行中のデータの削除の依頼を取り消し、取り消した依頼を返します。admin と owner / manager だけが実行できます。消去を実行する前なら、予定日時を過ぎていても取り消せます。IDが不正な場合は400を、顧客が存在しない場合と、進行中の依頼がない場合は404を返します。
+ * 顧客の進行中のデータの削除の依頼を取り消し、取り消した依頼を返します。消去を実行する前なら、予定日時を過ぎていても取り消せます。削除した顧客の依頼も取り消せます。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客が存在しない場合と、進行中の依頼がない場合(依頼がない、取り消した、実行した)は404を返します。links は、依頼の受け付け(requestDeletion)と同じです。
  * @summary Cancel the deletion request of a customer
  */
 export const customerCrudCancelDeletionRequest = async (id: ModelsCustomerId, options?: RequestInit): Promise<customerCrudCancelDeletionRequestResponse> => {
@@ -2843,7 +2843,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudCancelDeletionRequestMutationVariables = {id: ModelsCustomerId}
 
     /**
- * 顧客の進行中のデータの削除の依頼を取り消し、取り消した依頼を返します。admin と owner / manager だけが実行できます。消去を実行する前なら、予定日時を過ぎていても取り消せます。IDが不正な場合は400を、顧客が存在しない場合と、進行中の依頼がない場合は404を返します。
+ * 顧客の進行中のデータの削除の依頼を取り消し、取り消した依頼を返します。消去を実行する前なら、予定日時を過ぎていても取り消せます。削除した顧客の依頼も取り消せます。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客が存在しない場合と、進行中の依頼がない場合(依頼がない、取り消した、実行した)は404を返します。links は、依頼の受け付け(requestDeletion)と同じです。
  * @summary Cancel the deletion request of a customer
  */
 export const useCustomerCrudCancelDeletionRequest = <TError = ModelsProblemDetails,
@@ -2909,7 +2909,7 @@ export const getCustomerCrudExportDataUrl = (id: ModelsCustomerId,) => {
 }
 
 /**
- * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の保有個人データの開示の請求に、電磁的記録で応えるためのものです(本人の確認はサロンが行います)。admin と owner / manager だけが実行できます。すべてを1つのスナップショットで読みます。ファイルは保存せず、応答の本文として返します。IDが不正な場合は400を、顧客が存在しない、または削除されている場合は404を返します。
+ * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の、保有個人データの開示の請求(第33条)に、電磁的記録の提供で応えるためのものです。本人の確認と、請求に応じるかの判断は、サロンが行います。1人の顧客について持っているすべてのデータを持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です(顧客本人のアカウントは403)。すべての値は、同じ時点のものです。ファイルは保存せず、応答の本文として、人が読めるように2文字で字下げして返します。顧客が存在しない、または削除されている場合は404を返します。顧客の統合(merge)で削除した顧客のデータは、メインに移っているので、メインを出力します。
  * @summary Export the data of a customer
  */
 export const customerCrudExportData = async (id: ModelsCustomerId, options?: RequestInit): Promise<customerCrudExportDataResponse> => {
@@ -2957,7 +2957,7 @@ export type CustomerCrudExportDataQueryError = ModelsProblemDetails
 
 
 /**
- * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の保有個人データの開示の請求に、電磁的記録で応えるためのものです(本人の確認はサロンが行います)。admin と owner / manager だけが実行できます。すべてを1つのスナップショットで読みます。ファイルは保存せず、応答の本文として返します。IDが不正な場合は400を、顧客が存在しない、または削除されている場合は404を返します。
+ * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の、保有個人データの開示の請求(第33条)に、電磁的記録の提供で応えるためのものです。本人の確認と、請求に応じるかの判断は、サロンが行います。1人の顧客について持っているすべてのデータを持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です(顧客本人のアカウントは403)。すべての値は、同じ時点のものです。ファイルは保存せず、応答の本文として、人が読めるように2文字で字下げして返します。顧客が存在しない、または削除されている場合は404を返します。顧客の統合(merge)で削除した顧客のデータは、メインに移っているので、メインを出力します。
  * @summary Export the data of a customer
  */
 export function useCustomerCrudExportData<TData = Awaited<ReturnType<typeof customerCrudExportData>>, TError = ModelsProblemDetails>(
@@ -2971,7 +2971,7 @@ export function useCustomerCrudExportData<TData = Awaited<ReturnType<typeof cust
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の保有個人データの開示の請求に、電磁的記録で応えるためのものです(本人の確認はサロンが行います)。admin と owner / manager だけが実行できます。すべてを1つのスナップショットで読みます。ファイルは保存せず、応答の本文として返します。IDが不正な場合は400を、顧客が存在しない、または削除されている場合は404を返します。
+ * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の、保有個人データの開示の請求(第33条)に、電磁的記録の提供で応えるためのものです。本人の確認と、請求に応じるかの判断は、サロンが行います。1人の顧客について持っているすべてのデータを持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です(顧客本人のアカウントは403)。すべての値は、同じ時点のものです。ファイルは保存せず、応答の本文として、人が読めるように2文字で字下げして返します。顧客が存在しない、または削除されている場合は404を返します。顧客の統合(merge)で削除した顧客のデータは、メインに移っているので、メインを出力します。
  * @summary Export the data of a customer
  */
 export function useCustomerCrudExportData<TData = Awaited<ReturnType<typeof customerCrudExportData>>, TError = ModelsProblemDetails>(
@@ -2985,7 +2985,7 @@ export function useCustomerCrudExportData<TData = Awaited<ReturnType<typeof cust
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の保有個人データの開示の請求に、電磁的記録で応えるためのものです(本人の確認はサロンが行います)。admin と owner / manager だけが実行できます。すべてを1つのスナップショットで読みます。ファイルは保存せず、応答の本文として返します。IDが不正な場合は400を、顧客が存在しない、または削除されている場合は404を返します。
+ * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の、保有個人データの開示の請求(第33条)に、電磁的記録の提供で応えるためのものです。本人の確認と、請求に応じるかの判断は、サロンが行います。1人の顧客について持っているすべてのデータを持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です(顧客本人のアカウントは403)。すべての値は、同じ時点のものです。ファイルは保存せず、応答の本文として、人が読めるように2文字で字下げして返します。顧客が存在しない、または削除されている場合は404を返します。顧客の統合(merge)で削除した顧客のデータは、メインに移っているので、メインを出力します。
  * @summary Export the data of a customer
  */
 export function useCustomerCrudExportData<TData = Awaited<ReturnType<typeof customerCrudExportData>>, TError = ModelsProblemDetails>(
@@ -2993,7 +2993,7 @@ export function useCustomerCrudExportData<TData = Awaited<ReturnType<typeof cust
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の保有個人データの開示の請求に、電磁的記録で応えるためのものです(本人の確認はサロンが行います)。admin と owner / manager だけが実行できます。すべてを1つのスナップショットで読みます。ファイルは保存せず、応答の本文として返します。IDが不正な場合は400を、顧客が存在しない、または削除されている場合は404を返します。
+ * 顧客について保有しているデータ(台帳、紐づいたアカウント、好み設定、カルテ、アレルギー、予約、売上、ポイント取引、書いたレビュー、参考になったと評価したレビュー、施術記録、台帳の版)を、1つの JSON ファイルとして返します。個人情報保護法の、保有個人データの開示の請求(第33条)に、電磁的記録の提供で応えるためのものです。本人の確認と、請求に応じるかの判断は、サロンが行います。1人の顧客について持っているすべてのデータを持ち出せるので、実行できるのは、顧客の削除(delete)と同じ利用者です(顧客本人のアカウントは403)。すべての値は、同じ時点のものです。ファイルは保存せず、応答の本文として、人が読めるように2文字で字下げして返します。顧客が存在しない、または削除されている場合は404を返します。顧客の統合(merge)で削除した顧客のデータは、メインに移っているので、メインを出力します。
  * @summary Export the data of a customer
  */
 export function useCustomerCrudExportData<TData = Awaited<ReturnType<typeof customerCrudExportData>>, TError = ModelsProblemDetails>(
@@ -3074,7 +3074,7 @@ export const getCustomerCrudGetHistoryUrl = (id: ModelsCustomerId,
 }
 
 /**
- * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に取得し、変更者、日時、前の版から変わった項目を返します。admin と owner / manager だけが実行できます。削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。IDとクエリが不正な場合と、cursorがその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に一覧取得し、変更者、日時、前の版から変わった項目を返します。削除を確かめて復元できるように、削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。ページと件数は、同じ時点の値です。実行できるのは、顧客の削除(delete)と同じ利用者です。cursor がその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
  * @summary Get the history of a customer
  */
 export const customerCrudGetHistory = async (id: ModelsCustomerId,
@@ -3125,7 +3125,7 @@ export type CustomerCrudGetHistoryQueryError = ModelsProblemDetails
 
 
 /**
- * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に取得し、変更者、日時、前の版から変わった項目を返します。admin と owner / manager だけが実行できます。削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。IDとクエリが不正な場合と、cursorがその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に一覧取得し、変更者、日時、前の版から変わった項目を返します。削除を確かめて復元できるように、削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。ページと件数は、同じ時点の値です。実行できるのは、顧客の削除(delete)と同じ利用者です。cursor がその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
  * @summary Get the history of a customer
  */
 export function useCustomerCrudGetHistory<TData = Awaited<ReturnType<typeof customerCrudGetHistory>>, TError = ModelsProblemDetails>(
@@ -3140,7 +3140,7 @@ export function useCustomerCrudGetHistory<TData = Awaited<ReturnType<typeof cust
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に取得し、変更者、日時、前の版から変わった項目を返します。admin と owner / manager だけが実行できます。削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。IDとクエリが不正な場合と、cursorがその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に一覧取得し、変更者、日時、前の版から変わった項目を返します。削除を確かめて復元できるように、削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。ページと件数は、同じ時点の値です。実行できるのは、顧客の削除(delete)と同じ利用者です。cursor がその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
  * @summary Get the history of a customer
  */
 export function useCustomerCrudGetHistory<TData = Awaited<ReturnType<typeof customerCrudGetHistory>>, TError = ModelsProblemDetails>(
@@ -3155,7 +3155,7 @@ export function useCustomerCrudGetHistory<TData = Awaited<ReturnType<typeof cust
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に取得し、変更者、日時、前の版から変わった項目を返します。admin と owner / manager だけが実行できます。削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。IDとクエリが不正な場合と、cursorがその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に一覧取得し、変更者、日時、前の版から変わった項目を返します。削除を確かめて復元できるように、削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。ページと件数は、同じ時点の値です。実行できるのは、顧客の削除(delete)と同じ利用者です。cursor がその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
  * @summary Get the history of a customer
  */
 export function useCustomerCrudGetHistory<TData = Awaited<ReturnType<typeof customerCrudGetHistory>>, TError = ModelsProblemDetails>(
@@ -3164,7 +3164,7 @@ export function useCustomerCrudGetHistory<TData = Awaited<ReturnType<typeof cust
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に取得し、変更者、日時、前の版から変わった項目を返します。admin と owner / manager だけが実行できます。削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。IDとクエリが不正な場合と、cursorがその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の変更履歴(顧客台帳への書き込みごとの版)を、新しい版から順に一覧取得し、変更者、日時、前の版から変わった項目を返します。削除を確かめて復元できるように、削除した顧客の履歴も取得できます。データを消去した顧客の履歴は、消去(erase)の版だけです。ページと件数は、同じ時点の値です。実行できるのは、顧客の削除(delete)と同じ利用者です。cursor がその顧客の版を指していない場合は400を、顧客が存在しない場合は404を返します。
  * @summary Get the history of a customer
  */
 export function useCustomerCrudGetHistory<TData = Awaited<ReturnType<typeof customerCrudGetHistory>>, TError = ModelsProblemDetails>(
@@ -3238,7 +3238,7 @@ export const getCustomerCrudGetPreferencesUrl = (id: ModelsCustomerId,) => {
 }
 
 /**
- * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定をまだ保存していない顧客には、空の好み設定(一覧は空配列、ほかはnull)を返します。顧客が存在しない場合は404を返します。
+ * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定は、顧客がいればあるものです。何も設定していない顧客には、404ではなく、空の好み設定(一覧は空配列、ほかはnull)を返します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客のアカウントには、自分の顧客の ID を指定しても403を返します。顧客が存在しない、または削除されている場合は404を返します。links.self は好み設定を、links.customer はその顧客を指します。
  * @summary Get customer preferences
  */
 export const customerCrudGetPreferences = async (id: ModelsCustomerId, options?: RequestInit): Promise<customerCrudGetPreferencesResponse> => {
@@ -3286,7 +3286,7 @@ export type CustomerCrudGetPreferencesQueryError = ModelsProblemDetails
 
 
 /**
- * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定をまだ保存していない顧客には、空の好み設定(一覧は空配列、ほかはnull)を返します。顧客が存在しない場合は404を返します。
+ * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定は、顧客がいればあるものです。何も設定していない顧客には、404ではなく、空の好み設定(一覧は空配列、ほかはnull)を返します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客のアカウントには、自分の顧客の ID を指定しても403を返します。顧客が存在しない、または削除されている場合は404を返します。links.self は好み設定を、links.customer はその顧客を指します。
  * @summary Get customer preferences
  */
 export function useCustomerCrudGetPreferences<TData = Awaited<ReturnType<typeof customerCrudGetPreferences>>, TError = ModelsProblemDetails>(
@@ -3300,7 +3300,7 @@ export function useCustomerCrudGetPreferences<TData = Awaited<ReturnType<typeof 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定をまだ保存していない顧客には、空の好み設定(一覧は空配列、ほかはnull)を返します。顧客が存在しない場合は404を返します。
+ * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定は、顧客がいればあるものです。何も設定していない顧客には、404ではなく、空の好み設定(一覧は空配列、ほかはnull)を返します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客のアカウントには、自分の顧客の ID を指定しても403を返します。顧客が存在しない、または削除されている場合は404を返します。links.self は好み設定を、links.customer はその顧客を指します。
  * @summary Get customer preferences
  */
 export function useCustomerCrudGetPreferences<TData = Awaited<ReturnType<typeof customerCrudGetPreferences>>, TError = ModelsProblemDetails>(
@@ -3314,7 +3314,7 @@ export function useCustomerCrudGetPreferences<TData = Awaited<ReturnType<typeof 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定をまだ保存していない顧客には、空の好み設定(一覧は空配列、ほかはnull)を返します。顧客が存在しない場合は404を返します。
+ * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定は、顧客がいればあるものです。何も設定していない顧客には、404ではなく、空の好み設定(一覧は空配列、ほかはnull)を返します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客のアカウントには、自分の顧客の ID を指定しても403を返します。顧客が存在しない、または削除されている場合は404を返します。links.self は好み設定を、links.customer はその顧客を指します。
  * @summary Get customer preferences
  */
 export function useCustomerCrudGetPreferences<TData = Awaited<ReturnType<typeof customerCrudGetPreferences>>, TError = ModelsProblemDetails>(
@@ -3322,7 +3322,7 @@ export function useCustomerCrudGetPreferences<TData = Awaited<ReturnType<typeof 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定をまだ保存していない顧客には、空の好み設定(一覧は空配列、ほかはnull)を返します。顧客が存在しない場合は404を返します。
+ * 顧客の好み設定(指名を希望するスタッフ、避けたいスタッフ、希望する時間帯、スタイルの好み、接客の好み、特別なリクエスト)を取得します。好み設定は、顧客がいればあるものです。何も設定していない顧客には、404ではなく、空の好み設定(一覧は空配列、ほかはnull)を返します。実行できるのは、顧客の一覧(list)と同じ利用者です。顧客のアカウントには、自分の顧客の ID を指定しても403を返します。顧客が存在しない、または削除されている場合は404を返します。links.self は好み設定を、links.customer はその顧客を指します。
  * @summary Get customer preferences
  */
 export function useCustomerCrudGetPreferences<TData = Awaited<ReturnType<typeof customerCrudGetPreferences>>, TError = ModelsProblemDetails>(
@@ -3405,7 +3405,7 @@ export const getCustomerCrudUpdatePreferencesUrl = (id: ModelsCustomerId,) => {
 }
 
 /**
- * 顧客の好み設定のうち、指定した項目だけを更新します。好み設定をまだ保存していない顧客には作成し、指定しなかった項目は空(一覧は空配列、ほかはnull)になります。顧客が存在しない場合は404を返します。preferredStaffIdやavoidStaffIdsに、存在しないスタッフか削除されたスタッフを指定した場合と、指名を希望するスタッフが避けたいスタッフに含まれることになる場合は400を返します。
+ * 顧客の好み設定を更新します。何も設定していない顧客では、書かなかった項目は空(一覧は空配列、ほかはnull)のままです。実行できるのは、顧客の一覧(list)と同じ利用者です。preferredStaffId や avoidStaffIds に、存在しないスタッフか、削除されたスタッフ(サロンが削除されたスタッフを含む)を指定した場合と、指名を希望するスタッフが、更新したあとの避けたいスタッフに含まれる場合は400を返します。片方だけを書いた更新は、保存されているもう片方と照らします。顧客が存在しない、または削除されている場合は404を返します。links は、好み設定の取得(getPreferences)と同じです。
  * @summary Update customer preferences
  */
 export const customerCrudUpdatePreferences = async (id: ModelsCustomerId,
@@ -3459,7 +3459,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudUpdatePreferencesMutationVariables = {id: ModelsCustomerId;data: ModelsCustomerPreferencesUpdateRequest}
 
     /**
- * 顧客の好み設定のうち、指定した項目だけを更新します。好み設定をまだ保存していない顧客には作成し、指定しなかった項目は空(一覧は空配列、ほかはnull)になります。顧客が存在しない場合は404を返します。preferredStaffIdやavoidStaffIdsに、存在しないスタッフか削除されたスタッフを指定した場合と、指名を希望するスタッフが避けたいスタッフに含まれることになる場合は400を返します。
+ * 顧客の好み設定を更新します。何も設定していない顧客では、書かなかった項目は空(一覧は空配列、ほかはnull)のままです。実行できるのは、顧客の一覧(list)と同じ利用者です。preferredStaffId や avoidStaffIds に、存在しないスタッフか、削除されたスタッフ(サロンが削除されたスタッフを含む)を指定した場合と、指名を希望するスタッフが、更新したあとの避けたいスタッフに含まれる場合は400を返します。片方だけを書いた更新は、保存されているもう片方と照らします。顧客が存在しない、または削除されている場合は404を返します。links は、好み設定の取得(getPreferences)と同じです。
  * @summary Update customer preferences
  */
 export const useCustomerCrudUpdatePreferences = <TError = ModelsProblemDetails,
@@ -3530,7 +3530,7 @@ export const getCustomerCrudRestoreUrl = (id: ModelsCustomerId,) => {
 }
 
 /**
- * 論理削除した顧客を台帳に戻し、版(restore)を記録します。admin と owner / manager だけが実行できます。アカウントとの紐づけは戻しません(userId は null。本人がプロフィールを作ると、メールアドレスで顧客を引き継ぎます)。IDが不正な場合は400を、顧客が存在しない場合は404を、削除されていない顧客を指定した場合と、統合(merge)で削除した顧客と、データを消去した顧客を指定した場合と、削除のあとに同じメールアドレスの顧客が登録されている場合は409を返します。
+ * 削除した顧客を台帳に戻し、戻した顧客を返します。好み設定、カルテ、アレルギーも、また読めるようになります。アカウントとの紐づけは戻しません(userId は null)。そのアカウントが、削除のあとに新しいプロフィールを作っていることがあるからです。本人がプロフィールを作ると、メールアドレスで、この顧客を引き継ぎます。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客が存在しない場合は404を返します。削除されていない顧客、顧客の統合(merge)で削除した顧客(持っていたものは、メインに移っています)、データを消去した顧客を指定した場合と、削除のあとに同じメールアドレスの顧客が登録されている場合は409を返します。どちらかのメールアドレスを変えてから、復元します。
  * @summary Restore a deleted customer
  */
 export const customerCrudRestore = async (id: ModelsCustomerId, options?: RequestInit): Promise<customerCrudRestoreResponse> => {
@@ -3583,7 +3583,7 @@ const {mutation: mutationOptions} = options ?
     export type CustomerCrudRestoreMutationVariables = {id: ModelsCustomerId}
 
     /**
- * 論理削除した顧客を台帳に戻し、版(restore)を記録します。admin と owner / manager だけが実行できます。アカウントとの紐づけは戻しません(userId は null。本人がプロフィールを作ると、メールアドレスで顧客を引き継ぎます)。IDが不正な場合は400を、顧客が存在しない場合は404を、削除されていない顧客を指定した場合と、統合(merge)で削除した顧客と、データを消去した顧客を指定した場合と、削除のあとに同じメールアドレスの顧客が登録されている場合は409を返します。
+ * 削除した顧客を台帳に戻し、戻した顧客を返します。好み設定、カルテ、アレルギーも、また読めるようになります。アカウントとの紐づけは戻しません(userId は null)。そのアカウントが、削除のあとに新しいプロフィールを作っていることがあるからです。本人がプロフィールを作ると、メールアドレスで、この顧客を引き継ぎます。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客が存在しない場合は404を返します。削除されていない顧客、顧客の統合(merge)で削除した顧客(持っていたものは、メインに移っています)、データを消去した顧客を指定した場合と、削除のあとに同じメールアドレスの顧客が登録されている場合は409を返します。どちらかのメールアドレスを変えてから、復元します。
  * @summary Restore a deleted customer
  */
 export const useCustomerCrudRestore = <TError = ModelsProblemDetails,
@@ -3657,7 +3657,7 @@ export const getCustomerCrudGetStatisticsUrl = (id: ModelsCustomerId,
 }
 
 /**
- * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。salonId に自分のサロン以外を指定した場合は403を、ID とクエリが不正な場合、endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。予約は予約日(bookingDate)で、売上は売上日(saleDate)で期間に入れます。どちらもサロンのタイムゾーンの日付で、期間は両端を含みます。支払いが済んでいない売上も数え、返金は、返金した決済取引の売上の売上日の側で数えます。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。予約と売上は、同じ時点の台帳から数えます。顧客がサロンで使った金額を見せるので、そのサロンの売上台帳を扱える利用者が実行できます。admin と、salonId のサロンの owner・manager・staff です(顧客のアカウントは403)。ほかのサロンを指定したサロンのメンバーには、そのサロンが存在するかにかかわらず403を返します。endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない、または削除されている場合は400を、顧客が存在しない、または削除されている場合は404を返します。links.self は、このリクエストを指します。
  * @summary Get customer statistics
  */
 export const customerCrudGetStatistics = async (id: ModelsCustomerId,
@@ -3708,7 +3708,7 @@ export type CustomerCrudGetStatisticsQueryError = ModelsProblemDetails
 
 
 /**
- * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。salonId に自分のサロン以外を指定した場合は403を、ID とクエリが不正な場合、endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。予約は予約日(bookingDate)で、売上は売上日(saleDate)で期間に入れます。どちらもサロンのタイムゾーンの日付で、期間は両端を含みます。支払いが済んでいない売上も数え、返金は、返金した決済取引の売上の売上日の側で数えます。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。予約と売上は、同じ時点の台帳から数えます。顧客がサロンで使った金額を見せるので、そのサロンの売上台帳を扱える利用者が実行できます。admin と、salonId のサロンの owner・manager・staff です(顧客のアカウントは403)。ほかのサロンを指定したサロンのメンバーには、そのサロンが存在するかにかかわらず403を返します。endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない、または削除されている場合は400を、顧客が存在しない、または削除されている場合は404を返します。links.self は、このリクエストを指します。
  * @summary Get customer statistics
  */
 export function useCustomerCrudGetStatistics<TData = Awaited<ReturnType<typeof customerCrudGetStatistics>>, TError = ModelsProblemDetails>(
@@ -3723,7 +3723,7 @@ export function useCustomerCrudGetStatistics<TData = Awaited<ReturnType<typeof c
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。salonId に自分のサロン以外を指定した場合は403を、ID とクエリが不正な場合、endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。予約は予約日(bookingDate)で、売上は売上日(saleDate)で期間に入れます。どちらもサロンのタイムゾーンの日付で、期間は両端を含みます。支払いが済んでいない売上も数え、返金は、返金した決済取引の売上の売上日の側で数えます。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。予約と売上は、同じ時点の台帳から数えます。顧客がサロンで使った金額を見せるので、そのサロンの売上台帳を扱える利用者が実行できます。admin と、salonId のサロンの owner・manager・staff です(顧客のアカウントは403)。ほかのサロンを指定したサロンのメンバーには、そのサロンが存在するかにかかわらず403を返します。endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない、または削除されている場合は400を、顧客が存在しない、または削除されている場合は404を返します。links.self は、このリクエストを指します。
  * @summary Get customer statistics
  */
 export function useCustomerCrudGetStatistics<TData = Awaited<ReturnType<typeof customerCrudGetStatistics>>, TError = ModelsProblemDetails>(
@@ -3738,7 +3738,7 @@ export function useCustomerCrudGetStatistics<TData = Awaited<ReturnType<typeof c
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。salonId に自分のサロン以外を指定した場合は403を、ID とクエリが不正な場合、endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。予約は予約日(bookingDate)で、売上は売上日(saleDate)で期間に入れます。どちらもサロンのタイムゾーンの日付で、期間は両端を含みます。支払いが済んでいない売上も数え、返金は、返金した決済取引の売上の売上日の側で数えます。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。予約と売上は、同じ時点の台帳から数えます。顧客がサロンで使った金額を見せるので、そのサロンの売上台帳を扱える利用者が実行できます。admin と、salonId のサロンの owner・manager・staff です(顧客のアカウントは403)。ほかのサロンを指定したサロンのメンバーには、そのサロンが存在するかにかかわらず403を返します。endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない、または削除されている場合は400を、顧客が存在しない、または削除されている場合は404を返します。links.self は、このリクエストを指します。
  * @summary Get customer statistics
  */
 export function useCustomerCrudGetStatistics<TData = Awaited<ReturnType<typeof customerCrudGetStatistics>>, TError = ModelsProblemDetails>(
@@ -3747,7 +3747,7 @@ export function useCustomerCrudGetStatistics<TData = Awaited<ReturnType<typeof c
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。salonId に自分のサロン以外を指定した場合は403を、ID とクエリが不正な場合、endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない場合は400を、顧客が存在しない場合は404を返します。
+ * 顧客の、salonId のサロンでの、期間の予約と売上を集計します(来店の頻度、利用金額、よく受けるサービスと担当スタッフ、キャンセルの割合)。予約は予約日(bookingDate)で、売上は売上日(saleDate)で期間に入れます。どちらもサロンのタイムゾーンの日付で、期間は両端を含みます。支払いが済んでいない売上も数え、返金は、返金した決済取引の売上の売上日の側で数えます。集計はリクエストのたびに予約台帳と売上台帳から行い、記録しません。予約と売上は、同じ時点の台帳から数えます。顧客がサロンで使った金額を見せるので、そのサロンの売上台帳を扱える利用者が実行できます。admin と、salonId のサロンの owner・manager・staff です(顧客のアカウントは403)。ほかのサロンを指定したサロンのメンバーには、そのサロンが存在するかにかかわらず403を返します。endDate が startDate より前の場合、期間が366日を超える場合、salonId のサロンが存在しない、または削除されている場合は400を、顧客が存在しない、または削除されている場合は404を返します。links.self は、このリクエストを指します。
  * @summary Get customer statistics
  */
 export function useCustomerCrudGetStatistics<TData = Awaited<ReturnType<typeof customerCrudGetStatistics>>, TError = ModelsProblemDetails>(
@@ -3822,7 +3822,7 @@ export const getCustomerCrudGetVersionUrl = (id: ModelsCustomerId,
 }
 
 /**
- * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。admin と owner / manager だけが実行できます。削除した顧客の版も取得できます。IDと版の番号が不正な場合は400を、顧客か、その番号の版が存在しない場合は404を返します。
+ * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。削除した顧客の版も取得できます。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客か、その番号の版が存在しない場合は404を返します。links.self はこの版を、links.history はその顧客の変更履歴を指します。
  * @summary Get a version of a customer
  */
 export const customerCrudGetVersion = async (id: ModelsCustomerId,
@@ -3873,7 +3873,7 @@ export type CustomerCrudGetVersionQueryError = ModelsProblemDetails
 
 
 /**
- * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。admin と owner / manager だけが実行できます。削除した顧客の版も取得できます。IDと版の番号が不正な場合は400を、顧客か、その番号の版が存在しない場合は404を返します。
+ * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。削除した顧客の版も取得できます。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客か、その番号の版が存在しない場合は404を返します。links.self はこの版を、links.history はその顧客の変更履歴を指します。
  * @summary Get a version of a customer
  */
 export function useCustomerCrudGetVersion<TData = Awaited<ReturnType<typeof customerCrudGetVersion>>, TError = ModelsProblemDetails>(
@@ -3888,7 +3888,7 @@ export function useCustomerCrudGetVersion<TData = Awaited<ReturnType<typeof cust
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。admin と owner / manager だけが実行できます。削除した顧客の版も取得できます。IDと版の番号が不正な場合は400を、顧客か、その番号の版が存在しない場合は404を返します。
+ * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。削除した顧客の版も取得できます。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客か、その番号の版が存在しない場合は404を返します。links.self はこの版を、links.history はその顧客の変更履歴を指します。
  * @summary Get a version of a customer
  */
 export function useCustomerCrudGetVersion<TData = Awaited<ReturnType<typeof customerCrudGetVersion>>, TError = ModelsProblemDetails>(
@@ -3903,7 +3903,7 @@ export function useCustomerCrudGetVersion<TData = Awaited<ReturnType<typeof cust
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。admin と owner / manager だけが実行できます。削除した顧客の版も取得できます。IDと版の番号が不正な場合は400を、顧客か、その番号の版が存在しない場合は404を返します。
+ * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。削除した顧客の版も取得できます。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客か、その番号の版が存在しない場合は404を返します。links.self はこの版を、links.history はその顧客の変更履歴を指します。
  * @summary Get a version of a customer
  */
 export function useCustomerCrudGetVersion<TData = Awaited<ReturnType<typeof customerCrudGetVersion>>, TError = ModelsProblemDetails>(
@@ -3912,7 +3912,7 @@ export function useCustomerCrudGetVersion<TData = Awaited<ReturnType<typeof cust
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。admin と owner / manager だけが実行できます。削除した顧客の版も取得できます。IDと版の番号が不正な場合は400を、顧客か、その番号の版が存在しない場合は404を返します。
+ * 顧客の 1 つの版を取得し、その時点の顧客台帳の項目の値を返します。削除した顧客の版も取得できます。実行できるのは、顧客の削除(delete)と同じ利用者です。顧客か、その番号の版が存在しない場合は404を返します。links.self はこの版を、links.history はその顧客の変更履歴を指します。
  * @summary Get a version of a customer
  */
 export function useCustomerCrudGetVersion<TData = Awaited<ReturnType<typeof customerCrudGetVersion>>, TError = ModelsProblemDetails>(

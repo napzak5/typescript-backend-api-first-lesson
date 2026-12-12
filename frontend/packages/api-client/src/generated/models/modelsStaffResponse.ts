@@ -7,9 +7,9 @@ import type { ModelsStaffId } from './modelsStaffId';
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * スタッフ台帳のレスポンス - staff テーブルの1行。雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、
- * admin と、そのサロンの owner だけに返す。プロパティ名と null 許可は DB カラムと一致させている。
- * 勤務スケジュール(staff_schedules)は含まない
+ * スタッフ台帳のレスポンス - サロンが雇用主として持つ、スタッフ1人の記録。雇用の情報(基本給、歩合率、雇用形態、入社日)と個人の連絡先を含むので、
+ * 管理者と、そのサロンの owner だけに返す。
+ * 勤務スケジュールは含まない(StaffSchedules の list で取得する)
  */
 export interface ModelsStaffResponse {
   /** スタッフを一意に識別するID */
@@ -17,7 +17,7 @@ export interface ModelsStaffResponse {
   /** 所属サロンのID */
   salonId: ModelsSalonId;
   /**
-     * スタッフがログインに使うユーザーアカウントのID。ログインアカウントと紐づいていない場合はnull。登録と更新のリクエストでは指定できない
+     * スタッフがログインに使うユーザーアカウントのID。ログインアカウントと紐づいていない場合はnull。登録と更新のリクエストでは指定できない。招待の受け入れと参加が紐づけ、紐づけの解除が外す
      * @nullable
      */
   userId: string | null;
@@ -97,7 +97,7 @@ export interface ModelsStaffResponse {
      * @nullable
      */
   commissionRate: number | null;
-  /** 予約を受け付けるかどうか */
+  /** 顧客からの予約を受け付けるかどうか。在籍しているかどうか(isActive)とは別の値。falseのスタッフ(アシスタントなど)は、空き枠の一覧に出ない */
   canReceiveBookings: boolean;
   /** 同時に担当できる予約の上限数 */
   maxConcurrentBookings: number;
@@ -105,7 +105,7 @@ export interface ModelsStaffResponse {
   bufferTimeBefore: number;
   /** 予約の後に確保する片付け時間(分)。確保しない場合は0 */
   bufferTimeAfter: number;
-  /** 在籍して勤務しているかどうか。falseの間、このスタッフに紐づくログインアカウントは、サロンへの権限を持たない */
+  /** 在籍して勤務しているかどうか。falseの間、このスタッフに紐づくログインアカウントはサロンへの権限を持たず、スタッフは顧客に見せるプロフィールと空き枠の一覧に出ない */
   isActive: boolean;
   /** レコード作成日時 */
   createdAt: string;

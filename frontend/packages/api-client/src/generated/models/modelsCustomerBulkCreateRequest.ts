@@ -5,8 +5,7 @@
 import type { ModelsCustomerCreateRequest } from './modelsCustomerCreateRequest';
 
 /**
- * 顧客一括登録リクエスト - 複数の顧客をまとめて登録する。
- * すべての顧客を1つのトランザクションで登録し、1件でも登録できない場合はどの顧客も登録しない
+ * 顧客一括登録リクエスト - 複数の顧客をまとめて登録する。1件でも登録できない場合は、どの顧客も登録しない
  */
 export interface ModelsCustomerBulkCreateRequest {
   /**

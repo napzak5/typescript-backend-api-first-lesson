@@ -11,20 +11,20 @@ import type { ModelsTreatmentPhotoResponse } from './modelsTreatmentPhotoRespons
 import type { ModelsTreatmentRecordId } from './modelsTreatmentRecordId';
 
 /**
- * 施術記録レスポンス - treatment_records テーブルの公開カラムと、使用商材(treatment_materials)・施術写真(treatment_photos)を返す。
- * プロパティ名と null 許可は DB カラムと一致させている。
- * consultationNotes と staffEvaluation はスタッフ向けの情報で、誰に返すかは認可で決める
+ * 施術記録レスポンス - サロンが予約の施術について書き残した記録1件を、使用商材と施術写真と一緒に返す。
+ * 施術記録のサロンは、予約のサロン。
+ * consultationNotes と staffEvaluation を持つサロンの記録なので、顧客には返さない
  */
 export interface ModelsTreatmentRecordResponse {
   /** 施術記録 ID */
   id: ModelsTreatmentRecordId;
   /** 紐づく予約 ID。1件の予約に施術記録は1件まで */
   bookingId: ModelsBookingId;
-  /** 施術を受けた顧客 ID */
+  /** 施術を受けた顧客 ID。予約の顧客 */
   customerId: ModelsCustomerId;
-  /** 施術担当スタッフ ID */
+  /** 施術担当スタッフ ID。予約の担当スタッフとは限らない */
   staffId: ModelsStaffId;
-  /** 施術で提供したサービス ID 一覧 */
+  /** 施術で提供したサービス ID 一覧。予約の明細にないサービスも入る */
   services: ModelsServiceId[];
   /** 施術で使った技法の名称の一覧。記録しない場合は空配列 */
   techniques: string[];
@@ -34,12 +34,12 @@ export interface ModelsTreatmentRecordResponse {
      */
   consultationNotes: string | null;
   /**
-     * 施術のときの頭皮の状態。記録しない場合はnull
+     * 施術のときの頭皮の状態。スタッフが見た状態を、その言葉で書いたもの。顧客台帳のふだんの頭皮の状態と違い、選択肢に限らない。記録しない場合はnull
      * @nullable
      */
   scalpCondition: string | null;
   /**
-     * 施術のときの毛髪の状態。記録しない場合はnull
+     * 施術のときの毛髪の状態。スタッフが見た状態を、その言葉で書いたもの。記録しない場合はnull
      * @nullable
      */
   hairCondition: string | null;
@@ -49,7 +49,7 @@ export interface ModelsTreatmentRecordResponse {
      */
   colorFormula: string | null;
   /**
-     * 施術の処理時間（分）。記録しない場合はnull
+     * 施術にかかった時間（分）。記録しない場合はnull
      * @nullable
      */
   processingTime: number | null;
@@ -82,7 +82,7 @@ export interface ModelsTreatmentRecordResponse {
   staffEvaluation: string | null;
   /** 施術で使用した商材の一覧。指定した順に並ぶ。商材を使用しない施術の場合は空配列 */
   materials: ModelsTreatmentMaterial[];
-  /** 施術写真の一覧。sortOrderの昇順で並ぶ。写真がない場合は空配列 */
+  /** 施術写真の一覧。sortOrder の昇順で、同じ sortOrder の写真は先に追加した写真が先に並ぶ。写真がない場合は空配列 */
   photos: ModelsTreatmentPhotoResponse[];
   /** レコード作成日時 */
   createdAt: string;

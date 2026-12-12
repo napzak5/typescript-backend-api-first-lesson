@@ -5,14 +5,14 @@
 import type { ModelsServiceCategoryType } from './modelsServiceCategoryType';
 
 /**
- * 顧客の基本的な好み - customers.preferences(jsonb) に保存する構造。
- * スタッフ指名や時間帯などの詳細な好み設定は customer_preferences で管理する
+ * 顧客の基本的な好み - 好みのサービスの種類とメモ。
+ * 指名を希望するスタッフや希望する時間帯は、これとは別の、顧客の好み設定(CustomerPreferencesResponse)が持つ
  */
 export interface ModelsCustomerBasicPreferences {
-  /** 希望するサービスの種類(サービスカテゴリ)の一覧。希望がない場合は空配列 */
+  /** 希望するサービスの種類(サービスカテゴリ)の一覧。同じ種類は繰り返せない。希望がない場合は空配列 */
   preferredServices: ModelsServiceCategoryType[];
   /**
-     * 好みや要望に関する備考。特記事項がない場合はnull
+     * 好みや要望に関する備考。空白だけの文字列は指定できない。特記事項がない場合はnull
      * @nullable
      */
   notes: string | null;

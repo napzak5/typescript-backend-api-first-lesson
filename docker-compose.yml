@@ -45,8 +45,12 @@ services:
       - beauty-salon-network
 
   # Keeps the files of the attachments: an S3-compatible object storage
-  # (SeaweedFS, all of it in one process). Reachable from this machine only,
-  # at http://localhost:8333; the bucket is created when it starts.
+  # (SeaweedFS, Apache-2.0, all of it in one process). Reachable from this
+  # machine only, at http://localhost:8333; the bucket is created when it
+  # starts. As it is set up by default, it allows every origin the preflight
+  # (OPTIONS) and the GET of a browser, so the frontend applications send and
+  # fetch files without a CORS rule. Not MinIO: its repository was archived in
+  # April 2026, and its Docker images are no longer published.
   storage:
     image: chrislusf/seaweedfs:4.54
     container_name: beauty-salon-storage

@@ -18,26 +18,34 @@ export type SalonCrudListParams = {
    * @maximum 100
    */
   limit?: ModelsSalonSearchRequestLimitParameter;
-  /** 取得開始位置を示すカーソル */
+  /** 取得開始位置を示すカーソル。前のページの最後のサロンのID */
   cursor?: ModelsSalonSearchRequestCursorParameter;
   /**
-   * 名称・説明文に対する部分一致キーワード(大文字小文字を区別しない)
+   * 名称と説明文に対する部分一致キーワード(大文字と小文字を区別しない。% と _ は、ただの文字として扱う)。名称のカナは検索しない。空白だけの文字列は指定できない
    * @minLength 1
    * @maxLength 100
    */
   keyword?: ModelsSalonSearchRequestKeywordParameter;
-  /** 都道府県名による絞り込み(完全一致) */
+  /**
+   * 都道府県名による絞り込み(完全一致)。空文字と空白だけの文字列は指定できない
+   * @minLength 1
+   * @maxLength 50
+   */
   prefecture?: ModelsSalonSearchRequestPrefectureParameter;
-  /** 市区町村名による絞り込み(完全一致) */
+  /**
+   * 市区町村名による絞り込み(完全一致)。空文字と空白だけの文字列は指定できない
+   * @minLength 1
+   * @maxLength 100
+   */
   city?: ModelsSalonSearchRequestCityParameter;
-  /** 予約受付中かどうかによる絞り込み */
+  /** 顧客からの予約を受け付けているかどうか(isActive)による絞り込み */
   isActive?: ModelsSalonSearchRequestIsActiveParameter;
   /**
-   * 最低評価値による絞り込み。評価のないサロンは除外される
+   * 評価(rating)がこの値以上のサロンに一致する。評価のないサロンは除外される
    * @minimum 0
    * @maximum 5
    */
   minRating?: ModelsSalonSearchRequestMinRatingParameter;
-  /** 特徴タグによる絞り込み。指定したタグをすべて持つサロンに一致する */
+  /** 特徴タグ(features)による絞り込み。指定したタグをすべて持つサロンに一致する。タグは完全一致で比べる。空白だけの文字列は指定できない */
   features?: ModelsSalonSearchRequestFeaturesParameter;
 };

@@ -212,7 +212,9 @@ type ChangePartProps = { salon: ModelsSalonResponse; categoryId: string }
 /**
  * The category of the address and the categories of the salon, both read
  * anew whenever the screen opens, so that what the form writes on is what
- * the menu holds now; the form once both were.
+ * the menu holds now; the form once both were. The category is not read
+ * again when the window comes back: the form compares what is sent with
+ * what it was opened with.
  */
 const ChangePart = ({ salon, categoryId }: ChangePartProps) => {
   const say = useSay()

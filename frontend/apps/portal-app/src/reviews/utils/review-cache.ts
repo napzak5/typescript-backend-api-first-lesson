@@ -37,6 +37,8 @@ export const afterReviewWrite = (
   const read: VisitReviewRead =
     review === null ? { type: 'none' } : { type: 'found', review }
   queryClient.setQueryData(reviewOfBookingKey(bookingId), read)
+  // Reset, not removed: a removal tells a list on the screen nothing, and
+  // it would go on showing what it read
   void queryClient.resetQueries({ queryKey: OWN_REVIEW_LISTS })
   for (const part of PARTS_OF_A_SALON) {
     queryClient.removeQueries({ queryKey: ['salons', salonId, part] })
@@ -106,6 +108,8 @@ export const afterReviewGone = (
   queryClient: QueryClient,
   { id, salonId }: Pick<ModelsReviewResponse, 'id' | 'salonId'>,
 ): void => {
+  // Taken out, not reset: the list keeps what it showed as its placeholder
+  // (`keepPreviousData`), and a reset list would go on showing the review
   queryClient.setQueriesData<InfiniteData<ReviewPage>>(
     { queryKey: ['salons', salonId, 'reviews'] },
     (read) =>

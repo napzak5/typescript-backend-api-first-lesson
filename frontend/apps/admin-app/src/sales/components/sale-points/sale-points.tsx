@@ -13,7 +13,9 @@ export type SalePointsProps = {
 
 /**
  * The points of the customer of a sale: what they used at the counter and
- * what they are given, each recorded for the sale.
+ * what they are given, each recorded for the sale. The two buttons stand
+ * below the sentence and not beside the heading of the card: on a narrow
+ * screen they do not fit beside it.
  */
 export const SalePoints = ({ usedHref, earnedHref }: SalePointsProps) => {
   const say = useSay()

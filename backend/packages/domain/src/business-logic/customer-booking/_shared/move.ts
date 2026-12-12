@@ -46,7 +46,13 @@ export type CustomerBookingToMove = Omit<BookingToMove, 'services'> & {
   services: readonly LineToMove[]
 }
 
-/** Who moves the booking, and the moment at which they do. */
+/**
+ * Who moves the booking, and the moment at which they do. The moment is
+ * read once, of the clock of the application, as the one the slots of a
+ * day are told by: whether the visit has begun and whether the slot it
+ * moves to is still ahead are decided at one moment. A cancellation asks
+ * about no slot, and is decided by the clock of the database.
+ */
 export type CustomerMover = {
   changedBy: UserId
   now: Date

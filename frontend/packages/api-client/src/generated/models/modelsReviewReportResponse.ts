@@ -9,14 +9,14 @@ import type { ModelsReviewReportStatusType } from './modelsReviewReportStatusTyp
 import type { ModelsUserId } from './modelsUserId';
 
 /**
- * レビュー通報レスポンス - review_reports テーブルの全カラムを返す。プロパティ名と null 許可は DB カラムと一致させている
+ * レビュー通報レスポンス - レビューへの通報1件と、その処理状態を返す
  */
 export interface ModelsReviewReportResponse {
   /** 通報を一意に識別するID */
   id: ModelsReviewReportId;
   /** 通報されたレビューのID */
   reviewId: ModelsReviewId;
-  /** 通報したアカウントのユーザーID */
+  /** 通報したアカウントのユーザーID。顧客もサロンも、アカウントで通報する */
   reportedBy: ModelsUserId;
   /** 通報の理由 */
   reason: ModelsReviewReportReasonType;

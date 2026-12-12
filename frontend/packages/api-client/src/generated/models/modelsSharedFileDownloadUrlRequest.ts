@@ -4,8 +4,7 @@
  */
 
 /**
- * 共有ファイルのダウンロード用URLの発行リクエスト - 共有リンクのトークンと、パスワード、URLの表示方法を指定する。
- * 全項目のキーが必須。パスワードがない場合は null を送る
+ * 共有ファイルのダウンロード用URLの発行リクエスト - 共有リンクのトークンと、パスワード、発行するURLがファイルを表示するか保存するかを指定する
  */
 export interface ModelsSharedFileDownloadUrlRequest {
   /**
@@ -15,12 +14,12 @@ export interface ModelsSharedFileDownloadUrlRequest {
      */
   token: string;
   /**
-     * 共有リンクのパスワード(1〜128文字)。パスワードで保護していないリンクでは null
+     * 共有リンクのパスワード。パスワードで保護していないリンクでは null(値を送っても見ない)
      * @minLength 1
      * @maxLength 128
      * @nullable
      */
   password: string | null;
-  /** trueの場合はブラウザ内で表示するためのURLを、falseの場合は保存(ダウンロード)するためのURLを発行する */
+  /** trueの場合はブラウザーの中で表示するためのURLを、falseの場合は元のファイル名で保存するためのURLを発行する */
   inline: boolean;
 }

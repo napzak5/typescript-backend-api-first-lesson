@@ -4,6 +4,6 @@
  */
 
 /**
- * 特徴タグによる絞り込み。指定したタグをすべて持つサロンに一致する
+ * 特徴タグ(features)による絞り込み。指定したタグをすべて持つサロンに一致する。タグは完全一致で比べる。空白だけの文字列は指定できない
  */
 export type ModelsSalonSearchRequestFeaturesParameter = string[];

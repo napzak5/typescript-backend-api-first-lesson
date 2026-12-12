@@ -67,7 +67,11 @@ const stockLevelsInOrder = (
   }
 }
 
-/** What a request states of a product. */
+/**
+ * What a request states of a product. Both schemas are built from it, and
+ * not the update from the create: the create has a check, and Zod makes no
+ * schema with a check partial.
+ */
 const statedOfProduct = {
   productCode: nonBlankText.max(100),
   name: nonBlankText.max(255),

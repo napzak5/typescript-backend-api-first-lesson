@@ -6,7 +6,7 @@ import type { ModelsInventoryStockCountDiscrepancy } from './modelsInventoryStoc
 import type { ModelsInventoryTransactionResponse } from './modelsInventoryTransactionResponse';
 
 /**
- * 棚卸の結果 - 記録した調整の在庫移動と、差異の一覧を返す
+ * 棚卸の結果 - 記録した調整の在庫移動と、差異の一覧を返す。どちらも、リクエストの items の順に並ぶ
  */
 export interface ModelsInventoryStockCountResponse {
   /** 差異を調整するために記録した在庫移動(transactionType が adjustment)の一覧。差異がない場合は空配列 */

@@ -166,6 +166,8 @@ export class AttachmentRepository implements IAttachmentRepository {
     })
   }
 
+  // The write is one conditional statement, as that of `markDeleted` is: no
+  // row is held across a call to the storage. The purge alone holds one.
   async markUploaded(
     id: AttachmentId,
   ): Promise<Result<DbAttachment | null, DomainError>> {

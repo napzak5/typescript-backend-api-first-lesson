@@ -6,9 +6,10 @@ import type { ModelsInventoryId } from './modelsInventoryId';
 import type { ModelsInventoryTransactionType } from './modelsInventoryTransactionType';
 
 /**
- * 在庫移動記録リクエスト - 1件の在庫移動(inventory_transactions の行)を記録し、対象在庫の在庫数を増減する。
- * 全項目のキーが必須。salonId・productId・lotNumber・expiryDate は対象在庫から、
- * balanceBefore・balanceAfter・totalCost はサーバーが計算して、performedBy は操作したアカウントから設定する
+ * 在庫移動記録リクエスト - 1件の在庫移動を記録し、対象在庫の在庫数を増減する。
+ * salonId・productId・lotNumber・expiryDate は対象在庫から、
+ * balanceBefore・balanceAfter・totalCost はサーバーが計算して、performedBy は操作したアカウントから設定する。
+ * 文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
  */
 export interface ModelsInventoryMovementRequest {
   /** 対象在庫 ID */
@@ -18,20 +19,19 @@ export interface ModelsInventoryMovementRequest {
   /**
      * 操作数量。在庫数の増減量で、入庫は正、出庫は負の値で指定する。0は指定できない。小数第2位まで。
      * purchase は正、sale・use・disposal は負でなければならない。adjustment・return・transfer はどちらの符号でもよい。
-     * 店舗の間の移動(transfer)は、移動元の店舗の在庫の負の transfer と、移動先の店舗の在庫の正の transfer の2件で記録する。
-     * 店舗の中で保管場所を変えるのは在庫の更新(location・shelf)で、在庫移動ではない
+     * サロンの間の移動(transfer)は、移動元のサロンの在庫の負の transfer と、移動先のサロンの在庫の正の transfer の2件を、別々のリクエストで記録する
      * @minimum -99999999.99
      * @maximum 99999999.99
      */
   quantity: number;
   /**
-     * 単価(円)。未設定の場合はnull。totalCost(unitCost と quantity の絶対値の積を四捨五入した値)が int32 の範囲に収まる値
+     * 単価(円)。未設定の場合はnull。totalCost(unitCost と quantity の絶対値の積を四捨五入した値)が 2147483647 以下になる値。超える場合の400は、その quantity で指定できる最大の単価を message で示す
      * @minimum 0
      * @nullable
      */
   unitCost: number | null;
   /**
-     * 関連する記録の種別 (例: purchase_order、treatment_record)。空白だけの文字列は指定できない。referenceId と両方を指定するか、両方を null にする。サーバーは指した記録があるかを確かめない
+     * 関連する記録の種別 (例: purchase_order、treatment_record)。referenceId と両方を指定するか、両方を null にする。サーバーは指した記録があるかを確かめない
      * @maxLength 50
      * @nullable
      */
@@ -42,7 +42,7 @@ export interface ModelsInventoryMovementRequest {
      */
   referenceId: string | null;
   /**
-     * 操作理由。空白だけの文字列は指定できない。adjustment と disposal では必須(null は400)。ほかの区分で未設定の場合はnull
+     * 操作理由。adjustment と disposal では必須(null は400)。ほかの区分で未設定の場合はnull
      * @nullable
      */
   reason: string | null;

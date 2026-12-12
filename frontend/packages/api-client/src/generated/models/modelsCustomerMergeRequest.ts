@@ -11,8 +11,8 @@ import type { ModelsCustomerMergeConflictResolutionType } from './modelsCustomer
 export interface ModelsCustomerMergeRequest {
   /** 統合後も残すメイン顧客ID。削除していない顧客 */
   primaryCustomerId: ModelsCustomerId;
-  /** 統合して論理削除するサブ顧客ID。削除していない顧客で、primaryCustomerId と異なる顧客を指定する */
+  /** 統合して削除するサブ顧客ID。削除していない顧客で、primaryCustomerId と異なる顧客を指定する */
   secondaryCustomerId: ModelsCustomerId;
-  /** 台帳の項目のうち、2件の顧客の両方が値を持ち、その値が異なる項目の優先ルール。好み設定が両方にあるときは、どちらの行を残すかにも使う(keep_newest は好み設定の updatedAt)。カルテとアレルギーには使わない */
+  /** 台帳の項目のうち、2件の顧客の両方が値を持ち、その値が異なる項目の優先ルール。好み設定が両方にあるときは、どちらの好み設定を残すかにも使う(希望するスタッフと避けるスタッフが別々の顧客から来ないように、まとめて選ぶ。keep_newest は、好み設定を最後に書いた時刻で比べる)。カルテとアレルギーには使わない */
   conflictResolution: ModelsCustomerMergeConflictResolutionType;
 }

@@ -234,7 +234,10 @@ const readStaffReviewSummary = async (
 /**
  * How each of the people of a salon was rated: the API counts the reviews
  * of one member at a request. One request that got no answer leaves them
- * all unread, so that the page says once what is missing.
+ * all unread, so that the page says once what is missing. Every opening of
+ * the page of a salon so costs a request for each of its people, which the
+ * limit of requests of the API (`RATE_LIMIT_MAX_REQUESTS`) has to leave
+ * room for.
  */
 export const readStaffRatings = async (
   staffIds: readonly string[],

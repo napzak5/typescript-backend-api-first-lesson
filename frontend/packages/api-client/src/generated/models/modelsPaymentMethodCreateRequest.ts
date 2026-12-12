@@ -5,57 +5,59 @@
 import type { ModelsPaymentMethodType } from './modelsPaymentMethodType';
 
 /**
- * 支払い方法新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * 支払い方法を持つサロンはパスの salonId で指定する。決済代行会社との接続設定(processorConfig)は指定できない
+ * 支払い方法新規登録リクエスト - 支払い方法を持つサロンはパスの salonId で指定する。
+ * 文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
  */
 export interface ModelsPaymentMethodCreateRequest {
   /** 支払い方法区分。登録のあとは変えられない */
   method: ModelsPaymentMethodType;
   /**
-     * 表示名。空白だけの文字列は指定できない
+     * 表示名。レジや画面に出す名前
      * @minLength 1
      * @maxLength 100
      */
   displayName: string;
   /**
-     * 説明。空白だけの文字列は指定できない。未設定の場合はnull
+     * 説明。未設定の場合はnull
+     * @minLength 1
      * @nullable
      */
   description: string | null;
   /**
-     * 決済代行会社の名称。空白だけの文字列は指定できない。決済代行会社を介さない場合、または記録しない場合はnull
+     * 決済代行会社の名称。決済代行会社を介さない場合、または記録しない場合はnull
+     * @minLength 1
      * @maxLength 100
      * @nullable
      */
   processorName: string | null;
   /**
-     * 決済手数料率(%)。小数第2位まで。記録しない場合はnull
+     * サロンが決済代行会社に払う決済手数料率(%)。小数第2位まで。記録しない場合はnull(0 は、手数料がないことを表す)
      * @minimum 0
      * @maximum 100
      * @nullable
      */
   fee: number | null;
   /**
-     * この支払い方法で受け付ける1回の支払いの最小金額。maximumAmount 以下。下限がない場合はnull
+     * この支払い方法で受け付ける1回の支払いの最小金額。maximumAmount 以下(同じ値でもよい)。下限がない場合はnull
      * @minimum 1
      * @nullable
      */
   minimumAmount: number | null;
   /**
-     * この支払い方法で受け付ける1回の支払いの最大金額。minimumAmount 以上。上限がない場合はnull
+     * この支払い方法で受け付ける1回の支払いの最大金額。minimumAmount 以上(同じ値でもよい)。上限がない場合はnull
      * @minimum 1
      * @nullable
      */
   maximumAmount: number | null;
-  /** オンラインの決済で使えるか */
+  /** オンラインの決済で受け付けるか。isOfflineEnabled と、両方を false にもできる */
   isOnlineEnabled: boolean;
-  /** 店頭の会計で使えるか */
+  /** 店頭の会計で受け付けるか */
   isOfflineEnabled: boolean;
   /**
-     * 表示順序
+     * 表示順序。ほかの支払い方法と同じ値でもよい
      * @minimum 0
      */
   sortOrder: number;
-  /** 有効フラグ */
+  /** 使っているか */
   isActive: boolean;
 }

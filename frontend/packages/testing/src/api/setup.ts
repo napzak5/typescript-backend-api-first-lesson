@@ -13,7 +13,9 @@ import { openTestApi } from './test-api'
 
 // What a test waits for comes from a real server on a real database. A
 // password is checked with argon2, which takes more than the second the
-// queries wait by default on a runner that runs other tests besides
+// queries wait by default on a runner that runs other tests besides.
+// `vi.waitFor` of Vitest does not read this setting: it gives up after one
+// second
 configure({ asyncUtilTimeout: 5_000 })
 // What follows a test is work of the same kind: the server copies the seeded
 // database and drops the one before. It is given the time of a test

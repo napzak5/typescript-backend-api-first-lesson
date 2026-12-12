@@ -9,18 +9,17 @@ import type { ModelsSalesDetail } from './modelsSalesDetail';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 売上レスポンス - sales テーブルの全カラムと、売上明細(sales_details)・決済取引(payment_transactions)を返す。
- * 1件の売上は1回の来店の会計を表す。プロパティ名と null 許可は DB カラムと一致させている
+ * 売上レスポンス - 1件の売上は、1回の会計を表す。明細(details)と決済取引(payments)を含む
  */
 export interface ModelsSaleResponse {
   /** 売上 ID */
   id: ModelsSaleId;
-  /** 売上番号。システムが採番し、すべての売上の間で一意 */
+  /** 売上番号。システムが SL-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての売上の間で一意。連番ではない */
   saleNumber: string;
   /** 会計を行ったサロン ID */
   salonId: ModelsSalonId;
   /**
-     * 会計した顧客の ID。顧客登録のない来店客の場合はnull
+     * 会計した顧客の ID。顧客を記録しない売上(顧客登録のない来店、店頭での物販)の場合はnull
      * @nullable
      */
   customerId: string | null;
@@ -34,7 +33,7 @@ export interface ModelsSaleResponse {
      * @nullable
      */
   bookingId: string | null;
-  /** 売上日。saleTime のサロンのタイムゾーンでの日付 */
+  /** 売上日。会計日時(saleTime)を、サロンのタイムゾーンで表した日付。売上を登録したとき(saleTime を更新したときは、そのとき)のタイムゾーンで決まり、あとでサロンのタイムゾーンを変えても変わらない */
   saleDate: string;
   /** 会計日時 */
   saleTime: string;
@@ -44,15 +43,15 @@ export interface ModelsSaleResponse {
   discountAmount: number;
   /** 消費税額。明細の taxAmount の合計 */
   taxAmount: number;
-  /** 合計金額。明細の totalAmount の合計 */
+  /** 合計金額。subtotal - discountAmount + taxAmount で、明細の totalAmount の合計と等しい */
   totalAmount: number;
   /**
-     * この会計で利用したポイント数。記録していない場合はnull
+     * この会計で利用したポイント数。会計の記録で、顧客のポイント残高は動かさない。記録していない場合はnull(0 とは区別する)
      * @nullable
      */
   pointsUsed: number | null;
   /**
-     * この会計で付与したポイント数。記録していない場合はnull
+     * この会計で付与したポイント数。会計の記録で、顧客のポイント残高は動かさない。記録していない場合はnull(0 とは区別する)
      * @nullable
      */
   pointsEarned: number | null;
@@ -77,7 +76,7 @@ export interface ModelsSaleResponse {
   notes: string | null;
   /** 売上明細の一覧。sortOrder の昇順で並ぶ */
   details: ModelsSalesDetail[];
-  /** この売上に対する決済取引の一覧。作成日時の昇順で並ぶ。支払いがない場合は空配列 */
+  /** この売上に対する決済取引の一覧。作成日時の昇順(同時刻はIDの昇順)で並ぶ。支払いがない場合は空配列 */
   payments: ModelsPaymentResponse[];
   /** レコード作成日時 */
   createdAt: string;

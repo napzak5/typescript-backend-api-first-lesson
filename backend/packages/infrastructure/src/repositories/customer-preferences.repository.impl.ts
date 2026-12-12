@@ -103,7 +103,10 @@ export class CustomerPreferencesRepository
       'Failed to find customer preferences',
       async (): Promise<CustomerPreferencesLookup> => {
         // Two queries and no join: a customer without a row is still a
-        // customer, and the columns of a row keep their types.
+        // customer, and the columns of a row keep their types. Drizzle
+        // answers the nested selection of a left-joined table with null
+        // when its first column is null, which `preferredStaffId` of a
+        // stored row may be.
         const [customer] = await this.db
           .select({ id: customers.id })
           .from(customers)

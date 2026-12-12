@@ -9,71 +9,70 @@ import type { ModelsStaffId } from './modelsStaffId';
 import type { ModelsTreatmentMaterial } from './modelsTreatmentMaterial';
 
 /**
- * 施術記録新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * 施術写真は登録後に写真追加の操作で追加する
+ * 施術記録新規登録リクエスト - 施術写真は、登録のあとで addPhotos で追加する
  */
 export interface ModelsTreatmentRecordCreateRequest {
   /** 紐づく予約 ID。施術中（in_progress）か完了（completed）の、施術記録がまだない予約を指定する */
   bookingId: ModelsBookingId;
-  /** 施術を受けた顧客 ID。予約の顧客と一致している必要がある */
+  /** 施術を受けた顧客 ID。予約の顧客を指定する */
   customerId: ModelsCustomerId;
-  /** 施術担当スタッフ ID。予約と同じサロンの、削除されていないスタッフを指定する。予約の担当でなくてもよい */
+  /** 施術担当スタッフ ID。予約と同じサロンの、削除されていないスタッフを指定する。アシスタントが自分のした施術を記録することがあるので、予約の担当でなくてもよい */
   staffId: ModelsStaffId;
   /**
-     * 施術で提供したサービス ID 一覧。予約と同じサロンの、削除されていないサービスを1件以上20件以下で指定する。予約の明細にないサービスも指定できる。同じサービスの繰り返しは指定できない
+     * 施術で提供したサービス ID 一覧。予約と同じサロンの、削除されていないサービスを指定する。来店中に施術を追加することがあるので、予約の明細にないサービスも指定できる。同じサービスの繰り返しは指定できない
      * @minItems 1
      * @maxItems 20
      */
   services: ModelsServiceId[];
   /**
-     * 施術で使った技法の名称の一覧（100文字まで）。20件まで。同じ名称の繰り返しは指定できない。記録しない場合は空配列
+     * 施術で使った技法の名称の一覧（名称は100文字まで。空白だけは指定できない）。同じ名称の繰り返しは指定できない（大文字と小文字は区別する）。記録しない場合は空配列
      * @maxItems 20
      */
   techniques: string[];
   /**
-     * 施術前のカウンセリング内容のメモ。記録しない場合はnull
+     * 施術前のカウンセリング内容のメモ（空白だけは指定できない）。記録しない場合はnull
      * @nullable
      */
   consultationNotes: string | null;
   /**
-     * 施術のときの頭皮の状態。記録しない場合はnull
+     * 施術のときの頭皮の状態（空白だけは指定できない）。スタッフが見た状態を、その言葉で書く。記録しない場合はnull
      * @nullable
      */
   scalpCondition: string | null;
   /**
-     * 施術のときの毛髪の状態。記録しない場合はnull
+     * 施術のときの毛髪の状態（空白だけは指定できない）。スタッフが見た状態を、その言葉で書く。記録しない場合はnull
      * @nullable
      */
   hairCondition: string | null;
   /**
-     * カラー剤の配合。カラーをしない施術や記録しない場合はnull
+     * カラー剤の配合（空白だけは指定できない）。カラーをしない施術や記録しない場合はnull
      * @nullable
      */
   colorFormula: string | null;
   /**
-     * 施術の処理時間（分）。記録しない場合はnull
+     * 施術にかかった時間（分）。1日を超える施術はないので、1日の分数まで。記録しない場合はnull
      * @minimum 0
      * @maximum 1440
      * @nullable
      */
   processingTime: number | null;
   /**
-     * 施術結果のメモ。特記事項がない通常施術の場合はnull
+     * 施術結果のメモ（空白だけは指定できない）。特記事項がない通常施術の場合はnull
      * @nullable
      */
   resultNotes: string | null;
   /**
-     * 次回来店の推奨日。予約の日より前の日は指定できない。特に提案事項がない場合はnull
+     * 次回来店の推奨日。予約の日か、それより後の日を指定する。特に提案事項がない場合はnull
      * @nullable
      */
   nextRecommendedDate: string | null;
   /**
-     * 次回来店時に推奨するサービス ID の一覧。予約と同じサロンのサービスを20件まで指定する。同じサービスの繰り返しは指定できない。提案事項がない場合は空配列
+     * 次回来店時に推奨するサービス ID の一覧。予約と同じサロンの、削除されていないサービスを指定する。同じサービスの繰り返しは指定できない。提案事項がない場合は空配列
      * @maxItems 20
      */
   nextRecommendedServices: ModelsServiceId[];
   /**
-     * ホームケアの提案内容。提案事項がない場合はnull
+     * ホームケアの提案内容（空白だけは指定できない）。提案事項がない場合はnull
      * @nullable
      */
   homeCareSuggestions: string | null;
@@ -85,12 +84,12 @@ export interface ModelsTreatmentRecordCreateRequest {
      */
   customerSatisfaction: number | null;
   /**
-     * 担当スタッフによる施術の自己評価・申し送り。記録しない場合はnull
+     * 担当スタッフによる施術の自己評価・申し送り（空白だけは指定できない）。記録しない場合はnull
      * @nullable
      */
   staffEvaluation: string | null;
   /**
-     * 施術で使用した商材の一覧。50件まで。指定した順に保存する。商材を使用しない施術の場合は空配列
+     * 施術で使用した商材の一覧。指定した順に保存する。商材を使用しない施術の場合は空配列
      * @maxItems 50
      */
   materials: ModelsTreatmentMaterial[];

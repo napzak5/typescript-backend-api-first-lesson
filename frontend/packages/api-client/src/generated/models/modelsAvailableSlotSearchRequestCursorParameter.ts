@@ -4,6 +4,6 @@
  */
 
 /**
- * 取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor` を指定する。ページの最後の枠を表す `<startTime>_<staffId>` の形で、その枠より後の枠から返す
+ * 取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor` を指定する。枠にはIDがないので、ページの最後の枠を表す `<startTime>_<staffId>` の形で、その枠より後の枠から返す。その枠が、前のページを読んだあとに埋まっていても、続きを返す。この形でない値は400(`custom`)
  */
 export type ModelsAvailableSlotSearchRequestCursorParameter = string;

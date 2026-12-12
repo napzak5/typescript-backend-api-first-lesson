@@ -3,7 +3,9 @@ import { z } from 'zod'
 
 /**
  * How columns are read whose representation in the database differs from the
- * one in the API.
+ * one in the API. A conversion is a parse and not a cast: a cast would claim
+ * what the value is, and the schema checks it. The `pipe` refuses what did
+ * not convert (`NaN`, an invalid date).
  */
 
 /** `numeric` is read as a string and returned as a number. */

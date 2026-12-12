@@ -193,6 +193,11 @@ const JoinWithAccount = ({ token, invitation, onEnd }: StepProps) => {
   )
 }
 
+/**
+ * The way on to the admin application. The browser keeps a session for one
+ * application (one origin), so whoever took the invitation signs in there,
+ * also when they were signed in here to take it.
+ */
 const ToAdmin = () => {
   const say = useSay()
 

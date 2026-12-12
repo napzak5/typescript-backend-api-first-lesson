@@ -4,6 +4,6 @@
  */
 
 /**
- * 仕入先名による絞り込み(完全一致)
+ * 仕入先の名前による絞り込み(完全一致。空白だけは指定できない)
  */
 export type ModelsPurchaseOrderSearchRequestSupplierParameter = string;

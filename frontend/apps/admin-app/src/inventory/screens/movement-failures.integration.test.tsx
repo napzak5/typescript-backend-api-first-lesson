@@ -148,7 +148,9 @@ describe('the movements of a row, when something fails or changes meanwhile, aga
     })
 
     it('should say that the movements after a page could not be read, and read them when asked again', async () => {
-      // Arrange: 26 movements, of which the API cannot read the page after the first
+      // Arrange: 26 movements, of which the API cannot read the page after the first.
+      // The movements are the latest first, and a moment made `infinity`
+      // (`unreadable`) would come first: the table goes as the page is asked for
       const user = userEvent.setup()
       const rowId = await rowIdOf(TOKYO, 'COLOR001')
       await purchasedEarlier(rowId)

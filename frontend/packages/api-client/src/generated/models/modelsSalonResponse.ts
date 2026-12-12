@@ -7,11 +7,10 @@ import type { ModelsOpeningHours } from './modelsOpeningHours';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * サロンレスポンス - salons テーブルの公開カラムと、営業日カレンダー(opening_hours)を返す。
- * プロパティ名と null 許可は DB カラムと一致させている。
+ * サロンレスポンス - サロン(店舗)と、その営業日カレンダーを返す
  */
 export interface ModelsSalonResponse {
-  /** サロンを一意に識別するID */
+  /** サロン ID */
   id: ModelsSalonId;
   /** 公式名称またはブランド名称 */
   name: string;
@@ -58,7 +57,7 @@ export interface ModelsSalonResponse {
      * @nullable
      */
   alternativePhone: string | null;
-  /** 問い合わせ用メールアドレス。削除されていないサロンの間で一意 */
+  /** 問い合わせ用メールアドレス。削除されていないサロンの間で一意(大文字と小文字は区別する) */
   email: string;
   /**
      * 公式サイトのURL。未設定の場合はnull
@@ -70,36 +69,36 @@ export interface ModelsSalonResponse {
      * @nullable
      */
   logoUrl: string | null;
-  /** 店舗写真や内装画像のURL一覧 */
+  /** 店舗写真や内装画像のURL一覧。保存した順。ない場合は空配列 */
   imageUrls: string[];
-  /** サービスやこだわりポイント等の特徴タグ一覧 */
+  /** サービスやこだわりポイント等の特徴タグ一覧。保存した順。ない場合は空配列 */
   features: string[];
-  /** Wi-Fi・駐車場などの設備タグ一覧 */
+  /** Wi-Fi・駐車場などの設備タグ一覧。保存した順。ない場合は空配列 */
   amenities: string[];
   /**
-     * 曜日別の通常営業時間。未設定の場合はnull
+     * 曜日ごとの通常の営業時間。営業日カレンダー(openingHours)に行のない日は、その曜日の設定で営業時間が決まり、設定のない曜日は休業。未設定の場合はnullで、カレンダーに行のある日だけ営業する
      * @nullable
      */
   businessHours: ModelsBusinessHours[] | null;
   /**
-     * 顧客レビューの全体満足度評価(overallRating)の平均値。小数第2位に四捨五入する。レビューを投稿したトランザクションが数え直す。レビュー未登録の場合はnull
+     * サロンのレビューの全体満足度評価(overallRating)の平均を、小数第2位までに丸めた値。レビューの投稿、修正、削除のたびに数え直す。レビューがない場合はnull
      * @nullable
      */
   rating: number | null;
-  /** 顧客レビューの件数。レビューを投稿したトランザクションが数え直す */
+  /** サロンのレビューの件数。レビューの投稿、修正、削除のたびに数え直す */
   reviewCount: number;
   /** 営業時間と、予約の来店日の基準となるIANAタイムゾーンID(例: Asia/Tokyo) */
   timezone: string;
   /** 料金表示に使用する通貨コード(ISO 4217) */
   currency: string;
-  /** 消費税率(%) */
+  /** 消費税率(%)。予約と売上の税額の計算に使う */
   taxRate: number;
-  /** 予約受付中かどうか */
+  /** 顧客からの予約を受け付けているかどうか。false のサロンには空き枠がなく、顧客は自分で予約を入れられない。サロンが予約台帳に入れる予約には影響しない */
   isActive: boolean;
-  /** 日付単位の営業日カレンダー */
+  /** 日付ごとの営業時間(営業日カレンダー)。日付の昇順。行のある日は、曜日ごとの営業時間(businessHours)によらず、その行だけで営業時間が決まる。ない場合は空配列 */
   openingHours: ModelsOpeningHours[];
   /** レコード作成日時 */
   createdAt: string;
-  /** レコード最終更新日時 */
+  /** レコード最終更新日時。レビューによって rating か reviewCount が変わったときも、その日時になる */
   updatedAt: string;
 }

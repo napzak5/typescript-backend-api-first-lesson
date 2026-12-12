@@ -4,6 +4,6 @@
  */
 
 /**
- * 取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor`(その顧客の版の ID)を指定する
+ * 取得開始位置を示すカーソル(その顧客の版の ID)
  */
 export type ModelsCustomerVersionSearchRequestCursorParameter = string;

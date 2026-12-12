@@ -24,12 +24,12 @@ export interface ModelsCustomerDataExportResponse {
   /** 台帳の顧客(スタッフ専用の項目を含む) */
   customer: ModelsCustomerResponse;
   /**
-     * 顧客に紐づいたログインアカウント。紐づいていない場合はnull
+     * 顧客をプロフィールにしているログインアカウント(顧客の userId のアカウント)。パスワードやトークンは含まない。なければnull
      * @nullable
      */
   account: ModelsUserResponse | null;
   /**
-     * 好み設定。設定がない場合はnull
+     * 好み設定。好み設定の取得は、何も設定していない顧客にも空の好み設定を返すが、出力は、保有していないことを null で表す
      * @nullable
      */
   preferences: ModelsCustomerPreferencesResponse | null;
@@ -50,7 +50,7 @@ export interface ModelsCustomerDataExportResponse {
   reviews: ModelsReviewResponse[];
   /** 顧客が参考になったと評価したレビューの ID */
   helpfulReviewIds: ModelsReviewId[];
-  /** 施術記録(写真の情報を含む) */
+  /** 施術記録(使った商材と、写真の情報を含む。写真は URL で、ファイルは含まない) */
   treatmentRecords: ModelsTreatmentRecordResponse[];
   /** 台帳の版(変更履歴) */
   versions: ModelsCustomerVersionResponse[];

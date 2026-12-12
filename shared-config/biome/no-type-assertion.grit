@@ -1,7 +1,9 @@
 language js
 
 // CLAUDE.md, absolute rules: no type assertions. `as const` is one of them;
-// `satisfies` is not.
+// `satisfies` is not: it checks the type of an expression and leaves it as it
+// is. A non-null assertion (`!`) is reported by `noNonNullAssertion` of
+// `biome.json`, in every file.
 or {
   TsAsExpression(),
   TsTypeAssertionExpression()

@@ -101,6 +101,8 @@ const VersionPart = ({
   const user = useSignedInUser()
   const keeper = user !== undefined && mayKeepCustomers(user.role)
   const me = user?.id
+  // A version does not change once it is written: unlike the history, it
+  // is not read anew whenever the screen opens
   const read = useQuery({
     queryKey: versionKeyOf(customerId, number),
     queryFn: () => readVersion(customerId, number),

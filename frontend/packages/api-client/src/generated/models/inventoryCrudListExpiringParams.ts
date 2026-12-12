@@ -19,7 +19,7 @@ export type InventoryCrudListExpiringParams = {
   /** サロン (店舗) の ID。 */
   salonId: ModelsInventoryExpiringSearchRequestSalonIdParameter;
   /**
-   * サロンのタイムゾーンでの今日から何日後までに使用期限を迎える在庫を対象とするか (0〜365、両端を含む)。期限切れの在庫も含む
+   * サロンのタイムゾーンでの今日から何日後までに使用期限を迎える在庫を対象とするか。0は、今日までに期限の来る在庫。既定の30日は、在庫アラートの期限間近(expiring)と同じ日数
    * @minimum 0
    * @maximum 365
    */

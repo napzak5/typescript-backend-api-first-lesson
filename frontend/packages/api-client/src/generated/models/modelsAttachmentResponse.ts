@@ -8,14 +8,14 @@ import type { ModelsAttachmentStatusType } from './modelsAttachmentStatusType';
 import type { ModelsUserId } from './modelsUserId';
 
 /**
- * 添付ファイル - attachments の行。ファイルの中身は、オブジェクトストレージにある。
- * 保存先のキーは内部の値で、レスポンスに含めない。すべてのプロパティがあり、値がないものは null
+ * 添付ファイル - サロンが扱うファイル1つについて、分かっていること(名前、種類、サイズ、状態)。
+ * ファイルの中身は含まない。保存先での場所は、サーバーが決める値で、これも含まない
  */
 export interface ModelsAttachmentResponse {
   /** 添付ファイルの ID */
   id: ModelsAttachmentId;
   /**
-     * ファイルが属するサロンの ID。サロンに属さないファイル(admin だけが扱える)はnull
+     * ファイルが属するサロンの ID。サロンに属さないファイル(管理者だけが扱える)はnull
      * @nullable
      */
   salonId: string | null;
@@ -23,7 +23,7 @@ export interface ModelsAttachmentResponse {
   filename: string;
   /** ファイルの種類 */
   contentType: ModelsAttachmentContentType;
-  /** ファイルのサイズ(バイト)。1〜10,485,760(10 MiB) */
+  /** ファイルのサイズ(バイト) */
   size: number;
   /** 添付ファイルの状態 */
   status: ModelsAttachmentStatusType;

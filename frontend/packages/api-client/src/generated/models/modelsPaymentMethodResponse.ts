@@ -7,9 +7,7 @@ import type { ModelsPaymentMethodType } from './modelsPaymentMethodType';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 支払い方法レスポンス - payment_methods テーブルの1行。サロンが会計で使う支払い方法を表す。
- * 決済代行会社との接続設定(processorConfig)は返さない。
- * プロパティ名と null 許可は DB カラムと一致させている
+ * 支払い方法レスポンス - サロンが会計で受け付ける支払いの手段1件を表す
  */
 export interface ModelsPaymentMethodResponse {
   /** 支払い方法 ID */
@@ -18,7 +16,7 @@ export interface ModelsPaymentMethodResponse {
   salonId: ModelsSalonId;
   /** 支払い方法区分。登録のあとは変わらない */
   method: ModelsPaymentMethodType;
-  /** 表示名 */
+  /** 表示名。レジや画面に出す名前 */
   displayName: string;
   /**
      * 説明。未設定の場合はnull
@@ -31,7 +29,7 @@ export interface ModelsPaymentMethodResponse {
      */
   processorName: string | null;
   /**
-     * 決済手数料率(%)。記録していない場合はnull
+     * サロンが決済代行会社に払う決済手数料率(%)。記録するだけの値で、支払いの金額には使わない。記録していない場合はnull(0 は、手数料がないことを表す)
      * @nullable
      */
   fee: number | null;
@@ -45,13 +43,13 @@ export interface ModelsPaymentMethodResponse {
      * @nullable
      */
   maximumAmount: number | null;
-  /** オンラインの決済で使えるか */
+  /** オンラインの決済で受け付けるか。画面が選択肢を絞るための設定で、支払いの記録は確かめない */
   isOnlineEnabled: boolean;
-  /** 店頭の会計で使えるか */
+  /** 店頭の会計で受け付けるか。画面が選択肢を絞るための設定で、支払いの記録は確かめない */
   isOfflineEnabled: boolean;
-  /** 表示順序 */
+  /** 表示順序。ほかの支払い方法と同じ値のこともある */
   sortOrder: number;
-  /** 有効フラグ。無効な支払い方法は新しい支払いに使えない */
+  /** 使っているか。使っていない(false)支払い方法では、支払いを記録できない */
   isActive: boolean;
   /** レコード作成日時 */
   createdAt: string;

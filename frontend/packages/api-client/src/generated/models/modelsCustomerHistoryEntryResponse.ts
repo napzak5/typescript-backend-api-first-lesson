@@ -8,26 +8,26 @@ import type { ModelsCustomerVersionId } from './modelsCustomerVersionId';
 import type { ModelsCustomerVersionOperationType } from './modelsCustomerVersionOperationType';
 
 /**
- * 顧客の変更履歴の 1 項目 - customer_versions の 1 行の、誰がいつどの操作をしたかと、前の版から変わった項目
+ * 顧客の変更履歴の 1 項目 - 1 つの版の、誰がいつどの操作をしたかと、前の版から変わった項目
  */
 export interface ModelsCustomerHistoryEntryResponse {
   /** 版の ID */
   id: ModelsCustomerVersionId;
   /** 顧客 ID */
   customerId: ModelsCustomerId;
-  /** 版の番号。顧客ごとに 1 から数える */
+  /** 版の番号。顧客ごとに 1 から、書き込んだ順に、欠けも重なりもなく数える */
   version: number;
   /** 版を作った操作 */
   operation: ModelsCustomerVersionOperationType;
   /**
-     * 操作したユーザーの ID。記録を始める前の値(baseline)の場合はnull
+     * 操作したユーザーの ID。顧客本人がプロフィールを作成・更新した版では、本人のアカウント。記録を始める前の値(baseline)の場合はnull
      * @nullable
      */
   changedBy: string | null;
-  /** 操作した日時 */
+  /** 操作した日時。書き込んだあとの顧客の updatedAt と同じで、版の番号の順と日時の順は一致する */
   changedAt: string;
   /**
-     * 前の版と値の違う台帳の項目(顧客のレスポンスのプロパティの順)。update の版のときだけ返し、ほかの操作と、前の版がない版の場合はnull
+     * 前の版と値の違う台帳の項目(顧客のレスポンスのプロパティの順)。update と merge の版のときだけ返し、値を変えなかった更新では空配列。ほかの操作と、前の版がない版の場合はnull
      * @nullable
      */
   changes: ModelsCustomerVersionChangeResponse[] | null;

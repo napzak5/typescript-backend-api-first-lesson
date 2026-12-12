@@ -6,13 +6,13 @@ import type { ModelsInventoryValueReportCategory } from './modelsInventoryValueR
 
 /**
  * 在庫評価額レポート - 在庫数量に商品の仕入価格(purchasePrice)を掛けた評価額を集計する。
- * 仕入価格が未設定の商品は評価額0として数える
+ * 仕入価格が未設定の商品は、評価額0として数え、品目数には数える
  */
 export interface ModelsInventoryValueReportResponse {
   /** 在庫評価額の合計(円)。categories の value の合計 */
   totalValue: number;
   /** 集計した在庫品目数。categories の itemCount の合計 */
   totalItems: number;
-  /** カテゴリ別の集計。在庫のある商品のないカテゴリは含めない。評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後) */
+  /** カテゴリ別の集計。在庫のある商品のないカテゴリは含めない。一致するものがなければ空配列で、合計は0。並びは getValueReport に書く */
   categories: ModelsInventoryValueReportCategory[];
 }

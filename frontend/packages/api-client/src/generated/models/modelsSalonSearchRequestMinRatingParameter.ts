@@ -4,6 +4,6 @@
  */
 
 /**
- * 最低評価値による絞り込み。評価のないサロンは除外される
+ * 評価(rating)がこの値以上のサロンに一致する。評価のないサロンは除外される
  */
 export type ModelsSalonSearchRequestMinRatingParameter = number;

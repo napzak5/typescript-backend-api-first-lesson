@@ -38,6 +38,11 @@ export type ProblemContext = Pick<
   'instance' | 'correlationId' | 'timestamp'
 >
 
+/**
+ * The status and the texts of each kind of error. The match is exhaustive:
+ * a new kind of error does not compile until it has a status here, and a
+ * domain that adds no kind changes nothing in this file.
+ */
 const toProblem = (error: ApiError, language: Locale): Problem => {
   const said = (text: LocalizedText): string => textIn(text, language)
 

@@ -31,7 +31,9 @@ export type AttachmentUploadProps = Pick<FormProps, 'pending' | 'onSubmit'> & {
  * time, of a kind and a size the API takes, which the button sends. The
  * control offers the files of those kinds, and the description says what
  * they are, and who sees them. The file chosen is told as it is chosen:
- * the screen keeps it, and reads it when the form is sent.
+ * the screen keeps it, and reads it when the form is sent. (The values of
+ * the form would not do: in jsdom they do not hold the file that a test
+ * chose with `user.upload`.)
  */
 export const AttachmentUpload = ({
   message,

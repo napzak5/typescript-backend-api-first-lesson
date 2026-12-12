@@ -63,7 +63,10 @@ const RECORD_AGAIN =
 /**
  * Holds the readings of the record of a customer until `release` is
  * called: a screen that opens meanwhile shows what was read of the
- * customer before, as it does when the reading is slow.
+ * customer before, as it does when the reading is slow. Unheld, the answer
+ * comes before or after the next screen opens, as the machine is loaded;
+ * held, a screen that shows the old value fails every run, not once in a
+ * while. The API still answers every request: only when is fixed.
  */
 const holdReadingsOf = (customerId: string): (() => void) => {
   const answer = globalThis.fetch

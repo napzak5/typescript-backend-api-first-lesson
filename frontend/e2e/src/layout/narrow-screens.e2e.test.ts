@@ -52,7 +52,8 @@ const idOf = async (
 /**
  * Opens each screen and measures it once it has read what it shows. The
  * test knows the heading of a screen and nothing of its content, so it
- * waits until the page asks the API for nothing more.
+ * waits until the page asks the API for nothing more: the one place where
+ * a browser test waits for the network and not for what is shown.
  */
 const measureScreens = async (
   page: Page,

@@ -5,7 +5,7 @@
 import type { ModelsReviewSummaryResponseRatingDistribution } from './modelsReviewSummaryResponseRatingDistribution';
 
 /**
- * レビュー集計レスポンス - サロンまたはスタッフのレビューから平均評価や件数分布を算出し、ダッシュボードやランキング表示に活用する
+ * レビュー集計レスポンス - サロンまたはスタッフのレビューの、平均評価、件数、評価値ごとの件数を返す
  */
 export interface ModelsReviewSummaryResponse {
   /**

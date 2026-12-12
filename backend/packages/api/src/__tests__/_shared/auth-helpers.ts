@@ -20,7 +20,11 @@ export const AUTH = '/api/v1/auth'
 /** Where the operations of administrators on accounts are mounted. */
 export const ADMIN_AUTH = '/api/v1/admin/auth'
 
-/** The password of every user the helpers insert. */
+/**
+ * The password of every user the helpers insert. The API refuses it as a
+ * new password, for it is a well-known one: a test that registers a user or
+ * sets a password through the API sends another.
+ */
 export const PASSWORD = 'correct horse battery staple'
 
 type NewUser = typeof users.$inferInsert
@@ -73,7 +77,12 @@ export const passwordHashOf = async (password: string): Promise<string> => {
   return hashed.data
 }
 
-/** An instant relative to now, in ISO 8601. */
+/**
+ * An instant relative to now, in ISO 8601: for one that has to lie before
+ * or after the present of the application under test, which reads the
+ * system clock (an expired token, the end of a lock). Other dates of a test
+ * are fixed.
+ */
 export const minutesFromNow = (minutes: number): string =>
   new Date(Date.now() + minutes * 60_000).toISOString()
 
@@ -235,7 +244,11 @@ export const insertCustomer = async (db: Database): Promise<string> => {
 
 export type TestUser = { id: string; email: string }
 
-/** An active, verified customer with `PASSWORD`, unless overridden. */
+/**
+ * An active, verified customer with `PASSWORD`, unless overridden. A user is
+ * inserted as a row: registration creates customers alone, and one cannot
+ * sign in before the address is confirmed.
+ */
 export const insertUser = async (
   db: Database,
   overrides: Partial<NewUser> = {},

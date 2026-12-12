@@ -34,7 +34,9 @@ export type AuthenticationFailure =
  * stored data that does not have the shape the schema promises
  * (`parseStored`); its `cause` is for logs and is never sent to a client.
  * `storage` is a call to the object storage that failed; its `cause` is
- * for logs as well. `forbidden`
+ * for logs as well. The `message` of these two is for the log too, in
+ * English: a string, where every text a client is told is a
+ * `LocalizedText`. `forbidden`
  * means the actor is known and may not do this. `conflict` means the
  * request is fine and what it acts on is not in a state that allows it;
  * its `message` says why, in every language.

@@ -27,12 +27,15 @@ export interface ModelsOpeningHours {
   /** 祝日・休業日かどうかを示すフラグ。trueのときだけ、開店時刻と閉店時刻を省いて終日休業にできる。時刻を指定した場合は、祝日の営業を表す */
   isHoliday: boolean;
   /**
-     * 祝日名称や社内呼称など、祝日・休業日の理由。通常営業日または理由不要の場合はnull
+     * 祝日名称や社内呼称など、祝日・休業日の理由。空白だけの文字列は指定できない。通常営業日または理由不要の場合はnull
+     * @minLength 1
+     * @maxLength 100
      * @nullable
      */
   holidayName: string | null;
   /**
-     * 備考や注意事項。特記事項がない場合はnull
+     * 備考や注意事項。空白だけの文字列は指定できない。特記事項がない場合はnull
+     * @minLength 1
      * @nullable
      */
   notes: string | null;

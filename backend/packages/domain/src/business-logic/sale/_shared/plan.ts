@@ -80,6 +80,10 @@ const sumOf = (amounts: readonly number[]): number =>
  * column holds, so the lines of a sale are summed exactly. The discount
  * of a sale is within its subtotal and its tax within its total, because
  * those of every line are; neither needs a look of its own.
+ *
+ * No constraint of the database holds a sale to its lines, which are rows
+ * of another table: the two agree because the sums are made here, from the
+ * lines that are written with the sale in one transaction.
  */
 export const summed = (
   details: readonly RequestedSalesDetail[],

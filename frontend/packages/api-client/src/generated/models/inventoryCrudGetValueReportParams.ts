@@ -9,7 +9,7 @@ export type InventoryCrudGetValueReportParams = {
   /** サロン (店舗) の ID。 */
   salonId: ModelsInventoryValueReportRequestSalonIdParameter;
   /**
-   * 商品カテゴリによる絞り込み(完全一致)。空白だけの文字列は指定できない
+   * 商品カテゴリによる絞り込み(完全一致。大文字と小文字、前後の空白も区別する)。空白だけの文字列は指定できない
    * @minLength 1
    * @maxLength 100
    */

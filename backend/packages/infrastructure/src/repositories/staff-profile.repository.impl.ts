@@ -15,7 +15,11 @@ import { CLOCK } from '../database/clock'
 import { totalOf } from '../database/count'
 import type { Database } from '../database/index'
 
-/** The columns customers are shown; no other column of `staff` is read. */
+/**
+ * The columns customers are shown; no other column of `staff` is read.
+ * Each is named: a column that the ledger gets later is not shown until it
+ * is named here and in the read mapper.
+ */
 const profileColumns = {
   id: staff.id,
   salonId: staff.salonId,
@@ -66,7 +70,10 @@ export class StaffProfileRepository implements IStaffProfileRepository {
   ): Promise<Result<DbStaffProfile | null, DomainError>> {
     return attempt('Failed to update staff profile', async () => {
       // One statement: a staff member who stops being shown while it runs
-      // is either written before that or not at all.
+      // is either written before that or not at all. It waits for a write
+      // of the staff member that is under way (the ledger, a deactivation,
+      // a deletion) and looks at the row again afterwards. The salon is
+      // only read, so a deletion of the salon is not waited for.
       const [profile] = await this.db
         .update(staff)
         .set({ ...changes, updatedAt: CLOCK })

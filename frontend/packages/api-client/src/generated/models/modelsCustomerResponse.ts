@@ -12,15 +12,14 @@ import type { ModelsMembershipTierType } from './modelsMembershipTierType';
 import type { ModelsScalpConditionType } from './modelsScalpConditionType';
 
 /**
- * 顧客レスポンス - customers テーブルの公開カラムを返す。スタッフ専用の項目(internalNotes)を含むので、顧客本人には返さない。
- * プロパティ名と null 許可は DB カラムと一致させている。
- * 来店回数やポイントなどの集計値は他の機能が更新し、リクエストでは変更できない
+ * 顧客レスポンス - 顧客台帳の顧客。スタッフ専用の項目(internalNotes など)を含むので、顧客本人には返さない。
+ * 来店回数と来店日は予約が、ポイントはポイントの取引が決め、リクエストでは変更できない
  */
 export interface ModelsCustomerResponse {
   /** 顧客を一意に識別するID。システム内で重複しない識別子 */
   id: ModelsCustomerId;
   /**
-     * ログインに使うユーザーアカウントのID。紐づけは認証機能が行う。ログインアカウントを持たない顧客の場合はnull
+     * この顧客をプロフィールにしているログインアカウントのID。本人がプロフィールを作成したとき(台帳の顧客を引き継いだときを含む)に決まり、顧客の登録と更新では変更できない。どのアカウントのプロフィールでもない顧客はnull
      * @nullable
      */
   userId: string | null;
@@ -38,12 +37,12 @@ export interface ModelsCustomerResponse {
      * @nullable
      */
   lastNameKana: string | null;
-  /** 主要連絡先として利用するメールアドレス。小文字で保存され、削除されていない顧客の間で一意 */
+  /** 主要連絡先として利用するメールアドレス。小文字で保存され、削除されていない顧客の間で一意。削除した顧客のメールアドレスは、同じ人がもう一度登録できるように、別の顧客が使える */
   email: string;
-  /** 主要連絡先として利用する電話番号 */
+  /** 主要連絡先として利用する電話番号。数字、空白、-、+、(、) で書き、数字は10桁以上 */
   phoneNumber: string;
   /**
-     * 緊急連絡用などの予備電話番号。未登録の場合はnull
+     * 緊急連絡用などの予備電話番号。書き方は phoneNumber と同じ。未登録の場合はnull
      * @nullable
      */
   alternativePhone: string | null;
@@ -106,12 +105,12 @@ export interface ModelsCustomerResponse {
   /** 分類用タグ。顧客をグループ化するためのラベル。タグがない場合は空配列 */
   tags: string[];
   /**
-     * 紹介元顧客ID。紹介元の顧客があとで削除されても値は残る。紹介ではない場合はnull
+     * 紹介元顧客ID。登録や更新の時点の事実として保存するので、紹介元の顧客があとで削除されても値は残る。2人が互いを紹介元にするような循環は確かめない。紹介ではない場合はnull
      * @nullable
      */
   referredBy: string | null;
   /**
-     * この顧客が他の顧客を紹介するときに使う紹介コード。削除済みを含むすべての顧客の間で一意。未発行の場合はnull
+     * この顧客が他の顧客を紹介するときに使う紹介コード。削除された顧客を含む、すべての顧客の間で一意。人に配ったあとも出回るので、顧客を削除しても、別の顧客には使えない。未発行の場合はnull
      * @nullable
      */
   referralCode: string | null;
@@ -131,13 +130,13 @@ export interface ModelsCustomerResponse {
      * @nullable
      */
   lastVisitDate: string | null;
-  /** 総来店回数。完了(completed)した予約の数 */
+  /** 総来店回数。完了(completed)した予約の数。どのサロンの予約も数える */
   visitCount: number;
-  /** 無断キャンセル回数。顧客が来店しなかった(no_show)予約の数 */
+  /** 無断キャンセル回数。顧客が来店しなかった(no_show)予約の数。どのサロンの予約も数える */
   noShowCount: number;
-  /** キャンセル回数。キャンセル(cancelled)された予約の数 */
+  /** キャンセル回数。キャンセル(cancelled)された予約の数。どのサロンの予約も数える */
   cancellationCount: number;
-  /** アクティブな顧客かどうか */
+  /** アクティブな顧客かどうか。customerStatus とは独立した値。false の顧客は、customerStatus が inactive・blacklisted の顧客と同じく、自分では予約を入れられない */
   isActive: boolean;
   /** 髪質タイプ。髪のクセや形状の分類。未登録の場合はnull */
   hairType: ModelsHairType | null;

@@ -20,12 +20,12 @@ export type StaffProfileListParams = {
   /** サロン (店舗) の ID。 */
   salonId?: ModelsStaffProfileSearchRequestSalonIdParameter;
   /**
-   * 得意分野による絞り込み。specialtiesに指定した値(完全一致)を含むスタッフに一致する
+   * 得意分野による絞り込み(空白だけは指定できない)。specialties のどれかの要素が、指定した値と完全に一致するスタッフに一致する。大文字と小文字、前後の空白も区別する
    * @minLength 1
    */
   specialty?: ModelsStaffProfileSearchRequestSpecialtyParameter;
   /**
-   * 所属サロンの市区町村名による絞り込み(完全一致)
+   * 所属サロンの市区町村名(サロンの city)による絞り込み(完全一致。空白だけは指定できない)
    * @minLength 1
    * @maxLength 100
    */

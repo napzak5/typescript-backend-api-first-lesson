@@ -4,23 +4,23 @@
  */
 
 /**
- * 売上明細 - sales_details テーブルの1行。会計の1項目(サービス・商品など)を表す。
- * 売上の登録・更新リクエストとレスポンスで共通に使う。プロパティ名と null 許可は DB カラムと一致させている
+ * 売上明細 - 会計の1項目(サービス、商品、指名料など)。売上の登録・更新のリクエストとレスポンスで共通に使う。
+ * 名前と金額は、会計の時点でレジが決めた値。1件ごとの ID は持たないので、更新は一覧全体を置き換える
  */
 export interface ModelsSalesDetail {
   /**
-     * 明細の種類。service(サービス)、product(商品)など。空白だけの文字列は指定できない
+     * 明細の種類(空白だけは指定できない)。service(サービス)と product(商品)は、itemId が指す記録の種類を決める。ほかの値(指名料の fee など)は、サロンが決める
      * @minLength 1
      * @maxLength 50
      */
   itemType: string;
   /**
-     * itemType が service の明細では売上のサロンのサービスの ID、product の明細では売上のサロンの商品の ID。それ以外の itemType の明細と、手入力の項目など対象の記録がない明細の場合はnull
+     * itemType が service の明細では売上のサロンのサービスの ID、product の明細では売上のサロンの商品の ID。削除されていないものを指定する。手入力の項目など、対象の記録がない明細の場合はnull。それ以外の itemType の明細は、どの種類の記録の ID かを決めるものがないので、null(ID を指定すると400)
      * @nullable
      */
   itemId: string | null;
   /**
-     * 明細名。会計時点の名称を記録する
+     * 明細名(空白だけは指定できない)。会計の時点の名称を記録する。あとでサービスや商品の名称を変えても変わらない
      * @minLength 1
      * @maxLength 255
      */
@@ -31,27 +31,27 @@ export interface ModelsSalesDetail {
      */
   quantity: number;
   /**
-     * 税抜の単価
+     * 単価。taxAmount を加える前の金額。税込みの単価で記録する場合は、taxAmount を0にする(単価に含まれる消費税額は、売上に残らない)
      * @minimum 0
      */
   unitPrice: number;
   /**
-     * 明細の値引額。quantity × unitPrice 以下
+     * 明細の値引額。quantity × unitPrice から引く金額で、quantity × unitPrice 以下
      * @minimum 0
      */
   discountAmount: number;
   /**
-     * 明細の消費税額
+     * 明細の消費税額。unitPrice に加える消費税で、税率と端数の処理は、会計の時点でレジが決める
      * @minimum 0
      */
   taxAmount: number;
   /**
-     * 明細の税込合計金額。quantity × unitPrice - discountAmount + taxAmount と一致する必要がある
+     * 明細の合計金額。quantity × unitPrice - discountAmount + taxAmount と等しい値を指定する。等しくない場合は400(サーバーが直すと、レジが表示した金額と違う売上が残るため、直さない)
      * @minimum 0
      */
   totalAmount: number;
   /**
-     * 明細を担当したスタッフの ID。売上と同じサロンのスタッフを指定する。担当者を記録しない場合はnull
+     * 明細を担当したスタッフの ID。売上のサロンの、削除されていないスタッフを指定する。売上の担当スタッフ(売上の staffId)と同じでなくてもよい。担当者を記録しない場合はnull
      * @nullable
      */
   staffId: string | null;
@@ -69,12 +69,12 @@ export interface ModelsSalesDetail {
      */
   commissionAmount: number | null;
   /**
-     * 明細の備考。未設定の場合はnull
+     * 明細の備考(空白だけは指定できない)。未設定の場合はnull
      * @nullable
      */
   notes: string | null;
   /**
-     * 表示順序。1件の売上の明細の間で重複しない
+     * 表示順序(レシートに載る順)。連続していなくてもよい。1件の売上の明細の間で重複しない
      * @minimum 0
      */
   sortOrder: number;

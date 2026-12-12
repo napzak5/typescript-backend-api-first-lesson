@@ -4,14 +4,14 @@
  */
 
 /**
- * ユーザーアカウントステータス区分 - アカウントの利用可否状態
+ * ユーザーアカウントステータス区分 - アカウントを利用できるかどうか。発行済みのトークンを使えるのは、active と locked のアカウントだけ。ログインできるのは、active のアカウントと、ロックが明けた locked のアカウントだけ
  *
- * active: アクティブ - 正常に利用可能なアカウント
- * unverified: メール未確認 - メールアドレスが確認されていないアカウント
- * inactive: 非アクティブ - 利用が休止されているアカウント
- * locked: ロック - ログイン失敗回数超過によりロックされたアカウント
- * suspended: 停止 - 管理者によって停止されたアカウント
- * deleted: 削除済み - 削除されたアカウント
+ * active: アクティブ - 利用できる
+ * unverified: メール未確認 - 登録して、メールアドレスの確認が済んでいない。確認すると active になる
+ * inactive: 非アクティブ - 利用を休止している
+ * locked: ロック - パスワードやコードを続けて誤って、ロックされた。ロックが止めるのは、パスワードとコードの確認(新しいログインなど)で、発行済みのトークンは使える。ロックが明けたあとの正しいログイン、パスワードの再設定、管理者によるロックの解除で active に戻る
+ * suspended: 停止 - 利用を止められている
+ * deleted: 削除済み - 削除された
  */
 export type ModelsUserAccountStatusType = typeof ModelsUserAccountStatusType[keyof typeof ModelsUserAccountStatusType];
 

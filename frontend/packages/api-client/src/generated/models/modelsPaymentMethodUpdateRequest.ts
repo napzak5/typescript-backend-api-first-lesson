@@ -4,29 +4,31 @@
  */
 
 /**
- * 支払い方法部分更新リクエスト - 指定した項目だけを更新する。項目を1つも指定しないリクエストは受け付けない。
- * DB で NULL 許可のカラムは null でクリアできる。支払い方法を持つサロンと支払い方法区分(method)は変更できない
+ * 支払い方法部分更新リクエスト - 支払い方法を持つサロンと支払い方法区分(method)は変更できない。
+ * 文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
  */
 export interface ModelsPaymentMethodUpdateRequest {
   /**
-     * 表示名。空白だけの文字列は指定できない
+     * 表示名。レジや画面に出す名前
      * @minLength 1
      * @maxLength 100
      */
   displayName?: string;
   /**
-     * 説明。空白だけの文字列は指定できない。nullでクリア
+     * 説明。nullでクリア
+     * @minLength 1
      * @nullable
      */
   description?: string | null;
   /**
-     * 決済代行会社の名称。空白だけの文字列は指定できない。nullでクリア
+     * 決済代行会社の名称。nullでクリア
+     * @minLength 1
      * @maxLength 100
      * @nullable
      */
   processorName?: string | null;
   /**
-     * 決済手数料率(%)。小数第2位まで。nullでクリア
+     * サロンが決済代行会社に払う決済手数料率(%)。小数第2位まで。nullでクリア(手数料を記録していないことになる。手数料がないことは 0 で表す)
      * @minimum 0
      * @maximum 100
      * @nullable
@@ -44,15 +46,15 @@ export interface ModelsPaymentMethodUpdateRequest {
      * @nullable
      */
   maximumAmount?: number | null;
-  /** オンラインの決済で使えるか */
+  /** オンラインの決済で受け付けるか */
   isOnlineEnabled?: boolean;
-  /** 店頭の会計で使えるか */
+  /** 店頭の会計で受け付けるか */
   isOfflineEnabled?: boolean;
   /**
-     * 表示順序
+     * 表示順序。ほかの支払い方法と同じ値でもよい
      * @minimum 0
      */
   sortOrder?: number;
-  /** 有効フラグ */
+  /** 使っているか。false にすると、この支払い方法では支払いを記録できなくなる。すでに記録した決済取引は変わらず、返金もできる */
   isActive?: boolean;
 }

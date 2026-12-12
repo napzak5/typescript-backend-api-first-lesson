@@ -6,7 +6,7 @@ import type { ModelsAttachmentContentType } from './modelsAttachmentContentType'
 
 /**
  * 共有ファイル - 共有リンクの閲覧者に示す、ファイルの名前、種類、サイズ。
- * 認証なしで取得できるので、添付ファイルのIDやアップロードしたユーザーなどの内部の値は含めない
+ * 認証なしで取得できるので、添付ファイルの ID、サロン、アップロードしたユーザーは含まない
  */
 export interface ModelsSharedFileResponse {
   /** アップロードした元のファイル名。ダウンロードするときの名前になる */

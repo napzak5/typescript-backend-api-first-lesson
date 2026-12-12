@@ -178,15 +178,15 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    発注ステータス区分 - 商品発注の進行状態を表す区分
+    発注ステータス区分 - 発注の進み具合を表す区分
     
-    draft: 下書き - 発注内容を作成中の状態
-    pending: 承認待ち - 発注内容が確定し、承認を待っている状態
-    approved: 承認済み - 責任者により発注が承認された状態
-    ordered: 発注済み - サプライヤーへ正式に発注が行われた状態
-    shipped: 発送済み - サプライヤーから商品が発送された状態
-    delivered: 配送完了 - 商品が到着し、受領が完了した状態
-    cancelled: キャンセル - 発注が取り消された状態
+    draft: 下書き - 発注の内容を作っている状態
+    pending: 承認待ち - 発注の内容が決まり、承認を待っている状態
+    approved: 承認済み - 発注が承認された状態。仕入先には、まだ発注していない
+    ordered: 発注済み - 仕入先に発注した状態
+    shipped: 出荷済み - 仕入先が商品を出荷した状態
+    delivered: 納品済み - 入荷を記録した状態
+    cancelled: 取り消し - 発注を取り消した状態
     """)
   enum OrderStatusType {
     draft,
@@ -259,10 +259,13 @@ namespace BeautySalon.Models {
     @doc("祝日・休業日かどうかを示すフラグ。trueのときだけ、開店時刻と閉店時刻を省いて終日休業にできる。時刻を指定した場合は、祝日の営業を表す")
     isHoliday: boolean;
 
-    @doc("祝日名称や社内呼称など、祝日・休業日の理由。通常営業日または理由不要の場合はnull")
+    @doc("祝日名称や社内呼称など、祝日・休業日の理由。空白だけの文字列は指定できない。通常営業日または理由不要の場合はnull")
+    @minLength(1)
+    @maxLength(100)
     holidayName: string | null;
 
-    @doc("備考や注意事項。特記事項がない場合はnull")
+    @doc("備考や注意事項。空白だけの文字列は指定できない。特記事項がない場合はnull")
+    @minLength(1)
     notes: string | null;
   }
 

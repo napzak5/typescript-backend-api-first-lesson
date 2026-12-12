@@ -98,7 +98,9 @@ export const parseWith = <T>(
  * client is told nothing. `description` says what does not match, for the
  * log (`Stored product <id> does not match the API model`), and the cause
  * names the properties and the rules they break, in English and without
- * the values.
+ * the values. It is made a `database` error here, and not a validation
+ * error that a caller wraps afterwards: a caller that forgot to wrap it
+ * would answer what the database holds with 400.
  */
 export const parseStored = <T>(
   schema: z.ZodType<T>,

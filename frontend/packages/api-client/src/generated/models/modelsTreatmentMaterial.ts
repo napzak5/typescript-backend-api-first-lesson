@@ -5,12 +5,12 @@
 import type { ModelsProductId } from './modelsProductId';
 
 /**
- * 施術で使用した商材 - treatment_materials テーブルの1行。施術記録の作成・更新リクエストとレスポンスで共通に使う。
- * プロパティ名と null 許可は DB カラムと一致させている。商材は指定した順に保存し、その順に返す。
- * 使用商材を記録しても在庫は動かない。在庫は在庫の移動（use）で記録する
+ * 施術で使用した商材 - 施術記録の作成・更新リクエストとレスポンスで共通に使う。商材は指定した順に保存し、その順に返す。
+ * 1件ごとの ID は持たないので、更新は一覧全体を置き換える。
+ * 使用商材を記録しても在庫は動かない。施術で使った商品の在庫は、在庫の移動（use）で記録する
  */
 export interface ModelsTreatmentMaterial {
-  /** 使用した商品の ID。予約と同じサロンの、削除されていない商品を指定する。ロットの違う同じ商品を複数回指定できる */
+  /** 使用した商品の ID。予約と同じサロンの、削除されていない商品を指定する。ロットの違う同じ商品を使うことがあるので、同じ商品を何度でも指定できる */
   productId: ModelsProductId;
   /**
      * 使用量。0.01単位
@@ -19,19 +19,19 @@ export interface ModelsTreatmentMaterial {
      */
   quantity: number;
   /**
-     * 数量単位
+     * 数量の単位（空白だけは指定できない）
      * @minLength 1
      * @maxLength 20
      */
   unit: string;
   /**
-     * 使用した商品のロット番号。ロットで管理する商品（requiresLotTracking）では必須、それ以外の商品ではnull
+     * 使用した商品のロット番号（空白だけは指定できない）。ロットで管理する商品（requiresLotTracking）では必須、それ以外の商品ではnull。サロンの在庫にあるロット番号かどうかは確かめない
      * @maxLength 100
      * @nullable
      */
   lotNumber: string | null;
   /**
-     * 備考メモ - 特記事項がない標準的な使用量の場合はnull
+     * 備考メモ（空白だけは指定できない）。特記事項がない標準的な使用量の場合はnull
      * @nullable
      */
   notes: string | null;

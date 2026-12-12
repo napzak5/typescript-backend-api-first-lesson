@@ -5,58 +5,58 @@
 import type { ModelsStaffLevelType } from './modelsStaffLevelType';
 
 /**
- * スタッフ新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * 所属サロンはパスの salonId で指定する。ログインアカウントとの紐づけ(userId)は指定できない
+ * スタッフ新規登録リクエスト - 所属サロンはパスの salonId で決まり、あとから変えられない。
+ * ログインアカウントとの紐づけ(userId)は指定できない。アカウントは、招待で紐づける
  */
 export interface ModelsStaffCreateRequest {
   /**
-     * 名
+     * 名(空白だけは指定できない)
      * @minLength 1
      * @maxLength 100
      */
   firstName: string;
   /**
-     * 姓
+     * 姓(空白だけは指定できない)
      * @minLength 1
      * @maxLength 100
      */
   lastName: string;
   /**
-     * 名のカナ表記。未設定の場合はnull
+     * 名のカナ表記(空白だけは指定できない)。未設定の場合はnull
      * @maxLength 100
      * @nullable
      */
   firstNameKana: string | null;
   /**
-     * 姓のカナ表記。未設定の場合はnull
+     * 姓のカナ表記(空白だけは指定できない)。未設定の場合はnull
      * @maxLength 100
      * @nullable
      */
   lastNameKana: string | null;
   /**
-     * 顧客向けに表示するスタッフ名
+     * 顧客向けに表示するスタッフ名(空白だけは指定できない)。顧客に見せる名前はこれだけなので、本名を見せるかどうかは、ここに書く名前で決まる
      * @minLength 1
      * @maxLength 255
      */
   displayName: string;
   /**
-     * 連絡用メールアドレス。小文字にして保存する。同じサロンの削除されていないスタッフの間で一意
+     * 連絡用メールアドレス。小文字にして保存する。同じサロンの削除されていないスタッフの間で一意。招待メールの宛先になる
      * @maxLength 255
      */
   email: string;
   /**
-     * 連絡用電話番号
+     * 連絡用電話番号。数字、空白、-、+、(、) で書き、数字は10桁以上
      * @maxLength 20
      */
   phoneNumber: string;
   /**
-     * 予備の電話番号。未設定の場合はnull
+     * 予備の電話番号。書き方は phoneNumber と同じ。未設定の場合はnull
      * @maxLength 20
      * @nullable
      */
   alternativePhone: string | null;
   /**
-     * サロン内でスタッフを識別するコード(社員番号など)。同じサロンの削除済みを含むスタッフの間で一意。未設定の場合はnull
+     * サロン内でスタッフを識別するコード(社員番号など。空白だけは指定できない)。同じサロンの削除済みを含むスタッフの間で一意で、大文字と小文字は区別する。未設定の場合はnull
      * @maxLength 50
      * @nullable
      */
@@ -64,7 +64,7 @@ export interface ModelsStaffCreateRequest {
   /** 技術レベル */
   level: ModelsStaffLevelType;
   /**
-     * 役職名。未設定の場合はnull
+     * 役職名(空白だけは指定できない)。未設定の場合はnull
      * @maxLength 100
      * @nullable
      */
@@ -72,12 +72,12 @@ export interface ModelsStaffCreateRequest {
   /** 得意分野や専門メニューの一覧。ない場合は空配列。空白だけの要素と、同じ要素の繰り返しは指定できない */
   specialties: string[];
   /**
-     * 自己紹介や経歴の概要 - プロフィール未記入の新人スタッフの場合はnull
+     * 自己紹介や経歴の概要(空白だけは指定できない) - プロフィール未記入の新人スタッフの場合はnull
      * @nullable
      */
   bio: string | null;
   /**
-     * プロフィール画像のURL - プロフィール画像未設定の場合はnull
+     * プロフィール画像のURL(http か https)。URL を保存するだけで、画像のファイルは受け取らない - プロフィール画像未設定の場合はnull
      * @maxLength 500
      * @nullable
      */
@@ -92,12 +92,12 @@ export interface ModelsStaffCreateRequest {
   /** 保有資格名の一覧 (テキスト管理)。ない場合は空配列。空白だけの要素と、同じ要素の繰り返しは指定できない */
   certifications: string[];
   /**
-     * 入社日。未設定の場合はnull。1900-01-01 から 2999-12-31 まで
+     * 入社日。入社が決まったスタッフを先に登録できるように、未来の日付も指定できる。未設定の場合はnull
      * @nullable
      */
   hireDate: string | null;
   /**
-     * 雇用形態(full-time など)。未設定の場合はnull
+     * 雇用形態(full-time など。空白だけは指定できない)。未設定の場合はnull
      * @maxLength 50
      * @nullable
      */
@@ -115,7 +115,7 @@ export interface ModelsStaffCreateRequest {
      * @nullable
      */
   commissionRate: number | null;
-  /** 予約を受け付けるかどうか */
+  /** 顧客からの予約を受け付けるかどうか。在籍しているかどうか(isActive)とは別の値 */
   canReceiveBookings: boolean;
   /**
      * 同時に担当できる予約の上限数

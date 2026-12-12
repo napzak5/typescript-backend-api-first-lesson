@@ -24,9 +24,9 @@ export type InventoryCrudListMovementsParams = {
    * sale: 販売 - 顧客への店頭販売による出庫
    * use: 施術使用 - 施術の材料として消費した出庫
    * adjustment: 調整 - 棚卸差異など、帳簿の在庫数を実際の数に合わせる増減
-   * return: 返品 - 仕入先への返品または顧客からの返品による増減
+   * return: 返品 - 仕入先への返品による出庫、または顧客からの返品による入庫
    * disposal: 廃棄 - 期限切れや破損で使えなくなった在庫を除く出庫
-   * transfer: 移動 - ほかの店舗との間の移動による増減
+   * transfer: 移動 - ほかのサロンとの間の移動による増減
    */
   transactionType?: ModelsInventoryTransactionSearchRequestTransactionTypeParameter;
   /** 検索対象期間の開始日時。操作日時(createdAt)がこの日時以降の在庫移動に一致する。UTC の日付で 1900-01-01 から 2999-12-31 まで */

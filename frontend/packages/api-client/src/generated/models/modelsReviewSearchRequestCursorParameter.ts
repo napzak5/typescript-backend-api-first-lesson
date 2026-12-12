@@ -4,6 +4,6 @@
  */
 
 /**
- * 取得開始位置を示すカーソル。同じ絞り込み条件と並び順で取得した前回レスポンスの `meta.nextCursor` を指定する。一覧に出るレビューのIDでない場合は検証エラー
+ * 取得開始位置を示すカーソル
  */
 export type ModelsReviewSearchRequestCursorParameter = string;

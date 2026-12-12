@@ -34,8 +34,12 @@ const decode = (stored: string | null): StoredSession | null => {
 
 /**
  * Where the session is kept: `localStorage`, so that it outlives a reload and
- * is the same in every tab of the application. See docs/authentication.md
- * for why it is kept there.
+ * is the same in every tab of the application. The API hands the tokens over
+ * in a body and sets no cookie, so a session that outlives a reload has to be
+ * where a script can read it. What limits a token that someone else got hold
+ * of is on the side of the server: an access token lasts fifteen minutes, a
+ * refresh token works once, and a session can be ended from the list of
+ * sessions (docs/authentication.md).
  */
 export const sessionStore = {
   /**

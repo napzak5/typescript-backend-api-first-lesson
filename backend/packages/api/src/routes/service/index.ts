@@ -23,7 +23,8 @@ import { updateServiceHandler } from './update-service.handler'
  * - DELETE /:id   delete       (authenticated)
  *
  * `/bulk` is registered before `/:id`, which would otherwise take `bulk`
- * for the ID of a service.
+ * for the ID of a service. Only `PATCH /bulk` is a route: `GET /bulk` is
+ * the get of a service whose ID is `bulk`, which is no UUID (400).
  */
 export const createServiceRouter = (
   dependencies: ServiceUseCaseDependencies,

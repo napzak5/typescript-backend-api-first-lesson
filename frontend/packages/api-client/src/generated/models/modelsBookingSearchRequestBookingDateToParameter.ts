@@ -4,6 +4,6 @@
  */
 
 /**
- * 来店日(bookingDate)の範囲の終了日。この日以前の予約に一致する。1900-01-01 から 2999-12-31 まで
+ * 来店日(bookingDate)の範囲の終了日。この日以前の予約に一致する
  */
 export type ModelsBookingSearchRequestBookingDateToParameter = string;

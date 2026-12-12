@@ -56,6 +56,9 @@ export const notFoundHandler: RequestHandler<
  * The last middleware: turns whatever was thrown or rejected on the way
  * into problem details. A defect is logged with its stack; a client's
  * mistake is not, the request line with its status says enough.
+ *
+ * Express 5 passes the rejection of an async handler on to it, which is
+ * why no handler has a `try`/`catch` or a wrapper that would catch for it.
  */
 export const errorHandler = (
   error: unknown,

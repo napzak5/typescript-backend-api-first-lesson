@@ -27,19 +27,19 @@ export type BookingCrudListParams = {
   /** スタッフの ID。 */
   staffId?: ModelsBookingSearchRequestStaffIdParameter;
   /**
-   * 予約ステータス区分 - 予約の詳細な進行状態を表す区分
+   * 予約ステータス区分 - 予約の進行状態を表す区分。completed・cancelled・no_show からは、どのステータスにも進まない
    *
-   * draft: 下書き - 予約内容を作成中、まだ確定していない状態
-   * pending: 保留中 - 予約リクエストを受付、確認待ちの状態
-   * confirmed: 確定 - 予約が確定し、スタッフが割り当てられた状態
-   * in_progress: 施術中 - 現在サービスを実施中の状態(start アクションで記録する)
-   * completed: 完了 - サービス提供が終了した状態
-   * cancelled: キャンセル - 予約がキャンセルされた状態
-   * no_show: 無断キャンセル - 顧客が連絡なしに来店しなかった状態(no-show アクションで、開始日時を過ぎてから記録する)
+   * draft: 下書き - まだ受け付けていない予約。下書きを作るオペレーションはないが、下書きの予約は確定とキャンセルができる
+   * pending: 確定待ち - 作成した予約の最初のステータス。サロンの確定を待つ
+   * confirmed: 確定 - サロンが確定した予約
+   * in_progress: 施術中 - 施術を始めた予約(start で記録する)。キャンセルも、無断キャンセルの記録もできない
+   * completed: 完了 - 施術を終えた予約
+   * cancelled: キャンセル - キャンセルした予約。スタッフの時間を占有しない
+   * no_show: 無断キャンセル - 顧客が連絡なしに来店しなかった予約(no-show で、開始日時から記録する)。スタッフの時間を占有しない
    */
   status?: ModelsBookingSearchRequestStatusParameter;
-  /** 来店日(bookingDate)の範囲の開始日。この日以降の予約に一致する。bookingDateTo より後の日付は指定できない。1900-01-01 から 2999-12-31 まで */
+  /** 来店日(bookingDate)の範囲の開始日。この日以降の予約に一致する。bookingDateTo より後の日付は指定できない */
   bookingDateFrom?: ModelsBookingSearchRequestBookingDateFromParameter;
-  /** 来店日(bookingDate)の範囲の終了日。この日以前の予約に一致する。1900-01-01 から 2999-12-31 まで */
+  /** 来店日(bookingDate)の範囲の終了日。この日以前の予約に一致する */
   bookingDateTo?: ModelsBookingSearchRequestBookingDateToParameter;
 };

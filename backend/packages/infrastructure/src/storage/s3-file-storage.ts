@@ -51,9 +51,12 @@ const clientOf = (endpoint: string, settings: S3Settings): S3Client =>
       accessKeyId: settings.accessKeyId,
       secretAccessKey: settings.secretAccessKey,
     },
-    // By default the SDK adds a checksum of the body to every upload. A
-    // URL is signed before there is a body, so it would carry the checksum
-    // of an empty one, and the storage would refuse the upload.
+    // By default the SDK adds a checksum of the body to every upload (a
+    // CRC32, since 3.729.0 of the AWS SDK for JavaScript v3; "Data
+    // Integrity Protections for Amazon S3",
+    // https://docs.aws.amazon.com/sdkref/latest/guide/feature-dataintegrity.html).
+    // A URL is signed before there is a body, so it would carry the
+    // checksum of an empty one, and the storage would refuse the upload.
     requestChecksumCalculation: 'WHEN_REQUIRED',
     responseChecksumValidation: 'WHEN_REQUIRED',
     maxAttempts: 2,

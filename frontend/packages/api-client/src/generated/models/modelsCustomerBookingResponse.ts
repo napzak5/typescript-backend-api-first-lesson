@@ -9,10 +9,10 @@ import type { ModelsSalonId } from './modelsSalonId';
 import type { ModelsStaffId } from './modelsStaffId';
 
 /**
- * 顧客本人に返す予約 - bookings テーブルのうち、顧客に見せるカラムと、施術明細を返す。
- * プロパティ名と null 許可は DB カラムと一致させている。サロン内のメモ(internalNotes)、サロンの記録
- * (source、reminderSent、reminderSentAt、actualStartTime、actualEndTime)、誰がキャンセルしたかとその理由
- * (cancelledBy、cancellationReason)は返さない。customerId は、本人のものなので返さない
+ * 顧客本人に返す予約 - 予約のうち、顧客に見せる項目と、施術明細を返す。値は BookingResponse の同じ名前のプロパティと同じ。
+ * サロン内のメモ(internalNotes)、サロンの記録(source、reminderSent、reminderSentAt、actualStartTime、actualEndTime)、
+ * 誰がキャンセルしたかとその理由(cancelledBy、cancellationReason)は返さない。スタッフが書いた理由は、顧客に向けた文とは限らないためで、
+ * 顧客が自分で書いた理由も返さない。customerId は、本人のものなので返さない
  */
 export interface ModelsCustomerBookingResponse {
   /** 予約を一意に識別するID */

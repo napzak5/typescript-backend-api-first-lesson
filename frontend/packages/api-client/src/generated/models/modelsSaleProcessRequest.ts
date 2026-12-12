@@ -5,7 +5,7 @@
 import type { ModelsPaymentMethodId } from './modelsPaymentMethodId';
 
 /**
- * 売上の支払いリクエスト - 売上に対して受け取った1回の支払い(決済取引)の内容を指定する。全項目のキーが必須。
+ * 売上の支払いリクエスト - 売上に対して受け取った1回の支払い(決済取引)の内容を指定する。
  * 取引番号・処理日時・状態はシステムが設定する
  */
 export interface ModelsSaleProcessRequest {

@@ -5,27 +5,27 @@
 import type { ModelsOrderStatusType } from './modelsOrderStatusType';
 
 /**
- * 仕入れ発注部分更新リクエスト - 指定した項目だけを更新する。null を指定できる項目は null でクリアできる。
- * 明細、仕入先、金額は変更できない
+ * 発注部分更新リクエスト - 書き換えられるのは、ステータス、納品予定日時、納品のメモ、メモだけ。
+ * 納品日時は入荷が記録する。明細、仕入先、金額、支払条件は変更できず、誤った発注は、取り消して作り直す
  */
 export interface ModelsPurchaseOrderUpdateRequest {
   /**
-     * 更新後の発注ステータス。変更できるのは draft→pending、approved→ordered、ordered→shipped の遷移と、今と同じステータスだけ。
-     * approved・cancelled・delivered への遷移はそれぞれ approve・cancel・receive で行う
+     * 更新後のステータス。指定できるのは、今と同じステータスと、draft の発注への pending、approved の発注への ordered、ordered の発注への shipped だけ。
+     * approved・cancelled・delivered には、それぞれ approve・cancel・receive で変える
      */
   status?: ModelsOrderStatusType;
   /**
-     * 更新後の予定納期。nullでクリア
+     * 納品予定日時。nullでクリア
      * @nullable
      */
   expectedDelivery?: string | null;
   /**
-     * 納品関連の備考。nullでクリア。空白だけの文字列は指定できない
+     * 納品のメモ。nullでクリア。空白だけの文字列は指定できない
      * @nullable
      */
   deliveryNotes?: string | null;
   /**
-     * その他の備考。nullでクリア。空白だけの文字列は指定できない
+     * メモ。nullでクリア。空白だけの文字列は指定できない
      * @nullable
      */
   notes?: string | null;

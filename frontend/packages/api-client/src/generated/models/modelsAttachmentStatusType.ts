@@ -5,8 +5,9 @@
 
 /**
  * 添付ファイルの状態
- * pending: アップロード待ち - アップロード用のURLを発行し、アップロードをまだ確かめていない。一覧に含まれず、ダウンロードできない
- * uploaded: アップロード済み - 保存先のファイルを確かめた(complete)。一覧に含まれ、ダウンロードできる
+ *
+ * pending: アップロード待ち - アップロード用のURLを発行し、アップロードをまだ確かめていない。一覧に含まれず、ダウンロードも共有もできない
+ * uploaded: アップロード済み - 保存先のファイルを確かめた(complete)。一覧に含まれ、ダウンロードと共有ができる。pending には戻らない
  */
 export type ModelsAttachmentStatusType = typeof ModelsAttachmentStatusType[keyof typeof ModelsAttachmentStatusType];
 

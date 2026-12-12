@@ -5,18 +5,17 @@
 import type { ModelsPurchaseOrderReceivedItem } from './modelsPurchaseOrderReceivedItem';
 
 /**
- * 仕入れ発注受領リクエスト - 全項目のキーが必須。
- * 明細ごとに、受領数量を在庫移動(transactionType が purchase)として記録し、在庫数を増やす。書かなかった明細は受領しない
+ * 発注入荷リクエスト - 届いた明細だけを書く。書かなかった明細は入荷せず、入荷のあとに届くこともないものとして、発注を閉じる
  */
 export interface ModelsPurchaseOrderReceiveRequest {
   /**
-     * 受領した明細の一覧。1件以上100件以下
+     * 届いた明細の一覧
      * @minItems 1
      * @maxItems 100
      */
   items: ModelsPurchaseOrderReceivedItem[];
   /**
-     * 納品に関するメモ。null の場合は記録済みのメモを変えない。空白だけの文字列は指定できない
+     * 納品のメモ。指定すると、発注の納品のメモを置き換える。null の場合は、発注の納品のメモを変えない。空白だけの文字列は指定できない
      * @nullable
      */
   deliveryNotes: string | null;

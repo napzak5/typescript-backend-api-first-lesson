@@ -4,8 +4,7 @@
  */
 
 /**
- * スタイルの好み - customer_preferences.stylePreferences(jsonb) に保存する構造。
- * 一覧は null にならない。1つもない場合は空配列
+ * スタイルの好み - 一覧は null にならない。1つもない場合は空配列
  */
 export interface ModelsStylePreference {
   /**

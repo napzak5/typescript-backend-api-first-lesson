@@ -28,6 +28,9 @@ export const listStaffSchedulesHandler = (
   const useCase = new ListStaffSchedulesUseCase(dependencies)
 
   return authenticated(async (actor, req, res) => {
+    // The query is passed on as it is: its one parameter (`date`) is text,
+    // so there is nothing to decode, and the use case reads it once it has
+    // decided whether the actor may read this schedule.
     const result = await useCase.execute(
       actor,
       req.params.salonId,

@@ -6,7 +6,7 @@ import type { ModelsBookingServiceId } from './modelsBookingServiceId';
 import type { ModelsServiceId } from './modelsServiceId';
 
 /**
- * 顧客本人に返す施術明細 - booking_services テーブルの1行のうち、顧客に見せるカラム。
+ * 顧客本人に返す施術明細 - 施術明細のうち、顧客に見せる項目。
  * サロン内のメモ(notes)と、施術の完了の記録(isCompleted、completedAt)は返さない
  */
 export interface ModelsCustomerBookingServiceResponse {

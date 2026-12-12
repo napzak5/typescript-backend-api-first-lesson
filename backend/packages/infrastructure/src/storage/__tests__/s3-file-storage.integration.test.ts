@@ -23,7 +23,14 @@ import { S3FileStorage, type S3Settings } from '../s3-file-storage'
  * `TEST_STORAGE_ACCESS_KEY_ID` and `TEST_STORAGE_SECRET_ACCESS_KEY`: that
  * is how the storage of an environment is checked before the server uses
  * it. What the tests store there is under a prefix of their own and
- * removed at the end.
+ * removed at the end. With the five variables set, in
+ * `backend/packages/infrastructure`:
+ *
+ *   pnpm exec vitest run --project integration src/storage
+ *
+ * What may differ from one storage to another is what a signed URL is
+ * held to: that an upload of another type or size is refused, and a second
+ * upload by `If-None-Match`.
  */
 
 const SECOND = 1000

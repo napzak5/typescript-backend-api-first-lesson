@@ -7,58 +7,57 @@ import type { ModelsCustomerId } from './modelsCustomerId';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * レビュー作成リクエスト - 顧客が新規レビュー投稿時に入力する評価情報と任意コメント・画像を受け取る。
- * 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * 検証フラグ、参考になった数、通報の件数、サロンからの返信はシステムやほかの操作が設定するため含まない
+ * レビュー作成リクエスト - 1回の来店(1件の予約)についての評価と、コメント、画像を受け取る。
+ * 検証フラグ、参考になった数、通報の件数、サロンからの返信は、システムやほかの操作が決めるので指定できない
  */
 export interface ModelsReviewCreateRequest {
-  /** レビュー対象のサロンID。bookingIdの予約のサロンを指定する */
+  /** レビュー対象のサロンID。bookingId の予約のサロンを指定する。削除されたサロンは指定できない */
   salonId: ModelsSalonId;
-  /** レビュー投稿者の顧客ID。bookingIdの予約の顧客を指定する */
+  /** レビューを投稿する顧客のID。自分の顧客IDを指定する。ほかの顧客のIDは403 */
   customerId: ModelsCustomerId;
-  /** 紐づく来店予約ID。1件の予約につきレビューは1件まで */
+  /** レビューする来店の予約ID。自分の予約で、ステータスが completed のものを指定する。1件の予約につきレビューは1件まで */
   bookingId: ModelsBookingId;
   /**
-     * 評価対象スタッフのID。bookingIdの予約を担当したスタッフ(予約の担当者か施術明細のスタッフ)で、削除されていないスタッフを指定する。スタッフを評価しない場合はnull
+     * 評価対象スタッフのID。bookingId の予約を担当したスタッフ(予約の担当者か施術明細のスタッフ)で、削除されていないスタッフを指定する。担当していないスタッフの評価が、スタッフの集計に入らないようにするため。スタッフを評価しない場合はnull
      * @nullable
      */
   staffId: string | null;
   /**
-     * 全体満足度の評価値 (1〜5)
+     * 全体満足度の評価値
      * @minimum 1
      * @maximum 5
      */
   overallRating: number;
   /**
-     * サービス品質に対する評価値 (1〜5)。個別評価をしない総合評価のみのレビューの場合はnull
+     * サービス品質に対する評価値。個別評価をしない総合評価のみのレビューの場合はnull
      * @minimum 1
      * @maximum 5
      * @nullable
      */
   serviceRating: number | null;
   /**
-     * スタッフ対応に対する評価値 (1〜5)。スタッフ評価を省略する場合はnull。staffId が null の場合はnullしか指定できない
+     * スタッフ対応に対する評価値。スタッフ評価を省略する場合はnull。staffId が null の場合は、評価するスタッフがいないので、nullしか指定できない
      * @minimum 1
      * @maximum 5
      * @nullable
      */
   staffRating: number | null;
   /**
-     * 店内の雰囲気・居心地に対する評価値 (1〜5)。雰囲気評価を省略したレビューの場合はnull
+     * 店内の雰囲気・居心地に対する評価値。雰囲気評価を省略したレビューの場合はnull
      * @minimum 1
      * @maximum 5
      * @nullable
      */
   atmosphereRating: number | null;
   /**
-     * 清潔さ・衛生状態に対する評価値 (1〜5)。清潔さ評価を省略したレビューの場合はnull
+     * 清潔さ・衛生状態に対する評価値。清潔さ評価を省略したレビューの場合はnull
      * @minimum 1
      * @maximum 5
      * @nullable
      */
   cleanlinessRating: number | null;
   /**
-     * 価格に見合う価値の評価値 (1〜5)。価格評価を省略したレビューの場合はnull
+     * 価格に見合う価値の評価値。価格評価を省略したレビューの場合はnull
      * @minimum 1
      * @maximum 5
      * @nullable
@@ -76,7 +75,7 @@ export interface ModelsReviewCreateRequest {
      */
   comment: string | null;
   /**
-     * 添付画像のURL(http または https、500文字まで)の一覧。10件まで。添付がない場合は空配列。同じURLの繰り返しは指定できない
+     * 添付画像のURL(http または https、500文字まで)の一覧。画像は受け取らず、すでにどこかにある画像のURLを指定する。添付がない場合は空配列。同じURLの繰り返しは指定できない
      * @maxItems 10
      */
   imageUrls: string[];

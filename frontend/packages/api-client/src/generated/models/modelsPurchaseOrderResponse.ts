@@ -8,81 +8,81 @@ import type { ModelsPurchaseOrderItem } from './modelsPurchaseOrderItem';
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 仕入れ発注レスポンス - 発注の基本情報と明細を返す。金額はすべて円
+ * 発注レスポンス - サロンが仕入先に出す発注1件と、その明細を表す。金額はすべて円で、明細の金額、小計、合計金額は、サーバーが計算する
  */
 export interface ModelsPurchaseOrderResponse {
   /** 発注 ID */
   id: ModelsOrderId;
-  /** 発注を行うサロン ID */
+  /** 発注するサロン ID */
   salonId: ModelsSalonId;
-  /** 発注番号。PO-XXXX-XXXX の形式で、登録時にサーバーが採番する */
+  /** 発注番号。PO- と、4文字、-、4文字の形式(例: PO-7K3M-Q9TX)で、作成時にサーバーが決める。文字は、数字と、I・L・O・U を除く英大文字。すべてのサロンの発注の間で一意で、番号からは、発注の数も順序もわからない */
   orderNumber: string;
-  /** 仕入先名 */
+  /** 仕入先の名前 */
   supplier: string;
-  /** 発注ステータス区分 */
+  /** 発注のステータス。作成した発注は draft */
   status: ModelsOrderStatusType;
-  /** 発注明細の一覧。発注を作成したリクエストの順 */
+  /** 明細の一覧。発注を作成したリクエストの順 */
   items: ModelsPurchaseOrderItem[];
-  /** 小計(円)。明細の金額の合計 */
+  /** 小計(円)。明細の totalPrice の合計 */
   subtotal: number;
-  /** 税額(円) */
+  /** 税額(円)。作成のリクエストの値 */
   taxAmount: number;
   /**
-     * 送料(円)。送料がかからない場合はnull
+     * 送料(円)。送料がない場合はnull
      * @nullable
      */
   shippingCost: number | null;
-  /** 発注合計金額(円)。小計、税額、送料の合計 */
+  /** 合計金額(円)。subtotal、taxAmount、shippingCost(null は 0)の合計 */
   totalAmount: number;
-  /** 発注日。発注を作成した日時 */
+  /** 発注日時。発注を作成した日時 */
   orderDate: string;
   /**
-     * 予定納期。未定の場合はnull
+     * 納品予定日時。未定の場合はnull
      * @nullable
      */
   expectedDelivery: string | null;
   /**
-     * 実際の納品日時。納品を受領する前の場合はnull
+     * 納品日時。入荷を記録した日時で、ステータスが delivered の発注だけが持つ。入荷するまではnull
      * @nullable
      */
   actualDelivery: string | null;
   /**
-     * 納品に関するメモ。未設定の場合はnull
+     * 納品のメモ。ない場合はnull
      * @nullable
      */
   deliveryNotes: string | null;
   /**
-     * 支払条件。未設定の場合はnull
+     * 支払条件。ない場合はnull
      * @nullable
      */
   paymentTerms: string | null;
   /**
-     * その他備考。未設定の場合はnull
+     * メモ。ない場合はnull
      * @nullable
      */
   notes: string | null;
   /**
-     * 発注を承認したスタッフ ID。承認前の場合と、管理者が承認した場合はnull
+     * 発注を承認したスタッフ ID。管理者はサロンのスタッフではないので、管理者が承認した場合は null。承認していない場合も null
      * @nullable
      */
   approvedBy: string | null;
   /**
-     * 承認した日時。承認前の場合はnull
+     * 承認した日時。承認していない場合はnull。承認したあとに取り消した発注では、そのまま残る
      * @nullable
      */
   approvedAt: string | null;
   /**
-     * キャンセルした日時。キャンセルしていない場合はnull
+     * 取り消した日時。ステータスが cancelled の発注だけが持つ。取り消していない場合はnull
      * @nullable
      */
   cancelledAt: string | null;
   /**
-     * キャンセルの理由。キャンセルしていない場合はnull
+     * 取り消した理由。取り消していない場合はnull
      * @nullable
      */
   cancellationReason: string | null;
   /**
-     * 発注を作成したスタッフ ID。管理者が作成した場合はnull
+     * 発注を作成したスタッフ ID。管理者はサロンのスタッフではないので、管理者が作成した場合は null
      * @nullable
      */
   createdBy: string | null;

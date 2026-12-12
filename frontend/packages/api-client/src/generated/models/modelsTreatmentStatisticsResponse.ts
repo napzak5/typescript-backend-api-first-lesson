@@ -6,7 +6,7 @@ import type { ModelsTreatmentsByCategoryResponse } from './modelsTreatmentsByCat
 import type { ModelsTreatmentsByServiceResponse } from './modelsTreatmentsByServiceResponse';
 
 /**
- * 施術統計レスポンス - 期間内の施術記録から算出した集計値を返す。対応するテーブルはない
+ * 施術統計レスポンス - サロンの、期間内の施術記録から数えた値を返す
  */
 export interface ModelsTreatmentStatisticsResponse {
   /** 期間内の施術記録の件数 */
@@ -14,12 +14,12 @@ export interface ModelsTreatmentStatisticsResponse {
   /** サービスのカテゴリーの区分ごとの施術件数。件数の多い順、同じ件数は区分の名前の順。施術記録のない区分は載らない */
   treatmentsByCategory: ModelsTreatmentsByCategoryResponse[];
   /**
-     * 施術時間(processingTime)のある施術記録の、施術時間の平均（分）。小数第1位に丸める。施術時間のある施術記録がなければnull
+     * 施術時間(processingTime)のある施術記録の、施術時間の平均（分）。小数第1位に四捨五入する。施術時間が0の施術記録も平均に入る。施術時間のある施術記録がなければnull
      * @nullable
      */
   averageProcessingTime: number | null;
   /**
-     * 施術件数の多いサービス。上位10件。件数の多い順、同じ件数はサービス ID の順
+     * 施術件数の多いサービス。件数の多い順、同じ件数はサービス ID の順に、上位のものだけを返す
      * @maxItems 10
      */
   topServices: ModelsTreatmentsByServiceResponse[];

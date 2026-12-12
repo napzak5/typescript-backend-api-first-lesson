@@ -5,14 +5,13 @@
 import type { ModelsSaleResponse } from './modelsSaleResponse';
 
 /**
- * 売上のレシート - 売上とその明細・決済取引から作成するレシートの内容。
- * レシートは記録せず、呼び出すたびに同じ売上から作り直す(再発行)
+ * 売上のレシート - 売上と、その明細・決済取引から作成するレシートの内容。保存せず、呼び出すたびに、その時点の売上から作る
  */
 export interface ModelsSaleReceiptResponse {
-  /** レシート番号。売上番号(saleNumber)と同じで、再発行しても変わらない */
+  /** レシート番号。売上番号(saleNumber)と同じ。レシートごとの番号は振らないので、同じ売上のレシートは、何度作成しても同じ番号 */
   receiptNumber: string;
-  /** レシートの対象となる売上。明細(details)と決済取引(payments)を含む。売上の取得と同じ内容 */
+  /** レシートの対象となる売上。明細(details)と決済取引(payments)を含む。売上の取得(get)と同じ内容 */
   sale: ModelsSaleResponse;
-  /** レシートを作成した日時。再発行すると変わる */
+  /** レシートを作成した日時。呼び出すたびに変わる */
   issuedAt: string;
 }

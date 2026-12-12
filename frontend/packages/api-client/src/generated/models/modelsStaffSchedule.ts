@@ -5,22 +5,24 @@
 import type { ModelsDayOfWeekType } from './modelsDayOfWeekType';
 
 /**
- * スタッフ勤務スケジュール - staff_schedules テーブルの1行。スタッフがいつ勤務するかを表し、予約可能時間の算出に利用する。
+ * スタッフ勤務スケジュールの1行 - スタッフがいつ勤務するかを表し、空き枠の算出に使う。リクエストとレスポンスの両方に使う。
  * 毎週の行(isRecurring が true)は dayOfWeek の曜日に毎週、単日の行(isRecurring が false)は date の日付だけに適用する。
  * 1人のスタッフが持てるのは、毎週の行が曜日ごとに1つまで、単日の行が日付ごとに1つまで。ある日付に単日の行がある場合は、その日付には単日の行だけを適用する。
- * 勤務する行(isAvailable が true)は勤務時刻を持ち、休みの行(isAvailable が false)は時刻を持たない。時刻は、スタッフのサロンの timezone での時刻。
- * リクエストとレスポンスの両方に使う。プロパティ名と null 許可は DB カラムと一致させている
+ * 毎週の行がない曜日は、勤務しない日。毎週の休みの行は、行がないのと同じ意味で、備考を付けたいときに置く。
+ * 勤務する行(isAvailable が true)は勤務時刻を持つ。休みの行(isAvailable が false)は、その日に勤務しないことだけを表すので、時刻を持たない。
+ * 時刻は、スタッフのサロンのタイムゾーンでの、その日の時刻(00:00 から 23:59:59 まで)。開店前の準備や閉店後の片付けがあるので、サロンの営業時間の外の時刻も指定できる。
+ * 行は ID を持たない。行を区別するのは、曜日と日付
  */
 export interface ModelsStaffSchedule {
   /** 毎週の行が適用される曜日。毎週の行では必須。単日の行ではnull */
   dayOfWeek: ModelsDayOfWeekType | null;
   /**
-     * 単日の行が適用される日付。単日の行では必須。毎週の行ではnull。1900-01-01 から 2999-12-31 まで
+     * 単日の行が適用される日付。単日の行では必須。毎週の行ではnull。読んだ一覧をそのまま置き換えに送れるように、過去の日付も指定できる
      * @nullable
      */
   date: string | null;
   /**
-     * 勤務開始時刻。HH:mm:ss形式で返す（指定時はHH:mmも可）。勤務する行では必須で、endTimeより前の時刻を指定する。休みの行ではnull
+     * 勤務開始時刻。HH:mm:ss形式で返す（指定時はHH:mmも可）。勤務する行では必須で、endTimeより前の時刻を指定する(日付をまたぐ勤務は表せない)。休みの行ではnull
      * @nullable
      */
   startTime: string | null;
@@ -30,7 +32,7 @@ export interface ModelsStaffSchedule {
      */
   endTime: string | null;
   /**
-     * 休憩開始時刻。HH:mm:ss形式で返す（指定時はHH:mmも可）。breakEndTimeと組で、startTimeより後の時刻を指定する。休憩がない場合と、休みの行ではnull
+     * 休憩開始時刻。HH:mm:ss形式で返す（指定時はHH:mmも可）。breakEndTimeと組で、startTimeより後の時刻を指定する(勤務の始まりや終わりに接する休憩は、勤務時間を短くして表す)。1行が持てる休憩は1つ。休憩がない場合と、休みの行ではnull
      * @nullable
      */
   breakStartTime: string | null;
@@ -44,7 +46,7 @@ export interface ModelsStaffSchedule {
   /** 勤務するかどうか。falseの場合は休み(定休、臨時休みなど)を表す */
   isAvailable: boolean;
   /**
-     * シフト変更や休みの理由などの備考。特記事項がない場合はnull
+     * シフト変更や休みの理由などの備考(空白だけは指定できない)。特記事項がない場合はnull
      * @nullable
      */
   notes: string | null;

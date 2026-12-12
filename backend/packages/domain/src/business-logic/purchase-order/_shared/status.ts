@@ -88,7 +88,11 @@ export const refusalOfGoodsReceipt = (
     }))
     .exhaustive()
 
-/** Why a cancellation is refused, null when it is taken: an open order is cancelled. */
+/**
+ * Why a cancellation is refused, null when it is taken: an open order is
+ * cancelled. A shipped order is open as well: the salon and the supplier
+ * may agree that the goods are sent back.
+ */
 export const refusalOfCancellation = (
   status: OrderStatusType,
 ): OrderStatusRefusal | null =>

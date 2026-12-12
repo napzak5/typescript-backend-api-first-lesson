@@ -12,8 +12,8 @@ import type { ModelsAttachmentUploadUrlResponseUploadHeaders } from './modelsAtt
 export interface ModelsAttachmentUploadUrlResponse {
   /** 作成した、アップロード待ち(pending)の添付ファイル */
   attachment: ModelsAttachmentResponse;
-  /** ファイルの中身を PUT で送るURL。attachment.uploadExpiresAt まで有効で、受け付けるのは1回だけ */
+  /** ファイルの中身を PUT で送るURL。送り先は保存先(オブジェクトストレージ)で、API サーバーではない。attachment.uploadExpiresAt まで有効で、切れるのは、その時刻より早くはならず、遅くても1秒以内。申告した種類とサイズを署名に含むので、種類や長さの違う本文は、保存先が拒否する(403)。受け付けるのは1回だけで、ファイルがあるあいだ、2回目の PUT は保存先が拒否する(412)。完了のあとに、同じURLでファイルを差し替えることはできない */
   uploadUrl: string;
-  /** PUT のリクエストに付けるヘッダー(名前と値)。署名に含まれているので、1つでも欠けたり値が違ったりすると、保存先が拒否する */
+  /** PUT のリクエストに付けるヘッダー(名前と値)。Content-Type と If-None-Match で、すべてを、そのままの値で付ける。署名に含まれているので、1つでも欠けたり値が違ったりすると、保存先が拒否する。Content-Length は、本文を送れば決まるので、ここにはない */
   uploadHeaders: ModelsAttachmentUploadUrlResponseUploadHeaders;
 }

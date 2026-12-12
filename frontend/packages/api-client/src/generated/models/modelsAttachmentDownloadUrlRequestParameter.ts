@@ -4,6 +4,6 @@
  */
 
 /**
- * trueの場合はブラウザ内で表示するためのURLを、falseの場合は保存(ダウンロード)するためのURLを発行する
+ * trueの場合はブラウザーの中で表示するためのURLを、falseの場合は元のファイル名で保存するためのURLを発行する
  */
 export type ModelsAttachmentDownloadUrlRequestParameter = boolean;

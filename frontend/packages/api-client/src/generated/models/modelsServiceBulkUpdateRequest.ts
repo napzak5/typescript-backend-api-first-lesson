@@ -6,16 +6,15 @@ import type { ModelsServiceId } from './modelsServiceId';
 import type { ModelsServiceUpdateRequest } from './modelsServiceUpdateRequest';
 
 /**
- * サービス一括更新リクエスト - 指定した複数のサービスに同じ更新内容を適用する。
- * すべてのサービスを1つのトランザクションで更新し、1件でも更新できない場合はどのサービスも更新しない
+ * サービス一括更新リクエスト - 指定した複数のサービスに、同じ更新内容を適用する。1件でも更新できない場合は、どのサービスも更新しない
  */
 export interface ModelsServiceBulkUpdateRequest {
   /**
-     * 更新対象のサービス ID 一覧。パスの salonId のサロンのサービスを重複なく1件以上100件以下で指定する
+     * 更新対象のサービス ID 一覧。パスのサロンの、削除されていないサービスを指定する。同じ ID の繰り返しは指定できない
      * @minItems 1
      * @maxItems 100
      */
   serviceIds: ModelsServiceId[];
-  /** 各サービスに適用する更新内容。指定した項目だけを更新する */
+  /** 各サービスに適用する更新内容。プロパティを1つも書かない場合は400(field は updates、rule は custom)。packageServiceIds に、serviceIds のサービスは指定できない。options を指定した場合は、それぞれのサービスのオプションを、同じ内容で置き換える */
   updates: ModelsServiceUpdateRequest;
 }

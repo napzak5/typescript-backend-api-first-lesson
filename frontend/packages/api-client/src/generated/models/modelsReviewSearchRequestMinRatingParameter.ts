@@ -4,6 +4,6 @@
  */
 
 /**
- * 全体満足度評価(overallRating)の下限による絞り込み。指定値以上のレビューに一致する。maxRatingより大きい値は検証エラー
+ * 全体満足度評価(overallRating)の下限による絞り込み。指定値以上のレビューに一致する。maxRating より大きい値は指定できない
  */
 export type ModelsReviewSearchRequestMinRatingParameter = number;

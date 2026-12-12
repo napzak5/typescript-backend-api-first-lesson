@@ -47,7 +47,11 @@ export const dayOfWeekOf = (date: string): DayOfWeek =>
 const dateInTokyo = (moment: Date): string =>
   new Date(moment.getTime() + 9 * HOUR).toISOString().slice(0, 10)
 
-/** The date in Tokyo so many days from today; before today when negative. */
+/**
+ * The date in Tokyo so many days from today; before today when negative.
+ * A test cannot give the server a clock, so its dates are counted from
+ * today.
+ */
 export const dateIn = (days: number): string =>
   dateInTokyo(new Date(Date.now() + days * DAY_LENGTH))
 

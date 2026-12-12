@@ -8,6 +8,12 @@ import type {
  * What a file must be to become an attachment, and how long the ways to
  * it stay open. The kinds are the photos of a treatment and the documents
  * a salon keeps; nothing a browser would run is among them.
+ *
+ * The rules are those of the OWASP File Upload Cheat Sheet
+ * (https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html):
+ * a list of the endings that are allowed, a type that is not believed,
+ * the signature of the file, a name the server decides, a limit on the
+ * size, and a host of its own for the files.
  */
 
 /** The most a file holds: 10 MiB. The column has the same limit. */
@@ -62,7 +68,8 @@ export const isRefusedInFilename = (character: string): boolean =>
 
 /**
  * Where the file of an attachment is stored. The server decides it, and
- * nothing a user wrote is part of it.
+ * nothing a user wrote is part of it. It is worked out from the ID, so no
+ * column holds it, and no answer shows it.
  */
 export const storageKeyOf = (id: DbAttachment['id']): string =>
   `attachments/${id}`

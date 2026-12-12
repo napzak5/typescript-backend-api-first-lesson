@@ -10,8 +10,10 @@ import {
  * checks them: an item comes to its quantity times its unit price, rounded
  * to the yen; the subtotal is what the items come to; the total is the
  * subtotal with the tax and the shipping cost (none when there is none).
- * Each of them is held by an `integer` column, which the request is held
- * to before they are written.
+ * The tax is not worked out: its rate differs from salon to salon and from
+ * product to product, so it is what the request states. Each of the amounts
+ * is held by an `integer` column, which the request is held to before they
+ * are written.
  */
 
 /**

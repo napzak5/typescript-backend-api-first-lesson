@@ -135,7 +135,7 @@ export const getPaymentMethodCrudListUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に並びます。cursorがそのサロンの支払い方法を指していない場合(削除された場合を含む)は400を返します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
  * @summary List payment methods
  */
 export const paymentMethodCrudList = async (salonId: ModelsSalonId,
@@ -186,7 +186,7 @@ export type PaymentMethodCrudListQueryError = ModelsProblemDetails
 
 
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に並びます。cursorがそのサロンの支払い方法を指していない場合(削除された場合を含む)は400を返します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
  * @summary List payment methods
  */
 export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof paymentMethodCrudList>>, TError = ModelsProblemDetails>(
@@ -201,7 +201,7 @@ export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof payme
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に並びます。cursorがそのサロンの支払い方法を指していない場合(削除された場合を含む)は400を返します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
  * @summary List payment methods
  */
 export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof paymentMethodCrudList>>, TError = ModelsProblemDetails>(
@@ -216,7 +216,7 @@ export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof payme
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に並びます。cursorがそのサロンの支払い方法を指していない場合(削除された場合を含む)は400を返します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
  * @summary List payment methods
  */
 export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof paymentMethodCrudList>>, TError = ModelsProblemDetails>(
@@ -225,7 +225,7 @@ export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof payme
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に並びます。cursorがそのサロンの支払い方法を指していない場合(削除された場合を含む)は400を返します。
+ * サロンの支払い方法を、絞り込み条件とページネーションを指定して一覧取得します。表示順(sortOrder)の昇順、同じ表示順ならIDの昇順に返します。使っていない支払い方法(isActive が false)も含みます。実行できるのは admin と、パスのサロンの owner / manager / staff です。それ以外のユーザー(ほかのサロンのメンバー、顧客)には403を返します。cursorの支払い方法が、前のページを取得したあとに削除されていた場合は400を返すので、最初のページから読み直します。
  * @summary List payment methods
  */
 export function usePaymentMethodCrudList<TData = Awaited<ReturnType<typeof paymentMethodCrudList>>, TError = ModelsProblemDetails>(
@@ -309,7 +309,7 @@ export const getPaymentMethodCrudCreateUrl = (salonId: ModelsSalonId,) => {
 }
 
 /**
- * サロンに支払い方法を登録します。同じ支払い方法区分(method)の支払い方法をいくつでも登録できます。minimumAmount が maximumAmount を超える場合は400を返します。
+ * サロンに支払い方法を登録します。実行できるのは admin と、パスのサロンの owner / manager です(staff には403を返します)。カード端末が2台あるサロンや、決済代行会社を2社使うサロンのために、区分(method)、表示名、表示順が同じ支払い方法を、いくつでも登録できます。minimumAmount が maximumAmount を超える場合は400を返します。
  * @summary Create payment method
  */
 export const paymentMethodCrudCreate = async (salonId: ModelsSalonId,
@@ -363,7 +363,7 @@ const {mutation: mutationOptions} = options ?
     export type PaymentMethodCrudCreateMutationVariables = {salonId: ModelsSalonId;data: ModelsPaymentMethodCreateRequest}
 
     /**
- * サロンに支払い方法を登録します。同じ支払い方法区分(method)の支払い方法をいくつでも登録できます。minimumAmount が maximumAmount を超える場合は400を返します。
+ * サロンに支払い方法を登録します。実行できるのは admin と、パスのサロンの owner / manager です(staff には403を返します)。カード端末が2台あるサロンや、決済代行会社を2社使うサロンのために、区分(method)、表示名、表示順が同じ支払い方法を、いくつでも登録できます。minimumAmount が maximumAmount を超える場合は400を返します。
  * @summary Create payment method
  */
 export const usePaymentMethodCrudCreate = <TError = ModelsProblemDetails,
@@ -430,7 +430,7 @@ export const getPaymentMethodCrudGetUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * サロンの支払い方法を1件取得します。無効な支払い方法も取得できます。支払い方法がそのサロンのものでない場合は404を返します。
+ * サロンの支払い方法を1件取得します。実行できるのは、支払い方法の一覧と同じ利用者です。使っていない支払い方法(isActive が false)も取得できます。
  * @summary Get payment method
  */
 export const paymentMethodCrudGet = async (salonId: ModelsSalonId,
@@ -481,7 +481,7 @@ export type PaymentMethodCrudGetQueryError = ModelsProblemDetails
 
 
 /**
- * サロンの支払い方法を1件取得します。無効な支払い方法も取得できます。支払い方法がそのサロンのものでない場合は404を返します。
+ * サロンの支払い方法を1件取得します。実行できるのは、支払い方法の一覧と同じ利用者です。使っていない支払い方法(isActive が false)も取得できます。
  * @summary Get payment method
  */
 export function usePaymentMethodCrudGet<TData = Awaited<ReturnType<typeof paymentMethodCrudGet>>, TError = ModelsProblemDetails>(
@@ -496,7 +496,7 @@ export function usePaymentMethodCrudGet<TData = Awaited<ReturnType<typeof paymen
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの支払い方法を1件取得します。無効な支払い方法も取得できます。支払い方法がそのサロンのものでない場合は404を返します。
+ * サロンの支払い方法を1件取得します。実行できるのは、支払い方法の一覧と同じ利用者です。使っていない支払い方法(isActive が false)も取得できます。
  * @summary Get payment method
  */
 export function usePaymentMethodCrudGet<TData = Awaited<ReturnType<typeof paymentMethodCrudGet>>, TError = ModelsProblemDetails>(
@@ -511,7 +511,7 @@ export function usePaymentMethodCrudGet<TData = Awaited<ReturnType<typeof paymen
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの支払い方法を1件取得します。無効な支払い方法も取得できます。支払い方法がそのサロンのものでない場合は404を返します。
+ * サロンの支払い方法を1件取得します。実行できるのは、支払い方法の一覧と同じ利用者です。使っていない支払い方法(isActive が false)も取得できます。
  * @summary Get payment method
  */
 export function usePaymentMethodCrudGet<TData = Awaited<ReturnType<typeof paymentMethodCrudGet>>, TError = ModelsProblemDetails>(
@@ -520,7 +520,7 @@ export function usePaymentMethodCrudGet<TData = Awaited<ReturnType<typeof paymen
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * サロンの支払い方法を1件取得します。無効な支払い方法も取得できます。支払い方法がそのサロンのものでない場合は404を返します。
+ * サロンの支払い方法を1件取得します。実行できるのは、支払い方法の一覧と同じ利用者です。使っていない支払い方法(isActive が false)も取得できます。
  * @summary Get payment method
  */
 export function usePaymentMethodCrudGet<TData = Awaited<ReturnType<typeof paymentMethodCrudGet>>, TError = ModelsProblemDetails>(
@@ -605,7 +605,7 @@ export const getPaymentMethodCrudUpdateUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * 支払い方法の指定した項目だけを更新します。支払い方法区分(method)は変更できません。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます)。支払い方法がそのサロンのものでない場合は404を返します。
+ * 支払い方法を更新します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も、決済取引が指している支払い方法も更新できます。区分(method)は変更できません。決済取引は支払い方法を指して記録するので、区分を変えると、すでに受け取った支払いの区分も変わってしまうためです。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます)。値が変わらない更新でも、updatedAt は更新した時刻になります。
  * @summary Update payment method
  */
 export const paymentMethodCrudUpdate = async (salonId: ModelsSalonId,
@@ -660,7 +660,7 @@ const {mutation: mutationOptions} = options ?
     export type PaymentMethodCrudUpdateMutationVariables = {salonId: ModelsSalonId;id: ModelsPaymentMethodId;data: ModelsPaymentMethodUpdateRequest}
 
     /**
- * 支払い方法の指定した項目だけを更新します。支払い方法区分(method)は変更できません。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます)。支払い方法がそのサロンのものでない場合は404を返します。
+ * 支払い方法を更新します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も、決済取引が指している支払い方法も更新できます。区分(method)は変更できません。決済取引は支払い方法を指して記録するので、区分を変えると、すでに受け取った支払いの区分も変わってしまうためです。更新後の minimumAmount が maximumAmount を超える場合は400を返します(片方だけを指定した場合は、もう片方の現在の値と比べます)。値が変わらない更新でも、updatedAt は更新した時刻になります。
  * @summary Update payment method
  */
 export const usePaymentMethodCrudUpdate = <TError = ModelsProblemDetails,
@@ -732,7 +732,7 @@ export const getPaymentMethodCrudDeleteUrl = (salonId: ModelsSalonId,
 }
 
 /**
- * 支払い方法を削除します。決済取引が指している支払い方法は削除できず、409を返します(使わなくなった支払い方法は isActive を false にします)。支払い方法がそのサロンのものでない場合は404を返します。
+ * 支払い方法を削除します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も削除できます。決済取引が指している支払い方法は削除できず、409を返します。決済取引は、どの手段で支払ったかの記録なので、その状態は問いません。支払いに使った支払い方法をやめるときは、削除せずに isActive を false にします。
  * @summary Delete payment method
  */
 export const paymentMethodCrudDelete = async (salonId: ModelsSalonId,
@@ -786,7 +786,7 @@ const {mutation: mutationOptions} = options ?
     export type PaymentMethodCrudDeleteMutationVariables = {salonId: ModelsSalonId;id: ModelsPaymentMethodId}
 
     /**
- * 支払い方法を削除します。決済取引が指している支払い方法は削除できず、409を返します(使わなくなった支払い方法は isActive を false にします)。支払い方法がそのサロンのものでない場合は404を返します。
+ * 支払い方法を削除します。実行できるのは、支払い方法の登録と同じ利用者です。使っていない支払い方法も削除できます。決済取引が指している支払い方法は削除できず、409を返します。決済取引は、どの手段で支払ったかの記録なので、その状態は問いません。支払いに使った支払い方法をやめるときは、削除せずに isActive を false にします。
  * @summary Delete payment method
  */
 export const usePaymentMethodCrudDelete = <TError = ModelsProblemDetails,

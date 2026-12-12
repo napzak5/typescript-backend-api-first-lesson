@@ -4,6 +4,6 @@
  */
 
 /**
- * 検索対象期間の開始日時。発注日(orderDate)がこの日時以降の発注に一致する
+ * 発注日時(orderDate)の範囲の始まり。この日時以降(この日時を含む)の発注に一致する。発注日時は、レスポンスと同じミリ秒までの値で比べるので、レスポンスの orderDate を指定すると、その発注も一致する
  */
 export type ModelsPurchaseOrderSearchRequestStartDateParameter = string;

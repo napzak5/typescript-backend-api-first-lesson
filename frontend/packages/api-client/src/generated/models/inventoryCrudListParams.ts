@@ -22,7 +22,7 @@ export type InventoryCrudListParams = {
   /** 商品 (店販品と、施術で使う商材) の ID。 */
   productId?: ModelsInventorySearchRequestProductIdParameter;
   /**
-   * ロット番号による絞り込み(完全一致)
+   * ロット番号による絞り込み(完全一致。大文字と小文字を区別する)。空白だけの文字列は指定できない
    * @minLength 1
    * @maxLength 100
    */

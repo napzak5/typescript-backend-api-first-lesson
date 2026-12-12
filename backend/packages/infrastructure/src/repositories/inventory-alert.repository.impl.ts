@@ -264,6 +264,8 @@ const productStockSince = async (
     .innerJoin(
       inventoryTransactions,
       and(
+        // The movements of a product by their time: the index
+        // `idx_inventory_transactions_product_time` is there for this join.
         eq(inventoryTransactions.salonId, acknowledgements.salonId),
         eq(inventoryTransactions.productId, acknowledgements.productId),
         gt(inventoryTransactions.createdAt, acknowledgements.acknowledgedAt),

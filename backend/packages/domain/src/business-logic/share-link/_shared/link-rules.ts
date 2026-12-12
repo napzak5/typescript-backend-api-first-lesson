@@ -11,9 +11,10 @@ import {
 
 /**
  * How long a link works at most: 30 days, counted in hours as the CHECK
- * constraint of the table counts them. A file of a customer is not left
- * outside the salon without an end; whoever wants it shown longer creates
- * another link.
+ * constraint of the table counts them, because a day is not of the same
+ * length in every time zone. A file of a customer is not left outside the
+ * salon without an end; whoever wants it shown longer creates another
+ * link.
  */
 const MOST_SHARE_DAYS = 30
 const MOST_SHARE_HOURS = MOST_SHARE_DAYS * 24

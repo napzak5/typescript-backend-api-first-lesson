@@ -4,8 +4,8 @@
  */
 
 /**
- * 予約部分更新リクエスト - 指定した項目だけを更新する(1つ以上)。DB で NULL 許可のカラムは null でクリアできる。
- * サロン・顧客は変更できない。日時と担当スタッフは reschedule、ステータスは confirm などのアクションで変更する
+ * 予約部分更新リクエスト - サロンが予約に書き留める項目を更新する。
+ * サロン・顧客は変更できない。日時と担当スタッフは reschedule、ステータスは confirm などの操作で変更する
  */
 export interface ModelsBookingUpdateRequest {
   /**
@@ -15,17 +15,17 @@ export interface ModelsBookingUpdateRequest {
      */
   depositAmount?: number | null;
   /**
-     * 顧客からの要望や特記事項。nullでクリア
+     * 顧客からの要望や特記事項（空白だけは指定できない）。nullでクリア
      * @nullable
      */
   customerRequest?: string | null;
   /**
-     * サロン内で共有するメモ。nullでクリア
+     * サロン内で共有するメモ（空白だけは指定できない）。nullでクリア
      * @nullable
      */
   internalNotes?: string | null;
   /**
-     * 予約の受付経路（例: online、phone）。nullでクリア
+     * 予約の受付経路（例: online、phone。空白だけは指定できない）。nullでクリア
      * @maxLength 50
      * @nullable
      */

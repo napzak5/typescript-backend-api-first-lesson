@@ -12,9 +12,9 @@ namespace BeautySalon.Models {
     sale: 販売 - 顧客への店頭販売による出庫
     use: 施術使用 - 施術の材料として消費した出庫
     adjustment: 調整 - 棚卸差異など、帳簿の在庫数を実際の数に合わせる増減
-    return: 返品 - 仕入先への返品または顧客からの返品による増減
+    return: 返品 - 仕入先への返品による出庫、または顧客からの返品による入庫
     disposal: 廃棄 - 期限切れや破損で使えなくなった在庫を除く出庫
-    transfer: 移動 - ほかの店舗との間の移動による増減
+    transfer: 移動 - ほかのサロンとの間の移動による増減
     """)
   enum InventoryTransactionType {
     purchase,
@@ -396,9 +396,8 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    在庫レスポンス - inventory テーブルの全カラムを返す。1行はサロンにおける1商品の1ロットの在庫を表し、salonId・productId・lotNumber の組はサロンの在庫の間で一意(lotNumber が null の行も1つまで)。
-    プロパティ名と null 許可は DB カラムと一致させている。
-    在庫数(currentStock・availableStock・reservedStock)は在庫移動、棚卸、発注の入荷によってのみ変わり、どれも在庫移動を記録する
+    在庫レスポンス - サロンにある、1つの商品の1つのロットの在庫を表す。同じサロン・商品の在庫の間で、ロット番号は重ならない(ロット番号のない在庫も1つまで)。
+    currentStock と availableStock は、在庫移動、棚卸、発注の入荷によってのみ変わり、どれも在庫移動を記録する。reservedStock を変えるオペレーションはない
     """)
   model InventoryResponse {
     @doc("在庫 ID")
@@ -410,13 +409,13 @@ namespace BeautySalon.Models {
     @doc("在庫の対象となる商品 ID")
     productId: ProductId;
 
-    @doc("現在の在庫数量")
+    @doc("現在の在庫数量。引当済みの数量(reservedStock)を含む")
     currentStock: float64;
 
     @doc("引当中の数量を除いた、利用できる在庫数量。常に currentStock - reservedStock")
     availableStock: float64;
 
-    @doc("引当済み(予約済み)の在庫数量。0以上 currentStock 以下。引当を記録するオペレーションはなく、APIで登録した在庫では0")
+    @doc("引当済み(予約済み)の在庫数量。0以上 currentStock 以下。APIで登録した在庫では0")
     reservedStock: float64;
 
     @doc("ロット番号。ロット管理をしない場合はnull")
@@ -434,7 +433,7 @@ namespace BeautySalon.Models {
     @doc("最後に棚卸を行った日時。棚卸をしていない場合はnull")
     lastCountedAt: utcDateTime | null;
 
-    @doc("最後に棚卸を行ったスタッフ ID。棚卸をしていない場合はnull")
+    @doc("最後に棚卸を行ったスタッフ ID。棚卸をしていない場合と、最後の棚卸を管理者が行った場合はnull")
     lastCountedBy: StaffId | null;
 
     @doc("備考メモ。未設定の場合はnull")
@@ -447,22 +446,19 @@ namespace BeautySalon.Models {
     updatedAt: utcDateTime;
   }
 
-  @doc("""
-    在庫新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
-    在庫数は0で登録され、入庫は在庫移動(movement)か発注の入荷(receive)で記録する。文字列は空白だけのものを指定できない
-    """)
+  @doc("在庫新規登録リクエスト - 文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない")
   model InventoryCreateRequest {
-    @doc("在庫を追加するサロン ID。削除されていないサロンを指定する")
+    @doc("在庫を追加するサロン ID")
     salonId: SalonId;
 
-    @doc("在庫の対象となる商品 ID。salonId のサロンの、削除されていない商品を指定する")
+    @doc("在庫の対象となる商品 ID。salonId のサロンの商品を指定する")
     productId: ProductId;
 
-    @doc("ロット番号。同じサロン・商品の在庫の間で一意。商品の requiresLotTracking が true なら必須、false なら null")
+    @doc("ロット番号。商品の requiresLotTracking が true なら必須、false なら null。同じサロン・商品の在庫の間で重ならない。書かれたとおりに比べ、大文字と小文字、前後の空白が違えば別のロット番号になる。ほかの商品の在庫と同じロット番号は指定できる")
     @maxLength(100)
     lotNumber: string | null;
 
-    @doc("使用期限。期限のない場合はnull。1900-01-01 から 2999-12-31 まで")
+    @doc("使用期限。期限のない場合はnull。期限の切れた在庫も記録できるように、過ぎた日付も指定できる")
     expiryDate: plainDate | null;
 
     @doc("サロン内の保管場所。未設定の場合はnull")
@@ -477,16 +473,13 @@ namespace BeautySalon.Models {
     notes: string | null;
   }
 
-  @doc("""
-    在庫部分更新リクエスト - 指定した項目だけを更新し、1つ以上の項目を指定する。DB で NULL 許可のカラムは null でクリアできる。
-    在庫数は変更できない(在庫移動、棚卸、発注の入荷で変更する)。サロンと商品も変更できない。文字列は空白だけのものを指定できない
-    """)
+  @doc("在庫部分更新リクエスト - 文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない")
   model InventoryUpdateRequest {
-    @doc("ロット番号。同じサロン・商品の在庫の間で一意。商品の requiresLotTracking が true なら null にできず、false なら null だけを指定できる")
+    @doc("ロット番号。規則は新規登録と同じで、商品の requiresLotTracking が true なら null にできず、false なら null だけを指定できる。その在庫がいま持つロット番号も指定できる")
     @maxLength(100)
     lotNumber?: string | null;
 
-    @doc("使用期限。nullでクリア。1900-01-01 から 2999-12-31 まで")
+    @doc("使用期限。nullでクリア。過ぎた日付も指定できる")
     expiryDate?: plainDate | null;
 
     @doc("サロン内の保管場所。nullでクリア")
@@ -501,9 +494,7 @@ namespace BeautySalon.Models {
     notes?: string | null;
   }
 
-  @doc("""
-    在庫一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。条件はすべて AND で結合する
-    """)
+  @doc("在庫一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びは list に書く")
   model InventorySearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -516,7 +507,7 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("在庫を管理するサロンの ID による絞り込み(完全一致)。省略すると、サロンのユーザーには所属サロンの在庫、管理者にはすべてのサロンの在庫を返す")
+    @doc("在庫を管理するサロンの ID による絞り込み(完全一致)。管理者が存在しないサロンを指定した場合は、空の一覧を返す")
     salonId?: SalonId;
 
     @query
@@ -524,15 +515,13 @@ namespace BeautySalon.Models {
     productId?: ProductId;
 
     @query
-    @doc("ロット番号による絞り込み(完全一致)")
+    @doc("ロット番号による絞り込み(完全一致。大文字と小文字を区別する)。空白だけの文字列は指定できない")
     @minLength(1)
     @maxLength(100)
     lotNumber?: string;
   }
 
-  @doc("""
-    在庫僅少一覧リクエスト - 取り扱い中の商品のうち、サロンにある在庫数の合計が閾値以下の商品の在庫を、ページネーションを指定して取得する
-    """)
+  @doc("在庫僅少一覧リクエスト - 対象のサロン、閾値とページネーションを指定する。対象と並びは listLowStock に書く")
   model InventoryLowStockSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -549,15 +538,13 @@ namespace BeautySalon.Models {
     salonId: SalonId;
 
     @query
-    @doc("在庫僅少とみなす在庫数の閾値。商品ごとに、サロンにあるその商品の在庫の currentStock の合計がこの値以下なら、その商品の在庫に一致する。省略時は商品ごとの最低在庫数(minimumStock)を使う")
+    @doc("在庫僅少とみなす在庫数の閾値。指定すると、どの商品も、商品ごとの最低在庫数(minimumStock)の代わりに、この値と比べる")
     @minValue(0)
     @maxValue(99999999.99)
     threshold?: float64;
   }
 
-  @doc("""
-    期限間近一覧リクエスト - 使用期限が近く、在庫数が0より多い在庫をページネーションを指定して取得する
-    """)
+  @doc("期限間近一覧リクエスト - 対象のサロン、日数とページネーションを指定する。対象と並びは listExpiring に書く")
   model InventoryExpiringSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -574,16 +561,13 @@ namespace BeautySalon.Models {
     salonId: SalonId;
 
     @query
-    @doc("サロンのタイムゾーンでの今日から何日後までに使用期限を迎える在庫を対象とするか (0〜365、両端を含む)。期限切れの在庫も含む")
+    @doc("サロンのタイムゾーンでの今日から何日後までに使用期限を迎える在庫を対象とするか。0は、今日までに期限の来る在庫。既定の30日は、在庫アラートの期限間近(expiring)と同じ日数")
     @minValue(0)
     @maxValue(365)
     days?: int32 = 30;
   }
 
-  @doc("""
-    在庫移動レスポンス - inventory_transactions テーブルの全カラムを返す。1行は在庫数を増減させた1回の操作を表し、作成後は変更されない。
-    プロパティ名と null 許可は DB カラムと一致させている
-    """)
+  @doc("在庫移動レスポンス - 在庫数を増減させた1回の操作を表す。記録したあとは変わらず、対象在庫を削除しても残る")
   model InventoryTransactionResponse {
     @doc("在庫移動 ID")
     id: InventoryTransactionId;
@@ -631,16 +615,14 @@ namespace BeautySalon.Models {
     @doc("操作理由。未設定の場合はnull")
     reason: string | null;
 
-    @doc("操作したアカウントのスタッフ ID。管理者の操作と、マイグレーションとシードが書いた開始の在庫移動ではnull")
+    @doc("操作したアカウントのスタッフ ID。スタッフのアカウントによる操作でない場合(管理者の操作など)はnull")
     performedBy: StaffId | null;
 
     @doc("操作日時")
     createdAt: utcDateTime;
   }
 
-  @doc("""
-    在庫移動一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。条件はすべて AND で結合する
-    """)
+  @doc("在庫移動一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びは listMovements に書く")
   model InventoryTransactionSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -666,9 +648,10 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    在庫移動記録リクエスト - 1件の在庫移動(inventory_transactions の行)を記録し、対象在庫の在庫数を増減する。
-    全項目のキーが必須。salonId・productId・lotNumber・expiryDate は対象在庫から、
-    balanceBefore・balanceAfter・totalCost はサーバーが計算して、performedBy は操作したアカウントから設定する
+    在庫移動記録リクエスト - 1件の在庫移動を記録し、対象在庫の在庫数を増減する。
+    salonId・productId・lotNumber・expiryDate は対象在庫から、
+    balanceBefore・balanceAfter・totalCost はサーバーが計算して、performedBy は操作したアカウントから設定する。
+    文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
     """)
   model InventoryMovementRequest {
     @doc("対象在庫 ID")
@@ -680,18 +663,17 @@ namespace BeautySalon.Models {
     @doc("""
       操作数量。在庫数の増減量で、入庫は正、出庫は負の値で指定する。0は指定できない。小数第2位まで。
       purchase は正、sale・use・disposal は負でなければならない。adjustment・return・transfer はどちらの符号でもよい。
-      店舗の間の移動(transfer)は、移動元の店舗の在庫の負の transfer と、移動先の店舗の在庫の正の transfer の2件で記録する。
-      店舗の中で保管場所を変えるのは在庫の更新(location・shelf)で、在庫移動ではない
+      サロンの間の移動(transfer)は、移動元のサロンの在庫の負の transfer と、移動先のサロンの在庫の正の transfer の2件を、別々のリクエストで記録する
       """)
     @minValue(-99999999.99)
     @maxValue(99999999.99)
     quantity: float64;
 
-    @doc("単価(円)。未設定の場合はnull。totalCost(unitCost と quantity の絶対値の積を四捨五入した値)が int32 の範囲に収まる値")
+    @doc("単価(円)。未設定の場合はnull。totalCost(unitCost と quantity の絶対値の積を四捨五入した値)が 2147483647 以下になる値。超える場合の400は、その quantity で指定できる最大の単価を message で示す")
     @minValue(0)
     unitCost: int32 | null;
 
-    @doc("関連する記録の種別 (例: purchase_order、treatment_record)。空白だけの文字列は指定できない。referenceId と両方を指定するか、両方を null にする。サーバーは指した記録があるかを確かめない")
+    @doc("関連する記録の種別 (例: purchase_order、treatment_record)。referenceId と両方を指定するか、両方を null にする。サーバーは指した記録があるかを確かめない")
     @maxLength(50)
     referenceType: string | null;
 
@@ -699,7 +681,7 @@ namespace BeautySalon.Models {
     @format("uuid")
     referenceId: string | null;
 
-    @doc("操作理由。空白だけの文字列は指定できない。adjustment と disposal では必須(null は400)。ほかの区分で未設定の場合はnull")
+    @doc("操作理由。adjustment と disposal では必須(null は400)。ほかの区分で未設定の場合はnull")
     reason: string | null;
   }
 
@@ -714,20 +696,17 @@ namespace BeautySalon.Models {
     countedQuantity: float64;
   }
 
-  @doc("""
-    棚卸リクエスト - 数えた在庫数量を登録する。全項目のキーが必須。
-    すべての在庫を1つのトランザクションで処理し、1件でも処理できない場合はどの在庫も更新しない
-    """)
+  @doc("棚卸リクエスト - 数えた在庫数量を登録する。文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない")
   model InventoryStockCountRequest {
     @doc("棚卸を行うサロン ID")
     salonId: SalonId;
 
-    @doc("棚卸した在庫の一覧。salonId のサロンの在庫を1件以上500件以下で、同じ在庫を重複せずに指定する")
+    @doc("棚卸した在庫の一覧。salonId のサロンの在庫を、同じ在庫を重複せずに指定する。サロンのすべての在庫を指定する必要はない")
     @minItems(1)
     @maxItems(500)
     items: InventoryStockCountItem[];
 
-    @doc("棚卸の補足。空白だけの文字列は指定できない。差異を調整する在庫移動の reason に記録する。補足がない場合はnullで、在庫移動の reason には「棚卸しの差異」を記録する")
+    @doc("棚卸の補足。差異を調整する在庫移動の reason に記録する。補足がない場合はnullで、調整の在庫移動には理由が必要なため、在庫移動の reason には「棚卸しの差異」を記録する")
     reason: string | null;
   }
 
@@ -746,7 +725,7 @@ namespace BeautySalon.Models {
     difference: float64;
   }
 
-  @doc("棚卸の結果 - 記録した調整の在庫移動と、差異の一覧を返す")
+  @doc("棚卸の結果 - 記録した調整の在庫移動と、差異の一覧を返す。どちらも、リクエストの items の順に並ぶ")
   model InventoryStockCountResponse {
     @doc("差異を調整するために記録した在庫移動(transactionType が adjustment)の一覧。差異がない場合は空配列")
     adjustments: InventoryTransactionResponse[];
@@ -762,7 +741,7 @@ namespace BeautySalon.Models {
     salonId: SalonId;
 
     @query
-    @doc("商品カテゴリによる絞り込み(完全一致)。空白だけの文字列は指定できない")
+    @doc("商品カテゴリによる絞り込み(完全一致。大文字と小文字、前後の空白も区別する)。空白だけの文字列は指定できない")
     @minLength(1)
     @maxLength(100)
     category?: string;
@@ -773,7 +752,7 @@ namespace BeautySalon.Models {
     @doc("商品カテゴリ。カテゴリ未設定の商品の集計の場合はnull")
     category: string | null;
 
-    @doc("カテゴリの在庫評価額(円)。在庫数量と仕入価格の積の合計を四捨五入した値")
+    @doc("カテゴリの在庫評価額(円)。在庫数量と仕入価格の積を、在庫ごとには丸めずに合計し、その合計を四捨五入した値")
     value: float64;
 
     @doc("カテゴリの在庫品目数。在庫数量が0より多い在庫のある商品の数で、ロットが分かれていても1品目と数える")
@@ -782,7 +761,7 @@ namespace BeautySalon.Models {
 
   @doc("""
     在庫評価額レポート - 在庫数量に商品の仕入価格(purchasePrice)を掛けた評価額を集計する。
-    仕入価格が未設定の商品は評価額0として数える
+    仕入価格が未設定の商品は、評価額0として数え、品目数には数える
     """)
   model InventoryValueReportResponse {
     @doc("在庫評価額の合計(円)。categories の value の合計")
@@ -791,125 +770,125 @@ namespace BeautySalon.Models {
     @doc("集計した在庫品目数。categories の itemCount の合計")
     totalItems: int32;
 
-    @doc("カテゴリ別の集計。在庫のある商品のないカテゴリは含めない。評価額の降順、同じ場合はカテゴリの昇順(カテゴリ未設定は最後)")
+    @doc("カテゴリ別の集計。在庫のある商品のないカテゴリは含めない。一致するものがなければ空配列で、合計は0。並びは getValueReport に書く")
     categories: InventoryValueReportCategory[];
   }
 
   @doc("""
-    仕入れ発注の明細 - 発注レスポンスで使う。商品コード・商品名・単位は、発注を作成した時点の在庫の商品の値
+    発注の明細 - 発注のレスポンスの items の要素。何を、いくつ、いくらで頼んだかを表す。
+    商品コード、商品名、単位は、発注を作成した時点の、在庫の行の商品の値の写しで、あとで商品を変えても変わらない
     """)
   model PurchaseOrderItem {
-    @doc("発注した在庫 ID。在庫を削除した場合はnull")
+    @doc("発注した在庫の行の ID。在庫の行を削除したあとは null で、明細は残る")
     inventoryId: InventoryId | null;
 
-    @doc("商品コード")
+    @doc("商品コード。発注を作成した時点の値")
     productCode: string;
 
-    @doc("商品名")
+    @doc("商品名。発注を作成した時点の値")
     productName: string;
 
     @doc("発注数量")
     quantity: float64;
 
-    @doc("数量単位")
+    @doc("数量の単位。発注を作成した時点の値")
     unit: string;
 
     @doc("単価(円)")
     unitPrice: int32;
 
-    @doc("明細の金額(円)。発注数量と単価の積を四捨五入した値")
+    @doc("明細の金額(円)。quantity と unitPrice の積を、円未満で四捨五入した値(0.5 は切り上げ)")
     totalPrice: int32;
 
-    @doc("備考メモ。未設定の場合はnull")
+    @doc("メモ。ない場合はnull")
     notes: string | null;
   }
 
   @doc("""
-    仕入れ発注の明細の作成リクエスト - 全項目のキーが必須。
-    商品コード・商品名・単位は在庫の商品から、明細の金額は発注数量と単価から、サーバーが決める
+    発注の明細の作成リクエスト - 商品コード、商品名、単位は在庫の行の商品から、明細の金額は発注数量と単価から、サーバーが決める
     """)
   model PurchaseOrderItemCreateRequest {
-    @doc("発注する在庫 ID。発注の salonId のサロンの在庫を指定する。1つの発注で同じ在庫を2回指定できない")
+    @doc("発注する在庫の行の ID。発注の salonId のサロンの在庫の行を指定する。1つの発注で、同じ在庫の行は1回だけ指定できる")
     inventoryId: InventoryId;
 
-    @doc("発注数量。0より大きく、小数第2位まで")
+    @doc("発注数量。小数第2位まで")
     @minValueExclusive(0)
     @maxValue(99999999.99)
     quantity: float64;
 
-    @doc("単価(円)")
+    @doc("単価(円)。明細の金額(quantity との積を、円未満で四捨五入した額)が 2,147,483,647 円以下になる値を指定する")
     @minValue(0)
     unitPrice: int32;
 
-    @doc("備考メモ。メモがない場合はnull。空白だけの文字列は指定できない")
+    @doc("メモ。ない場合はnull。空白だけの文字列は指定できない")
     notes: string | null;
   }
 
   @doc("""
-    仕入れ発注レスポンス - 発注の基本情報と明細を返す。金額はすべて円
+    発注レスポンス - サロンが仕入先に出す発注1件と、その明細を表す。金額はすべて円で、明細の金額、小計、合計金額は、サーバーが計算する
     """)
   model PurchaseOrderResponse {
     @doc("発注 ID")
     id: OrderId;
 
-    @doc("発注を行うサロン ID")
+    @doc("発注するサロン ID")
     salonId: SalonId;
 
-    @doc("発注番号。PO-XXXX-XXXX の形式で、登録時にサーバーが採番する")
+    @doc("発注番号。PO- と、4文字、-、4文字の形式(例: PO-7K3M-Q9TX)で、作成時にサーバーが決める。文字は、数字と、I・L・O・U を除く英大文字。すべてのサロンの発注の間で一意で、番号からは、発注の数も順序もわからない")
     orderNumber: string;
 
-    @doc("仕入先名")
+    @doc("仕入先の名前")
     supplier: string;
 
-    @doc("発注ステータス区分")
+    @doc("発注のステータス。作成した発注は draft")
     status: OrderStatusType;
 
-    @doc("発注明細の一覧。発注を作成したリクエストの順")
+    @doc("明細の一覧。発注を作成したリクエストの順")
     items: PurchaseOrderItem[];
 
-    @doc("小計(円)。明細の金額の合計")
+    @doc("小計(円)。明細の totalPrice の合計")
     subtotal: int32;
 
-    @doc("税額(円)")
+    @doc("税額(円)。作成のリクエストの値")
     taxAmount: int32;
 
-    @doc("送料(円)。送料がかからない場合はnull")
+    @doc("送料(円)。送料がない場合はnull")
     shippingCost: int32 | null;
 
-    @doc("発注合計金額(円)。小計、税額、送料の合計")
+    @doc("合計金額(円)。subtotal、taxAmount、shippingCost(null は 0)の合計")
     totalAmount: int32;
 
-    @doc("発注日。発注を作成した日時")
+    @doc("発注日時。発注を作成した日時")
     orderDate: utcDateTime;
 
-    @doc("予定納期。未定の場合はnull")
+    @doc("納品予定日時。未定の場合はnull")
     expectedDelivery: utcDateTime | null;
 
-    @doc("実際の納品日時。納品を受領する前の場合はnull")
+    @doc("納品日時。入荷を記録した日時で、ステータスが delivered の発注だけが持つ。入荷するまではnull")
     actualDelivery: utcDateTime | null;
 
-    @doc("納品に関するメモ。未設定の場合はnull")
+    @doc("納品のメモ。ない場合はnull")
     deliveryNotes: string | null;
 
-    @doc("支払条件。未設定の場合はnull")
+    @doc("支払条件。ない場合はnull")
     paymentTerms: string | null;
 
-    @doc("その他備考。未設定の場合はnull")
+    @doc("メモ。ない場合はnull")
     notes: string | null;
 
-    @doc("発注を承認したスタッフ ID。承認前の場合と、管理者が承認した場合はnull")
+    @doc("発注を承認したスタッフ ID。管理者はサロンのスタッフではないので、管理者が承認した場合は null。承認していない場合も null")
     approvedBy: StaffId | null;
 
-    @doc("承認した日時。承認前の場合はnull")
+    @doc("承認した日時。承認していない場合はnull。承認したあとに取り消した発注では、そのまま残る")
     approvedAt: utcDateTime | null;
 
-    @doc("キャンセルした日時。キャンセルしていない場合はnull")
+    @doc("取り消した日時。ステータスが cancelled の発注だけが持つ。取り消していない場合はnull")
     cancelledAt: utcDateTime | null;
 
-    @doc("キャンセルの理由。キャンセルしていない場合はnull")
+    @doc("取り消した理由。取り消していない場合はnull")
     cancellationReason: string | null;
 
-    @doc("発注を作成したスタッフ ID。管理者が作成した場合はnull")
+    @doc("発注を作成したスタッフ ID。管理者はサロンのスタッフではないので、管理者が作成した場合は null")
     createdBy: StaffId | null;
 
     @doc("レコード作成日時")
@@ -920,65 +899,63 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    仕入れ発注作成リクエスト - 全項目のキーが必須。null を指定できる項目は未設定を表す。
-    作成した発注のステータスは draft になる。発注番号、発注日、明細の商品の値と金額、小計、合計金額はサーバーが決める
+    発注作成リクエスト - 作成した発注のステータスは draft になる。
+    発注番号、発注日時、明細の商品の値と金額、小計、合計金額は、サーバーが決める
     """)
   model PurchaseOrderCreateRequest {
-    @doc("発注を行うサロン ID")
+    @doc("発注するサロン ID")
     salonId: SalonId;
 
-    @doc("仕入先名。空白だけの文字列は指定できない")
+    @doc("仕入先の名前。空白だけの文字列は指定できない")
     @minLength(1)
     @maxLength(255)
     supplier: string;
 
-    @doc("発注明細の一覧。salonId のサロンの在庫を1件以上100件以下指定する")
+    @doc("明細の一覧。レスポンスの items は、この順に並ぶ。合計金額(明細の金額の合計に、taxAmount と shippingCost を加えた額)が 2,147,483,647 円以下になるように指定する")
     @minItems(1)
     @maxItems(100)
     items: PurchaseOrderItemCreateRequest[];
 
-    @doc("税額(円)")
+    @doc("税額(円)。税率はサロンや商品で違うので、サーバーは計算せず、この値をそのまま使う")
     @minValue(0)
     taxAmount: int32;
 
-    @doc("送料(円)。送料がかからない場合はnull")
+    @doc("送料(円)。送料がない場合はnull")
     @minValue(0)
     shippingCost: int32 | null;
 
-    @doc("予定納期。未定の場合はnull")
+    @doc("納品予定日時。未定の場合はnull")
     expectedDelivery: utcDateTime | null;
 
-    @doc("支払条件。未設定の場合はnull。空白だけの文字列は指定できない")
+    @doc("支払条件。ない場合はnull。空白だけの文字列は指定できない")
     paymentTerms: string | null;
 
-    @doc("備考メモ。未設定の場合はnull。空白だけの文字列は指定できない")
+    @doc("メモ。ない場合はnull。空白だけの文字列は指定できない")
     notes: string | null;
   }
 
   @doc("""
-    仕入れ発注部分更新リクエスト - 指定した項目だけを更新する。null を指定できる項目は null でクリアできる。
-    明細、仕入先、金額は変更できない
+    発注部分更新リクエスト - 書き換えられるのは、ステータス、納品予定日時、納品のメモ、メモだけ。
+    納品日時は入荷が記録する。明細、仕入先、金額、支払条件は変更できず、誤った発注は、取り消して作り直す
     """)
   model PurchaseOrderUpdateRequest {
     @doc("""
-      更新後の発注ステータス。変更できるのは draft→pending、approved→ordered、ordered→shipped の遷移と、今と同じステータスだけ。
-      approved・cancelled・delivered への遷移はそれぞれ approve・cancel・receive で行う
+      更新後のステータス。指定できるのは、今と同じステータスと、draft の発注への pending、approved の発注への ordered、ordered の発注への shipped だけ。
+      approved・cancelled・delivered には、それぞれ approve・cancel・receive で変える
       """)
     status?: OrderStatusType;
 
-    @doc("更新後の予定納期。nullでクリア")
+    @doc("納品予定日時。nullでクリア")
     expectedDelivery?: utcDateTime | null;
 
-    @doc("納品関連の備考。nullでクリア。空白だけの文字列は指定できない")
+    @doc("納品のメモ。nullでクリア。空白だけの文字列は指定できない")
     deliveryNotes?: string | null;
 
-    @doc("その他の備考。nullでクリア。空白だけの文字列は指定できない")
+    @doc("メモ。nullでクリア。空白だけの文字列は指定できない")
     notes?: string | null;
   }
 
-  @doc("""
-    仕入れ発注一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。条件はすべて AND で結合する
-    """)
+  @doc("発注一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びは list に書く")
   model PurchaseOrderSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -991,63 +968,60 @@ namespace BeautySalon.Models {
     cursor?: string;
 
     @query
-    @doc("発注を行うサロンの ID による絞り込み(完全一致)")
+    @doc("発注するサロンの ID による絞り込み(完全一致)。管理者が存在しないサロンを指定した場合は、400ではなく空の一覧を返す")
     salonId?: SalonId;
 
     @query
-    @doc("発注ステータスによる絞り込み(完全一致)")
+    @doc("ステータスによる絞り込み(完全一致)")
     status?: OrderStatusType;
 
     @query
-    @doc("仕入先名による絞り込み(完全一致)")
+    @doc("仕入先の名前による絞り込み(完全一致。空白だけは指定できない)")
     @minLength(1)
     @maxLength(255)
     supplier?: string;
 
     @query
-    @doc("検索対象期間の開始日時。発注日(orderDate)がこの日時以降の発注に一致する")
+    @doc("発注日時(orderDate)の範囲の始まり。この日時以降(この日時を含む)の発注に一致する。発注日時は、レスポンスと同じミリ秒までの値で比べるので、レスポンスの orderDate を指定すると、その発注も一致する")
     startDate?: utcDateTime;
 
     @query
-    @doc("検索対象期間の終了日時。発注日(orderDate)がこの日時以前(この日時を含む)の発注に一致する")
+    @doc("発注日時(orderDate)の範囲の終わり。この日時以前(この日時を含む)の発注に一致する。比べ方は startDate と同じ。startDate より前の日時は指定できない")
     endDate?: utcDateTime;
   }
 
-  @doc("仕入れ発注キャンセルリクエスト - 全項目のキーが必須")
+  @doc("発注取り消しリクエスト")
   model PurchaseOrderCancelRequest {
-    @doc("キャンセルの理由。空白だけの文字列は指定できない")
+    @doc("取り消す理由。空白だけの文字列は指定できない")
     @minLength(1)
     cancellationReason: string;
   }
 
-  @doc("受領した1件の発注明細")
+  @doc("入荷した明細1件 - 発注の明細のうち、届いたものと、その数量")
   model PurchaseOrderReceivedItem {
-    @doc("受領した在庫 ID。発注の明細の inventoryId のいずれかを指定する。1つの受領で同じ在庫を2回指定できない")
+    @doc("届いた商品を入れる在庫の行の ID。発注の明細の inventoryId のどれかを指定する。1回の入荷で、同じ在庫の行は1回だけ指定できる")
     inventoryId: InventoryId;
 
-    @doc("受領数量。0より大きく、その明細の発注数量以下、小数第2位まで。発注数量を超えた分は在庫移動(purchase)で記録する")
+    @doc("届いた数量。その明細の発注数量(quantity)以下で、小数第2位まで。発注数量より多く届いた分は、在庫の移動(purchase)で記録する")
     @minValueExclusive(0)
     @maxValue(99999999.99)
     quantity: float64;
   }
 
   @doc("""
-    仕入れ発注受領リクエスト - 全項目のキーが必須。
-    明細ごとに、受領数量を在庫移動(transactionType が purchase)として記録し、在庫数を増やす。書かなかった明細は受領しない
+    発注入荷リクエスト - 届いた明細だけを書く。書かなかった明細は入荷せず、入荷のあとに届くこともないものとして、発注を閉じる
     """)
   model PurchaseOrderReceiveRequest {
-    @doc("受領した明細の一覧。1件以上100件以下")
+    @doc("届いた明細の一覧")
     @minItems(1)
     @maxItems(100)
     items: PurchaseOrderReceivedItem[];
 
-    @doc("納品に関するメモ。null の場合は記録済みのメモを変えない。空白だけの文字列は指定できない")
+    @doc("納品のメモ。指定すると、発注の納品のメモを置き換える。null の場合は、発注の納品のメモを変えない。空白だけの文字列は指定できない")
     deliveryNotes: string | null;
   }
 
-  @doc("""
-    発注提案一覧リクエスト - 対象のサロンとページネーションを指定する。提案は商品コード、商品 ID の順
-    """)
+  @doc("発注提案一覧リクエスト - 対象のサロンとページネーションを指定する。並びは listReorderSuggestions に書く")
   model ReorderSuggestionSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -1065,8 +1039,8 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    発注提案 - 在庫と発注中の数量の和が発注点以下の商品と、推奨する発注数量を、商品ごとに返す。
-    発注点は商品の reorderPoint、ない場合は minimumStock。推奨する発注数量は、maximumStock(ない場合は発注点)から在庫と発注中の数量の和を引いた値
+    発注提案 - サロンが次に頼むとよい商品1件と、その数量を表す。読むたびに、商品、在庫の行、発注から求める。
+    在庫数と発注中の数量の和が発注点以下の商品について、最大在庫数(ない場合は発注点)に届くまでの数量を推奨する
     """)
   model ReorderSuggestionResponse {
     @doc("商品 ID")
@@ -1081,25 +1055,25 @@ namespace BeautySalon.Models {
     @doc("単位")
     unit: string;
 
-    @doc("商品の仕入先名。仕入先が登録されていない場合はnull")
+    @doc("商品の仕入先の名前。ない場合はnull")
     supplier: string | null;
 
-    @doc("サロンにあるその商品の在庫の currentStock の合計")
+    @doc("在庫数。サロンにある、その商品のすべての在庫の行の currentStock の和")
     currentStock: float64;
 
-    @doc("発注中の数量。draft・pending・approved・ordered・shipped の発注の、その商品の在庫の明細の quantity の合計")
+    @doc("発注中の数量。サロンの、ステータスが draft・pending・approved・ordered・shipped の発注の、その商品の在庫の行の明細の quantity の和。頼むつもりの数量を二重に頼まないように、下書きと承認待ちの発注も数える。在庫の行を削除した明細は、どの商品にも数えない")
     onOrderQuantity: float64;
 
     @doc("使った発注点。商品の reorderPoint、ない場合は minimumStock")
     reorderPoint: float64;
 
-    @doc("商品の最大在庫数。最大在庫数がない場合はnull")
+    @doc("商品の最大在庫数。ない場合はnull")
     maximumStock: float64 | null;
 
-    @doc("推奨する発注数量。0より大きい")
+    @doc("推奨する発注数量。maximumStock(ない場合は発注点)から、currentStock と onOrderQuantity の和を引いた値。0より大きい")
     suggestedQuantity: float64;
 
-    @doc("その商品の在庫を含む、キャンセルしていない発注の最新の発注日時。ない場合はnull")
+    @doc("サロンの、取り消していない発注のうち、その商品の在庫の行の明細を含むものの、最新の発注日時(orderDate)。ない場合はnull")
     lastOrderDate: utcDateTime | null;
   }
 

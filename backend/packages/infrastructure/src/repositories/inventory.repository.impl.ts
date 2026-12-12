@@ -58,7 +58,8 @@ import { uniqueViolation } from './_shared/unique-violation'
 /**
  * The two ways the salon, the product and the lot number of a row repeat
  * another's: `inventory_unique` among the rows with a lot number, and
- * `inventory_unique_without_lot` among those without one.
+ * `inventory_unique_without_lot` among those without one, which the
+ * constraint counts as different from each other.
  */
 const lotUniqueViolation = uniqueViolation(
   P.union('inventory_unique', 'inventory_unique_without_lot'),
@@ -411,6 +412,10 @@ export class InventoryRepository implements IInventoryRepository {
     return attempt('Failed to update stock row', changes.lotNumber, () =>
       this.db.transaction(
         async (tx): Promise<InventoryUpdate> => {
+          // Only a change that names the lot number is checked against the
+          // product. A row keeps its lot number when its product becomes
+          // kept by lots or stops being so, so a change of the other
+          // columns reads no product and waits for none.
           if (changes.lotNumber !== undefined) {
             // The row with its product, held as a create holds it: the
             // product says whether it is kept by lots as it is once a
@@ -593,6 +598,10 @@ export class InventoryRepository implements IInventoryRepository {
       endDate === null ? undefined : sql`${movedAt} <= ${endDate}::timestamptz`,
     )
 
+    // A read of the history of a row in one snapshot (`AT_ONE_MOMENT`): the
+    // row, the cursor, the page and the count of what matches are of one
+    // moment. Nothing is locked, so a movement that holds the row is not
+    // waited for.
     return attempt('Failed to list stock movements', undefined, () =>
       this.db.transaction(async (tx): Promise<InventoryMovementListing> => {
         const [row] = await tx

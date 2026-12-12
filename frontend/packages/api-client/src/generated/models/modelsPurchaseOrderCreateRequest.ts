@@ -6,47 +6,47 @@ import type { ModelsPurchaseOrderItemCreateRequest } from './modelsPurchaseOrder
 import type { ModelsSalonId } from './modelsSalonId';
 
 /**
- * 仕入れ発注作成リクエスト - 全項目のキーが必須。null を指定できる項目は未設定を表す。
- * 作成した発注のステータスは draft になる。発注番号、発注日、明細の商品の値と金額、小計、合計金額はサーバーが決める
+ * 発注作成リクエスト - 作成した発注のステータスは draft になる。
+ * 発注番号、発注日時、明細の商品の値と金額、小計、合計金額は、サーバーが決める
  */
 export interface ModelsPurchaseOrderCreateRequest {
-  /** 発注を行うサロン ID */
+  /** 発注するサロン ID */
   salonId: ModelsSalonId;
   /**
-     * 仕入先名。空白だけの文字列は指定できない
+     * 仕入先の名前。空白だけの文字列は指定できない
      * @minLength 1
      * @maxLength 255
      */
   supplier: string;
   /**
-     * 発注明細の一覧。salonId のサロンの在庫を1件以上100件以下指定する
+     * 明細の一覧。レスポンスの items は、この順に並ぶ。合計金額(明細の金額の合計に、taxAmount と shippingCost を加えた額)が 2,147,483,647 円以下になるように指定する
      * @minItems 1
      * @maxItems 100
      */
   items: ModelsPurchaseOrderItemCreateRequest[];
   /**
-     * 税額(円)
+     * 税額(円)。税率はサロンや商品で違うので、サーバーは計算せず、この値をそのまま使う
      * @minimum 0
      */
   taxAmount: number;
   /**
-     * 送料(円)。送料がかからない場合はnull
+     * 送料(円)。送料がない場合はnull
      * @minimum 0
      * @nullable
      */
   shippingCost: number | null;
   /**
-     * 予定納期。未定の場合はnull
+     * 納品予定日時。未定の場合はnull
      * @nullable
      */
   expectedDelivery: string | null;
   /**
-     * 支払条件。未設定の場合はnull。空白だけの文字列は指定できない
+     * 支払条件。ない場合はnull。空白だけの文字列は指定できない
      * @nullable
      */
   paymentTerms: string | null;
   /**
-     * 備考メモ。未設定の場合はnull。空白だけの文字列は指定できない
+     * メモ。ない場合はnull。空白だけの文字列は指定できない
      * @nullable
      */
   notes: string | null;

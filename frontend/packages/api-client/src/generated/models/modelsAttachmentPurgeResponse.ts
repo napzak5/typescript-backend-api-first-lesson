@@ -7,6 +7,6 @@
  * 完了しなかったアップロードと、削除した添付ファイルの掃除の結果
  */
 export interface ModelsAttachmentPurgeResponse {
-  /** 消した添付ファイルの行の数 */
+  /** 消した添付ファイルの数。消すものがなければ 0 */
   purgedCount: number;
 }

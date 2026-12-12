@@ -7,7 +7,7 @@ using BeautySalon.Models;
 
 namespace BeautySalon.Models {
   @doc("""
-    支払い方法区分 - サロンで利用可能な決済手段の種類
+    支払い方法区分 - サロンが会計で受け付ける支払いの手段の種類
     
     cash: 現金 - 現金による支払い
     credit_card: クレジットカード - クレジットカードによる支払い
@@ -15,7 +15,7 @@ namespace BeautySalon.Models {
     e_money: 電子マネー - Suica、PASMO等の電子マネーによる支払い
     qr_payment: QRコード決済 - PayPay、LINE Pay等のQRコード決済
     bank_transfer: 銀行振込 - 銀行口座への振込による支払い
-    point: ポイント - サロンのポイントを使用した支払い
+    point: ポイント - 顧客のポイントを使った支払い。ほかの区分と同じ記録で、この区分の支払いを記録しても、顧客のポイントの残高は変わらない
     """)
   enum PaymentMethodType {
     cash,
@@ -28,7 +28,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    支払いステータス区分 - 決済取引(payment_transactions.status)と売上(sales.paymentStatus)の支払いの進行状態を表す区分
+    支払いステータス区分 - 決済取引の状態(status)と、売上の支払い状態(paymentStatus)を表す区分
     
     pending: 支払い待ち - 売上では、何も受け取っていない状態
     processing: 処理中 - 売上では、合計金額の一部を受け取った状態
@@ -37,7 +37,7 @@ namespace BeautySalon.Models {
     refunded: 返金済み - 決済取引では、全額を返金した状態。売上では、受け取った全額を返金した状態
     partial_refund: 部分返金 - 決済取引では、一部を返金した状態。売上では、受け取った金額の一部を返金した状態
     
-    API が決済取引に書くのは completed・refunded・partial_refund だけで、売上に failed は書かない
+    決済代行会社とは接続していないので、通らなかった決済は記録しない。記録した決済取引の状態は completed・refunded・partial_refund のどれかで、売上の支払い状態は failed にならない
     """)
   enum PaymentStatusType {
     pending,
@@ -94,20 +94,20 @@ namespace BeautySalon.Models {
   // ---------------------------------------------------------------------------
 
   @doc("""
-    売上明細 - sales_details テーブルの1行。会計の1項目(サービス・商品など)を表す。
-    売上の登録・更新リクエストとレスポンスで共通に使う。プロパティ名と null 許可は DB カラムと一致させている
+    売上明細 - 会計の1項目(サービス、商品、指名料など)。売上の登録・更新のリクエストとレスポンスで共通に使う。
+    名前と金額は、会計の時点でレジが決めた値。1件ごとの ID は持たないので、更新は一覧全体を置き換える
     """)
   model SalesDetail {
-    @doc("明細の種類。service(サービス)、product(商品)など。空白だけの文字列は指定できない")
+    @doc("明細の種類(空白だけは指定できない)。service(サービス)と product(商品)は、itemId が指す記録の種類を決める。ほかの値(指名料の fee など)は、サロンが決める")
     @minLength(1)
     @maxLength(50)
     itemType: string;
 
-    @doc("itemType が service の明細では売上のサロンのサービスの ID、product の明細では売上のサロンの商品の ID。それ以外の itemType の明細と、手入力の項目など対象の記録がない明細の場合はnull")
+    @doc("itemType が service の明細では売上のサロンのサービスの ID、product の明細では売上のサロンの商品の ID。削除されていないものを指定する。手入力の項目など、対象の記録がない明細の場合はnull。それ以外の itemType の明細は、どの種類の記録の ID かを決めるものがないので、null(ID を指定すると400)")
     @format("uuid")
     itemId: string | null;
 
-    @doc("明細名。会計時点の名称を記録する")
+    @doc("明細名(空白だけは指定できない)。会計の時点の名称を記録する。あとでサービスや商品の名称を変えても変わらない")
     @minLength(1)
     @maxLength(255)
     itemName: string;
@@ -116,23 +116,23 @@ namespace BeautySalon.Models {
     @minValue(1)
     quantity: int32;
 
-    @doc("税抜の単価")
+    @doc("単価。taxAmount を加える前の金額。税込みの単価で記録する場合は、taxAmount を0にする(単価に含まれる消費税額は、売上に残らない)")
     @minValue(0)
     unitPrice: int32;
 
-    @doc("明細の値引額。quantity × unitPrice 以下")
+    @doc("明細の値引額。quantity × unitPrice から引く金額で、quantity × unitPrice 以下")
     @minValue(0)
     discountAmount: int32;
 
-    @doc("明細の消費税額")
+    @doc("明細の消費税額。unitPrice に加える消費税で、税率と端数の処理は、会計の時点でレジが決める")
     @minValue(0)
     taxAmount: int32;
 
-    @doc("明細の税込合計金額。quantity × unitPrice - discountAmount + taxAmount と一致する必要がある")
+    @doc("明細の合計金額。quantity × unitPrice - discountAmount + taxAmount と等しい値を指定する。等しくない場合は400(サーバーが直すと、レジが表示した金額と違う売上が残るため、直さない)")
     @minValue(0)
     totalAmount: int32;
 
-    @doc("明細を担当したスタッフの ID。売上と同じサロンのスタッフを指定する。担当者を記録しない場合はnull")
+    @doc("明細を担当したスタッフの ID。売上のサロンの、削除されていないスタッフを指定する。売上の担当スタッフ(売上の staffId)と同じでなくてもよい。担当者を記録しない場合はnull")
     staffId: StaffId | null;
 
     @doc("担当スタッフの歩合率(%)。小数第2位まで。歩合を記録しない場合はnull")
@@ -144,29 +144,26 @@ namespace BeautySalon.Models {
     @minValue(0)
     commissionAmount: int32 | null;
 
-    @doc("明細の備考。未設定の場合はnull")
+    @doc("明細の備考(空白だけは指定できない)。未設定の場合はnull")
     notes: string | null;
 
-    @doc("表示順序。1件の売上の明細の間で重複しない")
+    @doc("表示順序(レシートに載る順)。連続していなくてもよい。1件の売上の明細の間で重複しない")
     @minValue(0)
     sortOrder: int32;
   }
 
-  @doc("""
-    売上レスポンス - sales テーブルの全カラムと、売上明細(sales_details)・決済取引(payment_transactions)を返す。
-    1件の売上は1回の来店の会計を表す。プロパティ名と null 許可は DB カラムと一致させている
-    """)
+  @doc("売上レスポンス - 1件の売上は、1回の会計を表す。明細(details)と決済取引(payments)を含む")
   model SaleResponse {
     @doc("売上 ID")
     id: SaleId;
 
-    @doc("売上番号。システムが採番し、すべての売上の間で一意")
+    @doc("売上番号。システムが SL-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての売上の間で一意。連番ではない")
     saleNumber: string;
 
     @doc("会計を行ったサロン ID")
     salonId: SalonId;
 
-    @doc("会計した顧客の ID。顧客登録のない来店客の場合はnull")
+    @doc("会計した顧客の ID。顧客を記録しない売上(顧客登録のない来店、店頭での物販)の場合はnull")
     customerId: CustomerId | null;
 
     @doc("会計を担当したスタッフの ID。担当者を記録しない場合はnull")
@@ -175,7 +172,7 @@ namespace BeautySalon.Models {
     @doc("売上のもとになった予約の ID。予約のない来店の場合はnull")
     bookingId: BookingId | null;
 
-    @doc("売上日。saleTime のサロンのタイムゾーンでの日付")
+    @doc("売上日。会計日時(saleTime)を、サロンのタイムゾーンで表した日付。売上を登録したとき(saleTime を更新したときは、そのとき)のタイムゾーンで決まり、あとでサロンのタイムゾーンを変えても変わらない")
     saleDate: plainDate;
 
     @doc("会計日時")
@@ -190,13 +187,13 @@ namespace BeautySalon.Models {
     @doc("消費税額。明細の taxAmount の合計")
     taxAmount: int32;
 
-    @doc("合計金額。明細の totalAmount の合計")
+    @doc("合計金額。subtotal - discountAmount + taxAmount で、明細の totalAmount の合計と等しい")
     totalAmount: int32;
 
-    @doc("この会計で利用したポイント数。記録していない場合はnull")
+    @doc("この会計で利用したポイント数。会計の記録で、顧客のポイント残高は動かさない。記録していない場合はnull(0 とは区別する)")
     pointsUsed: int32 | null;
 
-    @doc("この会計で付与したポイント数。記録していない場合はnull")
+    @doc("この会計で付与したポイント数。会計の記録で、顧客のポイント残高は動かさない。記録していない場合はnull(0 とは区別する)")
     pointsEarned: int32 | null;
 
     @doc("支払い状態。この売上の決済取引(payments)から決まり、支払いの記録と返金のたびにシステムが更新する。pending は何も受け取っていない、processing は合計金額の一部を受け取った、completed は合計金額を受け取った、partial_refund は受け取った金額の一部を返金した、refunded は受け取った全額を返金した状態")
@@ -217,7 +214,7 @@ namespace BeautySalon.Models {
     @doc("売上明細の一覧。sortOrder の昇順で並ぶ")
     details: SalesDetail[];
 
-    @doc("この売上に対する決済取引の一覧。作成日時の昇順で並ぶ。支払いがない場合は空配列")
+    @doc("この売上に対する決済取引の一覧。作成日時の昇順(同時刻はIDの昇順)で並ぶ。支払いがない場合は空配列")
     payments: PaymentResponse[];
 
     @doc("レコード作成日時")
@@ -227,81 +224,75 @@ namespace BeautySalon.Models {
     updatedAt: utcDateTime;
   }
 
-  @doc("""
-    売上登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
-    売上番号・売上日・小計・値引額・消費税額・合計金額・支払い状態はシステムが設定する
-    """)
+  @doc("売上登録リクエスト - 売上番号・売上日・小計・値引額・消費税額・合計金額・支払い状態はシステムが決める")
   model SaleCreateRequest {
     @doc("会計を行うサロン ID")
     salonId: SalonId;
 
-    @doc("会計する顧客の ID。顧客登録のない来店客の場合はnull")
+    @doc("会計する顧客の ID。削除されていない顧客を指定する。顧客を記録しない売上(顧客登録のない来店、店頭での物販)の場合はnull")
     customerId: CustomerId | null;
 
-    @doc("会計を担当するスタッフの ID。salonId のサロンのスタッフを指定する。担当者を記録しない場合はnull")
+    @doc("会計を担当するスタッフの ID。salonId のサロンの、削除されていないスタッフを指定する。担当者を記録しない場合はnull")
     staffId: StaffId | null;
 
-    @doc("売上のもとになる予約の ID。salonId のサロンの、customerId の顧客の予約を指定する。1件の予約に対して、取り消していない売上は1件まで。予約のない来店の場合はnull")
+    @doc("売上のもとになる予約の ID。salonId のサロンの、customerId の顧客の予約を指定する(顧客を記録しない売上には指定できない)。1件の予約に対して、取り消していない売上は1件まで。予約のない来店の場合はnull")
     bookingId: BookingId | null;
 
     @doc("会計日時。UTC の日付で 1900-01-01 から 2999-12-31 まで")
     saleTime: utcDateTime;
 
-    @doc("この会計で利用したポイント数。記録しない場合はnull。customerId がnullの場合はnull")
+    @doc("この会計で利用したポイント数。記録しない場合はnull。ポイントは顧客のものなので、customerId がnullの場合はnull")
     @minValue(0)
     pointsUsed: int32 | null;
 
-    @doc("この会計で付与したポイント数。記録しない場合はnull。customerId がnullの場合はnull")
+    @doc("この会計で付与したポイント数。記録しない場合はnull。ポイントは顧客のものなので、customerId がnullの場合はnull")
     @minValue(0)
     pointsEarned: int32 | null;
 
-    @doc("備考。未設定の場合はnull")
+    @doc("備考(空白だけは指定できない)。未設定の場合はnull")
     notes: string | null;
 
-    @doc("売上明細の一覧。1件以上100件以下")
+    @doc("売上明細の一覧。書いた順によらず、sortOrder の順に並べる")
     @minItems(1)
     @maxItems(100)
     details: SalesDetail[];
   }
 
   @doc("""
-    売上部分更新リクエスト - 指定した項目だけを更新する。項目を1つ以上指定する。DB で NULL 許可のカラムは null でクリアできる。
-    サロンは変更できない。details を指定した場合は明細全体を置き換え、小計・値引額・消費税額・合計金額を再計算する。
-    指定しなかった項目は、いまの値のまま、更新後の売上の規則(顧客のいない売上はポイントを持たない、予約の顧客は売上の顧客と同じ)を確かめる
+    売上部分更新リクエスト - サロンは変更できない。項目をまたぐ規則(顧客を記録しない売上はポイントを持たない、予約の顧客は売上の顧客と同じ)は、
+    指定しなかった項目をいまの値として、更新後の売上で確かめる
     """)
   model SaleUpdateRequest {
-    @doc("会計した顧客の ID。売上が予約を持つ場合は、その予約の顧客を指定する。nullでクリア(pointsUsed と pointsEarned が null の売上だけ)")
+    @doc("会計した顧客の ID。削除されていない顧客を指定する。更新後の売上が予約を持つ場合は、その予約の顧客を指定する(顧客を変えるときは、同じリクエストで bookingId を、その顧客の予約か null にする)。nullでクリア(更新後の売上が、予約も pointsUsed も pointsEarned も持たない場合だけ)")
     customerId?: CustomerId | null;
 
-    @doc("会計を担当したスタッフの ID。売上と同じサロンのスタッフを指定する。nullでクリア")
+    @doc("会計を担当したスタッフの ID。売上のサロンの、削除されていないスタッフを指定する。nullでクリア")
     staffId?: StaffId | null;
 
-    @doc("売上のもとになった予約の ID。売上と同じサロンの、売上の顧客の予約で、ほかの取り消していない売上がないものを指定する。nullでクリア")
+    @doc("売上のもとになった予約の ID。売上のサロンの、更新後の売上の顧客の予約で、ほかの取り消していない売上がないものを指定する。nullでクリア")
     bookingId?: BookingId | null;
 
-    @doc("会計日時。変更すると saleDate も再計算する。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("会計日時。指定すると、売上日(saleDate)も、サロンのいまのタイムゾーンで決め直す。UTC の日付で 1900-01-01 から 2999-12-31 まで")
     saleTime?: utcDateTime;
 
-    @doc("この会計で利用したポイント数。nullでクリア")
+    @doc("この会計で利用したポイント数。更新後の売上が顧客を記録しない場合は指定できない。nullでクリア")
     @minValue(0)
     pointsUsed?: int32 | null;
 
-    @doc("この会計で付与したポイント数。nullでクリア")
+    @doc("この会計で付与したポイント数。更新後の売上が顧客を記録しない場合は指定できない。nullでクリア")
     @minValue(0)
     pointsEarned?: int32 | null;
 
-    @doc("備考。nullでクリア")
+    @doc("備考(空白だけは指定できない)。nullでクリア")
     notes?: string | null;
 
-    @doc("売上明細の一覧。指定した場合は全件を置き換える。1件以上100件以下")
+    @doc("売上明細の一覧。指定した場合は、明細の全体を置き換える(1件だけを直す場合も、残す明細を含めて全体を指定する)。支払い状態が pending の売上にだけ指定できる")
     @minItems(1)
     @maxItems(100)
     details?: SalesDetail[];
   }
 
-  @doc("""
-    売上一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。条件はすべて AND で結合する
-    """)
+  @doc("売上一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びと、条件が指すものがない場合の答えは list に書く")
   model SaleSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -318,11 +309,11 @@ namespace BeautySalon.Models {
     salonId?: SalonId;
 
     @query
-    @doc("顧客 ID による絞り込み(完全一致)")
+    @doc("顧客 ID による絞り込み(完全一致)。その顧客への売上(顧客の支払い履歴)に一致する")
     customerId?: CustomerId;
 
     @query
-    @doc("予約 ID による絞り込み(完全一致)")
+    @doc("予約 ID による絞り込み(完全一致)。その予約の売上に、取り消したものも含めて一致する")
     bookingId?: BookingId;
 
     @query
@@ -330,22 +321,22 @@ namespace BeautySalon.Models {
     paymentStatus?: PaymentStatusType;
 
     @query
-    @doc("売上日(saleDate)の下限。この日付以降の売上に一致する。1900-01-01 から 2999-12-31 まで")
+    @doc("売上日(saleDate)の下限。この日付以降の売上に一致する")
     startDate?: plainDate;
 
     @query
-    @doc("売上日(saleDate)の上限。この日付以前の売上に一致する。1900-01-01 から 2999-12-31 まで")
+    @doc("売上日(saleDate)の上限。この日付以前の売上に一致する。startDate より前の日付は指定できない")
     endDate?: plainDate;
   }
 
-  @doc("売上取消リクエスト - 売上を取り消す理由を指定する。キーは必須")
+  @doc("売上取消リクエスト - 売上を取り消す理由を指定する")
   model SaleVoidRequest {
-    @doc("取消理由。空白だけの文字列は指定できない。理由を記録しない場合はnull")
+    @doc("取消理由(空白だけは指定できない)。理由を記録しない場合はnull")
     voidReason: string | null;
   }
 
   @doc("""
-    売上の支払いリクエスト - 売上に対して受け取った1回の支払い(決済取引)の内容を指定する。全項目のキーが必須。
+    売上の支払いリクエスト - 売上に対して受け取った1回の支払い(決済取引)の内容を指定する。
     取引番号・処理日時・状態はシステムが設定する
     """)
   model SaleProcessRequest {
@@ -365,56 +356,49 @@ namespace BeautySalon.Models {
     cardBrand: string | null;
   }
 
-  @doc("""
-    売上のレシート - 売上とその明細・決済取引から作成するレシートの内容。
-    レシートは記録せず、呼び出すたびに同じ売上から作り直す(再発行)
-    """)
+  @doc("売上のレシート - 売上と、その明細・決済取引から作成するレシートの内容。保存せず、呼び出すたびに、その時点の売上から作る")
   model SaleReceiptResponse {
-    @doc("レシート番号。売上番号(saleNumber)と同じで、再発行しても変わらない")
+    @doc("レシート番号。売上番号(saleNumber)と同じ。レシートごとの番号は振らないので、同じ売上のレシートは、何度作成しても同じ番号")
     receiptNumber: string;
 
-    @doc("レシートの対象となる売上。明細(details)と決済取引(payments)を含む。売上の取得と同じ内容")
+    @doc("レシートの対象となる売上。明細(details)と決済取引(payments)を含む。売上の取得(get)と同じ内容")
     sale: SaleResponse;
 
-    @doc("レシートを作成した日時。再発行すると変わる")
+    @doc("レシートを作成した日時。呼び出すたびに変わる")
     issuedAt: utcDateTime;
   }
 
-  @doc("""
-    会計金額の試算リクエスト - 予約のサービス明細と、加えるサービスから、売上を登録する前に請求額を試算する。
-    全項目のキーが必須
-    """)
+  @doc("会計金額の試算リクエスト - 予約の施術明細と、加えるサービスから、売上を登録する前に請求額を試算する")
   model SaleCalculateRequest {
     @doc("会計を行うサロン ID。消費税率と支払い方法は、このサロンのものを使う")
     salonId: SalonId;
 
-    @doc("会計する予約の ID。salonId のサロンの予約を指定する。予約のサービス明細を、明細に写した価格で数える。予約のない来店の場合はnull")
+    @doc("会計する予約の ID。salonId のサロンの予約を指定する。予約の施術明細を、予約のときに写した金額(price、discountAmount、finalPrice、taxIncluded)で数える。あとでサービスの料金を変えても変わらない。予約のない来店の場合はnull")
     bookingId: BookingId | null;
 
-    @doc("予約のサービス明細に加えるサービスの ID の一覧。salonId のサロンの、削除されていないサービスを指定する。いまのメニューの価格で数える。同じIDを複数回指定すると、その回数だけ数える。0件以上100件以下で、予約のサービス明細と合わせて1件以上")
+    @doc("予約の施術明細に加えるサービスの ID の一覧。salonId のサロンの、削除されていないサービスを指定する。いまのメニューの金額(price、discountPrice、taxIncluded)で数える。同じIDを複数回指定すると、その回数だけ数える。加えるサービスがない場合は空配列で、予約の施術明細と合わせて1件以上")
     @maxItems(100)
     services: ServiceId[];
   }
 
   @doc("""
-    試算した請求金額の内訳 - 売上を登録したときに、売上の小計・値引額・消費税額・合計金額になる値。
-    プロパティ名は sales テーブルのカラムと一致させている
+    試算した請求金額の内訳 - 売上を登録したときに、売上の小計・値引額・消費税額・合計金額になる値。予約の金額と同じ規則で計算する
     """)
   model SaleBreakdownResponse {
-    @doc("小計。明細の価格の合計")
+    @doc("小計。明細の料金(price)の合計")
     subtotal: int32;
 
-    @doc("値引額。サービスに割引価格(discountPrice)があれば、価格との差額の合計")
+    @doc("値引額。予約の施術明細の割引額(discountAmount)と、加えるサービスの料金(price)と割引価格(discountPrice)の差額の合計")
     discountAmount: int32;
 
-    @doc("消費税額。税込みでない明細の割引後の金額の合計に、サロンの税率を掛けて1円未満を切り捨てた額。明細ごとではなく、合計に対して1回だけ計算する")
+    @doc("消費税額。税込みでない明細の割引後の金額の合計に、サロンのいまの税率を掛けて1円未満を切り捨てた額。明細ごとではなく、合計に対して1回だけ計算する(適格請求書の端数処理が、税率ごとに1回であるのと同じ)")
     taxAmount: int32;
 
     @doc("合計金額。subtotal - discountAmount + taxAmount")
     totalAmount: int32;
   }
 
-  @doc("会計金額の試算結果 - 売上を登録する前の請求金額の見積もり。何も記録しない")
+  @doc("会計金額の試算結果 - 売上を登録する前の請求金額の見積もり")
   model SaleCalculateResponse {
     @doc("試算の対象となるサロン ID")
     salonId: SalonId;
@@ -425,7 +409,7 @@ namespace BeautySalon.Models {
     @doc("請求金額の内訳")
     breakdown: SaleBreakdownResponse;
 
-    @doc("合計金額を1回の支払いで受け取れる支払い方法区分の一覧。サロンの有効な支払い方法のうち、合計金額が minimumAmount 以上 maximumAmount 以下のものの区分を、sortOrder とIDの順に、同じ区分は1回だけ並べる。合計金額が0の場合は空")
+    @doc("合計金額を1回の支払いで受け取れる支払い方法区分の一覧。サロンの支払い方法のうち、使っていて(isActive が true)、合計金額が minimumAmount 以上 maximumAmount 以下のものの区分を、sortOrder とIDの順に、同じ区分は1回だけ並べる。isOnlineEnabled と isOfflineEnabled は問わない。合計金額が0の場合は、受け取る支払いがないので空")
     recommendedMethods: PaymentMethodType[];
   }
 
@@ -433,11 +417,7 @@ namespace BeautySalon.Models {
   // 支払い方法 (payment_methods)
   // ---------------------------------------------------------------------------
 
-  @doc("""
-    支払い方法レスポンス - payment_methods テーブルの1行。サロンが会計で使う支払い方法を表す。
-    決済代行会社との接続設定(processorConfig)は返さない。
-    プロパティ名と null 許可は DB カラムと一致させている
-    """)
+  @doc("支払い方法レスポンス - サロンが会計で受け付ける支払いの手段1件を表す")
   model PaymentMethodResponse {
     @doc("支払い方法 ID")
     id: PaymentMethodId;
@@ -448,7 +428,7 @@ namespace BeautySalon.Models {
     @doc("支払い方法区分。登録のあとは変わらない")
     method: PaymentMethodType;
 
-    @doc("表示名")
+    @doc("表示名。レジや画面に出す名前")
     displayName: string;
 
     @doc("説明。未設定の場合はnull")
@@ -457,7 +437,7 @@ namespace BeautySalon.Models {
     @doc("決済代行会社の名称。決済代行会社を介さない場合、または記録していない場合はnull")
     processorName: string | null;
 
-    @doc("決済手数料率(%)。記録していない場合はnull")
+    @doc("サロンが決済代行会社に払う決済手数料率(%)。記録するだけの値で、支払いの金額には使わない。記録していない場合はnull(0 は、手数料がないことを表す)")
     fee: float64 | null;
 
     @doc("この支払い方法で受け付ける1回の支払いの最小金額。下限がない場合はnull")
@@ -466,16 +446,16 @@ namespace BeautySalon.Models {
     @doc("この支払い方法で受け付ける1回の支払いの最大金額。上限がない場合はnull")
     maximumAmount: int32 | null;
 
-    @doc("オンラインの決済で使えるか")
+    @doc("オンラインの決済で受け付けるか。画面が選択肢を絞るための設定で、支払いの記録は確かめない")
     isOnlineEnabled: boolean;
 
-    @doc("店頭の会計で使えるか")
+    @doc("店頭の会計で受け付けるか。画面が選択肢を絞るための設定で、支払いの記録は確かめない")
     isOfflineEnabled: boolean;
 
-    @doc("表示順序")
+    @doc("表示順序。ほかの支払い方法と同じ値のこともある")
     sortOrder: int32;
 
-    @doc("有効フラグ。無効な支払い方法は新しい支払いに使えない")
+    @doc("使っているか。使っていない(false)支払い方法では、支払いを記録できない")
     isActive: boolean;
 
     @doc("レコード作成日時")
@@ -486,70 +466,74 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    支払い方法新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
-    支払い方法を持つサロンはパスの salonId で指定する。決済代行会社との接続設定(processorConfig)は指定できない
+    支払い方法新規登録リクエスト - 支払い方法を持つサロンはパスの salonId で指定する。
+    文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
     """)
   model PaymentMethodCreateRequest {
     @doc("支払い方法区分。登録のあとは変えられない")
     method: PaymentMethodType;
 
-    @doc("表示名。空白だけの文字列は指定できない")
+    @doc("表示名。レジや画面に出す名前")
     @minLength(1)
     @maxLength(100)
     displayName: string;
 
-    @doc("説明。空白だけの文字列は指定できない。未設定の場合はnull")
+    @doc("説明。未設定の場合はnull")
+    @minLength(1)
     description: string | null;
 
-    @doc("決済代行会社の名称。空白だけの文字列は指定できない。決済代行会社を介さない場合、または記録しない場合はnull")
+    @doc("決済代行会社の名称。決済代行会社を介さない場合、または記録しない場合はnull")
+    @minLength(1)
     @maxLength(100)
     processorName: string | null;
 
-    @doc("決済手数料率(%)。小数第2位まで。記録しない場合はnull")
+    @doc("サロンが決済代行会社に払う決済手数料率(%)。小数第2位まで。記録しない場合はnull(0 は、手数料がないことを表す)")
     @minValue(0)
     @maxValue(100)
     fee: float64 | null;
 
-    @doc("この支払い方法で受け付ける1回の支払いの最小金額。maximumAmount 以下。下限がない場合はnull")
+    @doc("この支払い方法で受け付ける1回の支払いの最小金額。maximumAmount 以下(同じ値でもよい)。下限がない場合はnull")
     @minValue(1)
     minimumAmount: int32 | null;
 
-    @doc("この支払い方法で受け付ける1回の支払いの最大金額。minimumAmount 以上。上限がない場合はnull")
+    @doc("この支払い方法で受け付ける1回の支払いの最大金額。minimumAmount 以上(同じ値でもよい)。上限がない場合はnull")
     @minValue(1)
     maximumAmount: int32 | null;
 
-    @doc("オンラインの決済で使えるか")
+    @doc("オンラインの決済で受け付けるか。isOfflineEnabled と、両方を false にもできる")
     isOnlineEnabled: boolean;
 
-    @doc("店頭の会計で使えるか")
+    @doc("店頭の会計で受け付けるか")
     isOfflineEnabled: boolean;
 
-    @doc("表示順序")
+    @doc("表示順序。ほかの支払い方法と同じ値でもよい")
     @minValue(0)
     sortOrder: int32;
 
-    @doc("有効フラグ")
+    @doc("使っているか")
     isActive: boolean;
   }
 
   @doc("""
-    支払い方法部分更新リクエスト - 指定した項目だけを更新する。項目を1つも指定しないリクエストは受け付けない。
-    DB で NULL 許可のカラムは null でクリアできる。支払い方法を持つサロンと支払い方法区分(method)は変更できない
+    支払い方法部分更新リクエスト - 支払い方法を持つサロンと支払い方法区分(method)は変更できない。
+    文字列は、空文字と、空白だけの文字列(全角の空白を含む)を指定できない
     """)
   model PaymentMethodUpdateRequest {
-    @doc("表示名。空白だけの文字列は指定できない")
+    @doc("表示名。レジや画面に出す名前")
     @minLength(1)
     @maxLength(100)
     displayName?: string;
 
-    @doc("説明。空白だけの文字列は指定できない。nullでクリア")
+    @doc("説明。nullでクリア")
+    @minLength(1)
     description?: string | null;
 
-    @doc("決済代行会社の名称。空白だけの文字列は指定できない。nullでクリア")
+    @doc("決済代行会社の名称。nullでクリア")
+    @minLength(1)
     @maxLength(100)
     processorName?: string | null;
 
-    @doc("決済手数料率(%)。小数第2位まで。nullでクリア")
+    @doc("サロンが決済代行会社に払う決済手数料率(%)。小数第2位まで。nullでクリア(手数料を記録していないことになる。手数料がないことは 0 で表す)")
     @minValue(0)
     @maxValue(100)
     fee?: float64 | null;
@@ -562,23 +546,21 @@ namespace BeautySalon.Models {
     @minValue(1)
     maximumAmount?: int32 | null;
 
-    @doc("オンラインの決済で使えるか")
+    @doc("オンラインの決済で受け付けるか")
     isOnlineEnabled?: boolean;
 
-    @doc("店頭の会計で使えるか")
+    @doc("店頭の会計で受け付けるか")
     isOfflineEnabled?: boolean;
 
-    @doc("表示順序")
+    @doc("表示順序。ほかの支払い方法と同じ値でもよい")
     @minValue(0)
     sortOrder?: int32;
 
-    @doc("有効フラグ")
+    @doc("使っているか。false にすると、この支払い方法では支払いを記録できなくなる。すでに記録した決済取引は変わらず、返金もできる")
     isActive?: boolean;
   }
 
-  @doc("""
-    支払い方法一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。条件はすべて AND で結合する
-    """)
+  @doc("支払い方法一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びは list に書く")
   model PaymentMethodSearchRequest {
     @query
     @doc("1ページあたりの取得件数上限")
@@ -595,7 +577,7 @@ namespace BeautySalon.Models {
     method?: PaymentMethodType;
 
     @query
-    @doc("有効フラグによる絞り込み。指定しない場合は無効な支払い方法も返す")
+    @doc("使っているかによる絞り込み。true は使っている支払い方法に、false は使っていない支払い方法に一致する。指定しない場合は、どちらも返す")
     isActive?: boolean;
   }
 
@@ -604,9 +586,8 @@ namespace BeautySalon.Models {
   // ---------------------------------------------------------------------------
 
   @doc("""
-    決済取引レスポンス - payment_transactions テーブルの1行。売上に対して受け取った1回の支払いを表す。
-    決済代行会社の応答(processorResponse)と構造の定まっていない metadata は返さない。
-    プロパティ名と null 許可は DB カラムと一致させている
+    決済取引レスポンス - 売上に対して受け取った1回の支払いを表す。
+    決済代行会社とは接続していないので、レジが受け取った結果の記録で、通らなかった決済は記録しない
     """)
   model PaymentResponse {
     @doc("決済取引 ID")
@@ -618,10 +599,10 @@ namespace BeautySalon.Models {
     @doc("使用した支払い方法の ID")
     paymentMethodId: PaymentMethodId;
 
-    @doc("取引番号。システムが採番し、すべての決済取引の間で一意")
+    @doc("取引番号。システムが PT-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての決済取引の間で一意")
     transactionNumber: string;
 
-    @doc("支払金額")
+    @doc("支払金額。売上に充てた金額で、お釣りは含まない")
     amount: int32;
 
     @doc("決済の状態。completed は受け取った、refunded は全額を返金した、partial_refund は一部を返金した状態。API が記録する決済取引は、この3つのどれか")
@@ -630,10 +611,10 @@ namespace BeautySalon.Models {
     @doc("決済代行会社の取引 ID。決済代行会社とは接続していないので、API が記録した決済取引ではnull")
     processorTransactionId: string | null;
 
-    @doc("カード番号の下4桁。カード以外の支払いの場合はnull")
+    @doc("カード番号の下4桁。記録していない場合と、カード以外の支払いの場合はnull")
     cardLastFour: string | null;
 
-    @doc("カードブランド。カード以外の支払いの場合はnull")
+    @doc("カードブランド。記録していない場合と、カード以外の支払いの場合はnull")
     cardBrand: string | null;
 
     @doc("決済が失敗したときのエラーコード。失敗していない場合はnull")
@@ -642,7 +623,7 @@ namespace BeautySalon.Models {
     @doc("決済が失敗したときのエラーメッセージ。失敗していない場合はnull")
     errorMessage: string | null;
 
-    @doc("支払いを受け取ったものとして記録した日時。受け取っていない決済取引の場合はnull")
+    @doc("支払いを受け取ったものとして記録した日時。createdAt と同じ時刻で、返金しても変わらない。受け取っていない決済取引の場合はnull")
     processedAt: utcDateTime | null;
 
     @doc("決済が失敗した日時。失敗していない場合はnull")
@@ -664,13 +645,14 @@ namespace BeautySalon.Models {
     updatedAt: utcDateTime;
   }
 
-  @doc("決済取引の返金リクエスト - 返金額と理由を指定する。全項目のキーが必須")
+  @doc("決済取引の返金リクエスト - 返金額と理由を指定する")
   model PaymentRefundRequest {
     @doc("返金額。決済取引の amount 以下。amount と等しい場合は全額返金、少ない場合は部分返金になる")
     @minValue(1)
     refundAmount: int32;
 
-    @doc("返金理由。空白だけの文字列は指定できない。理由を記録しない場合はnull")
+    @doc("返金理由。空文字と、空白だけの文字列(全角の空白を含む)は指定できない。理由を記録しない場合はnull")
+    @minLength(1)
     refundReason: string | null;
   }
 

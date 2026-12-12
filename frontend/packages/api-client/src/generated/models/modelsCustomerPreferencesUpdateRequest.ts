@@ -7,21 +7,21 @@ import type { ModelsStylePreference } from './modelsStylePreference';
 import type { ModelsTimeSlot } from './modelsTimeSlot';
 
 /**
- * 顧客の好み設定の部分更新リクエスト - 指定した項目だけを更新する。DB で NULL 許可のカラムは null でクリアでき、一覧は空配列でクリアする。
- * 好み設定の行がまだない顧客には行を作り、指定しなかった項目は空(一覧は空配列、ほかは null)になる
+ * 顧客の好み設定の部分更新リクエスト - 一覧は、空配列でクリアする。
+ * 何も設定していない顧客では、指定しなかった項目は空(一覧は空配列、ほかは null)のまま
  */
 export interface ModelsCustomerPreferencesUpdateRequest {
   /**
-     * 指名を希望するスタッフのID。削除されていないスタッフを指定する。避けたいスタッフ(avoidStaffIds)は指定できない。nullでクリア
+     * 指名を希望するスタッフのID。削除されていないスタッフを指定する。どのサロンのスタッフも、無効のスタッフや予約を受けないスタッフも指定できる。避けたいスタッフ(avoidStaffIds)は指定できない。nullでクリア
      * @nullable
      */
   preferredStaffId?: string | null;
-  /** 希望する時間帯の一覧。指定した一覧で置き換える。各時間帯は開始が終了より前で、互いに重ならない */
+  /** 希望する時間帯の一覧。指定した一覧で置き換え、送った順のまま保存する。各時間帯は開始が終了より前で、互いに重ならない(終了と開始が同じ時刻で接するのはよい) */
   preferredTimeSlots?: ModelsTimeSlot[];
-  /** 避けたいスタッフのIDの一覧。指定した一覧で置き換える。削除されていないスタッフを指定する。同じIDの繰り返しと、指名を希望するスタッフ(preferredStaffId)は指定できない */
+  /** 避けたいスタッフのIDの一覧。指定した一覧で置き換える。削除されていないスタッフを指定する(preferredStaffId と同じ)。同じIDの繰り返しと、指名を希望するスタッフ(preferredStaffId)は指定できない */
   avoidStaffIds?: ModelsStaffId[];
   /**
-     * スタイルの好み。指定した内容で、まとまりごと置き換える。nullでクリア
+     * スタイルの好み。指定した内容で、まとまりごと置き換えるので、4つの項目をすべて書く。nullでクリア
      * @nullable
      */
   stylePreferences?: ModelsStylePreference | null;

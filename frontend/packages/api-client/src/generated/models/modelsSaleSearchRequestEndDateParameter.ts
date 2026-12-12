@@ -4,6 +4,6 @@
  */
 
 /**
- * 売上日(saleDate)の上限。この日付以前の売上に一致する。1900-01-01 から 2999-12-31 まで
+ * 売上日(saleDate)の上限。この日付以前の売上に一致する。startDate より前の日付は指定できない
  */
 export type ModelsSaleSearchRequestEndDateParameter = string;

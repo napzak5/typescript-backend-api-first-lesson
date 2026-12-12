@@ -8,19 +8,17 @@ import type { ModelsUserId } from './modelsUserId';
 import type { ModelsUserRoleType } from './modelsUserRoleType';
 
 /**
- * ユーザーレスポンス - users テーブルの公開カラムを返す。
- * パスワードハッシュ、2要素認証のシークレット・バックアップコード・最後に受け付けたコードの時間ステップ、
- * メールアドレス確認とパスワード再設定のトークンのハッシュ(とその有効期限)は返さない。
- * プロパティ名と null 許可は DB カラムと一致させている。
+ * ユーザーレスポンス - ログインアカウントを表す。
+ * パスワード、2要素認証のシークレットとバックアップコード、メールで送ったトークンは含まない
  */
 export interface ModelsUserResponse {
   /** ユーザーを一意に識別するID。 */
   id: ModelsUserId;
-  /** ログインに利用するメールアドレス。小文字で保存する。削除されていないユーザーの間で一意。 */
+  /** ログインに使うメールアドレス。小文字で返す。同じメールアドレスのアカウントは、1つだけ。 */
   email: string;
-  /** 認証システム上での役割区分。 */
+  /** アカウントのロール。顧客のアカウントは登録で、サロンのロールのアカウントはスタッフへの招待で作られる。 */
   role: ModelsUserRoleType;
-  /** アカウントの稼働状態。 */
+  /** アカウントを利用できるかどうか。 */
   status: ModelsUserAccountStatusType;
   /** メールアドレスが確認済みかどうか。 */
   emailVerified: boolean;
@@ -31,10 +29,10 @@ export interface ModelsUserResponse {
   lastPasswordChange: string | null;
   /** 2要素認証の設定状態。enabled のとき、ログインにコードが必要。 */
   twoFactorStatus: ModelsTwoFactorStatusType;
-  /** 連続したログイン失敗回数。 */
+  /** パスワードと、2要素認証のコードを、続けて誤った回数。ログイン、パスワードの変更、2要素認証の設定での誤りを、まとめて数える。正しいログイン、パスワードの再設定と変更、管理者によるロックの解除で0に戻る。 */
   failedLoginAttempts: number;
   /**
-     * アカウントロックの解除予定日時。アカウントがロックされていない場合はnull。
+     * ロックが明ける日時。この日時を過ぎると、ロックは明けている。ロックされたことがない場合と、正しいログイン、パスワードの再設定、管理者によるロックの解除のあとはnull。status が locked で、この値が null のアカウントは、管理者が解除するまでロックされている。
      * @nullable
      */
   lockedUntil: string | null;
@@ -49,12 +47,12 @@ export interface ModelsUserResponse {
      */
   lastLoginIp: string | null;
   /**
-     * ユーザーが顧客の場合の顧客プロファイルID。顧客以外の役割の場合、または顧客プロファイルと紐づいていない場合はnull。
+     * 顧客のアカウントに紐づく、顧客の ID。顧客のアカウントが自分のプロフィールを作るまでと、顧客以外のロールのアカウントではnull。
      * @nullable
      */
   customerId: string | null;
   /**
-     * ユーザーがスタッフの場合のスタッフプロファイルID。スタッフ以外の役割の場合、またはスタッフプロファイルと紐づいていない場合はnull。
+     * サロンのロール(owner、manager、staff)のアカウントに紐づく、スタッフの ID。アカウントは、このスタッフのサロンのメンバーになる。紐づけを解除されたアカウントと、顧客と管理者のアカウントではnull。
      * @nullable
      */
   staffId: string | null;

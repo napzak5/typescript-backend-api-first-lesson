@@ -9,7 +9,10 @@ import type {
 } from '../models/salon'
 import type { DomainError } from '../shared'
 
-/** Which salons a list returns. A null filter does not restrict the list. */
+/**
+ * Which salons a list returns. A null filter does not restrict the list. No
+ * property is optional, so whoever asks for a list states every criterion.
+ */
 export type SalonListCriteria = {
   limit: number
   /** Return the salons that follow this one; null starts from the newest. */
@@ -42,6 +45,12 @@ export type SalonDeletion =
  * Persistence of salons. Deleted salons are invisible to every method, and
  * each write is atomic: a salon and its calendar change together or not at
  * all.
+ *
+ * A salon that is not there is no failure of the repository: `findById` and
+ * `update` resolve to null, `delete` says what became of the salon, and the
+ * use case makes the `notFound` that names the entity and the ID. The error
+ * of a `Result` is for what went wrong: an email that another salon has
+ * (`alreadyExists`), a query that failed (`database`).
  */
 export interface ISalonRepository {
   create(

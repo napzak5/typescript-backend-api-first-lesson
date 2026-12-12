@@ -173,6 +173,10 @@ console.log('🔧 Generating types from OpenAPI specification...')
 console.log(`📄 Input: ${openApiPath}`)
 console.log(`📁 Output: ${outputDir}`)
 
+// openapi-typescript 7 builds its output with the compiler API of
+// TypeScript and asks for TypeScript 5 as its peer. This package alone
+// therefore pins `typescript` to a 5.x release in its package.json: an
+// update that moves the rest of the workspace leaves that pin
 try {
   execSync(`npx openapi-typescript "${openApiPath}" -o "${tempOutput}"`, {
     stdio: 'inherit',

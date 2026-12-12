@@ -5,27 +5,26 @@
 import type { ModelsServiceCategoryType } from './modelsServiceCategoryType';
 
 /**
- * サービスカテゴリ新規登録リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
- * カテゴリを持つサロンはパスの salonId で指定する
+ * サービスカテゴリー新規作成リクエスト - カテゴリーを持つサロンは、パスの salonId で指定する
  */
 export interface ModelsServiceCategoryCreateRequest {
   /**
-     * カテゴリ名
+     * カテゴリー名。空白だけの文字列は指定できない。カテゴリーは ID で区別するので、同じ名前のカテゴリーがあってもよい
      * @minLength 1
      * @maxLength 100
      */
   name: string;
   /**
-     * カテゴリ説明。未設定の場合はnull
+     * カテゴリーの説明。空白だけの文字列は指定できない。未設定の場合はnull
      * @nullable
      */
   description: string | null;
   /**
-     * 親カテゴリ ID。同じサロンのカテゴリを指定する。最上位カテゴリの場合はnull
+     * 親カテゴリーの ID。パスのサロンのカテゴリーを指定する。階層の深さに上限はない。最上位のカテゴリーの場合はnull
      * @nullable
      */
   parentId: string | null;
-  /** サービスカテゴリ区分 */
+  /** サービスカテゴリー区分。親のカテゴリーと同じでなくてもよい */
   category: ModelsServiceCategoryType;
   /**
      * 表示順序
@@ -33,7 +32,7 @@ export interface ModelsServiceCategoryCreateRequest {
      */
   displayOrder: number;
   /**
-     * アイコン画像の URL。未設定の場合はnull
+     * アイコン画像の URL。http か https で、ホスト名がドメイン名の URL に限る(localhost や IP アドレスは指定できない)。未設定の場合はnull
      * @maxLength 500
      * @nullable
      */

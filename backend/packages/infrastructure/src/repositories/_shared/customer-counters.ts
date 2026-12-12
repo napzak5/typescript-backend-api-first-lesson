@@ -15,6 +15,9 @@ import type { DatabaseExecutor } from '../../database/index'
  * two changes to bookings of one customer that run at the same time, each
  * would count without what the other is about to commit, and the one that
  * writes last would leave the other out.
+ *
+ * The numbers are set from a count and not added to: a count is right
+ * whatever was stored before, an increment only if every writer before was.
  */
 export const countBookingsOf = async (
   tx: DatabaseExecutor,

@@ -44,7 +44,9 @@ export type ShareLinkLockRule = {
  * `findById` and `remove` are given the reach of whoever manages the
  * links: a link whose attachment is outside it is one that does not
  * exist. The two methods a viewer's request leads to, `findWorking` and
- * `countDownload`, are given the moment the request is answered at.
+ * `countDownload`, are given the moment the request is answered at: it is
+ * read from the clock of the application, by which the end of the link
+ * was checked when the link was created.
  */
 export interface IShareLinkRepository {
   create(shareLink: DbNewShareLink): Promise<Result<DbShareLink, DomainError>>

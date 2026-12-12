@@ -9,8 +9,8 @@ import type { ModelsCustomerStatisticsGetRequestStartDateParameter } from './mod
 export type CustomerCrudGetStatisticsParams = {
   /** サロン (店舗) の ID。 */
   salonId: ModelsCustomerStatisticsGetRequestSalonIdParameter;
-  /** 期間の最初の日。1900-01-01 から 2999-12-31 まで */
+  /** 期間の最初の日。サロンのタイムゾーンの日付 */
   startDate: ModelsCustomerStatisticsGetRequestStartDateParameter;
-  /** 期間の最後の日。startDate 以降で、期間は startDate を含めて366日まで。1900-01-01 から 2999-12-31 まで */
+  /** 期間の最後の日。startDate 以降で、期間は startDate を含めて366日まで */
   endDate: ModelsCustomerStatisticsGetRequestEndDateParameter;
 };

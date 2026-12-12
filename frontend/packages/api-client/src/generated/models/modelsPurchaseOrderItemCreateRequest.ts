@@ -5,25 +5,24 @@
 import type { ModelsInventoryId } from './modelsInventoryId';
 
 /**
- * 仕入れ発注の明細の作成リクエスト - 全項目のキーが必須。
- * 商品コード・商品名・単位は在庫の商品から、明細の金額は発注数量と単価から、サーバーが決める
+ * 発注の明細の作成リクエスト - 商品コード、商品名、単位は在庫の行の商品から、明細の金額は発注数量と単価から、サーバーが決める
  */
 export interface ModelsPurchaseOrderItemCreateRequest {
-  /** 発注する在庫 ID。発注の salonId のサロンの在庫を指定する。1つの発注で同じ在庫を2回指定できない */
+  /** 発注する在庫の行の ID。発注の salonId のサロンの在庫の行を指定する。1つの発注で、同じ在庫の行は1回だけ指定できる */
   inventoryId: ModelsInventoryId;
   /**
-     * 発注数量。0より大きく、小数第2位まで
+     * 発注数量。小数第2位まで
      * @maximum 99999999.99
      * @exclusiveMinimum 0
      */
   quantity: number;
   /**
-     * 単価(円)
+     * 単価(円)。明細の金額(quantity との積を、円未満で四捨五入した額)が 2,147,483,647 円以下になる値を指定する
      * @minimum 0
      */
   unitPrice: number;
   /**
-     * 備考メモ。メモがない場合はnull。空白だけの文字列は指定できない
+     * メモ。ない場合はnull。空白だけの文字列は指定できない
      * @nullable
      */
   notes: string | null;

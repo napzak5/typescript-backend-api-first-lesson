@@ -7,15 +7,15 @@ using BeautySalon.Models;
 
 namespace BeautySalon.Models {
   @doc("""
-    予約ステータス区分 - 予約の詳細な進行状態を表す区分
+    予約ステータス区分 - 予約の進行状態を表す区分。completed・cancelled・no_show からは、どのステータスにも進まない
     
-    draft: 下書き - 予約内容を作成中、まだ確定していない状態
-    pending: 保留中 - 予約リクエストを受付、確認待ちの状態
-    confirmed: 確定 - 予約が確定し、スタッフが割り当てられた状態
-    in_progress: 施術中 - 現在サービスを実施中の状態(start アクションで記録する)
-    completed: 完了 - サービス提供が終了した状態
-    cancelled: キャンセル - 予約がキャンセルされた状態
-    no_show: 無断キャンセル - 顧客が連絡なしに来店しなかった状態(no-show アクションで、開始日時を過ぎてから記録する)
+    draft: 下書き - まだ受け付けていない予約。下書きを作るオペレーションはないが、下書きの予約は確定とキャンセルができる
+    pending: 確定待ち - 作成した予約の最初のステータス。サロンの確定を待つ
+    confirmed: 確定 - サロンが確定した予約
+    in_progress: 施術中 - 施術を始めた予約(start で記録する)。キャンセルも、無断キャンセルの記録もできない
+    completed: 完了 - 施術を終えた予約
+    cancelled: キャンセル - キャンセルした予約。スタッフの時間を占有しない
+    no_show: 無断キャンセル - 顧客が連絡なしに来店しなかった予約(no-show で、開始日時から記録する)。スタッフの時間を占有しない
     """)
   enum BookingStatusType {
     draft,
@@ -28,8 +28,8 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    予約の施術明細レスポンス - booking_services テーブルの1行。予約に含まれる1つの施術メニューと、
-    その担当スタッフ・時間・料金を表す。プロパティ名と null 許可は DB カラムと一致させている
+    予約の施術明細レスポンス - 予約に含まれる1つの施術メニューと、その担当スタッフ・時間・料金を表す。
+    時間と料金、料金が消費税を含むかどうかは、明細を入れた時点のサービスの写しで、あとでサービスを変えても変わらない
     """)
   model BookingServiceResponse {
     @doc("施術明細を一意に識別するID")
@@ -38,70 +38,70 @@ namespace BeautySalon.Models {
     @doc("予約された施術メニューのID")
     serviceId: ServiceId;
 
-    @doc("この施術を担当するスタッフのID。担当スタッフが決まっていない場合はnull")
+    @doc("この施術を担当するスタッフのID。担当スタッフが決まっていない場合はnull(その施術は、誰の時間も占有しない)")
     staffId: StaffId | null;
 
     @doc("施術開始予定日時 (UTC)")
     startTime: utcDateTime;
 
-    @doc("施術終了予定日時 (UTC)")
+    @doc("施術終了予定日時 (UTC)。startTime に duration を足した日時")
     endTime: utcDateTime;
 
-    @doc("施術時間（分）。明細を追加した時点のサービスの施術時間")
+    @doc("施術時間（分）。明細を入れた時点のサービスの施術時間")
     duration: int32;
 
-    @doc("施術料金。明細を追加した時点のサービスの料金")
+    @doc("施術料金。明細を入れた時点のサービスの料金")
     price: int32;
 
-    @doc("施術料金からの割引額。明細を追加した時点のサービスの割引後料金から算出する")
+    @doc("施術料金からの割引額。明細を入れた時点の、サービスの料金と割引後料金(discountPrice)の差。割引後料金がないサービスでは0")
     discountAmount: int32;
 
     @doc("割引適用後の施術料金 (price − discountAmount)")
     finalPrice: int32;
 
-    @doc("施術料金が消費税を含むかどうか。明細を追加した時点のサービスの設定。false の明細の finalPrice には、予約の taxAmount の消費税が加わる")
+    @doc("施術料金が消費税を含むかどうか。明細を入れた時点のサービスの設定。false の明細の finalPrice には、予約の taxAmount の消費税が加わる")
     taxIncluded: boolean;
 
-    @doc("施術が完了したかどうか")
+    @doc("施術が完了したかどうか。予約の完了(complete)が、すべての明細を完了にする")
     isCompleted: boolean;
 
-    @doc("施術が完了した日時。完了していない場合はnull")
+    @doc("施術が完了した日時。予約の完了(complete)を登録した日時。完了していない場合はnull")
     completedAt: utcDateTime | null;
 
     @doc("この施術に関するメモ。メモがない場合はnull")
     notes: string | null;
 
-    @doc("予約内での表示順序。予約作成時は services の指定順になり、あとから追加した明細は末尾に並ぶ")
+    @doc("予約内での表示順序。予約の作成では services の指定順に0から振り、あとから追加した明細は、最後の明細の次になる。明細を削除しても、残る明細の値は変わらない")
     sortOrder: int32;
   }
 
   @doc("""
-    施術明細の追加リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
+    施術明細の追加リクエスト - 予約の作成リクエストの services の要素でもある。
     終了日時・施術時間・料金・割引額・税込かどうかは、指定したサービスの登録内容から決まる
     """)
   model BookingServiceCreateRequest {
-    @doc("予約する施術メニューのID。予約と同じサロンのサービスを指定する")
+    @doc("予約する施術メニューのID。予約と同じサロンのサービスを指定する。同じサービスを複数の明細に指定できる(2人分、2回分)")
     serviceId: ServiceId;
 
-    @doc("この施術を担当するスタッフのID。予約と同じサロンのスタッフを指定する。担当スタッフを決めない場合はnull(その施術は、誰の時間も確保しない)")
+    @doc("この施術を担当するスタッフのID。予約と同じサロンのスタッフを指定する。担当スタッフを決めない場合はnull(その施術は、誰の時間も占有しない)")
     staffId: StaffId | null;
 
-    @doc("施術開始予定日時 (UTC)。分単位で指定する(秒と小数は0)。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("施術開始予定日時 (UTC)。分単位で指定する(秒と小数は0)。過去の日時も、ほかの明細と重なる日時も指定できる(2人のスタッフが同時に施術する)。UTC の日付で 1900-01-01 から 2999-12-31 まで")
     startTime: utcDateTime;
 
-    @doc("この施術に関するメモ。メモがない場合はnull")
+    @doc("この施術に関するメモ（空白だけは指定できない）。メモがない場合はnull")
     notes: string | null;
   }
 
   @doc("""
-    予約レスポンス - bookings テーブルの公開カラムと、施術明細(booking_services)を返す。
-    プロパティ名と null 許可は DB カラムと一致させている。監査用の ipAddress と userAgent は返さない
+    予約レスポンス - 予約と、その施術明細を返す。日時と金額は、施術明細から算出した値。
+    サロン内のメモを含むので、顧客本人には返さない(顧客本人には CustomerBookingResponse を返す)
     """)
   model BookingResponse {
     @doc("予約を一意に識別するID")
     id: BookingId;
 
-    @doc("予約番号。システムが BK-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての予約の間で一意")
+    @doc("予約番号。システムが BK-XXXX-XXXX の形式(X は数字か、I・L・O・U を除く英大文字)で採番し、すべての予約の間で一意。連番ではなく、番号から予約の件数や前後は分からない")
     bookingNumber: string;
 
     @doc("予約が紐づくサロンのID")
@@ -110,7 +110,7 @@ namespace BeautySalon.Models {
     @doc("予約を行った顧客のID")
     customerId: CustomerId;
 
-    @doc("予約の担当スタッフのID")
+    @doc("予約の担当スタッフのID。施術明細の担当スタッフ(services の staffId)とは別の値で、担当スタッフがどの明細も担当していないこともある")
     staffId: StaffId;
 
     @doc("来店日。startTime をサロンのタイムゾーンで表した日付")
@@ -122,7 +122,7 @@ namespace BeautySalon.Models {
     @doc("予約の終了予定日時 (UTC)。施術明細の最も遅い終了日時")
     endTime: utcDateTime;
 
-    @doc("予約全体の所要時間（分）。startTime から endTime までの分数")
+    @doc("予約全体の所要時間（分）。startTime から endTime までの分数。明細の間に空き時間があれば、明細の duration の合計より長い")
     duration: int32;
 
     @doc("予約の現在ステータス")
@@ -134,7 +134,7 @@ namespace BeautySalon.Models {
     @doc("割引額の合計。施術明細の割引額(discountAmount)の合計")
     discountAmount: int32;
 
-    @doc("料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、1円未満を切り捨てる。税込価格のサービスの消費税は料金に含まれており、ここには入らない")
+    @doc("料金に加える消費税額。税抜価格のサービス(taxIncluded が false)の施術明細の割引後料金の合計に、サロンの税率を掛け、1円未満を切り捨てる。税込価格のサービスの消費税は料金に含まれており、ここには入らない。税率は、算出した時点のサロンの税率で、施術明細を追加・削除すると、その時点の税率で算出し直す")
     taxAmount: int32;
 
     @doc("請求金額 (subtotal − discountAmount + taxAmount)")
@@ -143,10 +143,10 @@ namespace BeautySalon.Models {
     @doc("事前に受領する内金・デポジット金額。未設定の場合はnull")
     depositAmount: int32 | null;
 
-    @doc("この予約の支払いで利用したポイント数。未設定の場合はnull")
+    @doc("この予約の支払いで利用したポイント数。予約のオペレーションは、この値を記録しない。未設定の場合はnull")
     pointsUsed: int32 | null;
 
-    @doc("この予約で獲得したポイント数。未設定の場合はnull")
+    @doc("この予約で獲得したポイント数。予約のオペレーションは、この値を記録しない。未設定の場合はnull")
     pointsEarned: int32 | null;
 
     @doc("顧客からの要望や特記事項。要望がない場合はnull")
@@ -155,16 +155,16 @@ namespace BeautySalon.Models {
     @doc("サロン内で共有するメモ。メモがない場合はnull")
     internalNotes: string | null;
 
-    @doc("リマインダーを送信済みかどうか")
+    @doc("リマインダーを送信済みかどうか。リマインダーを送る仕組みはなく、予約のオペレーションが入れた予約では常にfalse")
     reminderSent: boolean;
 
-    @doc("リマインダーを送信した日時。送信していない場合はnull")
+    @doc("リマインダーを送信した日時。送信していない場合はnull。リマインダーを送る仕組みはなく、予約のオペレーションが入れた予約では常にnull")
     reminderSentAt: utcDateTime | null;
 
     @doc("予約がキャンセルされた日時。キャンセルされていない場合はnull")
     cancelledAt: utcDateTime | null;
 
-    @doc("キャンセルを実行した利用者のID。キャンセルされていない場合、またはシステムがキャンセルした場合はnull")
+    @doc("キャンセルを実行した利用者のID。キャンセルされていない場合と、キャンセルした利用者の記録がない場合はnull")
     cancelledBy: UserId | null;
 
     @doc("キャンセルが発生した場合の理由。キャンセルされていない場合、または理由が記録されていない場合はnull")
@@ -173,16 +173,16 @@ namespace BeautySalon.Models {
     @doc("キャンセル料。キャンセルされていない場合はnull。キャンセルされた予約では、料金を決める規則が未定義のため常に0")
     cancellationFee: int32 | null;
 
-    @doc("予約の施術が完了した日時。完了していない場合はnull")
+    @doc("予約の施術完了を登録した日時。実際の施術終了日時は actualEndTime。完了していない場合はnull")
     completedAt: utcDateTime | null;
 
-    @doc("実際の施術開始日時。記録されていない場合はnull")
+    @doc("実際の施術開始日時。施術の開始(start)が操作の日時を、完了(complete)がリクエストの値を記録する。記録されていない場合はnull")
     actualStartTime: utcDateTime | null;
 
-    @doc("実際の施術終了日時。記録されていない場合はnull")
+    @doc("実際の施術終了日時。完了(complete)がリクエストの値を記録する。記録されていない場合はnull")
     actualEndTime: utcDateTime | null;
 
-    @doc("予約の受付経路（例: online、phone）。未設定の場合はnull")
+    @doc("予約の受付経路（例: online、phone）。顧客本人が入れた予約では online。未設定の場合はnull")
     source: string | null;
 
     @doc("施術明細の一覧。sortOrder の昇順で並ぶ。1件以上")
@@ -196,7 +196,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    予約新規作成リクエスト - 全項目のキーが必須。DB で NULL 許可のカラムのみ null を指定できる。
+    予約新規作成リクエスト - 誰の予約か、どのサービスをいつ始めるかを指定する。
     作成した予約のステータスは pending になる。予約番号、日時・所要時間、金額は、システムが採番・算出する
     """)
   model BookingCreateRequest {
@@ -206,51 +206,51 @@ namespace BeautySalon.Models {
     @doc("予約を申し込む顧客ID")
     customerId: CustomerId;
 
-    @doc("予約の担当スタッフのID。salonId のサロンのスタッフを指定する")
+    @doc("予約の担当スタッフのID。salonId のサロンのスタッフを指定する。施術明細の担当スタッフ(services の staffId)とは別の値で、どの明細も担当しないスタッフも指定できる")
     staffId: StaffId;
 
     @doc("事前に受領する内金・デポジット金額。未設定の場合はnull")
     @minValue(0)
     depositAmount: int32 | null;
 
-    @doc("顧客からの要望や特記事項。要望がない場合はnull")
+    @doc("顧客からの要望や特記事項（空白だけは指定できない）。要望がない場合はnull")
     customerRequest: string | null;
 
-    @doc("サロン内で共有するメモ。メモがない場合はnull")
+    @doc("サロン内で共有するメモ（空白だけは指定できない）。メモがない場合はnull")
     internalNotes: string | null;
 
-    @doc("予約の受付経路（例: online、phone）。未設定の場合はnull")
+    @doc("予約の受付経路（例: online、phone。空白だけは指定できない）。未設定の場合はnull")
     @maxLength(50)
     source: string | null;
 
-    @doc("施術明細の一覧。1件以上20件以下で指定する。指定した順に sortOrder を振る。どの明細も、最も早い明細の開始から24時間以内に始める")
+    @doc("施術明細の一覧。1件以上20件以下で指定する。指定した順に sortOrder を0から振り、開始日時の順でなくてもよい。予約は1回の来店なので、どの明細も、最も早い明細の開始から24時間以内に始める(1日後に始まる明細は、日付の打ち間違いとして断る)")
     @minItems(1)
     @maxItems(20)
     services: BookingServiceCreateRequest[];
   }
 
   @doc("""
-    予約部分更新リクエスト - 指定した項目だけを更新する(1つ以上)。DB で NULL 許可のカラムは null でクリアできる。
-    サロン・顧客は変更できない。日時と担当スタッフは reschedule、ステータスは confirm などのアクションで変更する
+    予約部分更新リクエスト - サロンが予約に書き留める項目を更新する。
+    サロン・顧客は変更できない。日時と担当スタッフは reschedule、ステータスは confirm などの操作で変更する
     """)
   model BookingUpdateRequest {
     @doc("事前に受領する内金・デポジット金額。nullでクリア")
     @minValue(0)
     depositAmount?: int32 | null;
 
-    @doc("顧客からの要望や特記事項。nullでクリア")
+    @doc("顧客からの要望や特記事項（空白だけは指定できない）。nullでクリア")
     customerRequest?: string | null;
 
-    @doc("サロン内で共有するメモ。nullでクリア")
+    @doc("サロン内で共有するメモ（空白だけは指定できない）。nullでクリア")
     internalNotes?: string | null;
 
-    @doc("予約の受付経路（例: online、phone）。nullでクリア")
+    @doc("予約の受付経路（例: online、phone。空白だけは指定できない）。nullでクリア")
     @maxLength(50)
     source?: string | null;
   }
 
   @doc("""
-    予約一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。条件はすべて AND で結合する
+    予約一覧・検索リクエスト - 絞り込み条件とページネーションを指定する。並びは list に書く
     """)
   model BookingSearchRequest {
     @query
@@ -280,35 +280,36 @@ namespace BeautySalon.Models {
     status?: BookingStatusType;
 
     @query
-    @doc("来店日(bookingDate)の範囲の開始日。この日以降の予約に一致する。bookingDateTo より後の日付は指定できない。1900-01-01 から 2999-12-31 まで")
+    @doc("来店日(bookingDate)の範囲の開始日。この日以降の予約に一致する。bookingDateTo より後の日付は指定できない")
     bookingDateFrom?: plainDate;
 
     @query
-    @doc("来店日(bookingDate)の範囲の終了日。この日以前の予約に一致する。1900-01-01 から 2999-12-31 まで")
+    @doc("来店日(bookingDate)の範囲の終了日。この日以前の予約に一致する")
     bookingDateTo?: plainDate;
   }
 
   @doc("""
-    予約キャンセルリクエスト - キャンセル理由を受け取る。キーは必須
+    予約キャンセルリクエスト - キャンセル理由を受け取る。いつ、誰がキャンセルしたかと、キャンセル料は、システムが記録する
     """)
   model BookingCancelRequest {
-    @doc("キャンセルが発生した場合の理由。理由を記録しない場合はnull")
+    @doc("キャンセルが発生した場合の理由（空白だけは指定できない）。理由を記録しない場合はnull")
     cancellationReason: string | null;
   }
 
   @doc("""
-    予約完了リクエスト - 実際の施術開始・終了日時を受け取る。キーは必須で、記録しない日時は null を指定する
+    予約完了リクエスト - 実際の施術開始・終了日時を受け取る。記録しない日時は null を指定する。
+    実際の日時は、ミリ秒まで記録する(予約の日時と違い、分単位に限らない)。あとから記録できるように、予約の日時や現在の日時との前後は確かめない
     """)
   model BookingCompleteRequest {
-    @doc("実際の施術開始日時 (UTC)。nullの場合は、記録済みの日時(start アクションが記録したもの)を残す。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("実際の施術開始日時 (UTC)。nullの場合は、記録済みの日時(start が記録したもの)を残す。UTC の日付で 1900-01-01 から 2999-12-31 まで")
     actualStartTime: utcDateTime | null;
 
-    @doc("実際の施術終了日時 (UTC)。実際の施術開始日時(このリクエストの値、nullの場合は記録済みの値)より後の日時を指定する。記録しない場合はnull。UTC の日付で 1900-01-01 から 2999-12-31 まで")
+    @doc("実際の施術終了日時 (UTC)。実際の施術開始日時(このリクエストの値、nullの場合は記録済みの値)より後の日時を指定する。nullの場合は、記録済みの日時を残す。UTC の日付で 1900-01-01 から 2999-12-31 まで")
     actualEndTime: utcDateTime | null;
   }
 
   @doc("""
-    予約日時変更リクエスト - 変更後の開始日時と担当スタッフを受け取る。キーは必須
+    予約日時変更リクエスト - 変更後の開始日時と担当スタッフを受け取る。予約台帳の日時の変更と、顧客本人による日時の変更で使う
     """)
   model BookingRescheduleRequest {
     @doc("変更後の予約開始日時 (UTC)。分単位で指定する(秒と小数は0)。UTC の日付で 1900-01-01 から 2999-12-31 まで")
@@ -319,7 +320,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    顧客本人に返す施術明細 - booking_services テーブルの1行のうち、顧客に見せるカラム。
+    顧客本人に返す施術明細 - 施術明細のうち、顧客に見せる項目。
     サロン内のメモ(notes)と、施術の完了の記録(isCompleted、completedAt)は返さない
     """)
   model CustomerBookingServiceResponse {
@@ -358,10 +359,10 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    顧客本人に返す予約 - bookings テーブルのうち、顧客に見せるカラムと、施術明細を返す。
-    プロパティ名と null 許可は DB カラムと一致させている。サロン内のメモ(internalNotes)、サロンの記録
-    (source、reminderSent、reminderSentAt、actualStartTime、actualEndTime)、誰がキャンセルしたかとその理由
-    (cancelledBy、cancellationReason)は返さない。customerId は、本人のものなので返さない
+    顧客本人に返す予約 - 予約のうち、顧客に見せる項目と、施術明細を返す。値は BookingResponse の同じ名前のプロパティと同じ。
+    サロン内のメモ(internalNotes)、サロンの記録(source、reminderSent、reminderSentAt、actualStartTime、actualEndTime)、
+    誰がキャンセルしたかとその理由(cancelledBy、cancellationReason)は返さない。スタッフが書いた理由は、顧客に向けた文とは限らないためで、
+    顧客が自分で書いた理由も返さない。customerId は、本人のものなので返さない
     """)
   model CustomerBookingResponse {
     @doc("予約を一意に識別するID")
@@ -435,8 +436,9 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    顧客本人の予約作成リクエスト - 空き枠の一覧が返した枠を1つ指定する。全項目のキーが必須。
-    予約するのは1つのサービスで、施術時間・料金はサービスの登録内容から決まる。作成した予約のステータスは pending になる
+    顧客本人の予約作成リクエスト - 空き枠の一覧が返した枠を1つ指定する。
+    予約するのは1つのサービスで、施術時間・料金はサービスの登録内容から決まる。作成した予約のステータスは pending になる。
+    予約は、アカウントの顧客のものになる(customerId は指定できない)
     """)
   model CustomerBookingCreateRequest {
     @doc("予約するサロンのID")
@@ -451,12 +453,12 @@ namespace BeautySalon.Models {
     @doc("開始日時 (UTC)。空き枠の startTime を指定する。分単位(秒と小数は0)。UTC の日付で 1900-01-01 から 2999-12-31 まで")
     startTime: utcDateTime;
 
-    @doc("サロンに伝える要望や特記事項。要望がない場合はnull")
+    @doc("サロンに伝える要望や特記事項（空白だけは指定できない）。要望がない場合はnull")
     customerRequest: string | null;
   }
 
   @doc("""
-    顧客本人の予約一覧リクエスト - 自分の予約の絞り込み条件とページネーションを指定する。条件はすべて AND で結合する
+    顧客本人の予約一覧リクエスト - 自分の予約の絞り込み条件とページネーションを指定する。並びは list に書く
     """)
   model CustomerBookingSearchRequest {
     @query
@@ -474,17 +476,17 @@ namespace BeautySalon.Models {
     status?: BookingStatusType;
 
     @query
-    @doc("来店日(bookingDate)の範囲の開始日。この日以降の予約に一致する。bookingDateTo より後の日付は指定できない。1900-01-01 から 2999-12-31 まで")
+    @doc("来店日(bookingDate)の範囲の開始日。この日以降の予約に一致する。bookingDateTo より後の日付は指定できない")
     bookingDateFrom?: plainDate;
 
     @query
-    @doc("来店日(bookingDate)の範囲の終了日。この日以前の予約に一致する。1900-01-01 から 2999-12-31 まで")
+    @doc("来店日(bookingDate)の範囲の終了日。この日以前の予約に一致する")
     bookingDateTo?: plainDate;
   }
 
   @doc("""
     空き枠検索リクエスト - サロンの指定日に、サービスを予約できる枠を算出する条件とページネーションを指定する。
-    serviceId と date は必須
+    serviceId と date は必須。枠の決め方と並びは list に書く
     """)
   model AvailableSlotSearchRequest {
     @query
@@ -494,7 +496,7 @@ namespace BeautySalon.Models {
     limit?: int32 = 20;
 
     @query
-    @doc("取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor` を指定する。ページの最後の枠を表す `<startTime>_<staffId>` の形で、その枠より後の枠から返す")
+    @doc("取得開始位置を示すカーソル。前回レスポンスの `meta.nextCursor` を指定する。枠にはIDがないので、ページの最後の枠を表す `<startTime>_<staffId>` の形で、その枠より後の枠から返す。その枠が、前のページを読んだあとに埋まっていても、続きを返す。この形でない値は400(`custom`)")
     cursor?: string;
 
     @query
@@ -506,7 +508,7 @@ namespace BeautySalon.Models {
     serviceId: ServiceId;
 
     @query
-    @doc("空き枠を探す日付。サロンのタイムゾーンでの日付。過去の日付には空の一覧を返す。1900-01-01 から 2999-12-31 まで")
+    @doc("空き枠を探す日付。サロンのタイムゾーンでの日付。過去の日付には空の一覧を返す")
     date: plainDate;
 
     @query
@@ -518,7 +520,7 @@ namespace BeautySalon.Models {
 
   @doc("""
     空き枠レスポンス - 1人のスタッフがサービスを始められる開始日時と、その施術が終わる日時を表す。
-    テーブルには保存せず、予約・スタッフのスケジュール・営業時間から算出する
+    保存した値ではなく、リクエストのたびに、営業時間・スタッフの勤務スケジュール・予約から算出する
     """)
   model AvailableSlotResponse {
     @doc("対象スタッフのID")
@@ -532,7 +534,7 @@ namespace BeautySalon.Models {
   }
 
   @doc("""
-    空き状況確認リクエスト - 希望する日時・スタッフ・施術メニューの組み合わせを受け取る。キーは必須。
+    空き状況確認リクエスト - 希望する日時・スタッフ・施術メニューの組み合わせを受け取る。
     希望する時間は、startTime から、サービスの施術時間(duration)のあいだ
     """)
   model AvailableSlotCheckRequest {
@@ -553,7 +555,7 @@ namespace BeautySalon.Models {
     @doc("スタッフが占有されていないかどうか。予約台帳への作成が、スタッフの占有を理由に断られないこと")
     isAvailable: boolean;
 
-    @doc("希望した時間(スタッフの前後の空け時間を含む)に、施術明細(同じく空け時間を含む)が重なっている予約のID一覧。早く始まる明細の予約から並ぶ。同時に複数の予約を受けられるスタッフでは、重なりがあっても isAvailable が true のことがある。重なりがない場合は空配列")
+    @doc("希望した時間(スタッフの前後の空け時間を含む)に、施術明細(同じく空け時間を含む)が重なっている予約のID一覧。早く始まる明細の予約から並び、1つの予約は1回だけ入る。同時に複数の予約を受けられるスタッフでは、重なりがあっても isAvailable が true のことがある。重なりがない場合は空配列")
     conflicts: BookingId[];
   }
 }

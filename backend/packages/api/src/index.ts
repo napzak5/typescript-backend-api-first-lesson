@@ -156,7 +156,8 @@ export const createApp = ({
       credentials: settings.cors.credentials,
       maxAge: settings.cors.maxAgeSeconds,
       // The name of a file the API answers with (the exports of the
-      // customers): a page of another origin reads it to save the file
+      // customers and of the sales report): a page of another origin reads
+      // it to save the file
       exposedHeaders: ['Content-Disposition'],
     }),
   )
@@ -168,6 +169,7 @@ export const createApp = ({
   app.use(requireJsonBody)
   app.use(express.json({ limit: BODY_LIMIT_BYTES }))
 
+  // One clock for every use case that needs the current time.
   const clock = (): Date => new Date()
 
   const authDependencies: AuthUseCaseDependencies = {
@@ -191,6 +193,10 @@ export const createApp = ({
     createAdminAuthRouter(authDependencies, authenticated),
   )
   const salonRepository = new SalonRepository(database)
+  // An invitation issues a mailed token and stores the hash of a password
+  // as the authentication does, so it takes its token issuer and its
+  // hasher. One object serves both routers of the invitations: the one of
+  // whoever was invited, below `/auth`, and the one below a staff member.
   const staffInvitationDependencies: StaffInvitationUseCaseDependencies = {
     staffInvitationRepository: new StaffInvitationRepository(database),
     salonRepository,
@@ -397,6 +403,8 @@ export const createApp = ({
       authenticated,
     ),
   )
+  // No salon repository: the path of a booking names no salon, and whether
+  // the salon of a request exists is decided in the transaction that writes.
   app.use(
     `${API_BASE_PATH}/bookings/:bookingId/services`,
     createBookingServiceRouter(bookingDependencies, authenticated),
